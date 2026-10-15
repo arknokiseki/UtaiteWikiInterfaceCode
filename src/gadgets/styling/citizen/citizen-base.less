@@ -1,9 +1,22 @@
+// Light/Dark rules go through these helpers so they also apply to Citizen's
+// Automatic theme (skin-theme-clientpref-os) when the OS scheme matches.
+// Copied per file: a cross-gadget @import breaks the build (commit e05de9f).
+// Pass `html` as the second argument to keep an html.-qualified selector.
+.uw-dark(@rules; @el: ~'') {
+  @{el}.skin-theme-clientpref-night & { @rules(); }
+  @media (prefers-color-scheme: dark) {
+    @{el}.skin-theme-clientpref-os & { @rules(); }
+  }
+}
+
 /*=================================================================================
 Section 1: Layout Base Rules
 ==================================================================================*/
-.skin-theme-clientpref-night #content {
-	background-color: rgba(var(--theme-page-background-color--rgb), var(--theme-page-background-color-opacity)) !important;
-}
+.uw-dark({
+	#content {
+		background-color: rgba(var(--theme-page-background-color--rgb), var(--theme-page-background-color-opacity)) !important;
+	}
+});
 
 #citizen-drawer__card.citizen-menu__card {
     background: oklch(var(--color-surface-1-oklch__l) var(--color-surface-1-oklch__c) var(--color-progressive-oklch__h) / var(--opacity-glass)) !important;

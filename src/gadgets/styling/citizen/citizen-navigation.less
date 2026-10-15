@@ -1,3 +1,14 @@
+// Light/Dark rules go through these helpers so they also apply to Citizen's
+// Automatic theme (skin-theme-clientpref-os) when the OS scheme matches.
+// Copied per file: a cross-gadget @import breaks the build (commit e05de9f).
+// Pass `html` as the second argument to keep an html.-qualified selector.
+.uw-dark(@rules; @el: ~'') {
+  @{el}.skin-theme-clientpref-night & { @rules(); }
+  @media (prefers-color-scheme: dark) {
+    @{el}.skin-theme-clientpref-os & { @rules(); }
+  }
+}
+
 /*======================================================
 Important Resources Pages Navigation
 =========================================================*/
@@ -87,19 +98,25 @@ Important Resources Pages Navigation
     color: var(--background-color);
 }
 
-.skin-theme-clientpref-night .link-box {
-    background-color: var(--background-color);
-    color: var(--primary-text-color);
-}
+.uw-dark({
+    .link-box {
+        background-color: var(--background-color);
+        color: var(--primary-text-color);
+    }
+});
 
-.skin-theme-clientpref-night .link-button {
-    background-color: rgba(255, 255, 255, 0.1);
-    border-color: rgba(255, 255, 255, 0.2);
-}
+.uw-dark({
+    .link-button {
+        background-color: rgba(255, 255, 255, 0.1);
+        border-color: rgba(255, 255, 255, 0.2);
+    }
+});
 
-.skin-theme-clientpref-night .link-button:hover {
-    background-color: rgba(255, 255, 255, 0.2);
-}
+.uw-dark({
+    .link-button:hover {
+        background-color: rgba(255, 255, 255, 0.2);
+    }
+});
 
 @media (max-width: 768px) {
     .link-container {

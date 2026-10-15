@@ -1,3 +1,14 @@
+// Light/Dark rules go through these helpers so they also apply to Citizen's
+// Automatic theme (skin-theme-clientpref-os) when the OS scheme matches.
+// Copied per file: a cross-gadget @import breaks the build (commit e05de9f).
+// Pass `html` as the second argument to keep an html.-qualified selector.
+.uw-dark(@rules; @el: ~'') {
+  @{el}.skin-theme-clientpref-night & { @rules(); }
+  @media (prefers-color-scheme: dark) {
+    @{el}.skin-theme-clientpref-os & { @rules(); }
+  }
+}
+
 // Mirrors ModalBuilder.less tokens. Re-declared, never @imported:
 // cross-gadget @import breaks the build (see commit e05de9f).
 @ute-accent: #6366f1;
@@ -19,7 +30,6 @@
 @ute-dark-bg-subtle: rgba(255, 255, 255, 0.06);
 @ute-dark-border: rgba(255, 255, 255, 0.1);
 
-@ute-dark-mode: ~'.skin-theme-clientpref-night';
 
 // --- Trigger button, inside the freshness box ---
 .ute-open {
@@ -45,11 +55,11 @@
         cursor: default;
     }
 
-    @{ute-dark-mode} & {
+    .uw-dark({
         color: @ute-dark-text-primary;
         background: @ute-dark-bg-subtle;
         border-color: @ute-dark-border;
-    }
+    });
 }
 
 // --- Overlay and shell ---
@@ -75,10 +85,10 @@
     border-radius: @ute-radius-lg;
     box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
 
-    @{ute-dark-mode} & {
+    .uw-dark({
         color: @ute-dark-text-primary;
         background: @ute-dark-bg;
-    }
+    });
 }
 
 .ute-header {
@@ -86,7 +96,7 @@
     padding: 1rem 1.25rem 0.75rem;
     border-bottom: 1px solid @ute-border;
 
-    @{ute-dark-mode} & { border-color: @ute-dark-border; }
+    .uw-dark({ border-color: @ute-dark-border; });
 }
 
 .ute-title {
@@ -101,7 +111,7 @@
     font-size: 0.8rem;
     color: @ute-text-muted;
 
-    @{ute-dark-mode} & { color: @ute-dark-text-muted; }
+    .uw-dark({ color: @ute-dark-text-muted; });
 }
 
 .ute-close {
@@ -151,7 +161,7 @@
         box-shadow: 0 0 0 2px fade(@ute-accent, 20%);
     }
 
-    @{ute-dark-mode} & { border-color: @ute-dark-border; }
+    .uw-dark({ border-color: @ute-dark-border; });
 }
 
 .ute-hint {
@@ -159,7 +169,7 @@
     font-size: 0.75rem;
     color: @ute-text-muted;
 
-    @{ute-dark-mode} & { color: @ute-dark-text-muted; }
+    .uw-dark({ color: @ute-dark-text-muted; });
 }
 
 .ute-error {
@@ -186,10 +196,10 @@
     border-radius: 0 @ute-radius @ute-radius 0;
     background: @ute-bg-subtle;
 
-    @{ute-dark-mode} & {
+    .uw-dark({
         background: @ute-dark-bg-subtle;
         border-color: @ute-dark-border;
-    }
+    });
 
     &.ute-confident { border-left-color: @ute-accent; }
     &.ute-ambiguous,
@@ -217,7 +227,7 @@
     background: @ute-bg-subtle;
     border-radius: @ute-radius;
 
-    @{ute-dark-mode} & { background: @ute-dark-bg-subtle; }
+    .uw-dark({ background: @ute-dark-bg-subtle; });
 }
 
 // --- Footer ---
@@ -229,7 +239,7 @@
     padding: 0.75rem 1.25rem;
     border-top: 1px solid @ute-border;
 
-    @{ute-dark-mode} & { border-color: @ute-dark-border; }
+    .uw-dark({ border-color: @ute-dark-border; });
 }
 
 .ute-status {
@@ -257,7 +267,7 @@
     background: transparent;
     border-color: @ute-border;
 
-    @{ute-dark-mode} & { border-color: @ute-dark-border; }
+    .uw-dark({ border-color: @ute-dark-border; });
 }
 
 .ute-btn-primary {
@@ -287,7 +297,7 @@
     background-size: 8px 8px;
     background-position: 0 0, 0 4px, 4px -4px, -4px 0;
 
-    @{ute-dark-mode} & { border-color: @ute-dark-border; }
+    .uw-dark({ border-color: @ute-dark-border; });
 }
 
 .ute-color-note {

@@ -1,3 +1,14 @@
+// Light/Dark rules go through these helpers so they also apply to Citizen's
+// Automatic theme (skin-theme-clientpref-os) when the OS scheme matches.
+// Copied per file: a cross-gadget @import breaks the build (commit e05de9f).
+// Pass `html` as the second argument to keep an html.-qualified selector.
+.uw-dark(@rules; @el: ~'') {
+  @{el}.skin-theme-clientpref-night & { @rules(); }
+  @media (prefers-color-scheme: dark) {
+    @{el}.skin-theme-clientpref-os & { @rules(); }
+  }
+}
+
 /* [[MediaWiki:Gadget-citizen-layout.css]] */
 /*========================================================================================
 Section 4: layout
@@ -10,11 +21,6 @@ body {
   background-repeat: no-repeat;
   background-attachment: scroll;
 }
-/* Side margin of the page panel: at least 5vh, but on wide screens grow so the panel hugs
-   the content column (+ the aside when there is one) instead of stretching to the window
-   edge with empty tinted gutters. Uses Citizen's own width tokens, so the wider
-   Special/File/Category layout and the custom-width preference keep working.
-   (-4px = the 1px borders plus a little rounding slack, so the content never shrinks.) */
 /* Enable Fixed Background only on Desktop */
 @media (min-width: 768px) {
   body {
@@ -24,16 +30,30 @@ body {
     background-position: center top;
     background-repeat: no-repeat;
   }
+  /* Side margin of the page panel: at least 5vh, but on wide screens grow so the panel hugs
+     the content column (+ the aside when there is one) instead of stretching to the window
+     edge with empty tinted gutters. Citizen only widens --width-page on pages with a TOC or
+     aside; everywhere else it stays at 1080px, so take the larger of it and --width-layout
+     to follow the custom-width preference on every page.
+     (-4px = the 1px borders plus a little rounding slack, so the content never shrinks.) */
   .citizen-page-container {
     box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
     min-height: 85vh;
     height: auto;
     margin-top: 40px;
     margin-bottom: 40px;
-    margin-left: ~"max(5vh, (100% - var(--width-page) - 2 * var(--padding-page) - var(--header-size-inline-start, 0px) - var(--header-size-inline-end, 0px) - 4px) / 2)";
-    margin-right: ~"max(5vh, (100% - var(--width-page) - 2 * var(--padding-page) - var(--header-size-inline-start, 0px) - var(--header-size-inline-end, 0px) - 4px) / 2)";
+    margin-left: ~"max(5vh, (100% - max(var(--width-layout), var(--width-page)) - 2 * var(--padding-page) - var(--header-size-inline-start, 0px) - var(--header-size-inline-end, 0px) - 4px) / 2)";
+    margin-right: ~"max(5vh, (100% - max(var(--width-layout), var(--width-page)) - 2 * var(--padding-page) - var(--header-size-inline-start, 0px) - var(--header-size-inline-end, 0px) - 4px) / 2)";
     background-color: rgba(var(--theme-page-background-color--rgb), 0.6);
     border: 1px solid var(--theme-border-color);
+  }
+  /* "Full" width: the panel goes flush to the window on every side. Citizen already pads
+     .citizen-page-container by the header size, so content never slides under the header. */
+  .citizen-feature-custom-width-clientpref-full .citizen-page-container {
+    min-height: 100vh;
+    margin: 0;
+    border: 0;
+    box-shadow: none;
   }
 }
 .citizen-page-header {
@@ -53,12 +73,9 @@ body {
   .mw-body {
     background-color: rgba(var(--glass-background-rgb), var(--opacity-desktop));
     backdrop-filter: blur(var(--backdrop-blur-strength));
-  }
-  .skin-theme-clientpref-night .citizen-header,
-  .skin-theme-clientpref-night .mw-body,
-  .skin-theme-clientpref-os .citizen-header,
-  .skin-theme-clientpref-os .mw-body {
-    background-color: rgba(var(--glass-background-rgb), var(--opacity-desktop-dark));
+    .uw-dark({
+      background-color: rgba(var(--glass-background-rgb), var(--opacity-desktop-dark));
+    });
   }
 }
 /* 3. Link Colors inside Headers */
