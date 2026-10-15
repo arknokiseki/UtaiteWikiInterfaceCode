@@ -46,7 +46,7 @@
 /* ==========================================================================
    LIGHT THEME (DAY) - Primary Theme Variables
    ========================================================================== */
-.skin-theme-clientpref-day {
+.uw-palette-day() {
   /* Core Theme Colors */
   --theme-page-background-color: #f5f8fa;
   --theme-page-background-color--secondary: #e1e8ed;
@@ -183,7 +183,7 @@
 /* ==========================================================================
    DARK THEME (NIGHT) - Primary Theme Variables
    ========================================================================== */
-.skin-theme-clientpref-night {
+.uw-palette-night() {
   /* Core Theme Colors */
   --theme-page-background-color: #2b3233;
   --theme-page-background-color--rgb: 43, 50, 51;
@@ -336,82 +336,23 @@
   --tertiary-tabs-inactive-hover-color: #7c3aed;
 }
 /* ==========================================================================
-   AUTO THEME (SYSTEM PREFERENCE) - Responsive Theme Variables
+   THEME SELECTORS
+   Light and Automatic-on-a-light-OS share one palette; Dark and
+   Automatic-on-a-dark-OS share the other. Edit the palettes above, not here.
    ========================================================================== */
-/* System Preference: Light Mode */
+.skin-theme-clientpref-day {
+  .uw-palette-day();
+}
+.skin-theme-clientpref-night {
+  .uw-palette-night();
+}
 @media (prefers-color-scheme: light) {
   .skin-theme-clientpref-os {
-    --theme-page-background-color: #f5f8fa;
-    --theme-page-background-color--secondary: #e1e8ed;
-    --theme-link-color: #2b7bb9;
-    --theme-link-color-hover: #3498db;
-    --theme-accent-color: #5c9ece;
-    --theme-border-color: #cbd2d9;
-    --background-image: url('https://static.wikitide.net/utaitewiki/3/37/Site-background-light.webp');
-    --background-color: var(--theme-page-background-color);
-    --container-bg: #ffffff;
-    --surface-bg: var(--theme-page-background-color--secondary);
-    --primary-text-color: #202122;
-    --secondary-text-color: #54595d;
-    --accent-color: var(--theme-accent-color);
-    --glass-background-rgb: 255, 255, 255;
-    --glass-text-color: #333333;
-    --menu-card-bg: #ffffff;
-    --menu-card-border: 2px solid #144694;
-    /* Custom Tabs Variables - Light Theme (System Preference) */
-    --custom-tabs-active-color: #ffffff;
-    --pi-header-bg-color: #ffffff;
-    --pi-tabber-bg-color: #f8fafc;
-    --pi-rows-color: #f1f5f9;
-    --theme-color-6: #3b82f6;
-    --theme-color-8: #e2e8f0;
-    --language-tabs-active-color: #ffffff;
-    --language-tabs-inactive-color: #f1f5f9;
-    --language-tabs-inactive-hover-color: #e2e8f0;
-    --secondary-tabs-active-color: #6366f1;
-    --secondary-tabs-inactive-color: #e0e7ff;
-    --secondary-tabs-inactive-hover-color: #c7d2fe;
-    --tertiary-tabs-active-color: #8b5cf6;
-    --tertiary-tabs-inactive-color: #ede9fe;
-    --tertiary-tabs-inactive-hover-color: #ddd6fe;
+    .uw-palette-day();
   }
 }
-/* System Preference: Dark Mode */
 @media (prefers-color-scheme: dark) {
   .skin-theme-clientpref-os {
-    --theme-page-background-color: #28272b;
-    --theme-page-background-color--secondary: #494e52;
-    --theme-link-color: #5b858c;
-    --theme-link-color-hover: #69c0cf;
-    --theme-accent-color: #778d91;
-    --theme-border-color: #383d40;
-    --background-image: url('https://static.wikitide.net/utaitewiki/8/8f/Utattemitanouta.webp');
-    --background-color: #1a1a1a;
-    --container-bg: var(--theme-page-background-color);
-    --surface-bg: var(--theme-page-background-color--secondary);
-    --primary-text-color: #e3e3e3;
-    --secondary-text-color: #b1b1b1;
-    --accent-color: var(--theme-accent-color);
-    --glass-background-rgb: 40, 39, 43;
-    --glass-text-color: #ffffff;
-    --menu-card-bg: var(--theme-page-background-color);
-    --menu-card-border: 2px solid #144694;
-    /* Custom Tabs Variables - Dark Theme (System Preference) */
-    --custom-tabs-active-color: #ffffff;
-    --pi-header-bg-color: #374151;
-    --pi-tabber-bg-color: #1f2937;
-    --pi-rows-color: #111827;
-    --theme-color-10: #1e40af;
-    --theme-color-9: #1e3a8a;
-    --theme-color-7: #3b82f6;
-    --language-tabs-active-color: #374151;
-    --language-tabs-inactive-color: #1f2937;
-    --language-tabs-inactive-hover-color: #374151;
-    --secondary-tabs-active-color: #4338ca;
-    --secondary-tabs-inactive-color: #312e81;
-    --secondary-tabs-inactive-hover-color: #4338ca;
-    --tertiary-tabs-active-color: #7c3aed;
-    --tertiary-tabs-inactive-color: #581c87;
-    --tertiary-tabs-inactive-hover-color: #7c3aed;
+    .uw-palette-night();
   }
 }
