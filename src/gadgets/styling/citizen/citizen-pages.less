@@ -1,3 +1,14 @@
+// Light/Dark rules go through these helpers so they also apply to Citizen's
+// Automatic theme (skin-theme-clientpref-os) when the OS scheme matches.
+// Copied per file: a cross-gadget @import breaks the build (commit e05de9f).
+// Pass `html` as the second argument to keep an html.-qualified selector.
+.uw-dark(@rules; @el: ~'') {
+  @{el}.skin-theme-clientpref-night & { @rules(); }
+  @media (prefers-color-scheme: dark) {
+    @{el}.skin-theme-clientpref-os & { @rules(); }
+  }
+}
+
 /*===============================
 Main page
 =================================*/
@@ -7,9 +18,11 @@ body.rootpage-Utaite_Wiki .cs-footer .oo-ui-buttonWidget:has(.oo-ui-icon-speechB
 /*===============================
 RecentChanges page
 =================================*/
-html.skin-theme-clientpref-night .mw-changeslist h4 {
-  --color-surface-0-oklch__c: transparent !important;
-}
+.uw-dark({
+  .mw-changeslist h4 {
+    --color-surface-0-oklch__c: transparent !important;
+  }
+}; html);
 /*=============================
 Upload Page
 ==============================*/
@@ -66,19 +79,13 @@ Note:      InputBox renders Codex components (.cdx-text-input, .cdx-button).
   --np-ink-hover: #35353d;
   --np-on-ink: #ffffff;
 }
-.skin-theme-clientpref-night .np {
-  --np-ink: #f2f2f7;
-  --np-ink-hover: #d5d5de;
-  --np-on-ink: #16161a;
-}
-/* optional: covers the "match OS" theme setting. delete if unused. */
-@media (prefers-color-scheme: dark) {
-  .skin-theme-clientpref-os .np {
+.uw-dark({
+  .np {
     --np-ink: #f2f2f7;
     --np-ink-hover: #d5d5de;
     --np-on-ink: #16161a;
   }
-}
+});
 
 /* --- container -------------------------------------------------------- */
 .np {

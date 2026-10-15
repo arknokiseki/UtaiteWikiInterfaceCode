@@ -1,3 +1,20 @@
+// Light/Dark rules go through these helpers so they also apply to Citizen's
+// Automatic theme (skin-theme-clientpref-os) when the OS scheme matches.
+// Copied per file: a cross-gadget @import breaks the build (commit e05de9f).
+// Pass `html` as the second argument to keep an html.-qualified selector.
+.uw-dark(@rules; @el: ~'') {
+  @{el}.skin-theme-clientpref-night & { @rules(); }
+  @media (prefers-color-scheme: dark) {
+    @{el}.skin-theme-clientpref-os & { @rules(); }
+  }
+}
+.uw-light(@rules; @el: ~'') {
+  @{el}.skin-theme-clientpref-day & { @rules(); }
+  @media (prefers-color-scheme: light) {
+    @{el}.skin-theme-clientpref-os & { @rules(); }
+  }
+}
+
 /*---------------------------------------------
 all css rules are reorganized into 8 new files
 -----------------------------------------------*/
@@ -19,15 +36,19 @@ body {
 }
 
 /* Make sure the header text is readable on both themes */
-html.skin-theme-clientpref-day .firstHeading,
-html.skin-theme-clientpref-day #siteSub {
-  color: #000 !important;
-}
+.uw-light({
+  .firstHeading,
+  #siteSub {
+    color: #000 !important;
+  }
+}; html);
 
 /*html.skin-theme-clientpref-night #siteSub,*/
-html.skin-theme-clientpref-night #siteSub {
-  color: #fff !important;
-}
+.uw-dark({
+  #siteSub {
+    color: #fff !important;
+  }
+}; html);
 
 /*==========================================================
 Citizen Custom Notice Container

@@ -1,3 +1,20 @@
+// Light/Dark rules go through these helpers so they also apply to Citizen's
+// Automatic theme (skin-theme-clientpref-os) when the OS scheme matches.
+// Copied per file: a cross-gadget @import breaks the build (commit e05de9f).
+// Pass `html` as the second argument to keep an html.-qualified selector.
+.uw-dark(@rules; @el: ~'') {
+  @{el}.skin-theme-clientpref-night & { @rules(); }
+  @media (prefers-color-scheme: dark) {
+    @{el}.skin-theme-clientpref-os & { @rules(); }
+  }
+}
+.uw-light(@rules; @el: ~'') {
+  @{el}.skin-theme-clientpref-day & { @rules(); }
+  @media (prefers-color-scheme: light) {
+    @{el}.skin-theme-clientpref-os & { @rules(); }
+  }
+}
+
 /* ==========================================================================
    Template:Birthday Calendar
    ========================================================================== */
@@ -1170,9 +1187,9 @@ Template:UtaiteGroupMember
     z-index: 0;
 }
 
-@media (prefers-color-scheme: dark) {
+.uw-dark({
     .n-notice::before { opacity: 0.15; }
-}
+});
 
 /* --- Image / Icon Box --- */
 .n-notice__image-box, 
@@ -1476,19 +1493,15 @@ aside.portable-infobox.pi-theme-utaite-infobox {
     box-sizing: border-box !important;
 }
 
-@media (prefers-color-scheme: dark) {
+.uw-dark({
     .portable-infobox.pi-theme-utaite-infobox {
         border-color: #4a4a4a;
     }
-    
-    // .portable-infobox.pi-theme-utaite-infobox .pi-secondary-background {
 
-    // }
-    
     .portable-infobox.pi-theme-utaite-infobox .pi-border-color {
         border-color: #4a4a4a !important;
     }
-}
+});
 
 /* remove doppelganger image inside pi */
 .portable-infobox.pi-theme-utaite-infobox .pi-media a img + img {
@@ -1522,11 +1535,19 @@ aside.portable-infobox.pi-theme-utaite-infobox {
 }
 
 /* Signature: theme-aware inversion */
-html.skin-theme-clientpref-day  .utaite-signature.si-day  img.mw-file-element,
-html.skin-theme-clientpref-day  .utaite-signature.si-day  .utaite-signature-img img { filter: invert(1); }
+.uw-light({
+  .utaite-signature.si-day  img.mw-file-element,
+  .utaite-signature.si-day  .utaite-signature-img img {
+    filter: invert(1);
+  }
+}; html);
 
-html.skin-theme-clientpref-night .utaite-signature.si-night img.mw-file-element,
-html.skin-theme-clientpref-night .utaite-signature.si-night .utaite-signature-img img { filter: invert(1); }
+.uw-dark({
+  .utaite-signature.si-night img.mw-file-element,
+  .utaite-signature.si-night .utaite-signature-img img {
+    filter: invert(1);
+  }
+}; html);
 
 /* Explicit no-invert baseline */
 .utaite-signature.si-off img.mw-file-element,

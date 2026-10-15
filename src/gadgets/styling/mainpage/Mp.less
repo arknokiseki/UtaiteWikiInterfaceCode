@@ -1,3 +1,14 @@
+// Light/Dark rules go through these helpers so they also apply to Citizen's
+// Automatic theme (skin-theme-clientpref-os) when the OS scheme matches.
+// Copied per file: a cross-gadget @import breaks the build (commit e05de9f).
+// Pass `html` as the second argument to keep an html.-qualified selector.
+.uw-dark(@rules; @el: ~'') {
+  @{el}.skin-theme-clientpref-night & { @rules(); }
+  @media (prefers-color-scheme: dark) {
+    @{el}.skin-theme-clientpref-os & { @rules(); }
+  }
+}
+
 /*@import url('https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&display=swap');*/
 
 /*!
@@ -637,30 +648,23 @@
   align-items: center;
 }
 
-.skin-theme-clientpref-night .mp-scroll-box,
-.skin-theme-clientpref-night .mp-related-wikis {
-  background: rgba(255, 255, 255, 0.03);
-  border-color: rgba(255, 255, 255, 0.12);
-}
-
-.skin-theme-clientpref-night .mp-related-group-label,
-.skin-theme-clientpref-night .mp-section-head {
-  border-bottom-color: rgba(255, 255, 255, 0.12);
-}
-
-.skin-theme-clientpref-night .mp-side-head {
-  border-bottom-color: rgba(255, 255, 255, 0.12);
-}
-
-@media (prefers-color-scheme: dark) {
-  .skin-theme-clientpref-os .mp-scroll-box,
-  .skin-theme-clientpref-os .mp-related-wikis {
+.uw-dark({
+  .mp-scroll-box,
+  .mp-related-wikis {
     background: rgba(255, 255, 255, 0.03);
     border-color: rgba(255, 255, 255, 0.12);
   }
-  .skin-theme-clientpref-os .mp-related-group-label,
-  .skin-theme-clientpref-os .mp-section-head,
-  .skin-theme-clientpref-os .mp-side-head {
+});
+
+.uw-dark({
+  .mp-related-group-label,
+  .mp-section-head {
     border-bottom-color: rgba(255, 255, 255, 0.12);
   }
-}
+});
+
+.uw-dark({
+  .mp-side-head {
+    border-bottom-color: rgba(255, 255, 255, 0.12);
+  }
+});
