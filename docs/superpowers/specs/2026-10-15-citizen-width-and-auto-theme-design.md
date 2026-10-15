@@ -51,7 +51,7 @@ Our styling mostly styles only the night class:
    - TOC or aside: `--width-page` = layout + aside, which is always ≥ layout, so behaviour is unchanged.
    - Special/File/Category at ≥1680px: Citizen sets both tokens to the extended width, so behaviour is unchanged.
 2. **Full = flush.** Add `.citizen-feature-custom-width-clientpref-full .citizen-page-container { margin: 0; border: 0; box-shadow: none; }` inside the existing `@media (min-width: 768px)` block. Keep `min-height` so short pages still fill the window.
-3. **Header position.** The formula subtracts `--header-size-inline-start/end`. Verify flush-full with Citizen's header on top, left and right. If the side header overlaps the panel when the margin is 0, use `margin-inline-start: var(--header-size-inline-start, 0px)` (and the end equivalent) for full instead of 0. The same applies to the top header: if it overlaps the panel when `margin-top` is 0, use `margin-top: var(--header-size-block-start, 0px)` (or whichever block-size token Citizen exposes) instead.
+3. **Header position (resolved while planning).** At ≥1120px, Citizen pads `.citizen-page-container` itself with `padding-block: var(--header-size-block-start) var(--header-size-block-end); padding-inline: var(--header-size-inline-start) var(--header-size-inline-end)`. So with `margin: 0`, the panel extends under the fixed header but its content stays clear of it, exactly as in stock Citizen. Flush-full needs no header compensation. Verification still checks top, left and right header positions. Full also sets `min-height: 100vh`, so a flush panel always fills the window.
 
 The Main Page needs no rule of its own: `Mp.less` columns are percentage-based and stretch with the panel.
 
@@ -96,7 +96,16 @@ Each `.less` file that has `-night` rules gets a file-local helper. It is copied
 }
 ```
 
-Each `.skin-theme-clientpref-night .x { … }` becomes `.x { .uw-dark({ … }); }`. Each nested `.skin-theme-clientpref-night & { … }` becomes `.uw-dark({ … });`. Each rule is written once.
+The helper works at the root (`.uw-dark({ .x { … } });`) and nested inside a rule (`.x { .uw-dark({ … }); }`), including inside media queries, which LESS merges into `@media (…) and (prefers-color-scheme: dark)`. A companion `.uw-light()` does the same for `-day` rules, so Automatic with a light OS also matches Light. An optional second argument `html` keeps `html.skin-theme-clientpref-*` selectors at their current specificity (`.uw-dark({ … }; html);`). Each rule is written once, and specificity and Light/Dark output are unchanged.
+
+Planning found more to fix:
+
+- **Light-theme rules exist in 6 files** (citizen-vars, citizen, citizen-widgets, citizen-templates, Tabs, add-category). They go through `.uw-light()`.
+- **ModalBuilder and UptodateEditor** spell dark mode as `@{tm-dark-mode} & { … }` / `@{ute-dark-mode} & { … }` (22 and 11 blocks). Each block becomes `.uw-dark({ … });`, and the `@*-dark-mode` variable is removed.
+- **`citizen-templates.less` has two bare `@media (prefers-color-scheme: dark)` blocks** (`.n-notice::before`, the utaite infobox border) that are not scoped to any theme class. Today they darken those elements for readers who explicitly chose **Light** on a dark OS, and skip readers who chose **Dark** on a light OS. They become `.uw-dark({ … })`.
+- **Mixed selector groups** (`.skin-theme-clientpref-night, [data-theme="dark"]` in forums, `.theme-fandommobile-*` in Tabs) move their declarations into a file-local mixin. That mixin is applied once through the helper and once for the extra selector.
+
+The mechanical rewrites are done by a one-off codemod (in the plan, not committed). The mixed groups and the bare media blocks are edited by hand.
 
 | file | night | Automatic today | action |
 |---|---|---|---|
@@ -125,7 +134,11 @@ No JavaScript in `src/` reads the theme class (checked with grep for `clientpref
 
 ## 5. Verification
 
-1. **Built-CSS parity test** (Jest, next to the existing `built-bundle.test.ts` pattern). After `npm run build`, scan every `dist/**/*.css` for active gadgets. For each rule whose selector contains `.skin-theme-clientpref-night`, require a rule with the same declarations whose selector swaps in `.skin-theme-clientpref-os`, inside `@media (prefers-color-scheme: dark)`. Do the same for day ↔ os-light in `citizen-vars.css`. Fail with the file and selector of each missing twin.
+1. **Parity test** (Jest, `src/gadgets/styling/citizen/theme-parity.test.ts`). The test compiles every themed `.less` file under `src/gadgets` and `src/mediawiki` with the project's `lessc`, so no build is needed. Inactive gadgets are excluded. The test checks two things:
+   - every selector containing `.skin-theme-clientpref-night` (or `-day`) has a twin with identical declarations, with `-os` swapped in, inside the matching `prefers-color-scheme` query and the same surrounding media query;
+   - every rule inside a `prefers-color-scheme` query is scoped to `.skin-theme-clientpref-os`.
+
+   It fails with each missing or unscoped selector. Today 16 files fail and 3 pass.
 2. **Live parity check, nothing deployed.** In the browser pane, inject the built CSS over `utaite.wiki/wiki/Amatsuki` with the OS emulated dark. Toggle the html class between `-night` and `-os` and diff the computed site-owned custom properties: expect 0 differences (today: 147). Repeat with the OS emulated light against `-day`. Spot-check a ModalBuilder dialog and DocsBrowser under Automatic.
 3. **Width re-measure** on `Amatsuki` and `Utaite_Wiki` at 1440, 1920 and 2560px for all three settings. Expected:
    - three distinct content widths at 1920 on both pages;
