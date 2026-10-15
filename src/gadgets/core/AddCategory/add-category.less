@@ -1,3 +1,20 @@
+// Light/Dark rules go through these helpers so they also apply to Citizen's
+// Automatic theme (skin-theme-clientpref-os) when the OS scheme matches.
+// Copied per file: a cross-gadget @import breaks the build (commit e05de9f).
+// Pass `html` as the second argument to keep an html.-qualified selector.
+.uw-dark(@rules; @el: ~'') {
+  @{el}.skin-theme-clientpref-night & { @rules(); }
+  @media (prefers-color-scheme: dark) {
+    @{el}.skin-theme-clientpref-os & { @rules(); }
+  }
+}
+.uw-light(@rules; @el: ~'') {
+  @{el}.skin-theme-clientpref-day & { @rules(); }
+  @media (prefers-color-scheme: light) {
+    @{el}.skin-theme-clientpref-os & { @rules(); }
+  }
+}
+
 // ====================================================================
 // Variables & Mixins
 // ====================================================================
@@ -176,7 +193,7 @@
 // ====================================================================
 // Light Theme
 // ====================================================================
-.skin-theme-clientpref-day {
+.uw-light({
 	.cs-panel {
 		border-color: #dfe3e8;
 		background-color: #ffffff;
@@ -275,12 +292,12 @@
 	.cs-hidden-label {
 		color: #5c6670;
 	}
-}
+});
 
 // ====================================================================
 // Dark Theme
 // ====================================================================
-.skin-theme-clientpref-night {
+.uw-dark({
 	.cs-panel {
 		border-color: #3a3f4b;
 		background-color: #14181f;
@@ -380,4 +397,4 @@
 	.cs-hidden-label {
 		color: #b5bac4;
 	}
-}
+});

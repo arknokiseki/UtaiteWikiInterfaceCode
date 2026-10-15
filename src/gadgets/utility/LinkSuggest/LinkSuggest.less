@@ -1,3 +1,14 @@
+// Light/Dark rules go through these helpers so they also apply to Citizen's
+// Automatic theme (skin-theme-clientpref-os) when the OS scheme matches.
+// Copied per file: a cross-gadget @import breaks the build (commit e05de9f).
+// Pass `html` as the second argument to keep an html.-qualified selector.
+.uw-dark(@rules; @el: ~'') {
+  @{el}.skin-theme-clientpref-night & { @rules(); }
+  @media (prefers-color-scheme: dark) {
+    @{el}.skin-theme-clientpref-os & { @rules(); }
+  }
+}
+
 .linksuggest-dropdown {
 	position: fixed;
 	z-index: 10000;
@@ -294,108 +305,147 @@
    Dark Theme Overrides
    =================== */
 
-.skin-theme-clientpref-night .linksuggest-chip,
-.skin-theme-clientpref-os .linksuggest-chip {
-	filter: none;
-}
+.uw-dark({
+	.linksuggest-chip {
+		filter: none;
+	}
+});
 
 /* Dark mode - desaturate and darken backgrounds, lighten text */
-.skin-theme-clientpref-night .linksuggest-ns-0 {
-	background-color: #1E3A5F;
-	color: #90CAF9;
-}
+.uw-dark({
+	.linksuggest-ns-0 {
+		background-color: #1E3A5F;
+		color: #90CAF9;
+	}
+});
 
-.skin-theme-clientpref-night .linksuggest-ns-1 {
-	background-color: #1A4A4F;
-	color: #80DEEA;
-}
+.uw-dark({
+	.linksuggest-ns-1 {
+		background-color: #1A4A4F;
+		color: #80DEEA;
+	}
+});
 
-.skin-theme-clientpref-night .linksuggest-ns-2 {
-	background-color: #1B3D2F;
-	color: #A5D6A7;
-}
+.uw-dark({
+	.linksuggest-ns-2 {
+		background-color: #1B3D2F;
+		color: #A5D6A7;
+	}
+});
 
-.skin-theme-clientpref-night .linksuggest-ns-3 {
-	background-color: #1A3D3A;
-	color: #80CBC4;
-}
+.uw-dark({
+	.linksuggest-ns-3 {
+		background-color: #1A3D3A;
+		color: #80CBC4;
+	}
+});
 
-.skin-theme-clientpref-night .linksuggest-ns-4 {
-	background-color: #3D2A4D;
-	color: #CE93D8;
-}
+.uw-dark({
+	.linksuggest-ns-4 {
+		background-color: #3D2A4D;
+		color: #CE93D8;
+	}
+});
 
-.skin-theme-clientpref-night .linksuggest-ns-5 {
-	background-color: #352A4D;
-	color: #B39DDB;
-}
+.uw-dark({
+	.linksuggest-ns-5 {
+		background-color: #352A4D;
+		color: #B39DDB;
+	}
+});
 
-.skin-theme-clientpref-night .linksuggest-ns-6 {
-	background-color: #4D3320;
-	color: #FFCC80;
-}
+.uw-dark({
+	.linksuggest-ns-6 {
+		background-color: #4D3320;
+		color: #FFCC80;
+	}
+});
 
-.skin-theme-clientpref-night .linksuggest-ns-7 {
-	background-color: #4D2A25;
-	color: #FFAB91;
-}
+.uw-dark({
+	.linksuggest-ns-7 {
+		background-color: #4D2A25;
+		color: #FFAB91;
+	}
+});
 
-.skin-theme-clientpref-night .linksuggest-ns-8 {
-	background-color: #2D3336;
-	color: #B0BEC5;
-}
+.uw-dark({
+	.linksuggest-ns-8 {
+		background-color: #2D3336;
+		color: #B0BEC5;
+	}
+});
 
-.skin-theme-clientpref-night .linksuggest-ns-9 {
-	background-color: #37474F;
-	color: #90A4AE;
-}
+.uw-dark({
+	.linksuggest-ns-9 {
+		background-color: #37474F;
+		color: #90A4AE;
+	}
+});
 
-.skin-theme-clientpref-night .linksuggest-ns-10 {
-	background-color: #4D4420;
-	color: #FFF59D;
-}
+.uw-dark({
+	.linksuggest-ns-10 {
+		background-color: #4D4420;
+		color: #FFF59D;
+	}
+});
 
-.skin-theme-clientpref-night .linksuggest-ns-11 {
-	background-color: #4D3D1A;
-	color: #FFE082;
-}
+.uw-dark({
+	.linksuggest-ns-11 {
+		background-color: #4D3D1A;
+		color: #FFE082;
+	}
+});
 
-.skin-theme-clientpref-night .linksuggest-ns-12 {
-	background-color: #3D4020;
-	color: #E6EE9C;
-}
+.uw-dark({
+	.linksuggest-ns-12 {
+		background-color: #3D4020;
+		color: #E6EE9C;
+	}
+});
 
-.skin-theme-clientpref-night .linksuggest-ns-13 {
-	background-color: #2E4025;
-	color: #C5E1A5;
-}
+.uw-dark({
+	.linksuggest-ns-13 {
+		background-color: #2E4025;
+		color: #C5E1A5;
+	}
+});
 
-.skin-theme-clientpref-night .linksuggest-ns-14 {
-	background-color: #4D2535;
-	color: #F48FB1;
-}
+.uw-dark({
+	.linksuggest-ns-14 {
+		background-color: #4D2535;
+		color: #F48FB1;
+	}
+});
 
-.skin-theme-clientpref-night .linksuggest-ns-15 {
-	background-color: #4D2030;
-	color: #F8BBD9;
-}
+.uw-dark({
+	.linksuggest-ns-15 {
+		background-color: #4D2030;
+		color: #F8BBD9;
+	}
+});
 
-.skin-theme-clientpref-night .linksuggest-ns-828 {
-	background-color: #2A2D4D;
-	color: #9FA8DA;
-}
+.uw-dark({
+	.linksuggest-ns-828 {
+		background-color: #2A2D4D;
+		color: #9FA8DA;
+	}
+});
 
-.skin-theme-clientpref-night .linksuggest-ns-829 {
-	background-color: #35284D;
-	color: #B39DDB;
-}
+.uw-dark({
+	.linksuggest-ns-829 {
+		background-color: #35284D;
+		color: #B39DDB;
+	}
+});
 
 /* Dark mode fallback */
-.skin-theme-clientpref-night .linksuggest-chip:not([class*="linksuggest-ns-"]),
-.skin-theme-clientpref-night .linksuggest-dropdown li .linksuggest-chip {
-	background-color: #3D3D3D;
-	color: #BDBDBD;
-}
+.uw-dark({
+	.linksuggest-chip:not([class*="linksuggest-ns-"]),
+	.linksuggest-dropdown li .linksuggest-chip {
+		background-color: #3D3D3D;
+		color: #BDBDBD;
+	}
+});
 
 /* ===================
    Scrollbar

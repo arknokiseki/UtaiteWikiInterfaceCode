@@ -1,3 +1,14 @@
+// Light/Dark rules go through these helpers so they also apply to Citizen's
+// Automatic theme (skin-theme-clientpref-os) when the OS scheme matches.
+// Copied per file: a cross-gadget @import breaks the build (commit e05de9f).
+// Pass `html` as the second argument to keep an html.-qualified selector.
+.uw-dark(@rules; @el: ~'') {
+  @{el}.skin-theme-clientpref-night & { @rules(); }
+  @media (prefers-color-scheme: dark) {
+    @{el}.skin-theme-clientpref-os & { @rules(); }
+  }
+}
+
 :root {
     --badge-primary-bg: #0f172a;
     --badge-primary-text: #f8fafc;
@@ -25,7 +36,7 @@
     --chip-trusted-translator-border: rgba(52, 152, 219, 0.4);
 }
 
-.skin-theme-clientpref-night {
+.uw-dark({
     --badge-primary-bg: #f8fafc;
     --badge-primary-text: #0f172a;
     --badge-secondary-bg: #1e293b;
@@ -49,7 +60,7 @@
     --chip-trusted-translator-accent: #0284C7;
     --chip-trusted-translator-track: rgba(56, 189, 248, 0.1);
     --chip-trusted-translator-border: rgba(56, 189, 248, 0.4);
-}
+});
 
 .profile-chip-container {
     display: flex;
@@ -197,9 +208,11 @@
     box-shadow: 0 4px 12px rgba(154, 191, 128, 0.3);
 }
 
-.skin-theme-clientpref-night .profile-chip-template_enthusiast:hover {
-    box-shadow: 0 0 15px rgba(74, 222, 128, 0.2);
-}
+.uw-dark({
+    .profile-chip-template_enthusiast:hover {
+        box-shadow: 0 0 15px rgba(74, 222, 128, 0.2);
+    }
+});
 
 .profile-chip-template_enthusiast:hover::before,
 .profile-chip-template_enthusiast:hover::after {
@@ -267,9 +280,11 @@
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
 }
 
-.skin-theme-clientpref-night .profile-chip-trusted_translator:hover {
-    box-shadow: 0 0 15px rgba(56, 189, 248, 0.2);
-}
+.uw-dark({
+    .profile-chip-trusted_translator:hover {
+        box-shadow: 0 0 15px rgba(56, 189, 248, 0.2);
+    }
+});
 
 .profile-chip-trusted_translator:hover::before {
     opacity: 1;

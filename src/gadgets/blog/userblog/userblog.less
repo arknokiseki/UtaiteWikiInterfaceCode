@@ -1,3 +1,14 @@
+// Light/Dark rules go through these helpers so they also apply to Citizen's
+// Automatic theme (skin-theme-clientpref-os) when the OS scheme matches.
+// Copied per file: a cross-gadget @import breaks the build (commit e05de9f).
+// Pass `html` as the second argument to keep an html.-qualified selector.
+.uw-dark(@rules; @el: ~'') {
+  @{el}.skin-theme-clientpref-night & { @rules(); }
+  @media (prefers-color-scheme: dark) {
+    @{el}.skin-theme-clientpref-os & { @rules(); }
+  }
+}
+
 /* ==========================================================================
    BLOG LISTING PAGE
    ========================================================================== */
@@ -68,9 +79,11 @@
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
 }
 
-.skin-theme-clientpref-night .blog-card:hover {
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
-}
+.uw-dark({
+  .blog-card:hover {
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+  }
+});
 
 .blog-card-header {
   display: flex;

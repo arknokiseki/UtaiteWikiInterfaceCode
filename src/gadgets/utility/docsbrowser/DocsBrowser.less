@@ -1,3 +1,14 @@
+// Light/Dark rules go through these helpers so they also apply to Citizen's
+// Automatic theme (skin-theme-clientpref-os) when the OS scheme matches.
+// Copied per file: a cross-gadget @import breaks the build (commit e05de9f).
+// Pass `html` as the second argument to keep an html.-qualified selector.
+.uw-dark(@rules; @el: ~'') {
+  @{el}.skin-theme-clientpref-night & { @rules(); }
+  @media (prefers-color-scheme: dark) {
+    @{el}.skin-theme-clientpref-os & { @rules(); }
+  }
+}
+
 .tm-container:has(.docs-book) {
     width: calc(100vw - 25%);
     max-width: none;
@@ -15,9 +26,11 @@
     border-radius: 8px;
     padding: 12px;
 }
-.skin-theme-clientpref-night .docs-left {
-    background: rgba(255, 255, 255, 0.03);
-}
+.uw-dark({
+    .docs-left {
+        background: rgba(255, 255, 255, 0.03);
+    }
+});
 .docs-right {
     flex: 2 1 500px;
     display: flex;
@@ -42,26 +55,32 @@
 .docs-item:hover {
     background: rgba(0, 0, 0, 0.05);
 }
-.skin-theme-clientpref-night .docs-item:hover {
-    background: rgba(255, 255, 255, 0.05);
-}
+.uw-dark({
+    .docs-item:hover {
+        background: rgba(255, 255, 255, 0.05);
+    }
+});
 .docs-item strong {
     display: block;
     font-size: 13px;
     color: #18181b;
 }
-.skin-theme-clientpref-night .docs-item strong {
-    color: #fafafa;
-}
+.uw-dark({
+    .docs-item strong {
+        color: #fafafa;
+    }
+});
 .docs-item > div {
     font-size: 12px;
     color: #71717a;
     margin-top: 4px;
     line-height: 1.4;
 }
-.skin-theme-clientpref-night .docs-item > div {
-    color: #a1a1aa;
-}
+.uw-dark({
+    .docs-item > div {
+        color: #a1a1aa;
+    }
+});
 .docs-preview-header {
     display: flex;
     justify-content: space-between;
@@ -75,9 +94,11 @@
     font-weight: 600;
     color: #18181b;
 }
-.skin-theme-clientpref-night .docs-preview-title {
-    color: #fafafa;
-}
+.uw-dark({
+    .docs-preview-title {
+        color: #fafafa;
+    }
+});
 .docs-preview-actions {
     display: flex;
     gap: 6px;
@@ -91,18 +112,22 @@
     border-radius: 8px;
     padding: 12px;
 }
-.skin-theme-clientpref-night .docs-preview-body {
-    background: rgba(255, 255, 255, 0.02);
-    border-color: rgba(255, 255, 255, 0.05);
-}
+.uw-dark({
+    .docs-preview-body {
+        background: rgba(255, 255, 255, 0.02);
+        border-color: rgba(255, 255, 255, 0.05);
+    }
+});
 .docs-preview-content {
     font-size: 13px;
     line-height: 1.6;
     color: #3f3f46;
 }
-.skin-theme-clientpref-night .docs-preview-content {
-    color: #d4d4d8;
-}
+.uw-dark({
+    .docs-preview-content {
+        color: #d4d4d8;
+    }
+});
 .docs-log {
     margin-top: 12px;
 }

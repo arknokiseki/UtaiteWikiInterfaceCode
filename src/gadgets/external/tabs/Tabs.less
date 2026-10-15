@@ -1,3 +1,20 @@
+// Light/Dark rules go through these helpers so they also apply to Citizen's
+// Automatic theme (skin-theme-clientpref-os) when the OS scheme matches.
+// Copied per file: a cross-gadget @import breaks the build (commit e05de9f).
+// Pass `html` as the second argument to keep an html.-qualified selector.
+.uw-dark(@rules; @el: ~'') {
+  @{el}.skin-theme-clientpref-night & { @rules(); }
+  @media (prefers-color-scheme: dark) {
+    @{el}.skin-theme-clientpref-os & { @rules(); }
+  }
+}
+.uw-light(@rules; @el: ~'') {
+  @{el}.skin-theme-clientpref-day & { @rules(); }
+  @media (prefers-color-scheme: light) {
+    @{el}.skin-theme-clientpref-os & { @rules(); }
+  }
+}
+
 /** For Template:CustomTabs **/
 .custom-tabs {
 	display: flex;
@@ -47,7 +64,7 @@
 }
 
 /* Define Colors for Dark Theme */
-.skin-theme-clientpref-night .custom-tabs, .theme-fandommobile-dark .custom-tabs {
+.tabs-dark-vars() {
 	--language-tabs-active-color: var(--pi-tabber-bg-color);
 	--language-tabs-inactive-color: var(--pi-rows-color);
 	--language-tabs-inactive-hover-color: var(--pi-tabber-bg-color);
@@ -58,9 +75,13 @@
 	--tertiary-tabs-inactive-color: #333e90;
 	--tertiary-tabs-inactive-hover-color: #48549a;
 }
+.uw-dark({
+	.custom-tabs { .tabs-dark-vars(); }
+});
+.theme-fandommobile-dark .custom-tabs { .tabs-dark-vars(); }
 
 /* Define Colors for Light Theme */
-.skin-theme-clientpref-day .custom-tabs, .theme-fandommobile-light .custom-tabs {
+.tabs-light-vars() {
 	--language-tabs-active-color: var(--pi-header-bg-color);
 	--language-tabs-inactive-color: var(--pi-tabber-bg-color);
 	--language-tabs-inactive-hover-color: var(--pi-header-bg-color);
@@ -71,6 +92,10 @@
 	--tertiary-tabs-inactive-color: #ece5d8;
 	--tertiary-tabs-inactive-hover-color: #afacba;
 }
+.uw-light({
+	.custom-tabs { .tabs-light-vars(); }
+});
+.theme-fandommobile-light .custom-tabs { .tabs-light-vars(); }
 
 /* Default Color Scheme */
 .custom-tabs-default {
