@@ -4,6 +4,10 @@
  * names in their colors when the page asks for them ({{ColorCodedLyrics|names=yes}}).
  * Without names, the names are still the tooltip's aria-label.
  *
+ * Multi-language tables (table.ccl-lyrics, one column per language) also get a
+ * row of buttons that show and hide columns; see columns.ts. The column display
+ * is inspired by Vocaloid Lyrics Wiki's lyrics options.
+ *
  * Loads only on pages in Category:Pages with color-coded lyrics, which
  * Module:ColorCodedLyrics adds. All data comes from the page (see singers.ts), so
  * nothing is fetched: the icons are the thumbnails the page already has.
@@ -13,6 +17,7 @@
  * color, and the icon crop comes along in the copied icon's inline variables.
  */
 import { readGroups, singersOf, groupOf, Group, Member } from './singers.js';
+import { headerLabels, applyVisibility, initialVisibility, updateHidden, readHidden, writeHidden } from './columns.js';
 
 (function (mw) {
   'use strict';
@@ -144,8 +149,54 @@ import { readGroups, singersOf, groupOf, Group, Member } from './singers.js';
     window.addEventListener('scroll', () => { if (shownFor) hide(); }, { passive: true });
   }
 
+  function storage(): Storage | null {
+    try {
+      return window.localStorage;
+    } catch {
+      return null;
+    }
+  }
+
+  /** Buttons above a multi-language table, one per language column */
+  function columnButtons(table: HTMLTableElement): void {
+    const labels = headerLabels(table);
+    if (labels.length < 2) return;
+    let visible = initialVisibility(labels, readHidden(storage()), window.innerWidth);
+
+    const bar = document.createElement('div');
+    bar.className = 'ccl-columns';
+    bar.setAttribute('role', 'group');
+    bar.setAttribute('aria-label', 'Lyrics columns');
+    const buttons = labels.map((label, i) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'ccl-columns__button';
+      button.textContent = label;
+      button.addEventListener('click', () => {
+        const next = visible.slice();
+        next[i] = !next[i];
+        if (!next.some(Boolean)) return; // keep at least one column
+        visible = next;
+        writeHidden(storage(), updateHidden(readHidden(storage()), labels, visible));
+        render();
+      });
+      bar.appendChild(button);
+      return button;
+    });
+    function render(): void {
+      buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(visible[i])));
+      applyVisibility(table, visible);
+    }
+    table.parentNode!.insertBefore(bar, table);
+    render();
+  }
+
   let bound = false;
-  mw.hook('wikipage.content').add(() => {
+  mw.hook('wikipage.content').add(($content: JQuery) => {
+    $content[0].querySelectorAll<HTMLTableElement>('table.ccl-lyrics:not([data-ccl-columns])').forEach(table => {
+      table.dataset.cclColumns = '1';
+      columnButtons(table);
+    });
     groups = readGroups(document);
     hide();
     if (groups.size > 0 && !bound) {

@@ -58,3 +58,47 @@
 	background-color: var(--ccl-color, currentColor);
 	color: #fff;
 }
+
+/* Multi-language lyrics: a table with one column per language and one row per
+   sung part (<tr class="sxfn lan">). Each cell gets the row's gradient. The
+   ColorCodedLyrics gadget adds the buttons that show and hide columns. */
+.ccl-lyrics {
+	width: 100%;
+	table-layout: fixed;
+	border-collapse: collapse;
+	margin: 0 0 1em;
+	line-height: 1.6;
+}
+
+.ccl-lyrics th {
+	text-align: start;
+	font-weight: 600;
+	padding: 0.25em 0.75em 0.5em;
+	border-bottom: 1px solid var(--border-color-base, rgba(128, 128, 128, 0.35));
+}
+
+/* The group sheet lays a part out as a centered block, which is for <div> parts */
+.ccl-lyrics tr {
+	width: auto;
+	margin: 0;
+	text-align: start;
+}
+
+.ccl-lyrics td {
+	vertical-align: top;
+	padding: 0.4em 0.75em;
+	white-space: pre-line;
+}
+
+/* A line shared by every column, e.g. | colspan="3" | ♪ */
+.ccl-lyrics td[colspan] {
+	text-align: center;
+}
+
+/* A cell written over several lines comes out of the parser as
+   `line 1\n<p>other lines\n</p>\n`; the negative margin takes back the empty
+   line the newline after </p> leaves. */
+.ccl-lyrics td > p {
+	display: block;
+	margin: 0 0 -1.6em;
+}

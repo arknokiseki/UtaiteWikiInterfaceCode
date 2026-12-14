@@ -20,6 +20,27 @@ and its second line</div>
 <div class="sxfn">A line everyone sings</div>
 </pre>
 
+=== Several languages ===
+For lyrics in more than one language, write a table with the class <code>ccl-lyrics</code>: a header row naming the languages, then one row per sung part, carrying the same classes a <code>&lt;div&gt;</code> part would.
+<pre>
+{| class="ccl-lyrics"
+! Japanese !! Romaji !! English
+|- class="sxfn lan"
+| A line LAN sings || its romaji || its translation
+|- class="sxfn kosame natsu"
+| A line<br>over two lines || in romaji<br>over two lines || translated<br>over two lines
+|- class="sxfn"
+| colspan="3" | ♪
+|}
+</pre>
+* Every column gets the row's colors, and hovering a row shows who sings it.
+* Buttons above the table show and hide columns. Readers start with as many columns as fit their screen (one on a phone, three on a computer); their choice is remembered by column name, so hiding Romaji on one song hides it on the next.
+* For a part over several lines, put <code>&lt;br&gt;</code> between the lines, or give each cell its own line starting with <code>|</code> and write its lines under it. <code>||</code> only works when the whole row is on one line.
+* A cell can span columns (<code>colspan</code>): it shows while any of its columns does. <code>rowspan</code> isn't supported.
+* The table and the <code>&lt;div&gt;</code> parts can share a page.
+
+The column display is inspired by [https://vocaloidlyrics.miraheze.org/ Vocaloid Lyrics Wiki]'s lyrics display options.
+
 === Legend options ===
 {| class="wikitable"
 ! Parameter !! What it does
@@ -51,7 +72,7 @@ and its second line</div>
 === How it works ===
 * [[Module:ColorCodedLyrics]] draws the legend and loads the group's sheets. Member names, icons, icon crop and classes are in <code>Module:ColorCodedLyrics/data/''GROUP''</code>.
 * The colors are in <code>Template:UtaiteUnit/group/''GROUP''/styles.css</code>; the legend and icon styles in [[Template:ColorCodedLyrics/styles.css]].
-* The fading text and the tooltip are gadgets: [[MediaWiki:Gadget-citizen-lyrics.css]] and [[MediaWiki:Gadget-ColorCodedLyrics.js]]. The tooltip loads only on pages in [[:Category:Pages with color-coded lyrics]], which these templates add.
+* The fading text is [[MediaWiki:Gadget-citizen-lyrics.css]]; the tooltip and the column buttons are [[MediaWiki:Gadget-ColorCodedLyrics.js]], which loads only on pages in [[:Category:Pages with color-coded lyrics]], which these templates add. So a lyrics table needs <code><nowiki>{{ColorCodedLyrics}}</nowiki></code> on the page for its buttons, like the tooltip does.
 
 === Adding a group ===
 Ask an interface administrator. A group is one config file in the interface code repository (<code>dev-utils/lyric-colors</code>): member classes, names, colors and icons. Its generator writes the group's data module and color sheet and adds the group to the gadget, which keeps every group the same shape.
