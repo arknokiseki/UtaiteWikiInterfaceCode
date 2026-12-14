@@ -123,7 +123,11 @@ function sheet(config, configPath) {
     '}',
     `.${part} {`,
     '\twidth: fit-content;',
-    '\tmargin: 0 auto 0.6em;',
+    // Ruby on the first line sits above the line box. The lyric colour is a
+    // background clipped to the text, so anything outside the box would get
+    // none and vanish: the padding puts it inside, and comes off the gap below.
+    '\tpadding-top: 0.5em;',
+    '\tmargin: 0 auto 0.1em;',
     '\ttext-align: center;',
     '\twhite-space: pre-line;',
     '\tline-height: 1.6;',

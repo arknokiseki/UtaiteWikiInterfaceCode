@@ -13,7 +13,8 @@
 }
 .sxfn {
 	width: fit-content;
-	margin: 0 auto 0.6em;
+	padding-top: 0.5em;
+	margin: 0 auto 0.1em;
 	text-align: center;
 	white-space: pre-line;
 	line-height: 1.6;
