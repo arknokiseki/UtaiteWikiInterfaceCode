@@ -48,6 +48,7 @@ Each song is saved to [[Bucket:Original songs]] (titles, group, singers, credits
 		"mix": { "label": "Mix", "type": "content" },
 		"mastering": { "label": "Mastering", "type": "content" },
 		"illustration": { "label": "Illustration", "type": "content" },
+		"thumbnail": { "label": "Video thumbnail", "description": "Who made the video's thumbnail.", "type": "content" },
 		"video": { "label": "Video", "type": "content" },
 		"credit1label": { "label": "Extra credit 1: role", "description": "Further roles: credit2label, credit3label, …", "type": "string", "example": "Guitar" },
 		"credit1": { "label": "Extra credit 1: people", "type": "content" },
@@ -64,7 +65,7 @@ Each song is saved to [[Bucket:Original songs]] (titles, group, singers, credits
 		"viewsdate": { "label": "Views as of", "description": "YYYY-MM or YYYY-MM-DD.", "type": "date", "example": "2026-12" },
 		"displaytitle": { "label": "Short heading", "description": "no keeps the page's full heading.", "type": "boolean", "default": "yes" }
 	},
-	"paramOrder": ["title", "romaji", "english", "englishofficial", "group", "singers", "guests", "videoid", "image", "lyrics", "music", "arrangement", "mix", "mastering", "illustration", "video", "credit1label", "credit1", "date", "album", "youtube", "niconico", "bilibili", "spotify", "applemusic", "views_youtube", "views_niconico", "views_bilibili", "viewsdate", "displaytitle"]
+	"paramOrder": ["title", "romaji", "english", "englishofficial", "group", "singers", "guests", "videoid", "image", "lyrics", "music", "arrangement", "mix", "mastering", "illustration", "thumbnail", "video", "credit1label", "credit1", "date", "album", "youtube", "niconico", "bilibili", "spotify", "applemusic", "views_youtube", "views_niconico", "views_bilibili", "viewsdate", "displaytitle"]
 }
 </templatedata>
 

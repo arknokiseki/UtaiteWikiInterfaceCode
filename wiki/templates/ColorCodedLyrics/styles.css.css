@@ -90,6 +90,16 @@
 	white-space: pre-line;
 }
 
+/* A part that starts a new stanza: <div class="sxfn lan ccl-stanza"> or
+   |- class="sxfn lan ccl-stanza" */
+.ccl-stanza:not(tr) {
+	margin-top: 1em;
+}
+
+.ccl-lyrics tr.ccl-stanza > td {
+	padding-top: 1.4em;
+}
+
 /* A line shared by every column, e.g. | colspan="3" | ♪ */
 .ccl-lyrics td[colspan] {
 	text-align: center;

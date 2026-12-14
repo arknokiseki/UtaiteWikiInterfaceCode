@@ -1,5 +1,5 @@
 import {
-  headerLabels, applyVisibility, initialVisibility, updateHidden, readHidden, writeHidden, STORAGE_KEY,
+  headerLabels, filledColumns, applyVisibility, initialVisibility, updateHidden, readHidden, writeHidden, STORAGE_KEY,
 } from './columns.js';
 
 function table(html: string): HTMLTableElement {
@@ -84,5 +84,38 @@ describe('saving', () => {
     store.set(STORAGE_KEY, '{oops');
     expect(readHidden(storage)).toBeNull();
     expect(readHidden(null)).toBeNull();
+  });
+});
+
+describe('empty columns', () => {
+  const partly = () => table(
+    '<tr><th>Japanese</th><th>Romaji</th><th>English</th></tr>' +
+    '<tr class="sxfn lan"><td>ja</td><td> </td><td></td></tr>' +
+    '<tr class="sxfn"><td colspan="3">♪</td></tr>' +
+    '<tr><td>ja</td><td></td><td>en</td></tr>',
+  );
+  test('a column is filled when one of its own cells has text; shared cells do not count', () => {
+    expect(filledColumns(partly())).toEqual([true, false, true]);
+    expect(filledColumns(lyrics())).toEqual([true, true, true]);
+  });
+  test('empty columns start hidden, whatever the width or the saved choice', () => {
+    const filled = [true, false, false];
+    expect(initialVisibility(['Japanese', 'Romaji', 'English'], null, 1400, filled)).toEqual([true, false, false]);
+    expect(initialVisibility(['Japanese', 'Romaji', 'English'], [], 1400, filled)).toEqual([true, false, false]);
+  });
+  test('the fit counts filled columns only', () => {
+    // a tablet fits two: Japanese and English, skipping the empty Romaji
+    expect(initialVisibility(['Japanese', 'Romaji', 'English'], null, 800, [true, false, true])).toEqual([true, false, true]);
+  });
+  test('with every column empty, the first still shows', () => {
+    expect(initialVisibility(['A', 'B'], null, 1400, [false, false])).toEqual([true, false]);
+  });
+  test('an empty column hidden here is not saved as hidden, so it still shows on songs that have it', () => {
+    const out = updateHidden([], ['Japanese', 'Romaji', 'English'], [true, false, false], [true, false, true]);
+    expect(out).toEqual(['english']);
+  });
+  test('showing an empty column is still saved', () => {
+    const out = updateHidden(['romaji'], ['Japanese', 'Romaji'], [true, true], [true, false]);
+    expect(out).toEqual([]);
   });
 });

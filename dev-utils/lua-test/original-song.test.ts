@@ -47,6 +47,9 @@ describe('Module:OriginalSong _mergeCredits', () => {
   it('one person for everything is one cell', () => {
     expect(credits({ lyrics: 'A', music: 'A', arrangement: 'A' })).toBe('Lyrics · Music · Arrangement=A');
   });
+  it('credits the thumbnail after the illustration', () => {
+    expect(credits({ video: 'E', thumbnail: 'S', illustration: 'D' })).toBe('Illustration=D;Video Thumbnail=S;Video=E');
+  });
   it('compares whole values, trimmed', () => {
     expect(credits({ lyrics: ' A ', music: 'A, C' })).toBe('Lyrics=A;Music=A, C');
   });

@@ -17,7 +17,7 @@
  * color, and the icon crop comes along in the copied icon's inline variables.
  */
 import { readGroups, singersOf, groupOf, Group, Member } from './singers.js';
-import { headerLabels, applyVisibility, initialVisibility, updateHidden, readHidden, writeHidden } from './columns.js';
+import { headerLabels, filledColumns, applyVisibility, initialVisibility, updateHidden, readHidden, writeHidden } from './columns.js';
 
 (function (mw) {
   'use strict';
@@ -161,7 +161,8 @@ import { headerLabels, applyVisibility, initialVisibility, updateHidden, readHid
   function columnButtons(table: HTMLTableElement): void {
     const labels = headerLabels(table);
     if (labels.length < 2) return;
-    let visible = initialVisibility(labels, readHidden(storage()), window.innerWidth);
+    const filled = filledColumns(table);
+    let visible = initialVisibility(labels, readHidden(storage()), window.innerWidth, filled);
 
     const bar = document.createElement('div');
     bar.className = 'ccl-columns';
@@ -177,7 +178,7 @@ import { headerLabels, applyVisibility, initialVisibility, updateHidden, readHid
         next[i] = !next[i];
         if (!next.some(Boolean)) return; // keep at least one column
         visible = next;
-        writeHidden(storage(), updateHidden(readHidden(storage()), labels, visible));
+        writeHidden(storage(), updateHidden(readHidden(storage()), labels, visible, filled));
         render();
       });
       bar.appendChild(button);

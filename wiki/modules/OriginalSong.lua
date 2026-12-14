@@ -21,6 +21,7 @@ p.CREDIT_ROLES = {
 	{ key = 'mix', label = 'Mix' },
 	{ key = 'mastering', label = 'Mastering' },
 	{ key = 'illustration', label = 'Illustration' },
+	{ key = 'thumbnail', label = 'Video Thumbnail' },
 	{ key = 'video', label = 'Video' },
 }
 local MAX_EXTRA_CREDITS = 30

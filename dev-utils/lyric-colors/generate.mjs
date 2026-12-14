@@ -131,6 +131,10 @@ function sheet(config, configPath) {
     '\ttext-align: center;',
     '\twhite-space: pre-line;',
     '\tline-height: 1.6;',
+    // Lyrics read larger than the page text, growing with the window: 1.1× on a
+    // phone, 1.3× from about 1000px. On a table row it sizes the cells and
+    // leaves the header alone.
+    '\tfont-size: clamp(1.1em, 0.95em + 0.6vw, 1.3em);',
     '\tcolor: var(--color-emphasized, currentColor);',
     '}',
     // A part of three or more lines comes out of the parser as

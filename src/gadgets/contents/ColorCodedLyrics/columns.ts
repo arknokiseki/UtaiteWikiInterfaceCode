@@ -19,6 +19,23 @@ export function headerLabels(table: HTMLTableElement): string[] {
 }
 
 /**
+ * Which columns have text: a column is filled when a cell of its own (not one
+ * spanning several columns, like a shared ♪ line) has some below the header.
+ */
+export function filledColumns(table: HTMLTableElement): boolean[] {
+  const filled = headerLabels(table).map(() => false);
+  Array.from(table.rows).slice(1).forEach(row => {
+    let col = 0;
+    Array.from(row.cells).forEach(cell => {
+      const span = Number(cell.dataset.cclColspan || cell.colSpan || 1);
+      if (span === 1 && col < filled.length && (cell.textContent || '').trim() !== '') filled[col] = true;
+      col += span;
+    });
+  });
+  return filled;
+}
+
+/**
  * Show only the columns marked true. A cell spanning several columns stays while
  * any of them shows, with its colspan shrunk to the shown ones. The original
  * colspan is kept in data-ccl-colspan, so this can run again and again.
@@ -42,28 +59,44 @@ export function applyVisibility(table: HTMLTableElement, visible: boolean[]): vo
 
 /**
  * The columns shown at first: the reader's saved choice, or else as many as fit
- * (one on a phone, two on a tablet, three otherwise), from the left. At least one
- * column always shows.
+ * (one on a phone, two on a tablet, three otherwise), from the left. Columns with
+ * no text yet start hidden either way, and don't count toward the fit. At least
+ * one column always shows.
  */
-export function initialVisibility(labels: string[], hidden: string[] | null, width: number): boolean[] {
+export function initialVisibility(
+  labels: string[], hidden: string[] | null, width: number, filled: boolean[] = labels.map(() => true),
+): boolean[] {
   let visible: boolean[];
   if (hidden) {
     const off = new Set(hidden.map(norm));
-    visible = labels.map(label => !off.has(norm(label)));
+    visible = labels.map((label, i) => filled[i] !== false && !off.has(norm(label)));
   } else {
-    const fit = width < 640 ? 1 : width < 1000 ? 2 : 3;
-    visible = labels.map((_, i) => i < fit);
+    let fit = width < 640 ? 1 : width < 1000 ? 2 : 3;
+    visible = labels.map((_, i) => {
+      if (filled[i] === false || fit === 0) return false;
+      fit--;
+      return true;
+    });
   }
-  if (!visible.some(Boolean) && visible.length > 0) visible[0] = true;
+  if (!visible.some(Boolean) && visible.length > 0) {
+    const first = filled.indexOf(true);
+    visible[first >= 0 ? first : 0] = true;
+  }
   return visible;
 }
 
-/** The saved hidden set after this table's columns change; other names keep their state */
-export function updateHidden(previous: string[] | null, labels: string[], visible: boolean[]): string[] {
+/**
+ * The saved hidden set after this table's columns change; other names keep their
+ * state. An empty column left hidden isn't saved as hidden: it is hidden for being
+ * empty, and should still show on songs where it has text.
+ */
+export function updateHidden(
+  previous: string[] | null, labels: string[], visible: boolean[], filled: boolean[] = labels.map(() => true),
+): string[] {
   const out = new Set((previous || []).map(norm));
   labels.forEach((label, i) => {
     if (visible[i]) out.delete(norm(label));
-    else out.add(norm(label));
+    else if (filled[i] !== false) out.add(norm(label));
   });
   return Array.from(out);
 }
