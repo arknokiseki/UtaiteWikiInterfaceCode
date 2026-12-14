@@ -102,43 +102,46 @@ if ( mw.config.get( 'wgAction' ) === 'edit' || mw.config.get( 'wgAction' ) === '
 /* Bypasses WikiSEO schema limitations safely            */
 /* ----------------------------------------------------- */
 if ( mw.config.get( 'wgNamespaceNumber' ) === 0 ) {
-    $(function() {
-        var $schemaData = $('#utaite-schema-data');
-        
-        if ( $schemaData.length ) {
-            var schema: any = {
-                "@context": "https://schema.org",
-                "@type": "ProfilePage",
-                "mainEntity": {
-                    "@type": $schemaData.data('type') || "Person",
-                    "name": $schemaData.data('name'),
-                    "sameAs": []
+    $(function () {
+        var $d = $('#utaite-schema-data');
+        if (!$d.length) return;
+        // Read data-* as raw strings: jQuery's .data() would coerce numeric-looking handles
+        var attr = function (k: string): string { return ($d.attr('data-' + k) || '').trim(); };
+
+        var person: any = { "@type": attr('type') || "Person", "name": attr('name') };
+        if (attr('altname')) person.alternateName = attr('altname');
+        if (attr('memberof')) person.memberOf = { "@type": "MusicGroup", "name": attr('memberof') };
+
+        var sameAs: string[] = [];
+        [['https://www.youtube.com/@', 'ythandle'], ['https://x.com/', 'twitter'],
+         ['https://www.instagram.com/', 'instagram'], ['https://bsky.app/profile/', 'bluesky'],
+         ['https://www.tiktok.com/@', 'tiktok'], ['https://www.twitch.tv/', 'twitch'],
+         ['https://soundcloud.com/', 'soundcloud']].forEach(function (s) {
+            if (attr(s[1])) sameAs.push(s[0] + attr(s[1]));
+        });
+        if (sameAs.length) person.sameAs = sameAs;
+
+        // Add to WikiSEO's ProfilePage if it exists; otherwise create one
+        var merged = false;
+        $('script[type="application/ld+json"]').each(function () {
+            try {
+                var data = JSON.parse(this.textContent as string);
+                var items = data["@graph"] || [data];
+                for (var i = 0; i < items.length; i++) {
+                    if (items[i]["@type"] === "ProfilePage") {
+                        items[i].mainEntity = person;
+                        this.textContent = JSON.stringify(data);
+                        merged = true;
+                        return false;
+                    }
                 }
-            };
-
-            var addSocial = function(urlBase: any, dataKey: any) {
-                var val = $schemaData.data(dataKey);
-                if (val) {
-                    schema.mainEntity.sameAs.push(urlBase + val);
-                }
-            };
-
-            addSocial('https://www.youtube.com/@', 'ythandle');
-            addSocial('https://twitter.com/', 'twitter');
-            addSocial('https://www.instagram.com/', 'instagram');
-            addSocial('https://bsky.app/profile/', 'bluesky');
-            addSocial('https://www.tiktok.com/@', 'tiktok');
-            addSocial('https://www.twitch.tv/', 'twitch');
-            addSocial('https://soundcloud.com/', 'soundcloud');
-
-            if (schema.mainEntity.sameAs.length === 0) {
-                delete schema.mainEntity.sameAs;
-            }
-
-            var script = document.createElement('script');
-            script.type = 'application/ld+json';
-            script.text = JSON.stringify(schema);
-            document.head.appendChild(script);
+            } catch (_e) {}
+        });
+        if (!merged) {
+            var s = document.createElement('script');
+            s.type = 'application/ld+json';
+            s.text = JSON.stringify({ "@context": "https://schema.org", "@type": "ProfilePage", "mainEntity": person });
+            document.head.appendChild(s);
         }
     });
 }
