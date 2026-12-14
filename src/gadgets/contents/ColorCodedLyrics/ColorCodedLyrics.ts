@@ -198,6 +198,12 @@ import { headerLabels, applyVisibility, initialVisibility, updateHidden, readHid
       columnButtons(table);
     });
     groups = readGroups(document);
+    // The hidden data block's thumbnails are lazy, so they'd only load on the
+    // first hover and that tooltip would open with empty circles: fetch them now.
+    groups.forEach(group => group.members.forEach(member => {
+      const img = member.chip.querySelector('img');
+      if (img && img.loading === 'lazy') img.loading = 'eager';
+    }));
     hide();
     if (groups.size > 0 && !bound) {
       bind();
