@@ -171,6 +171,10 @@
 		grid-template-columns: minmax(0, 1fr);
 	}
 
+	.os-foot {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
 	.os-foot > div + div {
 		border-inline-start: 0;
 		border-top: 1px solid var(--border-color-base, rgba(128, 128, 128, 0.3));
