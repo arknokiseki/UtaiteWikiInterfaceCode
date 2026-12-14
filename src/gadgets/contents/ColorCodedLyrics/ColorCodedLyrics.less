@@ -1,4 +1,65 @@
-// Tooltip for color-coded lyric parts (see ColorCodedLyrics.ts). It sits on
+// Column buttons for multi-language lyrics tables, and the tooltip for
+// color-coded lyric parts (see ColorCodedLyrics.ts).
+
+// One segmented control: a light tint and a check mark on the shown columns, so
+// on/off doesn't rest on color alone.
+@ccl-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E");
+
+.ccl-columns {
+  display: inline-flex;
+  flex-wrap: wrap;
+  max-width: 100%;
+  margin: 0 0 0.75rem;
+  border: 1px solid var(--border-color-base, rgba(128, 128, 128, 0.35));
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+
+.ccl-columns__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3125rem;
+  padding: 0.25rem 0.75rem;
+  border: 0;
+  border-inline-end: 1px solid var(--border-color-base, rgba(128, 128, 128, 0.35));
+  border-radius: 0;
+  background-color: transparent;
+  color: var(--color-subtle, inherit);
+  font: inherit;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  cursor: pointer;
+
+  &:last-child {
+    border-inline-end: 0;
+  }
+
+  &:hover {
+    background-color: rgba(128, 128, 128, 0.12);
+  }
+
+  &[aria-pressed='true'] {
+    background-color: color-mix(in srgb, var(--color-progressive, #36c) 14%, transparent);
+    color: var(--color-emphasized, inherit);
+
+    &::before {
+      content: '';
+      flex: none;
+      width: 0.875rem;
+      height: 0.875rem;
+      background-color: var(--color-progressive, #36c);
+      -webkit-mask: @ccl-check center / contain no-repeat;
+      mask: @ccl-check center / contain no-repeat;
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-progressive, #36c);
+    outline-offset: -2px;
+  }
+}
+
+// The tooltip sits on
 // <body>, outside the reach of the TemplateStyles sheets, so the round icon is
 // styled here too, from the same inline variables Module:ColorCodedLyrics sets.
 

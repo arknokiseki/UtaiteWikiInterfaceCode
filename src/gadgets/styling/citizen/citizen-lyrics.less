@@ -8,7 +8,10 @@
 // --lyric-gradient the background is the text color itself, so a solo part, or a part
 // whose group sheet didn't load, still shows in its plain color. If this gadget
 // doesn't load, parts fall back to that plain color.
-.mw-parser-output .sxfn {
+// A part is a <div> (single language) or a table row (one column per language); a
+// row clips each cell, so every column gets the whole gradient.
+.mw-parser-output .sxfn:not(tr),
+.mw-parser-output tr.sxfn > :is(td, th) {
   background-image: var(--lyric-gradient, linear-gradient(currentColor, currentColor));
   -webkit-background-clip: text;
   background-clip: text;
