@@ -99,4 +99,38 @@ function p._formatViews(s)
 	return grouped .. '+', tonumber(digits)
 end
 
+--- The members named in |singers= (keys or aliases, comma-separated, any case),
+--- in group order; the whole group when nothing is named. Also returns the
+--- names that matched no member.
+function p._selectSingers(data, list)
+	list = trim(list)
+	local found = {}
+	if list == '' then
+		for _, member in ipairs(data.members) do found[#found + 1] = member end
+		return found, {}
+	end
+	local wanted, order = {}, {}
+	for name in (list .. ','):gmatch('([^,]*),') do
+		name = trim(name):lower()
+		if name ~= '' and not wanted[name] then
+			wanted[name] = true
+			order[#order + 1] = name
+		end
+	end
+	local matched = {}
+	for _, member in ipairs(data.members) do
+		local hit = false
+		if wanted[member.key] then hit = true; matched[member.key] = true end
+		for _, alias in ipairs(member.aliases) do
+			if wanted[alias] then hit = true; matched[alias] = true end
+		end
+		if hit then found[#found + 1] = member end
+	end
+	local unknown = {}
+	for _, name in ipairs(order) do
+		if not matched[name] then unknown[#unknown + 1] = name end
+	end
+	return found, unknown
+end
+
 return p

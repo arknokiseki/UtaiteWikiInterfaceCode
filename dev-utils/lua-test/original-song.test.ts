@@ -84,3 +84,32 @@ describe('Module:OriginalSong formatting', () => {
     expect(pair(`M._formatViews('about 5M')`)).toBe('about 5M|nil');
   });
 });
+
+describe('Module:OriginalSong _selectSingers', () => {
+  let m: LuaModule;
+  beforeEach(() => { m = loadLuaModule(MODULE); });
+  const DATA = `{ members = {
+    { key = 'lan', aliases = {} },
+    { key = 'kosame', aliases = {} },
+    { key = 'natsu', aliases = { 'hima72' } },
+  } }`;
+  const pick = (list: string) => m.eval(`(function()
+      local found, unknown = M._selectSingers(${DATA}, ${JSON.stringify(list)})
+      local keys = {}
+      for _, s in ipairs(found) do keys[#keys + 1] = s.key end
+      return table.concat(keys, ',') .. '|' .. table.concat(unknown, ',')
+    end)()`);
+
+  it('the whole group when nothing is listed', () => {
+    expect(pick('')).toBe('lan,kosame,natsu|');
+  });
+  it('a subset in group order, whatever order it is written in', () => {
+    expect(pick('natsu, lan')).toBe('lan,natsu|');
+  });
+  it('aliases and case are accepted', () => {
+    expect(pick('HIMA72')).toBe('natsu|');
+  });
+  it('reports names that are not members', () => {
+    expect(pick('lan, someone')).toBe('lan|someone');
+  });
+});
