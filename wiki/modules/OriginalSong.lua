@@ -133,4 +133,36 @@ function p._selectSingers(data, list)
 	return found, unknown
 end
 
+-- Listen links in display order: name, URL from the argument, and the icon.
+-- Niconico has no Font Awesome icon, so it gets a short text badge instead.
+local LINKS = {
+	{ key = 'youtube', name = 'YouTube', url = 'https://www.youtube.com/watch?v=%s', icon = 'fa-brands fa-youtube' },
+	{ key = 'niconico', name = 'Niconico', url = 'https://www.nicovideo.jp/watch/%s', badge = 'nico' },
+	{ key = 'bilibili', name = 'Bilibili', url = 'https://www.bilibili.com/video/%s', icon = 'fa-brands fa-bilibili' },
+	{ key = 'spotify', name = 'Spotify', url = 'https://open.spotify.com/track/%s', icon = 'fa-brands fa-spotify' },
+	{ key = 'applemusic', name = 'Apple Music', icon = 'fa-brands fa-apple' },
+}
+
+--- The listen links that have a value: { name, url, icon, badge }.
+--- |youtube= defaults to |videoid=; |applemusic= must be a full https URL.
+function p._links(args)
+	local out = {}
+	for _, link in ipairs(LINKS) do
+		local value = trim(args[link.key])
+		if link.key == 'youtube' and value == '' then value = trim(args.videoid) end
+		local url
+		if value ~= '' then
+			if link.url then
+				url = link.url:format(value)
+			elseif value:match('^https://%S+$') then
+				url = value
+			end
+		end
+		if url then
+			out[#out + 1] = { name = link.name, url = url, icon = link.icon, badge = link.badge }
+		end
+	end
+	return out
+end
+
 return p

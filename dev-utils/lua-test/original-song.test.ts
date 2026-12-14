@@ -113,3 +113,30 @@ describe('Module:OriginalSong _selectSingers', () => {
     expect(pick('lan, someone')).toBe('lan|someone');
   });
 });
+
+describe('Module:OriginalSong _links', () => {
+  let m: LuaModule;
+  beforeEach(() => { m = loadLuaModule(MODULE); });
+  const links = (o: Record<string, string>) => m.eval(`(function()
+      local out = {}
+      for _, l in ipairs(M._links(${`{${Object.entries(o).map(([k, v]) => `[${JSON.stringify(k)}]=${JSON.stringify(v)}`).join(',')}}`})) do
+        out[#out + 1] = l.name .. '>' .. l.url
+      end
+      return table.concat(out, ';')
+    end)()`);
+
+  it('builds links in a fixed order', () => {
+    expect(links({ spotify: 'T1', youtube: 'Y1', niconico: 'sm9' })).toBe(
+      'YouTube>https://www.youtube.com/watch?v=Y1;Niconico>https://www.nicovideo.jp/watch/sm9;Spotify>https://open.spotify.com/track/T1');
+  });
+  it('uses the video ID as the YouTube link when there is none', () => {
+    expect(links({ videoid: 'V1' })).toBe('YouTube>https://www.youtube.com/watch?v=V1');
+  });
+  it('keeps an Apple Music URL and drops anything that is not a URL', () => {
+    expect(links({ applemusic: 'https://music.apple.com/jp/song/x/1' })).toBe('Apple Music>https://music.apple.com/jp/song/x/1');
+    expect(links({ applemusic: 'not a url' })).toBe('');
+  });
+  it('builds Bilibili links', () => {
+    expect(links({ bilibili: 'BV1xx' })).toBe('Bilibili>https://www.bilibili.com/video/BV1xx');
+  });
+});
