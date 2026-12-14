@@ -177,4 +177,12 @@ function p.legend(frame)
 	return styles(frame, data) .. tostring(root) .. category(CATEGORY)
 end
 
+-- Shared with Module:OriginalSong, so the song header's singer chips use the same
+-- group data, colors and per-page photo overrides as the legend and the tooltip.
+p._groupName = groupName
+p._loadGroup = loadGroup
+p._iconFor = iconFor
+p._addMember = addMember
+p._styles = styles
+
 return p

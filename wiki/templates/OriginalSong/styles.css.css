@@ -1,0 +1,186 @@
+/* {{OriginalSong}}: the hero header of an original-song page (Module:OriginalSong).
+   Member chips and their colors come from Template:ColorCodedLyrics/styles.css and
+   the group sheet; the top bar's gradient is set inline by the module. */
+
+.os {
+	margin: 0 0 1.5em;
+	border: 1px solid var(--border-color-base, rgba(128, 128, 128, 0.3));
+	border-radius: 12px;
+	overflow: hidden;
+	background-color: var(--color-surface-1, transparent);
+}
+
+.os-bar {
+	height: 5px;
+	background-color: var(--color-progressive, #36c);
+}
+
+.os-head {
+	padding: 1rem 1.25rem 0.25rem;
+}
+
+.os-title {
+	font-size: 1.75em;
+	font-weight: 700;
+	line-height: 1.2;
+	color: var(--color-emphasized, inherit);
+}
+
+.os-sub {
+	margin-top: 0.25em;
+	font-size: 0.9em;
+	color: var(--color-subtle, inherit);
+}
+
+.os-body {
+	display: grid;
+	grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+	gap: 1rem 1.25rem;
+	padding: 0.75rem 1.25rem 1rem;
+}
+
+.os-body--single {
+	grid-template-columns: minmax(0, 1fr);
+}
+
+/* The PV or the cover, in one 16:9 box; a cover keeps its whole picture */
+.os-media {
+	aspect-ratio: 16 / 9;
+	border-radius: 8px;
+	overflow: hidden;
+	background-color: var(--color-surface-3, rgba(128, 128, 128, 0.15));
+}
+
+/* The player (EmbedVideo's figure) or the cover file fills the box. Only these:
+   the player's consent overlay has its own links and buttons. */
+.os-media > *,
+.os-media .embedvideo-wrapper,
+.os-media > [typeof~="mw:File"] a,
+.os-media > [typeof~="mw:File"] img {
+	display: block;
+	width: 100% !important;
+	height: 100% !important;
+	max-width: none !important;
+	margin: 0 !important;
+}
+
+.os-media > [typeof~="mw:File"] img {
+	object-fit: contain;
+}
+
+.os-k {
+	margin-bottom: 0.2em;
+	font-size: 0.75em;
+	letter-spacing: 0.02em;
+	color: var(--color-subtle, inherit);
+}
+
+.os-v {
+	font-size: 0.95em;
+}
+
+.os-singers {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.4em 0.9em;
+	margin-bottom: 1em;
+}
+
+.os-singers .ccl-member__icon {
+	width: 1.9em;
+	height: 1.9em;
+}
+
+.os-credits {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 0.75em 1em;
+}
+
+.os-foot {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(10em, 1fr));
+	border-top: 1px solid var(--border-color-base, rgba(128, 128, 128, 0.3));
+}
+
+.os-foot > div {
+	padding: 0.75rem 1.25rem;
+}
+
+.os-foot > div + div {
+	border-inline-start: 1px solid var(--border-color-base, rgba(128, 128, 128, 0.3));
+}
+
+.os-album a {
+	font-size: 0.9em;
+}
+
+.os-links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4em;
+}
+
+.os-links a {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 2em;
+	height: 2em;
+	padding: 0 0.4em;
+	border: 1px solid var(--border-color-base, rgba(128, 128, 128, 0.3));
+	border-radius: 8px;
+	color: var(--color-subtle, inherit);
+	background-image: none !important;
+}
+
+.os-links a:hover {
+	border-color: var(--color-progressive, currentColor);
+	color: var(--color-emphasized, inherit);
+}
+
+/* Citizen marks external links with an icon; these already are icons */
+.os-links a.external::after {
+	display: none;
+}
+
+.os-badge {
+	font-size: 0.75em;
+	font-weight: 700;
+}
+
+/* The service name, for screen readers only */
+.os-sr {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	white-space: nowrap;
+	clip-path: inset(50%);
+}
+
+.os-note,
+.os-v small {
+	font-size: 0.8em;
+	color: var(--color-subtle, inherit);
+}
+
+@media (max-width: 640px) {
+	.os-body {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.os-foot {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.os-foot > div + div {
+		border-inline-start: 0;
+		border-top: 1px solid var(--border-color-base, rgba(128, 128, 128, 0.3));
+	}
+
+	.os-title {
+		font-size: 1.5em;
+	}
+}

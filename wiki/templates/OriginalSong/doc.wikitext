@@ -1,0 +1,71 @@
+== OriginalSong template ==
+__notoc__
+The '''OriginalSong''' template is the header of an utaite original song's page: its titles, who sings it (each member's photo and name in their color, as in {{tl|ColorCodedLyrics}}), the credits, the release, where to listen and view counts, next to the PV or the cover.
+
+=== Usage ===
+On a page under the group, such as <code>SIXFONIA/Songs/廻 (Meguri)</code>, the title, romanization and group come from the page name, so a page needs only what it adds:
+<pre>
+{{OriginalSong
+|videoid = hF74f_GPpPU
+|lyrics = Name
+|music = Name
+|arrangement = Name
+|date = 2026-02-21
+|views_youtube = 5000000
+|viewsdate = 2026-12
+}}
+</pre>
+
+=== Credits ===
+Each role is its own parameter. Roles credited to the same people share one cell ("Music · Arrangement"); roles with different people get their own. More roles: <code><nowiki>|credit1label=Guitar |credit1=Name</nowiki></code>, <code>credit2…</code>, shown after the others.
+
+=== Singers ===
+Every member of the group, unless <code><nowiki>|singers=</nowiki></code> lists some (member classes or aliases, as in the lyrics). Featured artists from outside go in <code><nowiki>|guests=</nowiki></code>. A member's photo for this song: <code><nowiki>|lan=File.png</nowiki></code>, the same parameter as on {{tl|ColorCodedLyrics/legend}}.
+
+=== Page heading ===
+On a subpage the heading shows only the song (<code>廻 (Meguri)</code>); the page's real title doesn't change. <code><nowiki>|displaytitle=no</nowiki></code> keeps the full heading.
+
+=== Data ===
+Each song is saved to [[Bucket:Original songs]] (titles, group, singers, credits, date, links, views), for lists built from it later. Pages are in [[:Category:Original songs]] and <code>Category:''GROUP'' original songs</code>. Problems go to tracking categories instead of an error: [[:Category:Original songs with unknown group]], [[:Category:Original songs with unknown singers]], [[:Category:Original songs with unreadable dates]].
+
+<templatedata>
+{
+	"description": "The header of an utaite original song's page: titles, singers, credits, release, links and views, next to the PV or the cover.",
+	"format": "block",
+	"params": {
+		"title": { "label": "Title", "description": "The original title. Default: the page name before the parentheses.", "type": "string", "example": "廻" },
+		"romaji": { "label": "Romanization", "description": "Default: the text in the page name's parentheses.", "type": "string", "example": "Meguri" },
+		"english": { "label": "English title", "type": "string" },
+		"englishofficial": { "label": "Official English title", "description": "yes if the English title is official.", "type": "boolean", "example": "yes" },
+		"group": { "label": "Group", "description": "The group, as in Module:ColorCodedLyrics/data. Default: the root page.", "type": "wiki-page-name", "example": "SIXFONIA" },
+		"singers": { "label": "Singers", "description": "Member classes or aliases, comma-separated. Default: the whole group.", "type": "string", "example": "lan, kosame" },
+		"guests": { "label": "Guest singers", "description": "Featured artists outside the group.", "type": "content" },
+		"videoid": { "label": "YouTube video ID", "description": "The PV, embedded. Also the YouTube link when youtube is empty.", "type": "string", "example": "hF74f_GPpPU", "suggested": true },
+		"image": { "label": "Cover image", "description": "Shown when there is no video ID.", "type": "wiki-file-name" },
+		"lyrics": { "label": "Lyrics", "type": "content", "suggested": true },
+		"music": { "label": "Music", "type": "content", "suggested": true },
+		"arrangement": { "label": "Arrangement", "type": "content", "suggested": true },
+		"mix": { "label": "Mix", "type": "content" },
+		"mastering": { "label": "Mastering", "type": "content" },
+		"illustration": { "label": "Illustration", "type": "content" },
+		"video": { "label": "Video", "type": "content" },
+		"credit1label": { "label": "Extra credit 1: role", "description": "Further roles: credit2label, credit3label, …", "type": "string", "example": "Guitar" },
+		"credit1": { "label": "Extra credit 1: people", "type": "content" },
+		"date": { "label": "Release date", "description": "YYYY-MM-DD (or YYYY-MM, YYYY).", "type": "date", "example": "2026-02-21", "suggested": true },
+		"album": { "label": "Album or single", "type": "wiki-page-name" },
+		"youtube": { "label": "YouTube ID", "description": "Default: the video ID.", "type": "string" },
+		"niconico": { "label": "Niconico ID", "type": "string", "example": "sm12345678" },
+		"bilibili": { "label": "Bilibili ID", "type": "string", "example": "BV1xx411c7mD" },
+		"spotify": { "label": "Spotify track ID", "type": "string" },
+		"applemusic": { "label": "Apple Music URL", "type": "url" },
+		"views_youtube": { "label": "YouTube views", "description": "A plain number; shown as 5,000,000+.", "type": "number" },
+		"views_niconico": { "label": "Niconico views", "type": "number" },
+		"views_bilibili": { "label": "Bilibili views", "type": "number" },
+		"viewsdate": { "label": "Views as of", "description": "YYYY-MM or YYYY-MM-DD.", "type": "date", "example": "2026-12" },
+		"displaytitle": { "label": "Short heading", "description": "no keeps the page's full heading.", "type": "boolean", "default": "yes" }
+	},
+	"paramOrder": ["title", "romaji", "english", "englishofficial", "group", "singers", "guests", "videoid", "image", "lyrics", "music", "arrangement", "mix", "mastering", "illustration", "video", "credit1label", "credit1", "date", "album", "youtube", "niconico", "bilibili", "spotify", "applemusic", "views_youtube", "views_niconico", "views_bilibili", "viewsdate", "displaytitle"]
+}
+</templatedata>
+
+[[Category:Template documentation]]

@@ -1,0 +1,18 @@
+{
+	"title": { "type": "TEXT" },
+	"romaji": { "type": "TEXT" },
+	"english": { "type": "TEXT" },
+	"group": { "type": "PAGE" },
+	"album": { "type": "PAGE" },
+	"singers": { "type": "TEXT", "repeated": true },
+	"lyricists": { "type": "TEXT", "repeated": true },
+	"composers": { "type": "TEXT", "repeated": true },
+	"arrangers": { "type": "TEXT", "repeated": true },
+	"date": { "type": "TEXT" },
+	"year": { "type": "INTEGER" },
+	"videoid": { "type": "TEXT", "index": false },
+	"youtube": { "type": "TEXT", "index": false },
+	"niconico": { "type": "TEXT", "index": false },
+	"views_youtube": { "type": "INTEGER" },
+	"views_niconico": { "type": "INTEGER" }
+}
