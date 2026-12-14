@@ -1,0 +1,14 @@
+{
+  "group": "SIXFONIA",
+  "output": "wiki/templates/UtaiteUnit/group/SIXFONIA/styles.css.css",
+  "partClass": "sxfn",
+  "background": { "light": "#f5f8fa", "dark": "#2b3233" },
+  "members": [
+    { "key": "lan", "name": "LAN", "color": "#b46191" },
+    { "key": "kosame", "name": "Ameno Kosame", "color": "#67a8c2" },
+    { "key": "illma", "name": "Illma", "color": "#6756b2" },
+    { "key": "natsu", "aliases": ["hima72"], "name": "Hima72", "color": "#8a2328" },
+    { "key": "mikoto", "name": "Mikoto", "color": "#7c6114" },
+    { "key": "suchi", "name": "Suchi", "color": "#3e774a" }
+  ]
+}

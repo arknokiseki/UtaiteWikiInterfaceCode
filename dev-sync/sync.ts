@@ -278,13 +278,13 @@ function getFilesInGadgetDistFolder(gadgetId: string): string[] {
  * @param bot 
  * @param pagesToUpdate 
  */
-async function syncWikiCode(bot: Mwn, pagesToUpdate: Map<string, string>): Promise<string[]> {
+async function syncWikiCode(bot: Mwn, pagesToUpdate: Map<string, string>, summary = EDIT_SUMMARY): Promise<string[]> {
   log(`Syncing ${pagesToUpdate.size} page(s)...`);
 
   const savePage = async (pageTitle: string): Promise<void> => {
     const filepath = pagesToUpdate.get(pageTitle)!;
     const src = await readFile(filepath, { encoding: 'utf-8', flag: 'r' });
-    const res: any = await bot.save(pageTitle, src, EDIT_SUMMARY);
+    const res: any = await bot.save(pageTitle, src, summary);
     // identical content is a null edit: no new revision
     log(res && res.nochange !== undefined ? `Unchanged page '${pageTitle}'` : `Edited page '${pageTitle}'`);
   };
@@ -340,11 +340,13 @@ async function main() {
     // npm run sync -- --update-all                      every page
     // npm run sync -- --gadget "Skeleton, userblog"     only these gadgets
     // npm run sync -- --siteinterface "Common, Citizen" only these MediaWiki: pages
+    // npm run sync -- --summary "..."                  edit summary for this run's saves
     const { values: args } = parseArgs({
       options: {
         'update-all': { type: 'boolean' },
         gadget: { type: 'string', multiple: true },
         siteinterface: { type: 'string', multiple: true },
+        summary: { type: 'string' },
       },
     });
     const updateAll = !!args['update-all'];
@@ -365,7 +367,7 @@ async function main() {
     // before logging in, so an unknown --gadget name stops the run cheaply
     const pagesToUpdate = await getPagesToUpdate(baseCommit, updateAll, targets);
     const bot = await initBot();
-    const failures = await syncWikiCode(bot, pagesToUpdate);
+    const failures = await syncWikiCode(bot, pagesToUpdate, args.summary?.trim() || EDIT_SUMMARY);
 
     if (failures.length > 0) {
       // keep the old marker so the failed pages are retried on the next run
