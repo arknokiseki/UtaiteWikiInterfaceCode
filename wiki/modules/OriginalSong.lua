@@ -165,4 +165,259 @@ function p._links(args)
 	return out
 end
 
+local STYLES = 'Template:OriginalSong/styles.css'
+local BUCKET = 'Original songs'
+local VIEW_PLATFORMS = {
+	{ key = 'views_youtube', name = 'YouTube', bucket = 'views_youtube' },
+	{ key = 'views_niconico', name = 'Niconico', bucket = 'views_niconico' },
+	{ key = 'views_bilibili', name = 'Bilibili' },
+}
+
+local function inMain()
+	return mw.title.getCurrentTitle().namespace == 0
+end
+
+local function category(name)
+	return inMain() and ('[[Category:' .. name .. ']]') or ''
+end
+
+-- Splits a credit value into names for Bucket ("A, B" → { "A", "B" }).
+local function names(value)
+	local out = {}
+	for name in (trim(value) .. ','):gmatch('([^,]*),') do
+		name = trim(name)
+		if name ~= '' then out[#out + 1] = name end
+	end
+	return out
+end
+
+local function label(parent, text)
+	parent:tag('div'):addClass('os-k'):wikitext(text)
+end
+
+-- The PV through EmbedVideo, else the cover image, else nothing.
+local function media(frame, args, title)
+	local videoid = trim(args.videoid)
+	if videoid ~= '' then
+		return frame:callParserFunction('#ev', { 'youtube', videoid, '640' })
+	end
+	local image = trim(args.image):gsub('^[Ff]ile:', '')
+	if image ~= '' then
+		return '[[File:' .. image .. '|640px|alt=' .. title .. ']]'
+	end
+	return nil
+end
+
+--- The header block. ctx.state collects tracking categories and Bucket values.
+function p._render(frame, args, ctx)
+	local ccl, data, state = ctx.ccl, ctx.data, ctx.state
+	local root = mw.html.create('div'):addClass('os')
+	if data then root:addClass('ccl-' .. data.part) end
+
+	-- top bar: the singers' colors blended, as in the lyrics
+	local bar = root:tag('div'):addClass('os-bar')
+	if data and #ctx.singers > 0 then
+		local stops = {}
+		for _, member in ipairs(ctx.singers) do
+			stops[#stops + 1] = 'var(--' .. data.part .. '-' .. member.key .. ')'
+		end
+		if #stops == 1 then stops[2] = stops[1] end
+		bar:css('background-image', 'linear-gradient(90deg, ' .. table.concat(stops, ', ') .. ')')
+	end
+
+	-- titles
+	local head = root:tag('div'):addClass('os-head')
+	head:tag('div'):addClass('os-title'):wikitext(ctx.title)
+	local sub = {}
+	if ctx.romaji then sub[#sub + 1] = ctx.romaji end
+	if trim(args.english) ~= '' then
+		local official = (trim(args.englishofficial):lower() == 'yes')
+		sub[#sub + 1] = (official and 'Official English: ' or '') .. trim(args.english)
+	end
+	sub[#sub + 1] = 'Original song by [[' .. ctx.group .. ']]'
+	head:tag('div'):addClass('os-sub'):wikitext(table.concat(sub, ' · '))
+
+	-- media + singers/credits
+	local body = root:tag('div'):addClass('os-body')
+	local mediaHtml = media(frame, args, ctx.title)
+	if mediaHtml then
+		body:tag('div'):addClass('os-media'):wikitext(mediaHtml)
+	else
+		body:addClass('os-body--single')
+	end
+	local info = body:tag('div'):addClass('os-info')
+
+	local guests = trim(args.guests)
+	if #ctx.singers > 0 or #ctx.unknown > 0 or guests ~= '' or not data then
+		label(info, 'Singers')
+		local singers = info:tag('div'):addClass('os-singers')
+		if data then
+			for _, member in ipairs(ctx.singers) do
+				ccl._addMember(singers, data, member, args, true)
+			end
+		else
+			singers:tag('span'):addClass('os-v'):wikitext('[[' .. ctx.group .. ']]')
+		end
+		for _, name in ipairs(ctx.unknown) do
+			singers:tag('span'):addClass('os-v'):wikitext(name)
+		end
+		if guests ~= '' then
+			singers:tag('span'):addClass('os-v os-guests'):wikitext('feat. ' .. guests)
+		end
+	end
+
+	local credits = p._mergeCredits(args)
+	if #credits > 0 then
+		local grid = info:tag('div'):addClass('os-credits')
+		for _, cell in ipairs(credits) do
+			local c = grid:tag('div')
+			label(c, cell.label)
+			c:tag('div'):addClass('os-v'):wikitext(cell.value)
+		end
+	end
+
+	-- bottom strip: released, listen, views
+	local foot = mw.html.create('div'):addClass('os-foot')
+	local hasFoot = false
+
+	local date, dateOk = p._formatDate(args.date)
+	local album = trim(args.album)
+	if date ~= '' or album ~= '' then
+		hasFoot = true
+		local cell = foot:tag('div')
+		label(cell, 'Released')
+		if date ~= '' then cell:tag('div'):addClass('os-v'):wikitext(date) end
+		if album ~= '' then cell:tag('div'):addClass('os-v os-album'):wikitext('on [[' .. album .. ']]') end
+		if date ~= '' and not dateOk then state.categories[#state.categories + 1] = 'Original songs with unreadable dates' end
+	end
+
+	local links = p._links(args)
+	if #links > 0 then
+		hasFoot = true
+		local cell = foot:tag('div')
+		label(cell, 'Listen')
+		local row = cell:tag('div'):addClass('os-links')
+		for _, link in ipairs(links) do
+			local mark = link.icon and ('<i class="' .. link.icon .. '" aria-hidden="true"></i>')
+				or ('<span class="os-badge" aria-hidden="true">' .. link.badge .. '</span>')
+			row:wikitext('[' .. link.url .. ' ' .. mark .. '<span class="os-sr">' .. link.name .. '</span>]')
+		end
+	end
+
+	local views = {}
+	for _, platform in ipairs(VIEW_PLATFORMS) do
+		local text, number = p._formatViews(args[platform.key])
+		if text ~= '' then
+			views[#views + 1] = { text = text, name = platform.name }
+			if platform.bucket and number then state.bucket[platform.bucket] = number end
+		end
+	end
+	if #views > 0 then
+		hasFoot = true
+		local cell = foot:tag('div')
+		label(cell, 'Views')
+		for _, v in ipairs(views) do
+			cell:tag('div'):addClass('os-v'):wikitext(v.text .. ' <small>' .. v.name .. '</small>')
+		end
+		local asOf, asOfOk = p._formatDate(args.viewsdate)
+		if asOf ~= '' then
+			cell:tag('div'):addClass('os-note'):wikitext('as of ' .. asOf)
+			if not asOfOk then state.categories[#state.categories + 1] = 'Original songs with unreadable dates' end
+		end
+	end
+
+	if hasFoot then root:node(foot) end
+	return root
+end
+
+local function displayTitle(frame, current)
+	local prefix = current.text:match('^(.*/)[^/]+$')
+	if not prefix then return '' end
+	return frame:callParserFunction('DISPLAYTITLE', {
+		'<span style="display:none">' .. prefix .. '</span>' .. current.text:sub(#prefix + 1),
+	})
+end
+
+local function seo(frame, ctx, args)
+	local credit = trim(args.music) ~= '' and (', music by ' .. trim(args.music)) or ''
+	local date = p._formatDate(args.date)
+	return frame:callParserFunction('#seo', {
+		title_mode = 'replace',
+		title = ctx.title .. (ctx.romaji and (' (' .. ctx.romaji .. ')') or '')
+			.. ' — ' .. ctx.group .. ' original song — Utaite Wiki',
+		description = ctx.title .. (ctx.romaji and (' (' .. ctx.romaji .. ')') or '')
+			.. ' is an original song by ' .. ctx.group .. credit
+			.. (date ~= '' and (', released ' .. date) or '') .. '. Credits, lyrics and links on Utaite Wiki.',
+		image = trim(args.image):gsub('^[Ff]ile:', ''),
+		type = 'music.song',
+		site_name = 'Utaite Wiki',
+		locale = 'en_US',
+		twitter_card = 'summary_large_image',
+	})
+end
+
+local function save(ctx, args, state)
+	if not inMain() or not mw.bucket then return end
+	local year = trim(args.date):match('^(%d%d%d%d)')
+	local keys = {}
+	for _, member in ipairs(ctx.singers) do keys[#keys + 1] = member.key end
+	local row = {
+		title = ctx.title,
+		romaji = ctx.romaji,
+		english = trim(args.english) ~= '' and trim(args.english) or nil,
+		group = ctx.group,
+		album = trim(args.album) ~= '' and trim(args.album) or nil,
+		singers = keys,
+		date = trim(args.date) ~= '' and trim(args.date) or nil,
+		year = year and tonumber(year) or nil,
+		videoid = trim(args.videoid) ~= '' and trim(args.videoid) or nil,
+		youtube = trim(args.youtube) ~= '' and trim(args.youtube) or (trim(args.videoid) ~= '' and trim(args.videoid) or nil),
+		niconico = trim(args.niconico) ~= '' and trim(args.niconico) or nil,
+	}
+	for _, role in ipairs(p.CREDIT_ROLES) do
+		if role.bucket then row[role.bucket] = names(args[role.key]) end
+	end
+	for k, v in pairs(state.bucket) do row[k] = v end
+	-- A schema mismatch must not take the page down with it
+	pcall(function() mw.bucket(BUCKET).put(row) end)
+end
+
+function p.main(frame)
+	local args = require('Module:Arguments').getArgs(frame)
+	local ccl = require('Module:ColorCodedLyrics')
+	local current = mw.title.getCurrentTitle()
+
+	local pageTitle, pageRomaji = p._titlesFromPage(current.text)
+	local title = trim(args.title) ~= '' and trim(args.title) or pageTitle
+	local romaji = trim(args.romaji) ~= '' and trim(args.romaji) or pageRomaji
+	local group = ccl._groupName({ args.group })
+	local data = ccl._loadGroup(group)
+
+	local state = { categories = {}, bucket = {} }
+	local singers, unknown = {}, {}
+	if data then
+		singers, unknown = p._selectSingers(data, args.singers)
+		if #unknown > 0 then state.categories[#state.categories + 1] = 'Original songs with unknown singers' end
+	else
+		state.categories[#state.categories + 1] = 'Original songs with unknown group'
+	end
+
+	local ctx = {
+		ccl = ccl, data = data, state = state,
+		title = title, romaji = romaji, group = group,
+		singers = singers, unknown = unknown,
+	}
+	local out = {}
+	out[#out + 1] = frame:extensionTag('templatestyles', '', { src = STYLES })
+	if data then out[#out + 1] = ccl._styles(frame, data) end
+	out[#out + 1] = tostring(p._render(frame, args, ctx))
+	if trim(args.displaytitle):lower() ~= 'no' then out[#out + 1] = displayTitle(frame, current) end
+	out[#out + 1] = seo(frame, ctx, args)
+	save(ctx, args, state)
+	out[#out + 1] = category('Original songs')
+	out[#out + 1] = category(group .. ' original songs')
+	for _, name in ipairs(state.categories) do out[#out + 1] = category(name) end
+	return table.concat(out)
+end
+
 return p
