@@ -51,11 +51,12 @@
 	background-color: var(--color-surface-3, rgba(128, 128, 128, 0.15));
 }
 
+/* The player (EmbedVideo's figure) or the cover file fills the box. Only these:
+   the player's consent overlay has its own links and buttons. */
 .os-media > *,
-.os-media figure,
-.os-media a,
-.os-media iframe,
-.os-media img {
+.os-media .embedvideo-wrapper,
+.os-media > [typeof~="mw:File"] a,
+.os-media > [typeof~="mw:File"] img {
 	display: block;
 	width: 100% !important;
 	height: 100% !important;
@@ -63,7 +64,7 @@
 	margin: 0 !important;
 }
 
-.os-media img {
+.os-media > [typeof~="mw:File"] img {
 	object-fit: contain;
 }
 

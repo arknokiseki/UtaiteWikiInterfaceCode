@@ -341,7 +341,9 @@ end
 local function seo(frame, ctx, args)
 	local credit = trim(args.music) ~= '' and (', music by ' .. trim(args.music)) or ''
 	local date = p._formatDate(args.date)
+	-- callParserFunction needs an unnamed argument: {{#seo:|title=…}} has an empty one
 	return frame:callParserFunction('#seo', {
+		'',
 		title_mode = 'replace',
 		title = ctx.title .. (ctx.romaji and (' (' .. ctx.romaji .. ')') or '')
 			.. ' — ' .. ctx.group .. ' original song — Utaite Wiki',
