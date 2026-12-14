@@ -1,0 +1,1 @@
+<includeonly>{{#invoke:ColorCodedLyrics|legend}}</includeonly><noinclude>{{Documentation|Template:ColorCodedLyrics/doc}}</noinclude>

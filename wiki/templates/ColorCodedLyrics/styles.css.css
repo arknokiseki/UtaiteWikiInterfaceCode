@@ -1,0 +1,60 @@
+/* Shared styles for {{ColorCodedLyrics}} and {{ColorCodedLyrics/legend}}: the singer
+   legend and its round member icons. Each group's colors are in
+   Template:UtaiteUnit/group/<GROUP>/styles.css; Module:ColorCodedLyrics sets
+   --ccl-color on each member and the icon crop (--ccl-icon-*) from the group data. */
+
+.ccl-legend {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 0.75em 1.5em;
+	margin: 0 0 1.5em;
+}
+
+.ccl-member {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5em;
+	color: var(--ccl-color, inherit);
+	font-weight: 600;
+	line-height: 1.2;
+}
+
+.ccl-member__name a,
+.ccl-member__name a:visited {
+	color: inherit;
+}
+
+/* A circle cut from the portrait: anchored at --ccl-icon-position, then zoomed in
+   by --ccl-icon-zoom around --ccl-icon-origin (the face). */
+.ccl-member__icon {
+	flex: none;
+	display: block;
+	width: 2.75em;
+	height: 2.75em;
+	border-radius: 50%;
+	overflow: hidden;
+	box-shadow: 0 0 0 2px var(--ccl-color, currentColor);
+	background-color: var(--color-surface-2, #eaecf0);
+}
+
+/* !important: the mobile lazy-loader writes the thumbnail's own width and height inline */
+.ccl-member__icon img {
+	display: block;
+	width: 100% !important;
+	height: 100% !important;
+	max-width: none;
+	object-fit: cover;
+	object-position: var(--ccl-icon-position, 50% 50%);
+	scale: var(--ccl-icon-zoom, 1);
+	transform-origin: var(--ccl-icon-origin, 50% 50%);
+}
+
+/* No icon: the member's initial on their color */
+.ccl-member__icon--none {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background-color: var(--ccl-color, currentColor);
+	color: #fff;
+}

@@ -307,6 +307,18 @@ gadgets:
         default: true
         hidden: true
         type: styles
+    ColorCodedLyrics:
+      description: "Tooltip showing who sings a color-coded lyric part (Template:ColorCodedLyrics)."
+      authors:
+        - ark
+      code:
+        - ColorCodedLyrics.ts
+        - ColorCodedLyrics.less
+      resourceLoader:
+        default: true
+        hidden: true
+        categories:
+          - Pages with color-coded lyrics
     UptodateEditor:
       description: "Button + modal to update {{Uptodate}} parameters on song lists."
       authors:
@@ -465,6 +477,7 @@ gadgets:
         - citizen.less
         - citizen-layout.less
         - citizen-templates.less
+        - citizen-lyrics.less
         - citizen-widgets.less
         - citizen-extensions.less
         - citizen-navigation.less
