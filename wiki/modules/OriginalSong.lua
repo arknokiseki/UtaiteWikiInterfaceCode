@@ -62,4 +62,41 @@ function p._mergeCredits(args)
 	return cells
 end
 
+local MONTHS = {
+	'January', 'February', 'March', 'April', 'May', 'June',
+	'July', 'August', 'September', 'October', 'November', 'December',
+}
+
+--- "2026-02-21" → "February 21, 2026"; "2026-02" → "February 2026"; "2026" stays.
+--- Returns the text and whether it was understood (else the input, trimmed).
+function p._formatDate(s)
+	s = trim(s)
+	local y, m, d = s:match('^(%d%d%d%d)%-(%d%d)%-(%d%d)$')
+	if y then
+		local month, day = MONTHS[tonumber(m)], tonumber(d)
+		if month and day >= 1 and day <= 31 then
+			return month .. ' ' .. day .. ', ' .. y, true
+		end
+		return s, false
+	end
+	y, m = s:match('^(%d%d%d%d)%-(%d%d)$')
+	if y then
+		if MONTHS[tonumber(m)] then return MONTHS[tonumber(m)] .. ' ' .. y, true end
+		return s, false
+	end
+	if s:match('^%d%d%d%d$') then return s, true end
+	return s, false
+end
+
+--- "5000000" → "5,000,000+" and 5000000; commas, spaces and "+" in the input
+--- are ignored. Anything else comes back as typed, with no number.
+function p._formatViews(s)
+	s = trim(s)
+	local digits = (s:gsub('[,%s%+]', ''))
+	if not digits:match('^%d+$') then return s, nil end
+	local grouped = (digits:reverse():gsub('(%d%d%d)', '%1,')):reverse()
+	grouped = (grouped:gsub('^,', ''))
+	return grouped .. '+', tonumber(digits)
+end
+
 return p

@@ -58,3 +58,29 @@ describe('Module:OriginalSong _mergeCredits', () => {
     expect(credits({ credit1: 'X', credit2label: 'Bass', mix: '' })).toBe('');
   });
 });
+
+describe('Module:OriginalSong formatting', () => {
+  let m: LuaModule;
+  beforeEach(() => { m = loadLuaModule(MODULE); });
+  const pair = (expr: string) =>
+    m.eval(`(function() local a, b = ${expr}; return tostring(a) .. '|' .. tostring(b) end)()`);
+
+  it('formats full dates, months and years', () => {
+    expect(pair(`M._formatDate('2026-02-21')`)).toBe('February 21, 2026|true');
+    expect(pair(`M._formatDate('2026-12')`)).toBe('December 2026|true');
+    expect(pair(`M._formatDate(' 2026 ')`)).toBe('2026|true');
+  });
+  it('returns unreadable dates as typed', () => {
+    expect(pair(`M._formatDate('21/02/2026')`)).toBe('21/02/2026|false');
+    expect(pair(`M._formatDate('2026-13-01')`)).toBe('2026-13-01|false');
+    expect(pair(`M._formatDate('2026-02-32')`)).toBe('2026-02-32|false');
+  });
+  it('formats view counts with separators and a plus', () => {
+    expect(pair(`M._formatViews('5000000')`)).toBe('5,000,000+|5000000');
+    expect(pair(`M._formatViews('120,000+')`)).toBe('120,000+|120000');
+    expect(pair(`M._formatViews('999')`)).toBe('999+|999');
+  });
+  it('returns a non-number as typed, without a number', () => {
+    expect(pair(`M._formatViews('about 5M')`)).toBe('about 5M|nil');
+  });
+});
