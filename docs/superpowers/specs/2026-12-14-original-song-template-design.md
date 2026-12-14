@@ -138,7 +138,8 @@ Bucket and categories around them.
   hiding it.
 - **Media:** `videoid` → EmbedVideo through its parser function
   (`frame:callParserFunction('#ev', …)`), 16:9 and responsive. Otherwise
-  `image` as a file, cropped to the same 16:9 box. Neither → the media column is
+  `image` as a file, fitted whole into the same 16:9 box on a neutral
+  background (covers are usually square; cropping would cut a third of them). Neither → the media column is
   dropped and singers/credits take the full width.
 - **SEO:** `#seo` with title "<title> (<romaji>) — <GROUP> original song — Utaite
   Wiki", a description from singers, music credit and date, `image`, type
