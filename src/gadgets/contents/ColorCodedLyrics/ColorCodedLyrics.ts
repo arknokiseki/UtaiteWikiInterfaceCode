@@ -1,0 +1,156 @@
+/**
+ * ColorCodedLyrics — shows who sings a lyric part: hovering a part (or tapping it
+ * on a touch screen) opens a tooltip with the singers' round icons, and their
+ * names in their colors when the page asks for them ({{ColorCodedLyrics|names=yes}}).
+ * Without names, the names are still the tooltip's aria-label.
+ *
+ * Loads only on pages in Category:Pages with color-coded lyrics, which
+ * Module:ColorCodedLyrics adds. All data comes from the page (see singers.ts), so
+ * nothing is fetched: the icons are the thumbnails the page already has.
+ *
+ * The tooltip lives on <body>, outside .mw-parser-output, where the TemplateStyles
+ * sheets don't reach: each member's color is read from its chip as a computed
+ * color, and the icon crop comes along in the copied icon's inline variables.
+ */
+import { readGroups, singersOf, groupOf, Group, Member } from './singers.js';
+
+(function (mw) {
+  'use strict';
+
+  const OFFSET = 14;
+  let groups = new Map<string, Group>();
+  let tip: HTMLElement | null = null;
+  let shownFor: Element | null = null;
+
+  function partOf(target: EventTarget | null): { el: Element; group: Group } | null {
+    if (!(target instanceof Element)) return null;
+    for (let el: Element | null = target.closest('.mw-parser-output *'); el; el = el.parentElement) {
+      if (el.classList.contains('mw-parser-output')) return null;
+      const group = groupOf(el, groups);
+      if (group) return { el, group };
+    }
+    return null;
+  }
+
+  function tooltip(): HTMLElement {
+    if (!tip) {
+      tip = document.createElement('div');
+      tip.className = 'ccl-tooltip';
+      tip.setAttribute('role', 'tooltip');
+      tip.hidden = true;
+      document.body.appendChild(tip);
+    }
+    return tip;
+  }
+
+  /** A copy of the member's round icon, with its color resolved */
+  function icon(member: Member, color: string): HTMLElement {
+    const source = member.chip.querySelector<HTMLElement>('.ccl-member__icon');
+    const out = (source ? source.cloneNode(true) : document.createElement('span')) as HTMLElement;
+    out.classList.add('ccl-member__icon');
+    out.style.setProperty('--ccl-color', color);
+    const img = out.querySelector('img');
+    if (img) {
+      // a lazy-loaded thumbnail may not have its src yet
+      const original = member.chip.querySelector('img');
+      const src = original && (original.currentSrc || original.getAttribute('src') || original.getAttribute('data-src'));
+      if (src) img.src = src;
+      img.removeAttribute('loading');
+      img.alt = '';
+    }
+    return out;
+  }
+
+  function fill(el: Element, group: Group): void {
+    const { members, everyone } = singersOf(el, group);
+    const box = tooltip();
+    box.textContent = '';
+
+    const icons = document.createElement('div');
+    icons.className = 'ccl-tooltip__icons';
+    const names = document.createElement('div');
+    names.className = 'ccl-tooltip__names';
+
+    members.forEach((member, i) => {
+      const color = getComputedStyle(member.chip).color;
+      icons.appendChild(icon(member, color));
+      if (!everyone) {
+        if (i > 0) names.appendChild(document.createTextNode(', '));
+        const name = document.createElement('span');
+        name.textContent = member.name;
+        name.style.color = color;
+        names.appendChild(name);
+      }
+    });
+    if (everyone) names.textContent = 'Everyone';
+
+    box.setAttribute('aria-label', everyone ? 'Everyone' : members.map(m => m.name).join(', '));
+    box.appendChild(icons);
+    if (group.names) box.appendChild(names);
+  }
+
+  function place(x: number, y: number): void {
+    const box = tooltip();
+    const { width, height } = box.getBoundingClientRect();
+    let left = x + OFFSET;
+    let top = y + OFFSET;
+    if (left + width > window.innerWidth - 8) left = Math.max(8, x - OFFSET - width);
+    if (top + height > window.innerHeight - 8) top = Math.max(8, y - OFFSET - height);
+    box.style.left = `${left}px`;
+    box.style.top = `${top}px`;
+  }
+
+  function show(el: Element, group: Group, x: number, y: number): void {
+    if (shownFor !== el) {
+      fill(el, group);
+      shownFor = el;
+    }
+    tooltip().hidden = false;
+    place(x, y);
+  }
+
+  function hide(): void {
+    if (tip) tip.hidden = true;
+    shownFor = null;
+  }
+
+  function bind(): void {
+    document.addEventListener('pointerover', e => {
+      if (e.pointerType === 'touch') return;
+      const hit = partOf(e.target);
+      if (hit) show(hit.el, hit.group, e.clientX, e.clientY);
+      else if (shownFor) hide();
+    });
+    document.addEventListener('pointermove', e => {
+      if (e.pointerType !== 'touch' && shownFor) place(e.clientX, e.clientY);
+    });
+    document.documentElement.addEventListener('pointerleave', hide);
+
+    // Touch: a tap shows the tooltip under the part, a tap elsewhere (or a second
+    // tap on the same part) hides it. A tap on a link still follows the link.
+    // The pointer type is taken from pointerdown: not every browser puts it on click.
+    let lastPointer = '';
+    document.addEventListener('pointerdown', e => { lastPointer = e.pointerType; });
+    document.addEventListener('click', e => {
+      if (lastPointer !== 'touch') return;
+      const hit = partOf(e.target);
+      if (!hit || hit.el === shownFor) {
+        hide();
+        return;
+      }
+      const rect = hit.el.getBoundingClientRect();
+      show(hit.el, hit.group, rect.left + rect.width / 2 - OFFSET, rect.bottom);
+    });
+    window.addEventListener('scroll', () => { if (shownFor) hide(); }, { passive: true });
+  }
+
+  let bound = false;
+  mw.hook('wikipage.content').add(() => {
+    groups = readGroups(document);
+    hide();
+    if (groups.size > 0 && !bound) {
+      bind();
+      bound = true;
+    }
+  });
+})(mediaWiki);

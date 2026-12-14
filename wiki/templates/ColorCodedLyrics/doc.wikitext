@@ -1,0 +1,61 @@
+== ColorCodedLyrics template ==
+__notoc__
+The '''ColorCodedLyrics''' template colors a utaite group's lyrics by who sings each part. A part sung by one member takes that member's color, a part sung by several members fades through their colors, and a part sung by everyone uses the normal text color (black in Light, white in Dark). Hovering a part, or tapping it on a phone, shows who sings it.
+
+'''{{tl|ColorCodedLyrics/legend}}''' shows which color is who: each member's round icon and name.
+
+=== Usage ===
+Put the template once, above the lyrics, and the legend wherever it should show:
+<pre>
+{{ColorCodedLyrics}}
+{{ColorCodedLyrics/legend}}
+</pre>
+On a page under the group, such as <code>SIXFONIA/Songs/…</code>, the group is taken from the page title. Anywhere else, name it in both: <code><nowiki>{{ColorCodedLyrics|SIXFONIA}}</nowiki></code>.
+
+Then write one <code>&lt;div&gt;</code> per sung part, with the group's part class and one class per singer:
+<pre>
+<div class="sxfn lan">A line LAN sings alone</div>
+<div class="sxfn kosame natsu">A line two members sing
+and its second line</div>
+<div class="sxfn">A line everyone sings</div>
+</pre>
+
+=== Legend options ===
+{| class="wikitable"
+! Parameter !! What it does
+|-
+| <code>1</code> || The group, if the page isn't under it.
+|-
+| <code>members</code> || Show only these members, e.g. <code><nowiki>|members=lan, kosame</nowiki></code>. The rest are still known to the tooltip.
+|-
+| ''member class'' || A different icon for this song, e.g. <code><nowiki>|lan=LAN Meguri.png</nowiki></code> (with or without <code>File:</code>). Members not named keep their usual icon. The tooltip uses the same icons.
+|}
+<code><nowiki>{{ColorCodedLyrics}}</nowiki></code> takes the same group and icon parameters, for a page without a legend, and one more: <code><nowiki>|names=yes</nowiki></code> shows the singers' names under the icons in the tooltip (off by default).
+
+=== Writing the parts ===
+* '''One <code>&lt;div&gt;</code> per turn''', not per line. Line breaks inside a part show as written.
+* The class order doesn't matter: the colors always run in the group's member order.
+* A part with no member class, or with every member, is the "everyone" color.
+* '''Put <code>&lt;/div&gt;</code> right after the last line''', not on a line of its own, or that last line gets extra space.
+* '''No blank lines inside a part.''' To leave a gap, end the part and start a new one.
+* '''Don't start a line with a space''': MediaWiki turns it into a code box.
+* Blank lines between parts are ignored; every part gets the same small gap.
+
+=== Groups ===
+{| class="wikitable"
+! Group !! Part class !! Member classes
+|-
+| [[SIXFONIA]] || <code>sxfn</code> || <code>lan</code> (LAN), <code>kosame</code> (Ameno Kosame), <code>illma</code> (Illma), <code>natsu</code> or <code>hima72</code> (Hima72), <code>mikoto</code> (Mikoto), <code>suchi</code> (Suchi)
+|}
+
+=== How it works ===
+* [[Module:ColorCodedLyrics]] draws the legend and loads the group's sheets. Member names, icons, icon crop and classes are in <code>Module:ColorCodedLyrics/data/''GROUP''</code>.
+* The colors are in <code>Template:UtaiteUnit/group/''GROUP''/styles.css</code>; the legend and icon styles in [[Template:ColorCodedLyrics/styles.css]].
+* The fading text and the tooltip are gadgets: [[MediaWiki:Gadget-citizen-lyrics.css]] and [[MediaWiki:Gadget-ColorCodedLyrics.js]]. The tooltip loads only on pages in [[:Category:Pages with color-coded lyrics]], which these templates add.
+
+=== Adding a group ===
+Ask an interface administrator. A group is one config file in the interface code repository (<code>dev-utils/lyric-colors</code>): member classes, names, colors and icons. Its generator writes the group's data module and color sheet and adds the group to the gadget, which keeps every group the same shape.
+
+If a group has no data yet, the template shows an error and adds the page to [[:Category:Pages with missing lyric colors]].
+
+[[Category:Template documentation]]

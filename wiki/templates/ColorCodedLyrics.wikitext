@@ -1,0 +1,1 @@
+<includeonly>{{#invoke:ColorCodedLyrics|main}}</includeonly><noinclude>{{Documentation}}</noinclude>

@@ -1,14 +1,14 @@
 {
   "group": "SIXFONIA",
-  "output": "wiki/templates/UtaiteUnit/group/SIXFONIA/styles.css.css",
   "partClass": "sxfn",
   "background": { "light": "#f5f8fa", "dark": "#2b3233" },
+  "icon": { "position": "50% 0%", "origin": "50% 31%", "zoom": 1.6 },
   "members": [
-    { "key": "lan", "name": "LAN", "color": "#b46191" },
-    { "key": "kosame", "name": "Ameno Kosame", "color": "#67a8c2" },
-    { "key": "illma", "name": "Illma", "color": "#6756b2" },
-    { "key": "natsu", "aliases": ["hima72"], "name": "Hima72", "color": "#8a2328" },
-    { "key": "mikoto", "name": "Mikoto", "color": "#7c6114" },
-    { "key": "suchi", "name": "Suchi", "color": "#3e774a" }
+    { "key": "lan", "name": "LAN", "color": "#b46191", "icon": "Sixfonia lan lan profile.png" },
+    { "key": "kosame", "name": "Ameno Kosame", "color": "#67a8c2", "icon": "Sixfonia kosame profile.png" },
+    { "key": "illma", "name": "Illma", "color": "#6756b2", "icon": "Sixfonia illma profile.png" },
+    { "key": "natsu", "aliases": ["hima72"], "name": "Hima72", "color": "#8a2328", "icon": "Sixfonia hima72 profile.png" },
+    { "key": "mikoto", "name": "Mikoto", "color": "#7c6114", "icon": "Sixfonia mikoto profile.png" },
+    { "key": "suchi", "name": "Suchi", "color": "#3e774a", "icon": "Sixfonia suchi profile.png" }
   ]
 }
