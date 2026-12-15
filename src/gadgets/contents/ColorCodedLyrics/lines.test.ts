@@ -1,4 +1,4 @@
-import { wrapLines, LINE_CLASS } from './lines.js';
+import { wrapLines, partContainers, LINE_CLASS } from './lines.js';
 
 function cell(html: string): HTMLElement {
   const td = document.createElement('td');
@@ -65,5 +65,40 @@ describe('wrapLines', () => {
     const td = cell('');
     expect(wrapLines(td)).toEqual([]);
     expect(td.dataset.cclLines).toBe('0');
+  });
+});
+
+describe('partContainers', () => {
+  function page(html: string): HTMLElement {
+    const root = document.createElement('div');
+    root.innerHTML = html;
+    return root;
+  }
+  const names = (els: HTMLElement[]) => els.map(el => el.dataset.n);
+
+  test("a row's cells and each div part, in page order", () => {
+    const root = page(`
+      <div class="sxfn lan" data-n="d1">one</div>
+      <table><tbody>
+        <tr class="sxfn kosame"><td data-n="c1">a</td><td data-n="c2">b</td></tr>
+        <tr><td data-n="plain">not a part</td></tr>
+      </tbody></table>
+      <div class="sxfn suchi" data-n="d2">two</div>`);
+    expect(names(partContainers(root, ['sxfn']))).toEqual(['d1', 'c1', 'c2', 'd2']);
+  });
+
+  test('a part inside another part, and the member data, are left alone', () => {
+    const root = page(`
+      <div class="sxfn lan" data-n="outer">a <span class="sxfn kosame" data-n="inner">b</span></div>
+      <div class="ccl-data" data-part="sxfn"><span class="sxfn lan" data-n="chip">LAN</span></div>
+      <div class="ccl-legend" data-part="sxfn"><span class="sxfn" data-n="legend">x</span></div>`);
+    expect(names(partContainers(root, ['sxfn']))).toEqual(['outer']);
+  });
+
+  test('only the given part classes count', () => {
+    const root = page('<div class="sxfn" data-n="a">a</div><div class="other" data-n="b">b</div>');
+    expect(names(partContainers(root, ['sxfn']))).toEqual(['a']);
+    expect(names(partContainers(root, ['sxfn', 'other']))).toEqual(['a', 'b']);
+    expect(partContainers(root, [])).toEqual([]);
   });
 });

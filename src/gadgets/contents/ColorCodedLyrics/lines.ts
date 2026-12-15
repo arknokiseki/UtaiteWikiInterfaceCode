@@ -67,3 +67,27 @@ export function wrapLines(container: HTMLElement): HTMLElement[] {
   container.dataset.cclLines = String(lines.length);
   return lines;
 }
+
+const SAFE_CLASS = /^[A-Za-z][\w-]*$/;
+
+/**
+ * The elements whose lines get wrapped, for every lyric part under root (part
+ * classes like "sxfn"), in page order: each cell of a part row, and each part that
+ * isn't a row. A part inside another part, and the member chips of the data block
+ * and legend, are skipped.
+ *
+ * Wrapping every part, timed or not, is what lets each line carry its own copy of
+ * the part's gradient (see ColorCodedLyrics.less), so a short line shows all of its
+ * singers' colors instead of only the first ones.
+ */
+export function partContainers(root: ParentNode, parts: string[]): HTMLElement[] {
+  const safe = parts.filter(part => SAFE_CLASS.test(part));
+  if (safe.length === 0) return [];
+  const any = safe.map(part => `.${part}`).join(', ');
+  const selector = safe.map(part => `tr.${part} > td, tr.${part} > th, .${part}:not(tr)`).join(', ');
+  return Array.from(root.querySelectorAll<HTMLElement>(selector)).filter(el => {
+    if (el.closest('.ccl-data, .ccl-legend')) return false;
+    const part = el instanceof HTMLTableCellElement ? el.parentElement! : el;
+    return !(part.parentElement && part.parentElement.closest(any));
+  });
+}
