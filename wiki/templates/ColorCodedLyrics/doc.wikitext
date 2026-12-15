@@ -43,6 +43,32 @@ For lyrics in more than one language, write a table with the class <code>ccl-lyr
 
 The column display is inspired by [https://vocaloidlyrics.miraheze.org/ Vocaloid Lyrics Wiki]'s lyrics display options.
 
+=== Timing with the video ===
+On a page with a YouTube video (the PV in {{tl|OriginalSong}}, or a <code><nowiki>{{#ev:youtube|…}}</nowiki></code>), the lyrics can follow it: the line being sung lights up, and clicking a line jumps the video there. Give a part its times with <code>data-t</code>, one per line:
+<pre>
+|- class="sxfn suchi" data-t="1:02 1:06 - 1:14"
+| line 1
+line 2
+line 3
+line 4
+| romaji 1
+…
+</pre>
+A <code>&lt;div&gt;</code> part takes it the same way: <code><nowiki><div class="sxfn lan" data-t="0:32"></nowiki></code>.
+* A time is <code>m:ss</code> (<code>1:02</code>), <code>h:mm:ss</code> or seconds (<code>62</code>), with tenths if you like (<code>1:02.5</code>): the moment the line starts being sung.
+* The first time is the part's first line, the second its second line, and so on, in every column at once. A single time lights the whole part.
+* <code>-</code> means a line has no time of its own: it lights up with the line before it. Lines after the last time do the same.
+* Lines with the same time light up together, even in different parts (members singing at once). Parts don't have to be in time order.
+* A line stays lit until the next later time; the last one until the video ends.
+* A part without <code>data-t</code> never lights up, so a song can be timed a bit at a time.
+* A time that can't be read is skipped (the browser console says which), and extra times are ignored.
+
+What readers get:
+* Clicking a timed line jumps the video there, playing or paused. Before the video is loaded, its privacy notice opens next to the line, and Continue loads the video at that line.
+* While the video plays, the page keeps the lit line on screen, except while the video itself is in view or full screen. Scrolling the lit line off screen stops that; scrolling back to it, clicking a line, or '''Follow lyrics''' starts it again.
+* While the video is out of view, a small bar at the bottom has play/pause and the time.
+* Only the page's first YouTube video is followed.
+
 === Legend options ===
 {| class="wikitable"
 ! Parameter !! What it does
@@ -77,6 +103,7 @@ The column display is inspired by [https://vocaloidlyrics.miraheze.org/ Vocaloid
 * [[Module:ColorCodedLyrics]] draws the legend and loads the group's sheets. Member names, icons, icon crop and classes are in <code>Module:ColorCodedLyrics/data/''GROUP''</code>.
 * The colors are in <code>Template:UtaiteUnit/group/''GROUP''/styles.css</code>; the legend and icon styles in [[Template:ColorCodedLyrics/styles.css]].
 * The fading text is [[MediaWiki:Gadget-citizen-lyrics.css]]; the tooltip and the column buttons are [[MediaWiki:Gadget-ColorCodedLyrics.js]], which loads only on pages in [[:Category:Pages with color-coded lyrics]], which these templates add. So a lyrics table needs <code><nowiki>{{ColorCodedLyrics}}</nowiki></code> on the page for its buttons, like the tooltip does.
+* Following the video is in the same gadget. It talks to the YouTube player through the player's own messages (no extra script) and loads the video only through EmbedVideo's privacy notice.
 
 === Adding a group ===
 Ask an interface administrator. A group is one config file in the interface code repository (<code>dev-utils/lyric-colors</code>): member classes, names, colors and icons. Its generator writes the group's data module and color sheet and adds the group to the gadget, which keeps every group the same shape.
