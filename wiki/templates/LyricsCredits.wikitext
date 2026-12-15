@@ -1,0 +1,1 @@
+<includeonly>{{#invoke:OriginalSong|lyricsCredits}}</includeonly><noinclude>{{Documentation}}</noinclude>

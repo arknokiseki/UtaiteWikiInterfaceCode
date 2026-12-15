@@ -21,9 +21,10 @@
 	font-size: calc(clamp(1em, 0.9em + 0.35vw, 1.125em) * var(--ccl-scale, 1));
 	color: var(--color-emphasized, currentColor);
 }
-.sxfn > p {
+div.sxfn > p {
 	display: block;
 	margin: 0 0 -1.6em;
+	font-size: inherit;
 }
 
 .sxfn.lan { color: var(--sxfn-lan); }

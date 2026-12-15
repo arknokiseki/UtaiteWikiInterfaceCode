@@ -12,6 +12,9 @@ Uses [[Module:Arguments]] and [[Module:ColorCodedLyrics]] (the group's member da
 * saves one row to [[Bucket:Original songs]] (named <code>original_songs</code> in Lua; main namespace only). A Bucket error never breaks the page; it adds [[:Category:Original songs with Bucket errors]] instead;
 * adds the categories below.
 
+=== lyricsCredits ===
+<code><nowiki>{{#invoke:OriginalSong|lyricsCredits}}</nowiki></code>: used by {{tl|LyricsCredits}} under the lyrics. Shows who romanized (<code>romanization</code>) and translated (<code>translation</code>, <code>translationofficial</code>) them.
+
 === Helpers ===
 Plain Lua, tested in the interface code repository (<code>dev-utils/lua-test/original-song.test.ts</code>):
 * <code>_titlesFromPage(fullTitle)</code>: title and romanization from the page name's last part, split at a trailing <code>(…)</code>.
@@ -20,6 +23,7 @@ Plain Lua, tested in the interface code repository (<code>dev-utils/lua-test/ori
 * <code>_formatViews(s)</code>: <code>5000000</code> → "5,000,000+", and the number for Bucket.
 * <code>_selectSingers(data, list)</code>: the members named in <code>singers</code> (keys or aliases), in group order; the whole group when empty; and the names it didn't know.
 * <code>_links(args)</code>: the listen links (YouTube, Niconico, Bilibili, Spotify, Apple Music).
+* <code>_lyricsCredits(args)</code>: the romanization and translation credit cells.
 * <code>_license(args)</code>: the lyrics' copyright notice: fair use by default, <code>license=permission</code> or <code>self</code>, or <code>customlicense</code> as written.
 
 == Categories ==
@@ -28,3 +32,4 @@ Plain Lua, tested in the interface code repository (<code>dev-utils/lua-test/ori
 
 == Used by ==
 * [[Template:OriginalSong]]
+* [[Template:LyricsCredits]]

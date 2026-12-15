@@ -142,9 +142,13 @@ function sheet(config, configPath) {
     // `line 1\n<p>middle lines\n</p>\nlast line`: the middle lines become a
     // paragraph and the newline after </p> starts an empty line under pre-line.
     // The negative margin, one line-height, takes that empty line back.
-    `.${part} > p {`,
+    // The paragraph keeps the lyric size: on phones the skin's text size setting
+    // fixes every <p> at 1rem (.mf-font-size-clientpref-* .mw-body p), which would
+    // leave those lines at the page size and deaf to the reader's size slider.
+    `div.${part} > p {`,
     '\tdisplay: block;',
     '\tmargin: 0 0 -1.6em;',
+    '\tfont-size: inherit;',
     '}',
     '',
   );

@@ -1,0 +1,30 @@
+== LyricsCredits template ==
+__notoc__
+The '''LyricsCredits''' template credits who romanized and who translated the lyrics on a song page. Put it right under the lyrics.
+
+=== Usage ===
+<pre>
+{{LyricsCredits
+|romanization = [[User:Name|Name]]
+|translation = Name
+}}
+</pre>
+
+For an official translation, such as the artist's own video subtitles, add <code><nowiki>|translationofficial=yes</nowiki></code>. With no <code>translation</code> it reads "Official". With one, e.g. <code><nowiki>|translation=YouTube subtitles</nowiki></code>, it reads "YouTube subtitles (official)".
+
+The lyrics' copyright notice is part of {{tl|OriginalSong}}'s header.
+
+<templatedata>
+{
+	"description": "Who romanized and who translated the lyrics on a song page. Put it right under the lyrics.",
+	"format": "block",
+	"params": {
+		"romanization": { "label": "Romanized by", "description": "Who wrote the lyrics' romaji.", "type": "content", "example": "[[User:Ark|Ark]]", "suggested": true },
+		"translation": { "label": "Translated by", "description": "Who translated the lyrics to English, or where an official translation comes from.", "type": "content", "example": "YouTube subtitles", "suggested": true },
+		"translationofficial": { "label": "Official translation", "description": "yes if the English translation is official.", "type": "boolean", "example": "yes" }
+	},
+	"paramOrder": ["romanization", "translation", "translationofficial"]
+}
+</templatedata>
+
+[[Category:Template documentation]]

@@ -171,3 +171,30 @@ describe('Module:OriginalSong _license', () => {
     expect(out).toContain('fair use');
   });
 });
+
+describe('Module:OriginalSong _lyricsCredits', () => {
+  let m: LuaModule;
+  beforeEach(() => { m = loadLuaModule(MODULE); });
+  const credits = (o: Record<string, string>) => m.eval(`(function()
+      local out = {}
+      for _, c in ipairs(M._lyricsCredits({${Object.entries(o).map(([k, v]) => `[${JSON.stringify(k)}]=${JSON.stringify(v)}`).join(',')}})) do
+        out[#out + 1] = c.label .. '=' .. c.value
+      end
+      return table.concat(out, ';')
+    end)()`);
+
+  it('credits the romanization and the translation', () => {
+    expect(credits({ romanization: '[[User:Ark|Ark]]', translation: 'Someone' }))
+      .toBe('Romanization=[[User:Ark|Ark]];English translation=Someone');
+  });
+  it('an official translation with no known translator says so', () => {
+    expect(credits({ translationofficial: 'yes' })).toBe('English translation=Official');
+  });
+  it('an official translation with a source or name keeps it', () => {
+    expect(credits({ translation: 'YouTube subtitles', translationofficial: 'yes' }))
+      .toBe('English translation=YouTube subtitles (official)');
+  });
+  it('nothing when neither is given', () => {
+    expect(credits({ translationofficial: 'no' })).toBe('');
+  });
+});

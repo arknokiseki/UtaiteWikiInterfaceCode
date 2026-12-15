@@ -192,6 +192,22 @@ function p._license(args)
 	return FAIR_USE, false
 end
 
+--- Credits for this page's lyrics (not the song's staff), for {{LyricsCredits}}
+--- under the lyrics: who romanized them, and who translated them to English. |translationofficial=yes marks an official
+--- translation, e.g. the artist's own subtitles, whose translator may be unknown.
+function p._lyricsCredits(args)
+	local cells = {}
+	local romanization = trim(args.romanization)
+	if romanization ~= '' then cells[#cells + 1] = { label = 'Romanization', value = romanization } end
+	local translation = trim(args.translation)
+	local official = trim(args.translationofficial):lower() == 'yes'
+	if official then
+		translation = translation ~= '' and (translation .. ' (official)') or 'Official'
+	end
+	if translation ~= '' then cells[#cells + 1] = { label = 'English translation', value = translation } end
+	return cells
+end
+
 local STYLES = 'Template:OriginalSong/styles.css'
 -- Bucket:Original songs. In Lua a bucket is named in lowercase with underscores;
 -- the page title itself ("Original songs") is rejected as an invalid name.
@@ -305,8 +321,10 @@ function p._render(frame, args, ctx)
 		end
 	end
 
+	-- The lyrics' copyright (who romanized and translated them is {{LyricsCredits}},
+	-- under the lyrics)
 	local notice, known = p._license(args)
-	info:tag('div'):addClass('os-license'):wikitext(notice)
+	info:tag('div'):addClass('os-license'):tag('div'):addClass('os-license__text'):wikitext(notice)
 	if not known then state.categories[#state.categories + 1] = 'Original songs with unknown licenses' end
 
 	-- bottom strip: released, listen, views
@@ -417,6 +435,20 @@ local function save(ctx, args, state)
 	-- unnoticed either
 	local ok = pcall(function() mw.bucket(BUCKET).put(row) end)
 	if not ok then state.categories[#state.categories + 1] = 'Original songs with Bucket errors' end
+end
+
+--- {{LyricsCredits}}: who romanized and translated the lyrics, shown under them
+function p.lyricsCredits(frame)
+	local args = require('Module:Arguments').getArgs(frame)
+	local cells = p._lyricsCredits(args)
+	if #cells == 0 then return '' end
+	local box = mw.html.create('div'):addClass('os-lyrics-credits')
+	for _, cell in ipairs(cells) do
+		local c = box:tag('div')
+		label(c, cell.label)
+		c:tag('div'):addClass('os-v'):wikitext(cell.value)
+	end
+	return frame:extensionTag('templatestyles', '', { src = STYLES }) .. tostring(box)
 end
 
 function p.main(frame)

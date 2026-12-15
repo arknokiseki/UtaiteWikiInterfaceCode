@@ -19,6 +19,9 @@ On a page under the group, such as <code>SIXFONIA/Songs/廻 (Meguri)</code>, the
 === Credits ===
 Each role is its own parameter. Roles credited to the same people share one cell ("Music · Arrangement"); roles with different people get their own. More roles: <code><nowiki>|credit1label=Guitar |credit1=Name</nowiki></code>, <code>credit2…</code>, shown after the others.
 
+=== Lyrics credits ===
+Who romanized and translated the lyrics goes under the lyrics, with {{tl|LyricsCredits}}.
+
 === Copyright ===
 Under the credits, a short notice says the lyrics are quoted under [[Wikipedia:fair use|fair use]] (the same terms as {{tl|Fairuse}}). For other terms, as on Vocaloid Lyrics Wiki:
 * <code><nowiki>|license=permission</nowiki></code>: the copyright holder allowed the lyrics here.

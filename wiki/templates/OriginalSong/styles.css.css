@@ -98,18 +98,31 @@
 	gap: 0.75em 1em;
 }
 
-/* The lyrics' copyright notice, under the credits */
+/* The lyrics' copyright notice, under the song's credits */
 .os-license {
 	margin-top: 1em;
 	padding-top: 0.75em;
 	border-top: 1px solid var(--border-color-base, rgba(128, 128, 128, 0.3));
+}
+
+/* {{LyricsCredits}}, under the lyrics: who romanized and translated them */
+.os-lyrics-credits {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(12em, 1fr));
+	gap: 0.75em 1.25em;
+	margin: 1em 0 1.5em;
+	padding-top: 0.75em;
+	border-top: 1px solid var(--border-color-base, rgba(128, 128, 128, 0.3));
+}
+
+.os-license__text {
 	font-size: 0.75em;
 	line-height: 1.5;
 	color: var(--color-subtle, inherit);
 }
 
 /* The skin's mobile text size setting fixes paragraphs at 1rem (.mf-font-size-clientpref-* .mw-body p): a notice written as one keeps the small size */
-.os .os-license p {
+.os .os-license__text p {
 	margin: 0;
 	font-size: inherit;
 }
