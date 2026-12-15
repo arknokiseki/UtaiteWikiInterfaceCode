@@ -24,6 +24,7 @@ import { readGroups, singersOf, groupOf, singerless, Group, Member } from './sin
 import { headerLabels, filledColumns, applyVisibility, initialVisibility, updateHidden, readHidden, writeHidden } from './columns.js';
 import { SIZE_KEY, parseScale, readScale, writeScale, applyScale, sizeControl, type SizeControl } from './size.js';
 import { LyricsSync, TIMED_PARTS } from './sync.js';
+import { wrapLines, partContainers } from './lines.js';
 import { YouTubePlayer, watchIframe } from './player.js';
 
 (function (mw) {
@@ -299,6 +300,8 @@ import { YouTubePlayer, watchIframe } from './player.js';
       columnButtons(table);
     });
     groups = readGroups(document);
+    // every line gets its own copy of its part's gradient (see lines.ts)
+    partContainers($content[0], Array.from(groups.keys())).forEach(el => wrapLines(el));
     partsSlider($content[0]);
     videoSync();
     // The hidden data block's thumbnails are lazy, so they'd only load on the

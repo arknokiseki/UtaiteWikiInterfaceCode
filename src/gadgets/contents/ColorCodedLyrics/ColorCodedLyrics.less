@@ -236,6 +236,18 @@
 // looked alike at 9%)
 @ccl-band-hover: color-mix(in srgb, var(--color-progressive, #36c) 5%, transparent);
 
+// Each line carries its own copy of the part's gradient, so the gradient spans the
+// line's text and a short line still shows every singer's color. (On the cell or
+// div it spans the whole box, and a short line only got the first colors.) The
+// part's own gradient stays underneath: it still paints the furigana, which sits
+// above the line's box, where the line's background doesn't reach.
+.ccl-line {
+  background-image: var(--lyric-gradient, linear-gradient(currentColor, currentColor));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
 .ccl-line--timed {
   padding: 0.05em 0.25em;
   margin: 0 -0.25em;
