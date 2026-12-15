@@ -8,6 +8,10 @@
  * row of buttons that show and hide columns; see columns.ts. The column display
  * is inspired by Vocaloid Lyrics Wiki's lyrics options.
  *
+ * On a page with a YouTube PV (EmbedVideo), lyric parts timed with data-t follow
+ * the video: the line being sung lights up, and clicking a line seeks to it (see
+ * sync.ts).
+ *
  * Loads only on pages in Category:Pages with color-coded lyrics, which
  * Module:ColorCodedLyrics adds. All data comes from the page (see singers.ts), so
  * nothing is fetched: the icons are the thumbnails the page already has.
@@ -19,6 +23,8 @@
 import { readGroups, singersOf, groupOf, Group, Member } from './singers.js';
 import { headerLabels, filledColumns, applyVisibility, initialVisibility, updateHidden, readHidden, writeHidden } from './columns.js';
 import { SIZE_KEY, parseScale, readScale, writeScale, applyScale, sizeControl, type SizeControl } from './size.js';
+import { LyricsSync, TIMED_PARTS } from './sync.js';
+import { YouTubePlayer, watchIframe } from './player.js';
 
 (function (mw) {
   'use strict';
@@ -249,6 +255,42 @@ import { SIZE_KEY, parseScale, readScale, writeScale, applyScale, sizeControl, t
     if (target && target.parentNode) target.parentNode.insertBefore(controlsRow(null), target);
   }
 
+  function sessionStore(): Storage | null {
+    try {
+      return window.sessionStorage;
+    } catch {
+      return null;
+    }
+  }
+
+  // Lyrics following the PV: the first YouTube EmbedVideo on the page (normally the
+  // header's), once the page has timed parts
+  let sync: LyricsSync | null = null;
+  function videoSync(): void {
+    if (!document.querySelector(TIMED_PARTS)) return;
+    if (!sync) {
+      const figure = document.querySelector<HTMLElement>('.mw-parser-output figure.embedvideo[data-service="youtube"]');
+      if (!figure) return;
+      sync = new LyricsSync(figure, {
+        win: window,
+        doc: document,
+        now: () => performance.now(),
+        frame: cb => window.requestAnimationFrame(() => cb()),
+        cancelFrame: id => window.cancelAnimationFrame(id),
+        stores: { session: sessionStore(), local: storage() },
+        observe: (el, cb) => {
+          if (!('IntersectionObserver' in window)) return;
+          new IntersectionObserver(entries => entries.forEach(entry => cb(entry.intersectionRatio >= 0.5)), {
+            threshold: [0, 0.5, 1],
+          }).observe(el);
+        },
+        connect: iframe => new YouTubePlayer(iframe),
+        watch: (el, found) => watchIframe(el, found, listener => { mw.hook('embedVideo.iframeChanged').add(listener); }),
+      });
+    }
+    sync.refresh();
+  }
+
   let bound = false;
   mw.hook('wikipage.content').add(($content: JQuery) => {
     $content[0].querySelectorAll<HTMLTableElement>('table.ccl-lyrics:not([data-ccl-columns])').forEach(table => {
@@ -257,6 +299,7 @@ import { SIZE_KEY, parseScale, readScale, writeScale, applyScale, sizeControl, t
     });
     groups = readGroups(document);
     partsSlider($content[0]);
+    videoSync();
     // The hidden data block's thumbnails are lazy, so they'd only load on the
     // first hover and that tooltip would open with empty circles: fetch them now.
     groups.forEach(group => group.members.forEach(member => {

@@ -154,7 +154,12 @@ every time a reader scrolled from the video down to the lyrics.)
   of view (IntersectionObserver), not ended, not full screen.
 - Contents: play/pause button, `m:ss / m:ss` (current / duration), and "Follow lyrics"
   while following is off.
-- Position: bottom center, fixed; on phones above Citizen's bottom header bar.
+- A thin progress line under the time and buttons shows how far into the song it is.
+- Position: fixed, above Citizen's bottom header bar and above the cookie notice
+  (Extension:CookieWarning) while it's shown; it measures the notice and drops back
+  once the notice is accepted (taken off the page). Centered below 1000 px; on wider
+  screens at the bottom-right corner of the page content, off the middle of the lyrics.
+  (Added after the first live check, at the user's request.)
 - Keyboard reachable; buttons have labels (`aria-label` "Play"/"Pause").
 
 ## 5. Code layout
