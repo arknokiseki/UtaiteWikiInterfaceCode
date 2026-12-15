@@ -327,7 +327,9 @@ body:has(.ccl-consent) .ccl-tooltip {
   position: fixed;
   z-index: 999;
   left: 50%;
-  bottom: calc(var(--header-size-block-end, 0px) + 0.75rem);
+  // above Citizen's bottom header, and above the cookie notice while it's there
+  // (--ccl-bar-clear, measured by bar.ts)
+  bottom: calc(max(var(--header-size-block-end, 0px), var(--ccl-bar-clear, 0px)) + 0.75rem);
   transform: translateX(-50%);
   display: flex;
   align-items: center;
@@ -345,6 +347,30 @@ body:has(.ccl-consent) .ccl-tooltip {
   &[hidden] {
     display: none;
   }
+
+  // How far into the song: a thin line under the time and buttons, filled from
+  // --ccl-progress (0–1, set by bar.ts)
+  &::after {
+    content: '';
+    position: absolute;
+    left: 2.75rem;
+    right: 1rem;
+    bottom: 3px;
+    height: 2px;
+    border-radius: 1px;
+    background:
+      linear-gradient(var(--color-progressive, #36c), var(--color-progressive, #36c)) left / calc(var(--ccl-progress, 0) * 100%) 100% no-repeat,
+      rgba(128, 128, 128, 0.25);
+    pointer-events: none;
+  }
+}
+
+// A wide screen: the content's bottom-right corner (--ccl-bar-right from bar.ts),
+// off the middle of the lyrics
+.ccl-bar--corner {
+  left: auto;
+  right: var(--ccl-bar-right, 1rem);
+  transform: none;
 }
 
 .ccl-bar__play {
@@ -411,6 +437,10 @@ body:has(.ccl-consent) .ccl-tooltip {
 }
 
 @media (pointer: coarse) {
+  .ccl-bar::after {
+    left: 3.25rem;
+  }
+
   .ccl-bar__play {
     width: 2.75rem;
     height: 2.75rem;

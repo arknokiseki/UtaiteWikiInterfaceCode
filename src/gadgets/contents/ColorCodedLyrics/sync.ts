@@ -81,6 +81,11 @@ export class LyricsSync {
         this.follower.set(true);
         this.reveal();
       },
+    }, {
+      win: env.win,
+      content: figure.closest('.mw-parser-output'),
+      // Extension:CookieWarning's notice, fixed to the bottom until it's accepted
+      notice: () => env.doc.querySelector('.mw-cookiewarning-container'),
     });
     this.follower = new Follower(env.win, () => this.litLine(), on => this.bar.setFollowing(on));
     env.observe(figure, inView => {
@@ -123,7 +128,7 @@ export class LyricsSync {
     if (this.player) this.player.destroy();
     if (this.popup) this.popup.close();
     this.follower.destroy();
-    this.bar.el.remove();
+    this.bar.destroy();
     this.env.doc.removeEventListener('click', this.onClick);
     this.env.doc.removeEventListener('fullscreenchange', this.onFullscreen);
     this.env.doc.removeEventListener('webkitfullscreenchange', this.onFullscreen);
