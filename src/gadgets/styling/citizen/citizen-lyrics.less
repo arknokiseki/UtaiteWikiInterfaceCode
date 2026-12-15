@@ -17,3 +17,61 @@
   background-clip: text;
   -webkit-text-fill-color: transparent;
 }
+
+
+// ==========================================================================
+// Page-specific: SIXFONIA/Songs/廻 (Meguri)
+// Hand-written section, kept in dev-utils/lyric-colors/generate.mjs.
+// ==========================================================================
+// The 回 inside 廻 spins, in the song header (.os-title) and the page heading
+// (span.os-dt-main, from Module:OriginalSong's DISPLAYTITLE). The real text stays,
+// unpainted, so it can still be selected and read by screen readers; two copies of
+// 廻 are painted over it, one clipped to the 廴 part and one to the 回 part, which
+// rotates around the 回's center. The clip boxes were measured in Noto Sans CJK,
+// Yu Gothic, Meiryo and MS Gothic: 回 sits in x 0.38-0.95em, y 0-0.84em of a 1.2em
+// line box. \5EFB is 廻.
+.page-SIXFONIA_Songs_\5EFB_Meguri {
+  .os .os-title,
+  .firstHeading .os-dt-main {
+    position: relative;
+    display: inline-block;
+    line-height: 1.2;
+    -webkit-text-fill-color: transparent;
+
+    &::before,
+    &::after {
+      content: '\5EFB';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 1.1em;
+      line-height: 1.2;
+      -webkit-text-fill-color: currentColor;
+      pointer-events: none;
+    }
+
+    // 廴: everything left of the 回, plus the sweep under it
+    &::before {
+      clip-path: polygon(0 0, 0.38em 0, 0.38em 0.84em, 1.1em 0.84em, 1.1em 1.2em, 0 1.2em);
+    }
+
+    // 回
+    &::after {
+      clip-path: polygon(0.38em 0, 1.1em 0, 1.1em 0.84em, 0.38em 0.84em);
+      transform-origin: 0.655em 0.475em;
+      animation: uw-meguri-spin 4s linear infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      &::after {
+        animation: none;
+      }
+    }
+  }
+}
+
+@keyframes uw-meguri-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

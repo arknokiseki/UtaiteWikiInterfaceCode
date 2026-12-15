@@ -381,12 +381,23 @@ function p._render(frame, args, ctx)
 	return root
 end
 
+--- DISPLAYTITLE value for a subpage: the path hidden, then the title in
+--- span.os-dt-main (a hook for page-specific styling, e.g. MediaWiki:Gadget-citizen-lyrics.css),
+--- then the "(romanization)" as written. nil for a root page.
+function p._displayTitleHtml(fullTitle)
+	local prefix = fullTitle:match('^(.*/)[^/]+$')
+	if not prefix then return nil end
+	local leaf = fullTitle:sub(#prefix + 1)
+	local main, rest = leaf:match('^(.-)(%s*%([^()]*%))$')
+	if not main or trim(main) == '' then main, rest = leaf, '' end
+	return '<span style="display:none">' .. prefix .. '</span>'
+		.. '<span class="os-dt-main">' .. main .. '</span>' .. rest
+end
+
 local function displayTitle(frame, current)
-	local prefix = current.text:match('^(.*/)[^/]+$')
-	if not prefix then return '' end
-	return frame:callParserFunction('DISPLAYTITLE', {
-		'<span style="display:none">' .. prefix .. '</span>' .. current.text:sub(#prefix + 1),
-	})
+	local html = p._displayTitleHtml(current.text)
+	if not html then return '' end
+	return frame:callParserFunction('DISPLAYTITLE', { html })
 end
 
 local function seo(frame, ctx, args)

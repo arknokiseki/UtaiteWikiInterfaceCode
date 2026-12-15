@@ -27,6 +27,28 @@ describe('Module:OriginalSong _titlesFromPage', () => {
   });
 });
 
+describe('Module:OriginalSong _displayTitleHtml', () => {
+  let m: LuaModule;
+  beforeEach(() => { m = loadLuaModule(MODULE); });
+  const dt = (page: string) => m.eval(`tostring(M._displayTitleHtml(${JSON.stringify(page)}))`);
+
+  it('hides the path and wraps the title before the romanization', () => {
+    expect(dt('SIXFONIA/Songs/廻 (Meguri)')).toBe(
+      '<span style="display:none">SIXFONIA/Songs/</span><span class="os-dt-main">廻</span> (Meguri)');
+  });
+  it('wraps a title without parentheses whole', () => {
+    expect(dt('SIXFONIA/Songs/J0KER')).toBe(
+      '<span style="display:none">SIXFONIA/Songs/</span><span class="os-dt-main">J0KER</span>');
+  });
+  it('keeps the spacing before the parentheses as written', () => {
+    expect(dt('G/Songs/Kanji(Romaji)')).toBe(
+      '<span style="display:none">G/Songs/</span><span class="os-dt-main">Kanji</span>(Romaji)');
+  });
+  it('gives nothing for a root page', () => {
+    expect(dt('Song (Romaji)')).toBe('nil');
+  });
+});
+
 describe('Module:OriginalSong _mergeCredits', () => {
   let m: LuaModule;
   beforeEach(() => { m = loadLuaModule(MODULE); });
