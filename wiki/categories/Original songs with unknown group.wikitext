@@ -1,0 +1,4 @@
+__HIDDENCAT__
+Pages using {{tl|OriginalSong}} for a group with no member data ([[Module:ColorCodedLyrics/data/SIXFONIA|Module:ColorCodedLyrics/data/''GROUP'']]). The header still shows, with a link to the group but no singer chips.
+
+To fix: set <code><nowiki>|group=</nowiki></code> if the page isn't under the group, or add the group's data: see ''Adding a group'' on [[Template:ColorCodedLyrics/doc]].

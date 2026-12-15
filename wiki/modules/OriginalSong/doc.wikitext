@@ -1,0 +1,30 @@
+This module renders the header of an utaite original song's page: {{tl|OriginalSong}}. How to use the template, with every parameter, is on [[Template:OriginalSong/doc]].
+
+Uses [[Module:Arguments]] and [[Module:ColorCodedLyrics]] (the group's member data, colors and singer chips).
+
+== Functions ==
+=== main ===
+<code><nowiki>{{#invoke:OriginalSong|main}}</nowiki></code>: used by {{tl|OriginalSong}}, reading its parameters from the template call. Besides the header itself, it:
+* loads [[Template:OriginalSong/styles.css]] and the group's lyric stylesheets;
+* embeds the PV through EmbedVideo (<code>#ev</code>), or shows the cover image;
+* shortens the page heading with <code>DISPLAYTITLE</code> (<code>SIXFONIA/Songs/廻 (Meguri)</code> shows as <code>廻 (Meguri)</code>) unless <code><nowiki>|displaytitle=no</nowiki></code>;
+* sets the page's search and share metadata through WikiSEO (<code>#seo</code>): title, description, image, type <code>music.song</code>;
+* saves one row to [[Bucket:Original songs]] (main namespace only; a Bucket error never breaks the page);
+* adds the categories below.
+
+=== Helpers ===
+Plain Lua, tested in the interface code repository (<code>dev-utils/lua-test/original-song.test.ts</code>):
+* <code>_titlesFromPage(fullTitle)</code>: title and romanization from the page name's last part, split at a trailing <code>(…)</code>.
+* <code>_mergeCredits(args)</code>: the credit cells in role order, then <code>credit''N''</code> extras; roles with the same people share one cell ("Music · Arrangement").
+* <code>_formatDate(s)</code>: <code>2026-02-21</code> → "February 21, 2026", <code>2026-02</code> → "February 2026"; also whether it was understood.
+* <code>_formatViews(s)</code>: <code>5000000</code> → "5,000,000+", and the number for Bucket.
+* <code>_selectSingers(data, list)</code>: the members named in <code>singers</code> (keys or aliases), in group order; the whole group when empty; and the names it didn't know.
+* <code>_links(args)</code>: the listen links (YouTube, Niconico, Bilibili, Spotify, Apple Music).
+* <code>_license(args)</code>: the lyrics' copyright notice: fair use by default, <code>license=permission</code> or <code>self</code>, or <code>customlicense</code> as written.
+
+== Categories ==
+* [[:Category:Original songs]] and <code>Category:''GROUP'' original songs</code>, on every song.
+* Tracking, for pages to fix: [[:Category:Original songs with unknown group]] (no data page for the group), [[:Category:Original songs with unknown singers]] (a name in <code>singers</code> that isn't a member), [[:Category:Original songs with unreadable dates]], [[:Category:Original songs with unknown licenses]].
+
+== Used by ==
+* [[Template:OriginalSong]]

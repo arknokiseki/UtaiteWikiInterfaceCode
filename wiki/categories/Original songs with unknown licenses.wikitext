@@ -1,0 +1,4 @@
+__HIDDENCAT__
+Pages using {{tl|OriginalSong}} whose <code><nowiki>|license=</nowiki></code> isn't one the template knows (<code>permission</code> or <code>self</code>; empty means fair use). The fair use notice is shown instead.
+
+To fix: use one of those values, or write other terms out in <code><nowiki>|customlicense=</nowiki></code>.

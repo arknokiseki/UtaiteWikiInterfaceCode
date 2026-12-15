@@ -1,0 +1,4 @@
+__HIDDENCAT__
+Pages using {{tl|ColorCodedLyrics}} for a group with no color data yet, so the lyrics show an error instead of colors.
+
+To fix: give the group as the first parameter if the page isn't under the group (<code><nowiki>{{ColorCodedLyrics|SIXFONIA}}</nowiki></code>), or add the group: see ''Adding a group'' on [[Template:ColorCodedLyrics/doc]].

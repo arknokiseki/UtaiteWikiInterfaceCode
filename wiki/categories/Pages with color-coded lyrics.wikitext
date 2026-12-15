@@ -1,0 +1,2 @@
+__HIDDENCAT__
+Pages using {{tl|ColorCodedLyrics}} or {{tl|ColorCodedLyrics/legend}}. The lyrics gadget (the singer tooltip, the column buttons and the text size slider) loads only on pages in this category; the templates add it, so there's no need to add pages by hand.

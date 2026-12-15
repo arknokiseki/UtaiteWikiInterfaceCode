@@ -36,7 +36,7 @@
  * Module:ColorCodedLyrics puts on its legend and data block.
  */
 import { readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 
 const HERE = 'dev-utils/lyric-colors';
 const GADGET_RULE = 'src/gadgets/styling/citizen/citizen-lyrics.less';
@@ -233,6 +233,22 @@ function gadgetRule(parts) {
 // ---- run ----
 const configs = readdirSync(HERE).filter(f => f.endsWith('.json')).sort()
   .map(f => ({ path: `${HERE}/${f}`, config: JSON.parse(readFileSync(join(HERE, f), 'utf8')) }));
+// The data page's documentation: what it is, where it comes from, and its members
+const dataDoc = (config, path) => [
+  `Member data for [[${config.group}]]'s color-coded lyrics, read by [[Module:ColorCodedLyrics]] and [[Module:OriginalSong]]. Lyric parts use the class <code>${config.partClass}</code> plus the member classes below; see [[Template:ColorCodedLyrics/doc]].`,
+  '',
+  `This page and [[Template:UtaiteUnit/group/${config.group}/styles.css]] are generated from <code>dev-utils/lyric-colors/${basename(path)}</code> in the interface code repository. Change that file and regenerate rather than editing here, or the next generation overwrites the change.`,
+  '',
+  '{| class="wikitable"',
+  '! Class !! Aliases !! Member !! Color',
+  ...config.members.flatMap(m => [
+    '|-',
+    `| <code>${m.key}</code> || ${(m.aliases || []).map(a => `<code>${a}</code>`).join(', ')} || [[${m.link || m.name}|${m.name}]] || <code>${m.color}</code>`,
+  ]),
+  '|}',
+  '',
+].join('\n');
+
 const seen = new Map();
 const write = (path, text) => {
   mkdirSync(dirname(path), { recursive: true });
@@ -247,6 +263,7 @@ for (const { path, config } of configs) {
   report.push(...s.report);
   write(`wiki/templates/UtaiteUnit/group/${config.group}/styles.css.css`, s.text);
   write(`wiki/modules/ColorCodedLyrics/data/${config.group}.lua`, dataModule(config, path));
+  write(`wiki/modules/ColorCodedLyrics/data/${config.group}/doc.wikitext`, dataDoc(config, path));
 }
 write(GADGET_RULE, gadgetRule([...seen.keys()]));
 console.table(report);

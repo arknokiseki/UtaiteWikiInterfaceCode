@@ -1,0 +1,4 @@
+__HIDDENCAT__
+Pages using {{tl|OriginalSong}} whose <code><nowiki>|singers=</nowiki></code> names someone who isn't a member of the group. The name is shown as written, without a chip.
+
+To fix: use the member's lyric class or alias (as in the lyrics, e.g. <code>lan</code>, <code>hima72</code>), or move featured artists from outside the group to <code><nowiki>|guests=</nowiki></code>.

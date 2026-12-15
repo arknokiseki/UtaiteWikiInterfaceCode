@@ -1,0 +1,4 @@
+__HIDDENCAT__
+Pages using {{tl|OriginalSong}} whose <code><nowiki>|date=</nowiki></code> or <code><nowiki>|viewsdate=</nowiki></code> isn't written as <code>YYYY-MM-DD</code>, <code>YYYY-MM</code> or <code>YYYY</code>. The date is shown as typed, and the year isn't saved.
+
+To fix: write the date as, for example, <code>2026-02-21</code>.

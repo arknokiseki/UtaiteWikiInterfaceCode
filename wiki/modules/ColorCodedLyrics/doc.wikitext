@@ -1,0 +1,38 @@
+This module renders color-coded lyrics support for group song pages: the member legend, the hidden member data the lyrics tooltip reads, and the stylesheets that color each part. How to write the lyrics themselves is on [[Template:ColorCodedLyrics/doc]].
+
+Uses [[Module:Arguments]] and one data page per group, [[Module:ColorCodedLyrics/data/SIXFONIA|Module:ColorCodedLyrics/data/''GROUP'']].
+
+== Functions ==
+=== main ===
+<code><nowiki>{{#invoke:ColorCodedLyrics|main}}</nowiki></code>: used by {{tl|ColorCodedLyrics}}. Loads the group's stylesheet ([[Template:UtaiteUnit/group/SIXFONIA/styles.css|Template:UtaiteUnit/group/''GROUP''/styles.css]]) and [[Template:ColorCodedLyrics/styles.css]], and writes a hidden block of member chips (name, link, icon) for the tooltip gadget. Adds [[:Category:Pages with color-coded lyrics]], which is what loads that gadget.
+* '''1''': the group. Default: the root page (<code>SIXFONIA</code> on <code>SIXFONIA/Songs/…</code>).
+* '''names''': <code>yes</code> shows the singers' names under their icons in the tooltip.
+* ''member class'' (<code>lan</code>, or an alias such as <code>hima72</code>): a different icon for this song, e.g. <code><nowiki>|lan=LAN Meguri.png</nowiki></code>.
+
+=== legend ===
+<code><nowiki>{{#invoke:ColorCodedLyrics|legend}}</nowiki></code>: used by {{tl|ColorCodedLyrics/legend}}. The same as <code>main</code>, plus a visible row of member chips in their colors.
+* '''members''': only these members, e.g. <code><nowiki>|members=lan, kosame</nowiki></code>.
+
+A group with no data page shows an error and adds [[:Category:Pages with missing lyric colors]].
+
+=== For other modules ===
+[[Module:OriginalSong]] builds its singer chips with these, so the song header and the lyrics agree on names, colors and icons:
+* <code>_groupName(args)</code>: the group from <code>args[1]</code> or the root page.
+* <code>_loadGroup(name)</code>: the group's data table, or <code>nil</code> when there is no data page.
+* <code>_iconFor(member, args)</code>: the member's icon file, honoring a per-page override.
+* <code>_addMember(parent, data, member, args, withName)</code>: appends one member chip to an <code>mw.html</code> node.
+* <code>_styles(frame, data)</code>: the group's and the shared TemplateStyles, as wikitext.
+
+== Data pages ==
+Each <code>Module:ColorCodedLyrics/data/''GROUP''</code> holds the group's part class (<code>sxfn</code>), its stylesheet, icon crop and members (key, aliases, name, link, icon). They are generated together with the group's stylesheet from a JSON file in the interface code repository (<code>dev-utils/lyric-colors/</code>): edit that file and regenerate rather than editing the pages here, or the next generation overwrites the change.
+
+To add a group, see ''Adding a group'' on [[Template:ColorCodedLyrics/doc]].
+
+== Used by ==
+* [[Template:ColorCodedLyrics]]
+* [[Template:ColorCodedLyrics/legend]]
+* [[Module:OriginalSong]]
+
+== See also ==
+* [[MediaWiki:Gadget-ColorCodedLyrics.js]]: the tooltip, the column buttons and the text size slider
+* [[MediaWiki:Gadget-citizen-lyrics.css]]: the rule that paints each part's color gradient into its text

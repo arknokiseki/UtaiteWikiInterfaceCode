@@ -1,0 +1,3 @@
+Songs written for utaite and utaite groups, each page with an {{tl|OriginalSong}} header. Each group's songs are also in their own category, such as [[:Category:SIXFONIA original songs]].
+
+The songs' titles, singers, credits, dates and links are saved in [[Bucket:Original songs]].

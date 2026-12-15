@@ -1,0 +1,19 @@
+Member data for [[SIXFONIA]]'s color-coded lyrics, read by [[Module:ColorCodedLyrics]] and [[Module:OriginalSong]]. Lyric parts use the class <code>sxfn</code> plus the member classes below; see [[Template:ColorCodedLyrics/doc]].
+
+This page and [[Template:UtaiteUnit/group/SIXFONIA/styles.css]] are generated from <code>dev-utils/lyric-colors/sixfonia.json</code> in the interface code repository. Change that file and regenerate rather than editing here, or the next generation overwrites the change.
+
+{| class="wikitable"
+! Class !! Aliases !! Member !! Color
+|-
+| <code>lan</code> ||  || [[LAN|LAN]] || <code>#b46191</code>
+|-
+| <code>kosame</code> ||  || [[Ameno Kosame|Ameno Kosame]] || <code>#67a8c2</code>
+|-
+| <code>illma</code> ||  || [[Illma|Illma]] || <code>#6756b2</code>
+|-
+| <code>natsu</code> || <code>hima72</code> || [[Hima72|Hima72]] || <code>#8a2328</code>
+|-
+| <code>mikoto</code> ||  || [[Mikoto|Mikoto]] || <code>#7c6114</code>
+|-
+| <code>suchi</code> ||  || [[Suchi|Suchi]] || <code>#3e774a</code>
+|}
