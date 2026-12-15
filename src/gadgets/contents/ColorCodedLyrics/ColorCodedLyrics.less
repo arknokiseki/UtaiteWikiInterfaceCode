@@ -232,7 +232,9 @@
 // text on top. The inline padding gives the band some room; the negative margin
 // keeps the text exactly where it was.
 @ccl-band: color-mix(in srgb, var(--color-progressive, #36c) 20%, transparent);
-@ccl-band-hover: color-mix(in srgb, var(--color-progressive, #36c) 9%, transparent);
+// The hover band stays faint, so it isn't mistaken for the lit line (in Light the two
+// looked alike at 9%)
+@ccl-band-hover: color-mix(in srgb, var(--color-progressive, #36c) 5%, transparent);
 
 .ccl-line--timed {
   padding: 0.05em 0.25em;
@@ -261,7 +263,12 @@
   .ccl-band(@ccl-band);
 }
 
-// The privacy notice by a clicked line, before the video is loaded
+// The privacy notice by a clicked line, before the video is loaded. The singer
+// tooltip under the pointer would sit on top of it, so it steps aside meanwhile.
+body:has(.ccl-consent) .ccl-tooltip {
+  display: none;
+}
+
 .ccl-consent {
   position: fixed;
   z-index: 1001;
