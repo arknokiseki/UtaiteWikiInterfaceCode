@@ -1,0 +1,362 @@
+= Lyrics Romanization Guidelines =
+This page outlines the standardized rules for romanizing Japanese lyrics on Utaite Wiki. Word separation is particularly important for readability and accuracy.
+__notoc__
+== Basic Principles ==
+* Follow the [[Project:Romanization Guidelines|standard romanization rules]] for converting Japanese to roman letters
+* Romanize what is sung: when the lyrics give a reading (furigana), romanize the reading, not the usual reading of the kanji
+* Maintain proper word boundaries for accurate meaning and readability
+* Consider grammatical structures when separating words
+* Use official romanization when provided by the artist/publisher
+
+== Reading and Spelling ==
+
+=== Follow the Sung Reading ===
+Lyrics often give kanji an unusual reading (ateji, wordplay, puns). The romaji follows the furigana, because it records the sound: the meaning behind the kanji belongs in the translation, not in the romanization.
+{| class="wikitable"
+! Japanese (with reading)
+! Correct
+! Incorrect
+! Notes
+|-
+| 運命（さだめ）
+| sadame
+| unmei
+| Romanize the sung reading
+|-
+| 本気（マジ）
+| maji
+| honki
+| Same, for a reading given in katakana
+|-
+| 身血連（みちづ）れ
+| michizure
+| michidzure, mi chi tsure
+| Ateji: one word as sung (みちづれ), with づ → zu
+|}
+
+=== Particles ===
+{| class="wikitable"
+! Japanese
+! Correct
+! Incorrect
+! Notes
+|-
+| 君を
+| kimi o
+| kimi wo
+| を as the object particle → '''o'''
+|-
+| 僕は
+| boku wa
+| boku ha
+| は as the topic particle → '''wa'''
+|-
+| 空へ
+| sora e
+| sora he
+| へ as the direction particle → '''e'''
+|}
+を is written '''wo''' only when it is part of a word or name (e.g. をどる → wodoru).
+
+=== Long Vowels ===
+Long vowels are spelled out as the kana write them, never with macrons (see [[Project:Romanization Guidelines#Long Vowels|Long Vowels]]).
+{| class="wikitable"
+! Japanese
+! Correct
+! Incorrect
+! Notes
+|-
+| 行こう
+| ikou
+| ikō, iko
+| おう → ou
+|-
+| さぁ
+| saa
+| sa, sā
+| A small vowel kana lengthens the vowel: write it twice
+|-
+| あぁ
+| aa
+| a, ā
+| Same
+|-
+| ねぇ
+| nee
+| ne, nē
+| Same
+|}
+
+=== Hepburn Spellings ===
+{| class="wikitable"
+! Kana
+! Correct
+! Incorrect
+|-
+| つ
+| tsu
+| tu
+|-
+| し
+| shi
+| si
+|-
+| ち
+| chi
+| ti
+|-
+| ふ
+| fu
+| hu
+|-
+| づ
+| zu
+| du, dzu
+|-
+| ぢ
+| ji
+| di, dji
+|}
+
+== Word Separation Rules ==
+
+=== Compound Words vs. Grammatical Constructions ===
+{| class="wikitable"
+! Japanese
+! Correct
+! Incorrect
+! Explanation
+|-
+| 歩きながら
+| aruki nagara
+| arukinagara
+| Separate verb stem + grammar particle
+|-
+| そうなのに
+| sou na no ni
+| sounanoni
+| Separate auxiliary + の + particle
+|-
+| 見つけられなくて
+| mitsuke rarenakute
+| mitsukerarenakute
+| Separate verb stem + potential + negative
+|-
+| できるだけ
+| dekiru dake
+| dekirudake
+| Separate verb + particle
+|-
+| そのまま
+| sono mama
+| sonomama
+| Separate demonstrative + noun
+|-
+| というわけで
+| to iu wake de
+| toiuwakede
+| Separate quotation + particles
+|-
+| 紫苑色
+| shionshoku
+| shion-shoku, shion shoku
+| A compound noun stays one word, without a hyphen
+|}
+
+=== Common Patterns ===
+
+==== Te-form Connections ====
+{| class="wikitable"
+! Japanese
+! Correct
+! Incorrect
+! Notes
+|-
+| 走って行く
+| hashitte iku
+| hashitteiku
+| Separate movement compound
+|-
+| 消えてゆく
+| kiete yuku
+| kieteyuku
+| Same, with ゆく
+|-
+| 見つめている
+| mitsumete iru
+| mitsumeteiru
+| Separate progressive form
+|-
+| 食べてみる
+| tabete miru
+| tabetemiru
+| Separate attempt form
+|}
+Contracted forms are the exception: see [[#Contractions]].
+
+==== Auxiliary Verbs and Adjectives ====
+{| class="wikitable"
+! Japanese
+! Correct
+! Incorrect
+! Notes
+|-
+| したいの
+| shitai no
+| shitaino
+| Desire + particle
+|-
+| 優しそう
+| yasashi sou
+| yasashisou
+| Adjective + seeming
+|-
+| できそう
+| deki sou
+| dekisou
+| Potential + seeming
+|}
+
+==== Particles and Conjunctions ====
+{| class="wikitable"
+! Japanese
+! Correct
+! Incorrect
+! Notes
+|-
+| けれども
+| keredomo
+| kere domo
+| Keep common conjunctions together
+|-
+| だけど
+| dakedo
+| dake do
+| Keep common conjunctions together
+|-
+| というのは
+| to iu no wa
+| toiunowa
+| Separate quote markers
+|}
+
+=== Special Cases ===
+
+==== Set Phrases ====
+Some common expressions are kept together:
+* どうして → doushite
+* どうぞ → douzo
+* ありがとう → arigatou
+
+==== Onomatopoeia ====
+* Repeated sounds are connected with hyphen:
+** どきどき → doki-doki
+** ぐるぐる → guru-guru
+* Hyphens are only for repeated sounds. Compound words are written as one word, not hyphenated (紫苑色 → shionshoku).
+
+==== Numbers and Counters ====
+* Separate number and counter:
+** 一つ → hitotsu (exception: common counter)
+** 5個 → 5 ko
+** 二人 → futari (exception: common counter)
+
+== Exceptions ==
+The rules above give way in these cases. Note the reason in your edit summary when you rely on one.
+
+=== Fixed Expressions ===
+An expression used as a single unit stays together, even when its parts would be separated by the rules above.
+{| class="wikitable"
+! Japanese
+! Correct
+! Notes
+|-
+| 一抜けた
+| ichinuketa
+| A fixed phrase ("I'm out first", from children's games), though built from 一 + 抜けた
+|-
+| いただきます
+| itadakimasu
+| A set greeting
+|}
+
+=== Contractions ===
+Casual contracted forms of te-form constructions stay attached, because the contraction makes them one sound. The full forms are still separated (see [[#Te-form Connections]]).
+{| class="wikitable"
+! Contraction
+! Full form
+! Correct
+! Incorrect
+|-
+| 剥がれてく (〜てく)
+| 剥がれていく
+| hagareteku
+| hagarete ku
+|-
+| してる (〜てる)
+| している
+| shiteru
+| shite ru
+|-
+| 落ちちゃう (〜ちゃう)
+| 落ちてしまう
+| ochichau
+| ochi chau
+|-
+| 見とく (〜とく)
+| 見ておく
+| mitoku
+| mi toku
+|}
+
+=== Special Ateji and Wordplay ===
+Songs that rely on ateji or puns romanize the sung reading as it is heard, as one word when it is sung as one word, even when the kanji would split it differently. When the artist publishes their own romanization, it takes priority over every rule on this page.
+
+== Examples from Songs ==
+
+=== Example 1: Complex Phrase ===
+'''Japanese:''' そうなのにどうして
+<br />'''Correct:''' sou na no ni doushite
+<br />'''Incorrect:''' sounanoni doushite
+
+=== Example 2: Multiple Particles ===
+'''Japanese:''' 私のことだけを
+<br />'''Correct:''' watashi no koto dake o
+<br />'''Incorrect:''' watashinokotodakeo
+
+=== Example 3: Verb Compounds ===
+'''Japanese:''' 走り続けていく
+<br />'''Correct:''' hashiri tsuzukete iku
+<br />'''Incorrect:''' hashiritsuzuketeiku
+
+=== Example 4: A Full Song ===
+[[SIXFONIA/Songs/廻 (Meguri)]] is full of ateji and wordplay, and its romaji shows these rules together: the sung readings from the furigana, を as '''o''', づ as '''zu''', lengthened vowels written twice ('''saa''', '''aa'''), the te-form separated ('''kiete yuku''') but contractions kept ('''hagareteku'''), and fixed expressions kept whole ('''ichinuketa''').
+
+== FAQ ==
+
+=== Q: How do I handle uncertain cases? ===
+A: When in doubt:
+* Check official lyrics if available
+* Consider the grammatical structure
+* Separate words if they represent different grammatical elements
+* Keep together if it's a set phrase or compound word
+* Consult community resources or ask on the talk page
+
+=== Q: What about stylistic choices in songs? ===
+A: Follow these principles:
+* Respect official romanization if provided
+* Maintain readability as primary goal
+* Keep consistent within the same song
+* Note any unusual romanization in edit summary
+
+=== Q: The kanji and the furigana disagree. Which do I romanize? ===
+A: The furigana. Romaji records what is sung; if the kanji's meaning matters (a pun, a double meaning), explain it in the translation or a note instead.
+
+=== Q: Should I match the line breaks in the original lyrics? ===
+A: Yes, maintain the same line structure as the original Japanese lyrics for:
+* Proper alignment with time stamps
+* Maintaining the artistic presentation
+* Easier comparison with original text
+
+== See Also ==
+* [[Project:Romanization Guidelines|General Romanization Guidelines]]
+* [[Utaite Wiki:Tutorial|Tutorial]]

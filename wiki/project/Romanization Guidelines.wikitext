@@ -1,0 +1,309 @@
+{{Policy navbox}}
+= Romanization Guidelines =
+This page outlines the standardized romanization rules for Japanese text on Utaite Wiki. We use the Modified Hepburn system with one change: long vowels are spelled out with the kana's own letters instead of macrons (see [[#Long Vowels]]). Kunrei-shiki references are provided for comparison.
+<br /><br />For Lyrics Romanization Guidelines, refer [[Project:Romanization Guidelines/Lyrics|here]]
+__notoc__
+== Basic Rules ==
+=== Vowels ===
+{| class="wikitable"
+! Hiragana
+! Hepburn
+! Kunrei
+! Examples
+|-
+| あ, ア
+| a
+| a
+| アニメ → anime
+|-
+| い, イ
+| i
+| i
+| イラスト → irasuto
+|-
+| う, ウ
+| u
+| u
+| ウタ → uta
+|-
+| え, エ
+| e
+| e
+| エビ → ebi
+|-
+| お, オ
+| o
+| o
+| オト → oto
+|}
+
+==== Notes ====
+* Each of the five vowels (a, i, u, e, o) may also appear as a long vowel. On Utaite Wiki long vowels are spelled out as the kana are written (aa, ii, uu, ei, ou, oo), not with macrons (ā, ī, ū, ē, ō). See [[#Long Vowels]].
+
+=== Long Vowels ===
+Long vowels are written the way the kana spell them, so <code>ou</code> and <code>oo</code> stay distinct and every word can be typed and searched on any keyboard. Macrons are not used.
+
+{| class="wikitable"
+! Pattern
+! Utaite Wiki
+! Hepburn (for comparison)
+! Example
+|-
+| おう
+| ou
+| ō
+| とうきょう → toukyou
+|-
+| おお
+| oo
+| ō
+| おおかみ → ookami
+|-
+| えい
+| ei
+| ei
+| せんせい → sensei
+|-
+| ああ
+| aa
+| ā
+| おかあさん → okaasan
+|-
+| いい
+| ii
+| ii
+| おにいさん → oniisan
+|-
+| うう
+| uu
+| ū
+| くうき → kuuki
+|-
+| Small vowel kana (ぁぃぅぇぉ)
+| the vowel repeated
+| ā, ī, …
+| さぁ → saa, あぁ → aa
+|-
+| Long vowel mark (ー)
+| the vowel repeated
+| ā, ī, …
+| ラーメン → raamen
+|}
+
+==== Notes ====
+* '''えい''' is romanized '''ei''' even though it is often pronounced as a long '''ē''' (e.g. 先生 → sensei, pronounced closer to [sensee]).
+* '''おう''' and '''おお''' are both a long ''o'' in speech, but they are kept apart in writing: おう → '''ou''', おお → '''oo'''.
+* A vowel lengthened by a small kana or by ー is written twice, the same as a spelled-out long vowel: さぁ → '''saa''', not ''sa'' or ''sā''.
+* English words written in katakana use their English spelling instead (see [[#English Words in Japanese Titles]]): ライフゲーム → Life Game, not raifu geemu.
+* Official romanization by the artist or publisher always takes priority.
+
+=== Consonants ===
+{| class="wikitable"
+! Hiragana
+! Hepburn
+! Kunrei
+! Examples
+|-
+| か行
+| ka, ki, ku, ke, ko
+| ka, ki, ku, ke, ko
+| かきくけこ
+|-
+| さ行
+| sa, shi, su, se, so
+| sa, si, su, se, so
+| さしすせそ
+|-
+| た行
+| ta, chi, tsu, te, to
+| ta, ti, tu, te, to
+| たちつてと
+|-
+| な行
+| na, ni, nu, ne, no
+| na, ni, nu, ne, no
+| なにぬねの
+|-
+| は行
+| ha, hi, fu, he, ho
+| ha, hi, hu, he, ho
+| はひふへほ
+|-
+| ま行
+| ma, mi, mu, me, mo
+| ma, mi, mu, me, mo
+| まみむめも
+|-
+| や行
+| ya, yu, yo
+| ya, yu, yo
+| やゆよ
+|-
+| ら行
+| ra, ri, ru, re, ro
+| ra, ri, ru, re, ro
+| らりるれろ
+|-
+| わ行
+| wa, wo
+| wa, wo
+| わを
+|}
+
+==== Notes ====
+* The kana ゐ ('''wi''') and ゑ ('''we''') historically belonged to the わ行 (wa-row), but they are now obsolete in modern Japanese.
+* The kana を is romanized as '''wo''' in most systems, but in contemporary usage it is almost always pronounced simply as '''o''' when used as a particle.
+* The は行 (ha-row) kana は, ひ, ふ, へ, ほ are pronounced with an /h/ sound today, except ふ which is closer to [ɸ] (a bilabial fricative). In Hepburn it is written '''fu''', while in Kunrei it is '''hu'''.
+
+
+=== Special Cases ===
+{| class="wikitable"
+! Kana
+! Hepburn
+! Kunrei-shiki
+! IPA (modern Tokyo)
+! Example (kana → reading → romaji)
+! Notes
+|-
+| ち
+| chi
+| ti
+| [t͡ɕi]
+| ちち → ちち → chichi
+| Base kana for the "chi" sound.
+|-
+| ぢ
+| ji (or di)
+| di
+| [d͡ʑi] (in historical/practical terms often same as じ)
+| 鼻血 → はなぢ → hanaji (often written/romanized as hanaji)
+| Etymologically different from じ, but pronounced the same as じ in modern standard Japanese. Kunrei notes it as '''di''' to mirror kana spelling.
+|-
+| つ
+| tsu
+| tu
+| [tsɯ]
+| つづく → つづく → tsuzuku (Hepburn) / tuduku (Kunrei)
+| Base kana for the "tsu" sound.
+|-
+| づ
+| zu (or du)
+| du
+| [d͡zɯ] (historical; in modern Tokyo usually [zɯ])
+| 続く → つづく → tsuzuku (commonly romanized as tsuzuku)
+| Like ぢ, づ is historically distinct from ず but merges in modern standard pronunciation. Kunrei uses '''du''' to preserve kana.
+|-
+| じ
+| ji
+| zi
+| [d͡ʑi] (modern)
+| じかん → じかん → jikan / zikan
+| Commonly romanized *ji* in Hepburn; Kunrei represents it as '''zi'''.
+|-
+| ず
+| zu
+| zu
+| [zɯ]
+| ずっと → ずっと → zutto
+| No difference between systems for the kana itself (both use "zu").
+|}
+
+=== Quick usage notes ===
+
+* '''Hepburn''' prioritizes how words are pronounced today; it's the most familiar to foreign learners and the de facto standard on signage and passports. Hepburn often writes ぢ→'''ji''' and づ→'''zu''', merging them with じ/ず.
+* '''Kunrei-shiki''' (official in Japan for some purposes) maps kana to roman letters more systematically: ち→'''ti''', じ→'''zi''', ぢ→'''di''', つ→'''tu''', ず→'''zu''', づ→'''du'''. This makes kana-origin visible in the romaji but may look odd to learners expecting "chi/ji/tsu/zu".
+* In modern Tokyo pronunciation, ぢ/じ are pronounced the same and づ/ず are pronounced the same in almost all words; exceptions exist in some compound words historically reflecting voiced rendaku.
+
+== Common Song Title Patterns ==
+=== Particles ===
+* の → no
+* は → wa (when used as the topic particle; otherwise '''ha''')
+* へ → e
+* を → o (when used as a particle; otherwise '''wo''')
+* と → to
+
+'''Notes:'''
+* The kana '''は''' is romanized as '''wa''' only when it functions as the topic particle (e.g. 僕はArkと申します → Boku '''wa''' Ark to moushimasu). In all other cases, it remains '''ha''' (e.g. 母 → '''Haha''').
+
+* The kana '''を''' is romanized as '''o''' when it functions as the object particle. The romanization '''wo''' is only used when を appears as part of a word or name (e.g. をどる → '''Wodoru''').
+
+Example:
+* 僕を見つけて → Boku o Mitsukete (を as particle)
+* をどる → Wodoru (を as part of word)
+
+=== Examples ===
+{| class="wikitable"
+! Japanese
+! Hepburn
+! Kunrei
+! Notes
+|-
+| 千本桜
+| Senbonzakura
+| Senbonzakura
+| Compound words stay together
+|-
+| ハロー・プラネット
+| Hello Planet
+| Hello Planet
+| Use English when originally in English
+|-
+| 夜もすがら君想ふ
+| Yomosugara Kimi Omou
+| Yomosugara Kimi Omou
+| Separate distinct words
+|-
+| 命に嫌われている。
+| Inochi ni Kirawarete iru
+| Inoti ni Kirawarete iru
+| Keep natural spacing for sentence-like titles
+|}
+
+== Special Considerations ==
+=== English Words in Japanese Titles ===
+* Use the original English spelling when known
+* Keep stylized English as-is (e.g. all caps stays all caps)
+* Example: ライフゲーム → Life Game (not Raifu Gēmu)
+
+=== Numbers ===
+* Write numbers in Arabic numerals unless part of a proper noun
+* Example: 39の約束 → 39 no Yakusoku
+* Keep kanji numerals if used for aesthetic effect
+* Example: 一触即発☆禅ガール → Isshoku Sokuhatsu☆Zen Girl
+
+=== Capitalization ===
+* Capitalize the first letter of each major word (title case)
+* Particles (no, wa, o, ni) remain lowercase unless at the start
+* Respect official stylization if given (e.g. all lowercase or all caps)
+* Example: 転生林檎 → Tensei Ringo
+
+=== Punctuation ===
+* Remove Japanese punctuation (。、・）unless stylistically significant
+* Keep exclamation marks and question marks
+* Example: 恋愛裁判！？ → Renai Saiban!?
+
+== FAQ ==
+=== Q: When should I use English titles? ===
+A: Use English titles when:
+* The song has an official English title
+* The title is commonly known in English
+* The original title uses English words written in katakana
+
+=== Q: How do I handle mixed language titles? ===
+A: Follow these principles:
+* Keep English parts in English
+* Romanize Japanese parts
+* Example: ハッピーシンセサイザ → Happy Synthesizer
+
+=== Q: What about artistic spellings? ===
+A: Use the official spelling if:
+* It's been used in official materials
+* It's widely recognized by the community
+* Example: 初音ミクの消失 → The Disappearance of Hatsune Miku
+
+
+== See Also ==
+* [[Utaite Wiki:Tutorial|Tutorial]]
+* [[Utaite_Wiki:Video Playlist Formatting Guidelines|Video Playlist Formatting Guidelines]]
+* [[Utaite_Wiki:Romanization_Guidelines/Numbers|Japanese Numbers]]
+* [[Utaite_Wiki:Romanization_Guidelines/Lyrics|Lyrics Romanization Guidelines]]
