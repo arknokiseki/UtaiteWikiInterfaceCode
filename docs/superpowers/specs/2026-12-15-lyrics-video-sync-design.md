@@ -63,9 +63,13 @@ Editors add the times as an attribute on the existing lyric rows and div parts.
 - Lines with `-`/no own time are lit with their inheriting cue (same window).
 - Clock: anchored on each YouTube update (`currentTime`, state, `playbackRate`). While
   playing, the estimate is `anchor + (now − anchorAt) × rate`, advanced by
-  `requestAnimationFrame`; paused/buffering/cued freeze it. A reported time that differs
-  from the estimate by > 0.5 s (scrubbing in the player) re-anchors immediately.
+  `requestAnimationFrame`; paused/buffering/cued freeze it. Each reported time is taken
+  at once, except one a hair (< 0.25 s) behind the estimate while playing, which is
+  the report's own delay and would flicker the highlight back across a line boundary.
+  Scrubbing in the player is a bigger jump, so it's taken at once.
   Hidden tab: the rAF loop stops; the next update re-anchors.
+- Lines light 0.1 s early, so a seek that lands a hair before a line's time still
+  lights that line.
 - The highlight DOM changes only when the active set changes.
 
 ## 3. Interaction
@@ -101,15 +105,23 @@ Editors add the times as an attribute on the existing lyric rows and div parts.
 
 ### Follow lyrics (auto-scroll)
 
-- On when playback starts. When the active line leaves the middle band of the viewport
-  (20–80 % of its height), the page scrolls so the line is centered: smooth, or
-  instant under `prefers-reduced-motion`.
-- Turned off by the reader scrolling: `wheel`, `touchmove`, or a scroll key
-  (PageUp/PageDown/Home/End/arrow keys/Space outside inputs). Our own programmatic
-  scrolls don't count.
-- Turned back on by clicking a line or the bar's "Follow lyrics" button.
+- On by default. When the lit line changes and is outside the middle band of the
+  viewport (20–80 % of its height), the page scrolls so the line is centered: smooth,
+  or instant under `prefers-reduced-motion`.
+- It scrolls only while the reader is in the lyrics: the player mostly (≥ 50 %) out of
+  view, and not full screen. A reader watching the video at the top isn't pulled down.
+- The reader's own scrolling (`wheel`, `touchmove`, or a scroll key: PageUp/PageDown/
+  Home/End/arrow keys/Space outside controls) is judged once it stops (250 ms): with
+  the lit line still on screen, following carries on (they scrolled from the video
+  down to the lyrics); with it scrolled off screen, following stops. Our own
+  programmatic scrolls have no such input, so they never count.
+- Turned back on by scrolling back to the lit line, clicking a line, or the bar's
+  "Follow lyrics" button.
 - Not remembered between pages.
 - Never scrolls up to the player.
+
+(Refined while planning: "any reader scroll stops following" would have stopped it
+every time a reader scrolled from the video down to the lyrics.)
 
 ### Full screen
 
@@ -127,6 +139,11 @@ Editors add the times as an attribute on the existing lyric rows and div parts.
 - Lit line: soft rounded band behind the line (`.ccl-line--active`), accent color at low
   opacity, in every visible column; on phones in each stacked language. Other lines are
   unchanged (no dimming: it would fight the gradients).
+- The cell's gradient is clipped to its text, so a plain background on a line would
+  cover the letters. The band is the bottom layer of the line's own two backgrounds,
+  under the part's gradient clipped to the text (`background-clip: text, padding-box`).
+  On the lit line the gradient spans the line rather than the whole cell; the preview
+  decides whether that reads well.
 - Timed lines: pointer cursor and a faint hover band. Untimed rows unchanged.
 - Exact colors/opacity decided on preview. Screenshots (dark, light, phone) go to the
   user before publishing.
