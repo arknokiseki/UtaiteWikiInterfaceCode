@@ -75,6 +75,17 @@ export function singersOf(el: Element, group: Group): Singers {
   return { members: everyone ? group.members : named, everyone };
 }
 
+/**
+ * The class that marks a part nobody sings, like a ♪ row for an instrumental
+ * break: class="sxfn none" keeps the part's lyric size and plain color, and the
+ * tooltip skips it.
+ */
+export const NO_SINGERS = 'none';
+
+export function singerless(el: Element): boolean {
+  return el.classList.contains(NO_SINGERS);
+}
+
 /** The group whose part class this element carries, if any */
 export function groupOf(el: Element, groups: Map<string, Group>): Group | undefined {
   for (const [part, group] of groups) {

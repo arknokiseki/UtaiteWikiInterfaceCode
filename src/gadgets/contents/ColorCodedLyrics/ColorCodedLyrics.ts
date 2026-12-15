@@ -20,7 +20,7 @@
  * sheets don't reach: each member's color is read from its chip as a computed
  * color, and the icon crop comes along in the copied icon's inline variables.
  */
-import { readGroups, singersOf, groupOf, Group, Member } from './singers.js';
+import { readGroups, singersOf, groupOf, singerless, Group, Member } from './singers.js';
 import { headerLabels, filledColumns, applyVisibility, initialVisibility, updateHidden, readHidden, writeHidden } from './columns.js';
 import { SIZE_KEY, parseScale, readScale, writeScale, applyScale, sizeControl, type SizeControl } from './size.js';
 import { LyricsSync, TIMED_PARTS } from './sync.js';
@@ -39,7 +39,8 @@ import { YouTubePlayer, watchIframe } from './player.js';
     for (let el: Element | null = target.closest('.mw-parser-output *'); el; el = el.parentElement) {
       if (el.classList.contains('mw-parser-output')) return null;
       const group = groupOf(el, groups);
-      if (group) return { el, group };
+      // a part nobody sings ("sxfn none") has no tooltip
+      if (group) return singerless(el) ? null : { el, group };
     }
     return null;
   }

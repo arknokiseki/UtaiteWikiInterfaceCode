@@ -1,4 +1,4 @@
-import { readGroups, singersOf, groupOf } from './singers.js';
+import { readGroups, singersOf, groupOf, singerless } from './singers.js';
 
 const chip = (key: string, name: string, aliases = '', icon = `${key}.png`) =>
   `<span class="ccl-member" data-member="${key}" data-aliases="${aliases}" data-name="${name}"><img src="${icon}"></span>`;
@@ -85,5 +85,12 @@ describe('singersOf', () => {
     const groups = readGroups(page(dataBlock));
     expect(groupOf(part('sxfn lan'), groups)?.part).toBe('sxfn');
     expect(groupOf(part('lan'), groups)).toBeUndefined();
+  });
+
+  test('a part marked none has no singers', () => {
+    expect(singerless(part('sxfn none'))).toBe(true);
+    expect(singerless(part('sxfn none ccl-stanza'))).toBe(true);
+    expect(singerless(part('sxfn'))).toBe(false);
+    expect(singerless(part('sxfn lan'))).toBe(false);
   });
 });
