@@ -19,6 +19,13 @@ On a page under the group, such as <code>SIXFONIA/Songs/廻 (Meguri)</code>, the
 === Credits ===
 Each role is its own parameter. Roles credited to the same people share one cell ("Music · Arrangement"); roles with different people get their own. More roles: <code><nowiki>|credit1label=Guitar |credit1=Name</nowiki></code>, <code>credit2…</code>, shown after the others.
 
+=== Copyright ===
+Under the credits, a short notice says the lyrics are quoted under [[Wikipedia:fair use|fair use]] (the same terms as {{tl|Fairuse}}). For other terms, as on Vocaloid Lyrics Wiki:
+* <code><nowiki>|license=permission</nowiki></code>: the copyright holder allowed the lyrics here.
+* <code><nowiki>|license=self</nowiki></code>: the copyright holder added them.
+* <code><nowiki>|customlicense=</nowiki></code>: any other terms, written out; it replaces the notice.
+An unknown <code>license</code> value shows the fair use notice and puts the page in [[:Category:Original songs with unknown licenses]].
+
 === Singers ===
 Every member of the group, unless <code><nowiki>|singers=</nowiki></code> lists some (member classes or aliases, as in the lyrics). Featured artists from outside go in <code><nowiki>|guests=</nowiki></code>. A member's photo for this song: <code><nowiki>|lan=File.png</nowiki></code>, the same parameter as on {{tl|ColorCodedLyrics/legend}}.
 
@@ -52,6 +59,8 @@ Each song is saved to [[Bucket:Original songs]] (titles, group, singers, credits
 		"video": { "label": "Video", "type": "content" },
 		"credit1label": { "label": "Extra credit 1: role", "description": "Further roles: credit2label, credit3label, …", "type": "string", "example": "Guitar" },
 		"credit1": { "label": "Extra credit 1: people", "type": "content" },
+		"license": { "label": "Lyrics license", "description": "Default: fair use. permission: allowed by the copyright holder; self: added by the copyright holder.", "type": "string", "suggestedvalues": ["permission", "self"] },
+		"customlicense": { "label": "Custom license", "description": "Other terms, written out. Replaces the notice.", "type": "content" },
 		"date": { "label": "Release date", "description": "YYYY-MM-DD (or YYYY-MM, YYYY).", "type": "date", "example": "2026-02-21", "suggested": true },
 		"album": { "label": "Album or single", "type": "wiki-page-name" },
 		"youtube": { "label": "YouTube ID", "description": "Default: the video ID.", "type": "string" },
@@ -65,7 +74,7 @@ Each song is saved to [[Bucket:Original songs]] (titles, group, singers, credits
 		"viewsdate": { "label": "Views as of", "description": "YYYY-MM or YYYY-MM-DD.", "type": "date", "example": "2026-12" },
 		"displaytitle": { "label": "Short heading", "description": "no keeps the page's full heading.", "type": "boolean", "default": "yes" }
 	},
-	"paramOrder": ["title", "romaji", "english", "englishofficial", "group", "singers", "guests", "videoid", "image", "lyrics", "music", "arrangement", "mix", "mastering", "illustration", "thumbnail", "video", "credit1label", "credit1", "date", "album", "youtube", "niconico", "bilibili", "spotify", "applemusic", "views_youtube", "views_niconico", "views_bilibili", "viewsdate", "displaytitle"]
+	"paramOrder": ["title", "romaji", "english", "englishofficial", "group", "singers", "guests", "videoid", "image", "lyrics", "music", "arrangement", "mix", "mastering", "illustration", "thumbnail", "video", "credit1label", "credit1", "license", "customlicense", "date", "album", "youtube", "niconico", "bilibili", "spotify", "applemusic", "views_youtube", "views_niconico", "views_bilibili", "viewsdate", "displaytitle"]
 }
 </templatedata>
 

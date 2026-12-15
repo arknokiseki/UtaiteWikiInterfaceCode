@@ -131,10 +131,11 @@ function sheet(config, configPath) {
     '\ttext-align: center;',
     '\twhite-space: pre-line;',
     '\tline-height: 1.6;',
-    // Lyrics read larger than the page text, growing with the window: 1.1× on a
-    // phone, 1.3× from about 1000px. On a table row it sizes the cells and
-    // leaves the header alone.
-    '\tfont-size: clamp(1.1em, 0.95em + 0.6vw, 1.3em);',
+    // Lyrics read a little larger than the page text, growing with the window
+    // (1× on a phone, 1.125× from about 1000px) so three table columns still
+    // fit. --ccl-scale is the reader's own size from the lyrics gadget's slider.
+    // On a table row it sizes the cells and leaves the header alone.
+    '\tfont-size: calc(clamp(1em, 0.9em + 0.35vw, 1.125em) * var(--ccl-scale, 1));',
     '\tcolor: var(--color-emphasized, currentColor);',
     '}',
     // A part of three or more lines comes out of the parser as

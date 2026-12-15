@@ -34,7 +34,8 @@ For lyrics in more than one language, write a table with the class <code>ccl-lyr
 |}
 </pre>
 * Every column gets the row's colors, and hovering a row shows who sings it.
-* Buttons above the table show and hide columns. Readers start with as many columns as fit their screen (one on a phone, three on a computer); their choice is remembered by column name, so hiding Romaji on one song hides it on the next.
+* Buttons above the table show and hide columns. Readers start with as many columns as fit their screen (two on a tablet, three on a computer); their choice is remembered by column name, so hiding Romaji on one song hides it on the next.
+* On a phone, each part's languages stack under each other instead of side by side, every language shown, with a light band on every other part.
 * A column with no text yet (only empty cells) starts hidden, and shows by itself once someone fills it in. So a song can have its Romaji and English columns ready before anyone translates it.
 * For a part over several lines, put <code>&lt;br&gt;</code> between the lines, or give each cell its own line starting with <code>|</code> and write its lines under it. <code>||</code> only works when the whole row is on one line.
 * A cell can span columns (<code>colspan</code>): it shows while any of its columns does. <code>rowspan</code> isn't supported.
@@ -63,7 +64,7 @@ The column display is inspired by [https://vocaloidlyrics.miraheze.org/ Vocaloid
 * '''Don't start a line with a space''': MediaWiki turns it into a code box.
 * Blank lines between parts are ignored; every part gets the same small gap.
 * '''A new stanza''': add <code>ccl-stanza</code> to the part that starts it, <code><nowiki><div class="sxfn lan ccl-stanza"></nowiki></code> or <code><nowiki>|- class="sxfn lan ccl-stanza"</nowiki></code>. It gets more space above it. No spacer divs needed.
-* Lyrics are sized for reading already (larger than the page text, a little smaller on phones): no font-size wrapper needed.
+* Lyrics are sized for reading already (a little larger than the page text on wide screens): no font-size wrapper needed. Readers can set their own size with the slider above the lyrics (80–150%), remembered on every song.
 
 === Groups ===
 {| class="wikitable"

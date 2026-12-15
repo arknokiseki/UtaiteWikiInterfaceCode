@@ -105,6 +105,56 @@
 	text-align: center;
 }
 
+/* On a phone the languages of a part stack under each other instead of sharing
+   the width; the column buttons above still hide any of them. With more than one
+   language showing (data-ccl-shown, set by the lyrics gadget), every other part
+   gets a light band, so each part's lines read as one group. */
+@media (max-width: 639px) {
+	.ccl-lyrics,
+	.ccl-lyrics tbody,
+	.ccl-lyrics tr,
+	.ccl-lyrics td {
+		display: block;
+		width: auto;
+	}
+
+	.ccl-lyrics tr:first-child {
+		display: none;
+	}
+
+	/* A row also carries the lyric block's pre-line; laid out as a block, the line
+	   breaks between its cells would become empty lines. The cells keep theirs. */
+	.ccl-lyrics tr {
+		padding: 0 0 0.4em;
+		border-radius: 6px;
+		white-space: normal;
+	}
+
+	.ccl-lyrics td {
+		padding: 0.4em 0.75em 0;
+	}
+
+	.ccl-lyrics td[hidden] {
+		display: none;
+	}
+
+	.ccl-lyrics td[colspan] {
+		text-align: start;
+	}
+
+	.ccl-lyrics tr.ccl-stanza {
+		margin-top: 1em;
+	}
+
+	.ccl-lyrics tr.ccl-stanza > td {
+		padding-top: 0.4em;
+	}
+
+	.ccl-lyrics[data-ccl-shown]:not([data-ccl-shown="1"]) tr:nth-child(odd) {
+		background-color: rgba(128, 128, 128, 0.1);
+	}
+}
+
 /* A cell written over several lines comes out of the parser as
    `line 1\n<p>other lines\n</p>\n`; the negative margin takes back the empty
    line the newline after </p> leaves. */

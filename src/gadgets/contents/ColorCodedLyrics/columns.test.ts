@@ -60,7 +60,8 @@ describe('initialVisibility', () => {
   test('as many as fit when nothing is saved', () => {
     expect(initialVisibility(labels, null, 1400)).toEqual([true, true, true, false]);
     expect(initialVisibility(labels, null, 800)).toEqual([true, true, false, false]);
-    expect(initialVisibility(labels, null, 390)).toEqual([true, false, false, false]);
+    // a phone stacks the languages under each other, so every one fits
+    expect(initialVisibility(labels, null, 390)).toEqual([true, true, true, true]);
   });
   test('the saved choice, by name and ignoring case', () => {
     expect(initialVisibility(labels, ['romaji', 'CHINESE'], 390)).toEqual([true, false, true, false]);
@@ -97,6 +98,9 @@ describe('empty columns', () => {
   test('a column is filled when one of its own cells has text; shared cells do not count', () => {
     expect(filledColumns(partly())).toEqual([true, false, true]);
     expect(filledColumns(lyrics())).toEqual([true, true, true]);
+  });
+  test('on a phone every filled column shows, stacked', () => {
+    expect(initialVisibility(['Japanese', 'Romaji', 'English'], null, 390, [true, false, true])).toEqual([true, false, true]);
   });
   test('empty columns start hidden, whatever the width or the saved choice', () => {
     const filled = [true, false, false];

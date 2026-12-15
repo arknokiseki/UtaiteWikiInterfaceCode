@@ -166,6 +166,32 @@ function p._links(args)
 	return out
 end
 
+-- The lyrics' copyright notice, as on Vocaloid Lyrics Wiki's song pages: fair use
+-- unless |license= says otherwise. The fair use text follows Template:Fairuse.
+local FAIR_USE = 'The copyright of this song, its lyrics and its video is owned by their creators,'
+	.. ' who are not affiliated with Utaite Wiki. Utaite Wiki believes that quoting the lyrics'
+	.. ' here to illustrate the song falls under the [[Wikipedia:fair use|fair use]] clause of'
+	.. ' [[Wikipedia:United States copyright law|United States copyright law]]. Any other use'
+	.. ' may be [[Wikipedia:Copyright infringement|copyright infringement]]. For more information,'
+	.. ' see [[Wikipedia:Non-free content|Non-free content]]. If you hold the copyright and believe'
+	.. ' this use is not fair use, please contact one of the'
+	.. ' [[Utaite Wiki:Administrators|administrators]].'
+local LICENSES = {
+	permission = 'The lyrics on this page are presented with explicit permission from the copyright holder.',
+	self = 'The lyrics on this page were added by the copyright holder.',
+}
+
+--- The copyright notice: |customlicense= as written, else the |license= text,
+--- else fair use. Also returns false for a |license= value it doesn't know.
+function p._license(args)
+	local custom = trim(args.customlicense)
+	if custom ~= '' then return custom, true end
+	local key = trim(args.license):lower()
+	if key == '' or key == 'fairuse' or key == 'fair use' then return FAIR_USE, true end
+	if LICENSES[key] then return LICENSES[key], true end
+	return FAIR_USE, false
+end
+
 local STYLES = 'Template:OriginalSong/styles.css'
 local BUCKET = 'Original songs'
 local VIEW_PLATFORMS = {
@@ -276,6 +302,10 @@ function p._render(frame, args, ctx)
 			c:tag('div'):addClass('os-v'):wikitext(cell.value)
 		end
 	end
+
+	local notice, known = p._license(args)
+	info:tag('div'):addClass('os-license'):wikitext(notice)
+	if not known then state.categories[#state.categories + 1] = 'Original songs with unknown licenses' end
 
 	-- bottom strip: released, listen, views
 	local foot = mw.html.create('div'):addClass('os-foot')

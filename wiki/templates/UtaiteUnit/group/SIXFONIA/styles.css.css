@@ -18,7 +18,7 @@
 	text-align: center;
 	white-space: pre-line;
 	line-height: 1.6;
-	font-size: clamp(1.1em, 0.95em + 0.6vw, 1.3em);
+	font-size: calc(clamp(1em, 0.9em + 0.35vw, 1.125em) * var(--ccl-scale, 1));
 	color: var(--color-emphasized, currentColor);
 }
 .sxfn > p {

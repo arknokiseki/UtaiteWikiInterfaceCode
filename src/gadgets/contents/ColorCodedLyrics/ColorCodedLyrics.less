@@ -59,6 +59,101 @@
   }
 }
 
+// The row above the lyrics: column buttons and the text size slider, wrapping
+// onto two lines on a narrow screen.
+.ccl-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin: 0 0 0.75rem;
+
+  .ccl-columns {
+    margin: 0;
+  }
+}
+
+.ccl-size {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--color-subtle, inherit);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.ccl-size__a {
+  font-weight: 600;
+  line-height: 1;
+
+  &--small {
+    font-size: 0.75rem;
+  }
+
+  &--large {
+    font-size: 1.125rem;
+  }
+}
+
+.ccl-size__range {
+  flex: 0 1 7.5rem;
+  width: 7.5rem;
+  min-width: 4rem;
+  height: 1.75rem;
+  margin: 0;
+  accent-color: var(--color-progressive, #36c);
+  cursor: pointer;
+  // the page doesn't scroll sideways while the thumb is dragged
+  touch-action: pan-y;
+
+  &:focus-visible {
+    outline: 2px solid var(--color-progressive, #36c);
+    outline-offset: 2px;
+    border-radius: 0.25rem;
+  }
+}
+
+.ccl-size__value {
+  min-width: 2.75em;
+  font-variant-numeric: tabular-nums;
+}
+
+.ccl-size__reset {
+  padding: 0.125rem 0.5rem;
+  border: 1px solid var(--border-color-base, rgba(128, 128, 128, 0.35));
+  border-radius: 0.375rem;
+  background-color: transparent;
+  color: var(--color-subtle, inherit);
+  font: inherit;
+  cursor: pointer;
+
+  &:hover {
+    background-color: rgba(128, 128, 128, 0.12);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-progressive, #36c);
+    outline-offset: 1px;
+  }
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+// Fingers need a bigger target than a mouse pointer
+@media (pointer: coarse) {
+  .ccl-size__range {
+    flex-basis: 9rem;
+    width: 9rem;
+    height: 2.75rem;
+  }
+
+  .ccl-size__reset {
+    padding: 0.375rem 0.75rem;
+  }
+}
+
 // The tooltip sits on
 // <body>, outside the reach of the TemplateStyles sheets, so the round icon is
 // styled here too, from the same inline variables Module:ColorCodedLyrics sets.

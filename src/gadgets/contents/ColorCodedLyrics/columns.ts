@@ -59,7 +59,9 @@ export function applyVisibility(table: HTMLTableElement, visible: boolean[]): vo
 
 /**
  * The columns shown at first: the reader's saved choice, or else as many as fit
- * (one on a phone, two on a tablet, three otherwise), from the left. Columns with
+ * from the left: all on a phone, where the table stacks the languages of a part
+ * under each other (Template:ColorCodedLyrics/styles.css), two on a tablet,
+ * three otherwise. Columns with
  * no text yet start hidden either way, and don't count toward the fit. At least
  * one column always shows.
  */
@@ -71,7 +73,7 @@ export function initialVisibility(
     const off = new Set(hidden.map(norm));
     visible = labels.map((label, i) => filled[i] !== false && !off.has(norm(label)));
   } else {
-    let fit = width < 640 ? 1 : width < 1000 ? 2 : 3;
+    let fit = width < 640 ? Infinity : width < 1000 ? 2 : 3;
     visible = labels.map((_, i) => {
       if (filled[i] === false || fit === 0) return false;
       fit--;

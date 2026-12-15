@@ -98,6 +98,22 @@
 	gap: 0.75em 1em;
 }
 
+/* The lyrics' copyright notice, under the credits */
+.os-license {
+	margin-top: 1em;
+	padding-top: 0.75em;
+	border-top: 1px solid var(--border-color-base, rgba(128, 128, 128, 0.3));
+	font-size: 0.75em;
+	line-height: 1.5;
+	color: var(--color-subtle, inherit);
+}
+
+/* The skin's mobile text size setting fixes paragraphs at 1rem (.mf-font-size-clientpref-* .mw-body p): a notice written as one keeps the small size */
+.os .os-license p {
+	margin: 0;
+	font-size: inherit;
+}
+
 .os-foot {
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(10em, 1fr));

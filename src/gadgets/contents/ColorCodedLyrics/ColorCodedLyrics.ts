@@ -18,6 +18,7 @@
  */
 import { readGroups, singersOf, groupOf, Group, Member } from './singers.js';
 import { headerLabels, filledColumns, applyVisibility, initialVisibility, updateHidden, readHidden, writeHidden } from './columns.js';
+import { SIZE_KEY, parseScale, readScale, writeScale, applyScale, sizeControl, type SizeControl } from './size.js';
 
 (function (mw) {
   'use strict';
@@ -157,10 +158,45 @@ import { headerLabels, filledColumns, applyVisibility, initialVisibility, update
     }
   }
 
+  // The reader's lyrics text size, one for the whole page (see size.ts)
+  let scale = readScale(storage());
+  applyScale(document.documentElement, scale);
+  const sizeControls: SizeControl[] = [];
+
+  function setScale(n: number, from: SizeControl | null): void {
+    scale = n;
+    applyScale(document.documentElement, n);
+    sizeControls.forEach(control => {
+      if (control !== from) control.set(n);
+    });
+  }
+
+  /** A row of reader controls: column buttons when there are any, and the size slider */
+  function controlsRow(columns: HTMLElement | null): HTMLDivElement {
+    const row = document.createElement('div');
+    row.className = 'ccl-controls';
+    if (columns) row.appendChild(columns);
+    const size: SizeControl = sizeControl(document, scale, n => {
+      setScale(n, size);
+      writeScale(storage(), n);
+    });
+    sizeControls.push(size);
+    row.appendChild(size);
+    return row;
+  }
+
+  // Another tab moved its slider
+  window.addEventListener('storage', event => {
+    if (event.key === SIZE_KEY) setScale(parseScale(event.newValue), null);
+  });
+
   /** Buttons above a multi-language table, one per language column */
   function columnButtons(table: HTMLTableElement): void {
     const labels = headerLabels(table);
-    if (labels.length < 2) return;
+    if (labels.length < 2) {
+      table.parentNode!.insertBefore(controlsRow(null), table);
+      return;
+    }
     const filled = filledColumns(table);
     let visible = initialVisibility(labels, readHidden(storage()), window.innerWidth, filled);
 
@@ -187,9 +223,30 @@ import { headerLabels, filledColumns, applyVisibility, initialVisibility, update
     function render(): void {
       buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(visible[i])));
       applyVisibility(table, visible);
+      // For the phone layout, which separates parts only when they hold several languages
+      table.dataset.cclShown = String(visible.filter(Boolean).length);
     }
-    table.parentNode!.insertBefore(bar, table);
+    table.parentNode!.insertBefore(controlsRow(bar), table);
     render();
+  }
+
+  // A part class is the group's own short name ("sxfn"); anything else isn't used
+  // in a selector.
+  const SAFE_CLASS = /^[A-Za-z][\w-]*$/;
+
+  /** Lyrics written as <div> parts, with no table: one slider above the first part */
+  function partsSlider(content: HTMLElement): void {
+    if (content.querySelector('.ccl-controls')) return;
+    let first: Element | null = null;
+    groups.forEach(group => {
+      if (!SAFE_CLASS.test(group.part)) return;
+      content.querySelectorAll(`.${group.part}:not(tr)`).forEach(el => {
+        if (el.closest('table, .ccl-data, .ccl-legend')) return;
+        if (!first || (first.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_PRECEDING)) first = el;
+      });
+    });
+    const target = first as Element | null;
+    if (target && target.parentNode) target.parentNode.insertBefore(controlsRow(null), target);
   }
 
   let bound = false;
@@ -199,6 +256,7 @@ import { headerLabels, filledColumns, applyVisibility, initialVisibility, update
       columnButtons(table);
     });
     groups = readGroups(document);
+    partsSlider($content[0]);
     // The hidden data block's thumbnails are lazy, so they'd only load on the
     // first hover and that tooltip would open with empty circles: fetch them now.
     groups.forEach(group => group.members.forEach(member => {

@@ -143,3 +143,31 @@ describe('Module:OriginalSong _links', () => {
     expect(links({ bilibili: 'BV1xx' })).toBe('Bilibili>https://www.bilibili.com/video/BV1xx');
   });
 });
+
+describe('Module:OriginalSong _license', () => {
+  let m: LuaModule;
+  beforeEach(() => { m = loadLuaModule(MODULE); });
+  const license = (o: Record<string, string>) => m.eval(`(function()
+      local text, known = M._license({${Object.entries(o).map(([k, v]) => `[${JSON.stringify(k)}]=${JSON.stringify(v)}`).join(',')}})
+      return tostring(known) .. '|' .. text
+    end)()`);
+
+  it('defaults to the fair use notice', () => {
+    const out = license({});
+    expect(out.startsWith('true|')).toBe(true);
+    expect(out).toContain('[[Wikipedia:fair use|fair use]]');
+    expect(out).toContain('[[Utaite Wiki:Administrators|administrators]]');
+  });
+  it('says so when the lyrics are here with permission, or from their owner', () => {
+    expect(license({ license: 'permission' })).toBe('true|The lyrics on this page are presented with explicit permission from the copyright holder.');
+    expect(license({ license: ' Self ' })).toBe('true|The lyrics on this page were added by the copyright holder.');
+  });
+  it('a custom license replaces the notice', () => {
+    expect(license({ license: 'permission', customlicense: 'Licensed for this wiki only.' })).toBe('true|Licensed for this wiki only.');
+  });
+  it('an unknown license falls back to fair use and is reported', () => {
+    const out = license({ license: 'cc-by-zz' });
+    expect(out.startsWith('false|')).toBe(true);
+    expect(out).toContain('fair use');
+  });
+});
