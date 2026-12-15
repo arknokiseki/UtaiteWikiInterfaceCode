@@ -85,6 +85,7 @@ What readers get:
 * '''One <code>&lt;div&gt;</code> per turn''', not per line. Line breaks inside a part show as written.
 * The class order doesn't matter: the colors always run in the group's member order.
 * A part with no member class, or with every member, is the "everyone" color.
+* '''A part nobody sings''', like a ♪ for an instrumental break: give it <code>none</code>, <code><nowiki>|- class="sxfn none" data-t="1:48"</nowiki></code>. It keeps the lyric size and the normal text color, and hovering it shows no singers. Timed, it also ends the lit line before the break.
 * '''Put <code>&lt;/div&gt;</code> right after the last line''', not on a line of its own, or that last line gets extra space.
 * '''No blank lines inside a part.''' To leave a gap, end the part and start a new one.
 * '''Don't start a line with a space''': MediaWiki turns it into a code box.
