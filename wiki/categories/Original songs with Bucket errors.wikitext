@@ -1,0 +1,4 @@
+__HIDDENCAT__
+Pages using {{tl|OriginalSong}} whose song data couldn't be saved to [[Bucket:Original songs]]. The page itself shows normally; only the data for song lists is missing.
+
+This usually means a value doesn't fit the bucket's schema, or the schema page was changed. Check [[Bucket:Original songs]] against [[Module:OriginalSong]], or ask on the module's talk page.

@@ -193,7 +193,9 @@ function p._license(args)
 end
 
 local STYLES = 'Template:OriginalSong/styles.css'
-local BUCKET = 'Original songs'
+-- Bucket:Original songs. In Lua a bucket is named in lowercase with underscores;
+-- the page title itself ("Original songs") is rejected as an invalid name.
+local BUCKET = 'original_songs'
 local VIEW_PLATFORMS = {
 	{ key = 'views_youtube', name = 'YouTube', bucket = 'views_youtube' },
 	{ key = 'views_niconico', name = 'Niconico', bucket = 'views_niconico' },
@@ -411,8 +413,10 @@ local function save(ctx, args, state)
 		if role.bucket then row[role.bucket] = names(args[role.key]) end
 	end
 	for k, v in pairs(state.bucket) do row[k] = v end
-	-- A schema mismatch must not take the page down with it
-	pcall(function() mw.bucket(BUCKET).put(row) end)
+	-- A Bucket error must not take the page down with it, but it shouldn't go
+	-- unnoticed either
+	local ok = pcall(function() mw.bucket(BUCKET).put(row) end)
+	if not ok then state.categories[#state.categories + 1] = 'Original songs with Bucket errors' end
 end
 
 function p.main(frame)

@@ -9,7 +9,7 @@ Uses [[Module:Arguments]] and [[Module:ColorCodedLyrics]] (the group's member da
 * embeds the PV through EmbedVideo (<code>#ev</code>), or shows the cover image;
 * shortens the page heading with <code>DISPLAYTITLE</code> (<code>SIXFONIA/Songs/廻 (Meguri)</code> shows as <code>廻 (Meguri)</code>) unless <code><nowiki>|displaytitle=no</nowiki></code>;
 * sets the page's search and share metadata through WikiSEO (<code>#seo</code>): title, description, image, type <code>music.song</code>;
-* saves one row to [[Bucket:Original songs]] (main namespace only; a Bucket error never breaks the page);
+* saves one row to [[Bucket:Original songs]] (named <code>original_songs</code> in Lua; main namespace only). A Bucket error never breaks the page; it adds [[:Category:Original songs with Bucket errors]] instead;
 * adds the categories below.
 
 === Helpers ===
