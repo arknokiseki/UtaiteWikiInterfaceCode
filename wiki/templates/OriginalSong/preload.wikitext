@@ -1,0 +1,96 @@
+<includeonly>{{OriginalSong
+|videoid = 
+|lyrics = 
+|music = 
+|arrangement = 
+|mix = 
+|illustration = 
+|video = 
+|thumbnail = 
+|date = <!--YYYY-MM-DD-->
+|views_youtube = <!--a plain number, e.g. 1000000-->
+|viewsdate = <!--YYYY-MM-DD-->
+}}<!--On a page under the group (GROUP/Songs/Title (Romaji)), the title, romaji and group come from the page name. More parameters: Template:OriginalSong/doc-->
+
+{{ColorCodedLyrics}}
+{| class="ccl-lyrics"
+! Japanese !! Romaji !! English
+<!--One row per sung part: the group's part class (SIXFONIA: sxfn) and one class per singer; a part with no singer class is everyone.
+ccl-stanza starts a new stanza. data-t: when each line starts (m:ss or m:ss.ss), one time per line.
+A part nobody sings (♪): class="sxfn none". See Template:ColorCodedLyrics/doc-->
+<!-- 1A -->
+|- class="sxfn member" data-t="m:ss"
+| Japanese line
+| romaji line
+| English line
+|- class="sxfn member" data-t="m:ss"
+| Japanese line
+| romaji line
+| English line
+<!-- 1B -->
+|- class="sxfn member member ccl-stanza" data-t="m:ss m:ss"
+| Japanese line 1
+Japanese line 2
+| romaji line 1
+romaji line 2
+| English line 1
+English line 2
+|}
+
+{{LyricsCredits
+|romanization = 
+|translation = 
+}}<!--official translation: |translationofficial = yes-->
+<!--with translation notes (<ref group="tl">…</ref>):
+==TL notes==
+<references group="tl" />
+--></includeonly><noinclude>Preload for an utaite original song page: {{tl|OriginalSong}}, a {{tl|ColorCodedLyrics}} lyrics table and {{tl|LyricsCredits}}. Listed as '''Original Song''' in [[MediaWiki:PreloadTemplates/primary]].
+<pre>
+{{OriginalSong
+|videoid = 
+|lyrics = 
+|music = 
+|arrangement = 
+|mix = 
+|illustration = 
+|video = 
+|thumbnail = 
+|date = <!--YYYY-MM-DD-->
+|views_youtube = <!--a plain number, e.g. 1000000-->
+|viewsdate = <!--YYYY-MM-DD-->
+}}<!--On a page under the group (GROUP/Songs/Title (Romaji)), the title, romaji and group come from the page name. More parameters: Template:OriginalSong/doc-->
+
+{{ColorCodedLyrics}}
+{| class="ccl-lyrics"
+! Japanese !! Romaji !! English
+<!--One row per sung part: the group's part class (SIXFONIA: sxfn) and one class per singer; a part with no singer class is everyone.
+ccl-stanza starts a new stanza. data-t: when each line starts (m:ss or m:ss.ss), one time per line.
+A part nobody sings (♪): class="sxfn none". See Template:ColorCodedLyrics/doc-->
+<!-- 1A -->
+|- class="sxfn member" data-t="m:ss"
+| Japanese line
+| romaji line
+| English line
+|- class="sxfn member" data-t="m:ss"
+| Japanese line
+| romaji line
+| English line
+<!-- 1B -->
+|- class="sxfn member member ccl-stanza" data-t="m:ss m:ss"
+| Japanese line 1
+Japanese line 2
+| romaji line 1
+romaji line 2
+| English line 1
+English line 2
+|}
+
+{{LyricsCredits
+|romanization = 
+|translation = 
+}}<!--official translation: |translationofficial = yes-->
+<!--with translation notes (<ref group="tl">…</ref>):
+==TL notes==
+<references group="tl" />
+-->
+</pre></noinclude>
