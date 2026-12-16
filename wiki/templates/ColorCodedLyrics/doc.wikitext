@@ -67,7 +67,7 @@ What readers get:
 * Clicking a timed line jumps the video there, playing or paused. Before the video is loaded, its privacy notice opens next to the line, and Continue loads the video at that line.
 * While the video plays, the page keeps the lit line on screen, except while the video itself is in view or full screen. Scrolling the lit line off screen stops that; scrolling back to it, clicking a line, or '''Follow lyrics''' starts it again.
 * While the video is out of view, a small bar at the bottom has play/pause and the time.
-* On a computer screen (at least 1000 px wide and 600 px tall), the video itself goes with them: it floats in the bottom-right corner by the scrollbar, with that bar under it, as wide as the room next to the page allows (never under 356×200, the smallest player YouTube allows). Its × puts the video back in the page until the reader scrolls back up to it.
+* On a computer screen (at least 1000 px wide and 600 px tall), the video itself goes with them: it floats in the bottom-right corner by the scrollbar, with that bar under it, as wide as the room next to the page allows (never under 356×200, the smallest player YouTube allows). Its chevron minimizes the video (it goes back to its place in the page and keeps playing) and shows it again.
 * Only the page's first YouTube video is followed.
 
 === Legend options ===

@@ -398,6 +398,12 @@ body:has(.ccl-consent) .ccl-tooltip {
   border-radius: 0 0 0.625rem 0.625rem;
 }
 
+// Minimized: the bar alone, in the same place and width
+.ccl-bar--mini.ccl-bar--folded {
+  border-top: 1px solid var(--border-color-base, rgba(128, 128, 128, 0.35));
+  border-radius: 0.625rem;
+}
+
 // The floating video: EmbedVideo's wrapper, in the top layer as a popover. The extra
 // classes and !important beat the page's own sizing (the OriginalSong template sets
 // width and height 100% !important on it); the popover's own defaults are reset too.
@@ -490,10 +496,12 @@ body:has(.ccl-consent) .ccl-tooltip {
   }
 }
 
-// × on the bar under a floating video: puts the video back in the page
-@ccl-close: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E");
+// The chevron on the bar by the scrollbar: down minimizes the floating video, up
+// shows it again
+@ccl-chevron-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+@ccl-chevron-up: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 15l6-6 6 6'/%3E%3C/svg%3E");
 
-.ccl-bar__close {
+.ccl-bar__fold {
   position: relative;
   flex: none;
   width: 1.75rem;
@@ -512,8 +520,13 @@ body:has(.ccl-consent) .ccl-tooltip {
     width: 1rem;
     height: 1rem;
     background-color: var(--color-subtle, currentColor);
-    -webkit-mask: @ccl-close center / contain no-repeat;
-    mask: @ccl-close center / contain no-repeat;
+    -webkit-mask: @ccl-chevron-down center / contain no-repeat;
+    mask: @ccl-chevron-down center / contain no-repeat;
+  }
+
+  &[aria-expanded='false']::before {
+    -webkit-mask-image: @ccl-chevron-up;
+    mask-image: @ccl-chevron-up;
   }
 
   &:hover {
