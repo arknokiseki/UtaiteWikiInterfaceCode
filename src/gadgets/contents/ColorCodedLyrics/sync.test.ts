@@ -1,7 +1,7 @@
 import { LyricsSync, ACTIVE, TIMED_PART, TIMED_LINE, type SyncEnv } from './sync.js';
 import { STATE, type PlayerUpdate } from './clock.js';
 import type { Player } from './player.js';
-import { FIGURE } from './fixtures.js';
+import { FIGURE, stubPopover } from './fixtures.js';
 
 const TABLE = `<table class="ccl-lyrics"><tbody>
 <tr><th>Japanese</th><th>Romaji</th></tr>
@@ -272,6 +272,25 @@ describe('the bar', () => {
     expect(bar().hidden).toBe(false);
     player.report({ state: STATE.ENDED });
     expect(bar().hidden).toBe(true);
+  });
+
+  test('a floating video stays up in full screen', () => {
+    const popover = stubPopover();
+    try {
+      setup();
+      const player = loadPlayer();
+      player.report({ time: 5, state: STATE.PLAYING, duration: 225 });
+      inView(false);
+      const wrapper = document.querySelector('.embedvideo-wrapper')!;
+      expect(wrapper.getAttribute('popover')).toBe('manual');
+      fullscreen(player.iframe);
+      expect(wrapper.getAttribute('popover')).toBe('manual');
+      fullscreen(null);
+      inView(true);
+      expect(wrapper.hasAttribute('popover')).toBe(false);
+    } finally {
+      popover.restore();
+    }
   });
 
   test('plays and pauses', () => {

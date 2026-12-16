@@ -14,6 +14,7 @@ import { patchIframeConfig, reloadAt, type Player } from './player.js';
 import { needsNotice, loadVideo, consentPopup, type ConsentStores, type ConsentPopup } from './consent.js';
 import { Follower } from './follow.js';
 import { createBar, type Bar } from './bar.js';
+import { MiniPlayer } from './mini.js';
 
 export const ACTIVE = 'ccl-line--active';
 export const TIMED_LINE = 'ccl-line--timed';
@@ -86,6 +87,8 @@ export class LyricsSync {
       content: figure.closest('.mw-parser-output'),
       // Extension:CookieWarning's notice, fixed to the bottom until it's accepted
       notice: () => env.doc.querySelector('.mw-cookiewarning-container'),
+      // on a big screen the video itself floats above the bar
+      mini: new MiniPlayer(() => figure.querySelector<HTMLElement>('.embedvideo-wrapper')),
     });
     this.follower = new Follower(env.win, () => this.litLine(), on => this.bar.setFollowing(on));
     env.observe(figure, inView => {
@@ -270,8 +273,13 @@ export class LyricsSync {
     return !!el && !!iframe && (el === iframe || el.contains(iframe));
   }
 
+  /**
+   * In full screen the bar goes away, but a floating video stays up: putting it back
+   * in the page would mean hiding its wrapper for a moment, under the full-screen
+   * iframe. (The full-screen video covers it and the bar anyway.)
+   */
   private updateBar(): void {
     this.bar.show(this.player !== null && this.everPlayed && this.clock.state !== STATE.ENDED
-      && !this.inView && !this.fullscreen());
+      && !this.inView && (!this.fullscreen() || this.bar.mini));
   }
 }

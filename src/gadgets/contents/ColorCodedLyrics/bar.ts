@@ -8,14 +8,21 @@
  * cookie notice, until it's accepted, which takes it off the page), and on a wide
  * screen at the bottom-right corner of the page content rather than over the middle
  * of the lyrics. On narrower screens it stays centered.
+ *
+ * With a mini player (mini.ts) on a big enough screen, the video itself floats by the
+ * scrollbar instead, with the bar under it, as wide as it. Its × puts the video back
+ * until the bar next goes away (the reader is back at the video, or the song ended).
  */
 import { formatTime } from './timing.js';
+import { EDGE, MINI_HEIGHT, miniWidth, type MiniPlayer } from './mini.js';
 
 /** From this window width (px) the bar moves to the content's bottom-right corner */
 export const WIDE = 1000;
 
 export interface Bar {
   el: HTMLDivElement;
+  /** True while the video floats above the bar */
+  readonly mini: boolean;
   show(visible: boolean): void;
   setPlaying(playing: boolean): void;
   setTime(time: number, duration: number): void;
@@ -29,6 +36,8 @@ export interface BarLayout {
   content: Element | null;
   /** The box to keep clear of, looked up each time (it goes away when accepted) */
   notice: () => Element | null;
+  /** The video, to float above the bar on a big screen */
+  mini?: MiniPlayer;
 }
 
 export function createBar(doc: Document, actions: { toggle(): void; follow(): void }, layout?: BarLayout): Bar {
@@ -53,7 +62,19 @@ export function createBar(doc: Document, actions: { toggle(): void; follow(): vo
   follow.hidden = true;
   follow.addEventListener('click', () => actions.follow());
 
-  el.append(play, time, follow);
+  const close = doc.createElement('button');
+  close.type = 'button';
+  close.className = 'ccl-bar__close';
+  close.setAttribute('aria-label', 'Put the video back');
+  close.title = 'Put the video back';
+  close.hidden = true;
+  let closed = false;
+  close.addEventListener('click', () => {
+    closed = true;
+    place();
+  });
+
+  el.append(play, time, follow, close);
   doc.body.appendChild(el);
 
   const setVar = (name: string, value: string | null): void => {
@@ -61,19 +82,42 @@ export function createBar(doc: Document, actions: { toggle(): void; follow(): vo
     else el.style.setProperty(name, value);
   };
 
+  const fullscreen = (): boolean => {
+    const d = doc as Document & { webkitFullscreenElement?: Element | null };
+    return !!(d.fullscreenElement || d.webkitFullscreenElement);
+  };
+
   const place = (): void => {
-    if (!layout || el.hidden) return;
+    // a full-screen video changes the window's size; it's placed again on the way out
+    if (!layout || el.hidden || fullscreen()) return;
     const { win } = layout;
-    const box = layout.notice();
-    const rect = box && box.isConnected ? box.getBoundingClientRect() : null;
-    const clear = rect && rect.height > 0 ? Math.max(0, win.innerHeight - rect.top) : 0;
-    setVar('--ccl-bar-clear', clear > 0 ? `${Math.round(clear)}px` : null);
     const content = layout.content && win.innerWidth >= WIDE ? layout.content.getBoundingClientRect() : null;
-    el.classList.toggle('ccl-bar--corner', !!content);
     // `right` on a fixed box counts from the edge of the page, not the window:
     // without the scrollbar, which innerWidth includes
     const pageWidth = doc.documentElement.clientWidth || win.innerWidth;
-    setVar('--ccl-bar-right', content ? `${Math.max(8, Math.round(pageWidth - content.right))}px` : null);
+    const mini = layout.mini;
+    const floating = !!mini && !!content && !closed && win.innerHeight >= MINI_HEIGHT && mini.supported;
+    const width = floating && content ? miniWidth(pageWidth - content.right) : 0;
+    el.classList.toggle('ccl-bar--mini', floating);
+    el.classList.toggle('ccl-bar--corner', !floating && !!content);
+    setVar('--ccl-mini-width', floating ? `${width}px` : null);
+    setVar('--ccl-bar-right', floating ? `${EDGE}px`
+      : content ? `${Math.max(8, Math.round(pageWidth - content.right))}px` : null);
+    close.hidden = !floating;
+
+    // Above the notice only where it's under the bar (and the video, which is as
+    // wide): on a wide screen it can sit off to one side
+    const box = layout.notice();
+    const rect = box && box.isConnected ? box.getBoundingClientRect() : null;
+    const span = el.getBoundingClientRect();
+    const under = !!rect && rect.height > 0 && rect.left < span.right && rect.right > span.left;
+    const clear = under ? Math.max(0, win.innerHeight - rect!.top) : 0;
+    setVar('--ccl-bar-clear', clear > 0 ? `${Math.round(clear)}px` : null);
+
+    if (!mini) return;
+    // the video sits on the bar's top edge
+    if (floating) mini.float({ right: EDGE, bottom: win.innerHeight - el.getBoundingClientRect().top, width });
+    else mini.dock();
   };
 
   // Re-place when the window changes size, and when the notice is resized or taken
@@ -99,10 +143,15 @@ export function createBar(doc: Document, actions: { toggle(): void; follow(): vo
   let progress = '';
   const bar: Bar = {
     el,
+    get mini() { return !!(layout && layout.mini && layout.mini.floating); },
     show: visible => {
       const was = !el.hidden;
       el.hidden = !visible;
       if (visible && !was) place();
+      if (!visible && was) {
+        closed = false;
+        if (layout && layout.mini) layout.mini.dock();
+      }
     },
     setPlaying: playing => {
       play.setAttribute('aria-label', playing ? 'Pause' : 'Play');
@@ -124,6 +173,7 @@ export function createBar(doc: Document, actions: { toggle(): void; follow(): vo
     setFollowing: on => { follow.hidden = on; },
     destroy: () => {
       if (layout) layout.win.removeEventListener('resize', onResize);
+      if (layout && layout.mini) layout.mini.dock();
       watchers.forEach(watcher => watcher.disconnect());
       el.remove();
     },

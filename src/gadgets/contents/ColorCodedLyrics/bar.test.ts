@@ -1,7 +1,9 @@
 import { createBar, WIDE } from './bar.js';
+import { MiniPlayer, MINI_HEIGHT, MINI_MIN, EDGE } from './mini.js';
+import { FIGURE, stubPopover } from './fixtures.js';
 
-const rect = (top: number, right = 0, height = 100) =>
-  () => ({ top, bottom: top + height, height, left: 0, right, width: right, x: 0, y: top, toJSON: () => ({}) }) as DOMRect;
+const rect = (top: number, right = 0, height = 100, left = 0) =>
+  () => ({ top, bottom: top + height, height, left, right, width: right - left, x: left, y: top, toJSON: () => ({}) }) as DOMRect;
 const setWidth = (width: number) => Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });
 
 describe('where the bar sits', () => {
@@ -25,6 +27,7 @@ describe('where the bar sits', () => {
 
   test('above the cookie notice while it is there', async () => {
     const bar = make();
+    bar.el.getBoundingClientRect = rect(620, 600, 44, 200);
     bar.show(true);
     expect(bar.el.style.getPropertyValue('--ccl-bar-clear')).toBe('164px');
     notice.remove(); // accepting it takes it off the page
@@ -44,11 +47,114 @@ describe('where the bar sits', () => {
     bar.destroy();
   });
 
+  test('a notice off to one side, not under the bar: no offset', () => {
+    const bar = make();
+    bar.el.getBoundingClientRect = rect(620, 1180, 44, 1010);
+    bar.show(true);
+    expect(bar.el.style.getPropertyValue('--ccl-bar-clear')).toBe('');
+    bar.destroy();
+  });
+
   test('nothing to keep clear of: no offset', () => {
     notice.remove();
     const bar = make();
     bar.show(true);
     expect(bar.el.style.getPropertyValue('--ccl-bar-clear')).toBe('');
+    bar.destroy();
+  });
+});
+
+describe('the mini player on a big screen', () => {
+  let popover: ReturnType<typeof stubPopover>;
+  let content: HTMLElement;
+  let mini: MiniPlayer;
+  beforeEach(() => {
+    popover = stubPopover();
+    Object.defineProperty(window, 'innerHeight', { configurable: true, value: 768 });
+    setWidth(WIDE + 280);
+    document.body.innerHTML = FIGURE;
+    content = document.createElement('div');
+    content.getBoundingClientRect = rect(0, 1180);
+    document.body.append(content);
+    mini = new MiniPlayer(() => document.querySelector('.embedvideo-wrapper'));
+  });
+  afterEach(() => {
+    popover.restore();
+    document.body.innerHTML = '';
+  });
+
+  const make = () => createBar(document, { toggle: () => {}, follow: () => {} }, {
+    win: window, content, notice: () => null, mini,
+  });
+  const close = (bar: ReturnType<typeof make>) => bar.el.querySelector<HTMLButtonElement>('.ccl-bar__close')!;
+  const resize = (width: number, height = 768) => {
+    setWidth(width);
+    Object.defineProperty(window, 'innerHeight', { configurable: true, value: height });
+    window.dispatchEvent(new Event('resize'));
+  };
+
+  test('the video floats by the scrollbar, the bar under it, as wide as it', () => {
+    const bar = make();
+    bar.show(true);
+    expect(mini.floating).toBe(true);
+    expect(bar.mini).toBe(true);
+    expect(bar.el.classList.contains('ccl-bar--mini')).toBe(true);
+    expect(bar.el.classList.contains('ccl-bar--corner')).toBe(false);
+    expect(bar.el.style.getPropertyValue('--ccl-bar-right')).toBe(`${EDGE}px`);
+    // 100 px of room right of the content: the smallest player
+    expect(bar.el.style.getPropertyValue('--ccl-mini-width')).toBe(`${MINI_MIN}px`);
+    expect(close(bar).hidden).toBe(false);
+    bar.destroy();
+    expect(mini.floating).toBe(false);
+  });
+
+  test('hiding the bar puts the video back', () => {
+    const bar = make();
+    bar.show(true);
+    bar.show(false);
+    expect(mini.floating).toBe(false);
+    bar.destroy();
+  });
+
+  test('a narrow or short window keeps the bar alone', () => {
+    const bar = make();
+    bar.show(true);
+    resize(WIDE - 1);
+    expect(mini.floating).toBe(false);
+    expect(bar.el.classList.contains('ccl-bar--mini')).toBe(false);
+    expect(close(bar).hidden).toBe(true);
+    resize(WIDE + 280, MINI_HEIGHT - 1);
+    expect(mini.floating).toBe(false);
+    expect(bar.el.classList.contains('ccl-bar--corner')).toBe(true);
+    resize(WIDE + 280);
+    expect(mini.floating).toBe(true);
+    bar.destroy();
+  });
+
+  test('× puts the video back until the bar next goes away', () => {
+    const bar = make();
+    bar.show(true);
+    close(bar).click();
+    expect(mini.floating).toBe(false);
+    expect(bar.mini).toBe(false);
+    expect(bar.el.hidden).toBe(false);
+    expect(bar.el.classList.contains('ccl-bar--corner')).toBe(true);
+    resize(WIDE + 300);
+    expect(mini.floating).toBe(false);
+    // back at the video and down again: it floats again
+    bar.show(false);
+    bar.show(true);
+    expect(mini.floating).toBe(true);
+    bar.destroy();
+  });
+
+  test('a browser without popovers keeps the bar alone', () => {
+    popover.restore();
+    delete (HTMLElement.prototype as unknown as Record<string, unknown>).showPopover;
+    const bar = make();
+    bar.show(true);
+    expect(bar.mini).toBe(false);
+    expect(bar.el.classList.contains('ccl-bar--corner')).toBe(true);
     bar.destroy();
   });
 });

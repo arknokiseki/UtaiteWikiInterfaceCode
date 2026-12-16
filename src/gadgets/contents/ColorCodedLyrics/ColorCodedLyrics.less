@@ -385,6 +385,48 @@ body:has(.ccl-consent) .ccl-tooltip {
   transform: none;
 }
 
+// A big screen: the video floats by the scrollbar (mini.ts) and the bar hangs under
+// it, as wide as it (--ccl-mini-width and --ccl-bar-right from bar.ts)
+.ccl-bar--mini {
+  left: auto;
+  right: var(--ccl-bar-right, 1rem);
+  transform: none;
+  box-sizing: border-box;
+  width: var(--ccl-mini-width, 356px);
+  max-width: none;
+  border-top: 0;
+  border-radius: 0 0 0.625rem 0.625rem;
+}
+
+// The floating video: EmbedVideo's wrapper, in the top layer as a popover. The extra
+// classes and !important beat the page's own sizing (the OriginalSong template sets
+// width and height 100% !important on it); the popover's own defaults are reset too.
+.embedvideo .embedvideo-wrapper.ccl-mini:popover-open {
+  position: fixed;
+  inset: auto var(--ccl-mini-right, 1rem) var(--ccl-mini-bottom, 4rem) auto;
+  box-sizing: border-box;
+  width: var(--ccl-mini-width, 356px) !important;
+  height: auto !important;
+  max-width: none;
+  max-height: none;
+  aspect-ratio: 16 / 9;
+  margin: 0 !important;
+  padding: 0;
+  // no border, so the player keeps all of its 200 px height: the outline is a shadow
+  border: 0;
+  border-radius: 0.625rem 0.625rem 0 0;
+  overflow: hidden;
+  background-color: #000;
+  color: inherit;
+  box-shadow: 0 0 0 1px var(--border-color-base, rgba(128, 128, 128, 0.35)), 0 6px 20px rgba(0, 0, 0, 0.25);
+
+  iframe {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+  }
+}
+
 .ccl-bar__play {
   position: relative;
   flex: none;
@@ -433,6 +475,46 @@ body:has(.ccl-consent) .ccl-tooltip {
   font: inherit;
   white-space: nowrap;
   cursor: pointer;
+
+  &:hover {
+    background-color: rgba(128, 128, 128, 0.12);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-progressive, #36c);
+    outline-offset: 1px;
+  }
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+// × on the bar under a floating video: puts the video back in the page
+@ccl-close: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E");
+
+.ccl-bar__close {
+  position: relative;
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin-inline-start: auto;
+  border: 0;
+  border-radius: 50%;
+  background-color: transparent;
+  cursor: pointer;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 1rem;
+    height: 1rem;
+    background-color: var(--color-subtle, currentColor);
+    -webkit-mask: @ccl-close center / contain no-repeat;
+    mask: @ccl-close center / contain no-repeat;
+  }
 
   &:hover {
     background-color: rgba(128, 128, 128, 0.12);
