@@ -213,6 +213,17 @@ gadgets:
           - view
         rights: edit
         namespaces: "0,4,6,8,10,12,14,110,828,3000,3006"
+    CreateBoxFix:
+      description: "Opens InputBox create boxes at the correctly encoded edit URL, so non-ASCII titles aren't garbled by the server redirect."
+      authors:
+        - ark
+      code:
+        - CreateBoxFix.ts
+      resourceLoader:
+        default: true
+        hidden: true
+        dependencies:
+          - mediawiki.util
     hidesnonedit:
       description: "Hides site notice on edit."
       authors:
