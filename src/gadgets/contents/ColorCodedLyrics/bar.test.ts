@@ -86,7 +86,7 @@ describe('the mini player on a big screen', () => {
   const make = () => createBar(document, { toggle: () => {}, follow: () => {} }, {
     win: window, content, notice: () => null, mini,
   });
-  const close = (bar: ReturnType<typeof make>) => bar.el.querySelector<HTMLButtonElement>('.ccl-bar__close')!;
+  const fold = (bar: ReturnType<typeof make>) => bar.el.querySelector<HTMLButtonElement>('.ccl-bar__fold')!;
   const resize = (width: number, height = 768) => {
     setWidth(width);
     Object.defineProperty(window, 'innerHeight', { configurable: true, value: height });
@@ -103,7 +103,7 @@ describe('the mini player on a big screen', () => {
     expect(bar.el.style.getPropertyValue('--ccl-bar-right')).toBe(`${EDGE}px`);
     // 100 px of room right of the content: the smallest player
     expect(bar.el.style.getPropertyValue('--ccl-mini-width')).toBe(`${MINI_MIN}px`);
-    expect(close(bar).hidden).toBe(false);
+    expect(fold(bar).hidden).toBe(false);
     bar.destroy();
     expect(mini.floating).toBe(false);
   });
@@ -122,7 +122,7 @@ describe('the mini player on a big screen', () => {
     resize(WIDE - 1);
     expect(mini.floating).toBe(false);
     expect(bar.el.classList.contains('ccl-bar--mini')).toBe(false);
-    expect(close(bar).hidden).toBe(true);
+    expect(fold(bar).hidden).toBe(true);
     resize(WIDE + 280, MINI_HEIGHT - 1);
     expect(mini.floating).toBe(false);
     expect(bar.el.classList.contains('ccl-bar--corner')).toBe(true);
@@ -131,20 +131,38 @@ describe('the mini player on a big screen', () => {
     bar.destroy();
   });
 
-  test('× puts the video back until the bar next goes away', () => {
+  test('the chevron minimizes the video and shows it again; the bar stays put', () => {
     const bar = make();
     bar.show(true);
-    close(bar).click();
+    expect(fold(bar).getAttribute('aria-label')).toBe('Minimize video');
+    expect(fold(bar).getAttribute('aria-expanded')).toBe('true');
+    fold(bar).click();
     expect(mini.floating).toBe(false);
     expect(bar.mini).toBe(false);
+    expect(bar.folded).toBe(true);
     expect(bar.el.hidden).toBe(false);
-    expect(bar.el.classList.contains('ccl-bar--corner')).toBe(true);
-    resize(WIDE + 300);
-    expect(mini.floating).toBe(false);
-    // back at the video and down again: it floats again
+    // same place and width as under the video, so the button stays under the pointer
+    expect(bar.el.classList.contains('ccl-bar--mini')).toBe(true);
+    expect(bar.el.classList.contains('ccl-bar--folded')).toBe(true);
+    expect(bar.el.style.getPropertyValue('--ccl-bar-right')).toBe(`${EDGE}px`);
+    expect(fold(bar).getAttribute('aria-label')).toBe('Show video');
+    expect(fold(bar).getAttribute('aria-expanded')).toBe('false');
+    fold(bar).click();
+    expect(mini.floating).toBe(true);
+    expect(bar.el.classList.contains('ccl-bar--folded')).toBe(false);
+    bar.destroy();
+  });
+
+  test('minimized stays minimized after the reader goes back to the video and down again', () => {
+    const bar = make();
+    bar.show(true);
+    fold(bar).click();
     bar.show(false);
     bar.show(true);
-    expect(mini.floating).toBe(true);
+    expect(mini.floating).toBe(false);
+    expect(bar.folded).toBe(true);
+    resize(WIDE + 300);
+    expect(mini.floating).toBe(false);
     bar.destroy();
   });
 

@@ -10,8 +10,10 @@
  * of the lyrics. On narrower screens it stays centered.
  *
  * With a mini player (mini.ts) on a big enough screen, the video itself floats by the
- * scrollbar instead, with the bar under it, as wide as it. Its × puts the video back
- * until the bar next goes away (the reader is back at the video, or the song ended).
+ * scrollbar instead, with the bar under it, as wide as it. Its chevron minimizes the
+ * video (it goes back to its place in the page and keeps playing) and shows it again;
+ * the bar stays where it is, so the button stays under the pointer. The choice holds
+ * for the rest of the visit to the page.
  */
 import { formatTime } from './timing.js';
 import { EDGE, MINI_HEIGHT, miniWidth, type MiniPlayer } from './mini.js';
@@ -23,6 +25,8 @@ export interface Bar {
   el: HTMLDivElement;
   /** True while the video floats above the bar */
   readonly mini: boolean;
+  /** True while the reader has the floating video minimized */
+  readonly folded: boolean;
   show(visible: boolean): void;
   setPlaying(playing: boolean): void;
   setTime(time: number, duration: number): void;
@@ -62,19 +66,25 @@ export function createBar(doc: Document, actions: { toggle(): void; follow(): vo
   follow.hidden = true;
   follow.addEventListener('click', () => actions.follow());
 
-  const close = doc.createElement('button');
-  close.type = 'button';
-  close.className = 'ccl-bar__close';
-  close.setAttribute('aria-label', 'Put the video back');
-  close.title = 'Put the video back';
-  close.hidden = true;
-  let closed = false;
-  close.addEventListener('click', () => {
-    closed = true;
+  const fold = doc.createElement('button');
+  fold.type = 'button';
+  fold.className = 'ccl-bar__fold';
+  fold.hidden = true;
+  let folded = false;
+  const label = (): void => {
+    const text = folded ? 'Show video' : 'Minimize video';
+    fold.setAttribute('aria-label', text);
+    fold.title = text;
+    fold.setAttribute('aria-expanded', String(!folded));
+  };
+  label();
+  fold.addEventListener('click', () => {
+    folded = !folded;
+    label();
     place();
   });
 
-  el.append(play, time, follow, close);
+  el.append(play, time, follow, fold);
   doc.body.appendChild(el);
 
   const setVar = (name: string, value: string | null): void => {
@@ -96,14 +106,17 @@ export function createBar(doc: Document, actions: { toggle(): void; follow(): vo
     // without the scrollbar, which innerWidth includes
     const pageWidth = doc.documentElement.clientWidth || win.innerWidth;
     const mini = layout.mini;
-    const floating = !!mini && !!content && !closed && win.innerHeight >= MINI_HEIGHT && mini.supported;
-    const width = floating && content ? miniWidth(pageWidth - content.right) : 0;
-    el.classList.toggle('ccl-bar--mini', floating);
-    el.classList.toggle('ccl-bar--corner', !floating && !!content);
-    setVar('--ccl-mini-width', floating ? `${width}px` : null);
-    setVar('--ccl-bar-right', floating ? `${EDGE}px`
+    // room for the video by the scrollbar; it floats there unless minimized
+    const room = !!mini && !!content && win.innerHeight >= MINI_HEIGHT && mini.supported;
+    const floating = room && !folded;
+    const width = room && content ? miniWidth(pageWidth - content.right) : 0;
+    el.classList.toggle('ccl-bar--mini', room);
+    el.classList.toggle('ccl-bar--folded', room && folded);
+    el.classList.toggle('ccl-bar--corner', !room && !!content);
+    setVar('--ccl-mini-width', room ? `${width}px` : null);
+    setVar('--ccl-bar-right', room ? `${EDGE}px`
       : content ? `${Math.max(8, Math.round(pageWidth - content.right))}px` : null);
-    close.hidden = !floating;
+    fold.hidden = !room;
 
     // Above the notice only where it's under the bar (and the video, which is as
     // wide): on a wide screen it can sit off to one side
@@ -144,14 +157,12 @@ export function createBar(doc: Document, actions: { toggle(): void; follow(): vo
   const bar: Bar = {
     el,
     get mini() { return !!(layout && layout.mini && layout.mini.floating); },
+    get folded() { return folded; },
     show: visible => {
       const was = !el.hidden;
       el.hidden = !visible;
       if (visible && !was) place();
-      if (!visible && was) {
-        closed = false;
-        if (layout && layout.mini) layout.mini.dock();
-      }
+      if (!visible && was && layout && layout.mini) layout.mini.dock();
     },
     setPlaying: playing => {
       play.setAttribute('aria-label', playing ? 'Pause' : 'Play');
