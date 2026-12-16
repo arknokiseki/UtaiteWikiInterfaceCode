@@ -7,5 +7,7 @@ return {
 	sheet = "Template:UtaiteUnit/group/Solo/styles.css",
 	iconCrop = {  },
 	members = {
+		{ key = "mafumafu", name = "Mafumafu", link = "Mafumafu", icon = "Mafu beruwhite.png", aliases = {}, iconCrop = { position = "50% 0%", origin = "74% 5%", zoom = 1.8 } },
+		{ key = "amatsuki", name = "Amatsuki", link = "Amatsuki", icon = "Amatsuki nologic sample.png", aliases = {}, iconCrop = { position = "50% 0%", origin = "56% 2%", zoom = 1.5 } },
 	},
 }
