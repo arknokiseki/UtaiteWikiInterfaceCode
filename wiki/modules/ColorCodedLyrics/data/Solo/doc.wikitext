@@ -4,4 +4,8 @@ This page and [[Template:UtaiteUnit/group/Solo/styles.css]] are generated from <
 
 {| class="wikitable"
 ! Class !! Aliases !! Member !! Color
+|-
+| <code>mafumafu</code> ||  || [[Mafumafu|Mafumafu]] || <code>#000000</code> (Dark theme: <code>#ffffff</code>)
+|-
+| <code>amatsuki</code> ||  || [[Amatsuki|Amatsuki]] || <code>#db2e00</code>
 |}

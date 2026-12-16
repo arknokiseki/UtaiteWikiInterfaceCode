@@ -36,7 +36,9 @@
  *
  * Dark-theme colors are the member color mixed toward white in OKLab, just far
  * enough to reach 4.5:1 against the Dark page background; light-dark() picks
- * between the two, following the color-scheme Citizen sets for its theme.
+ * between the two, following the color-scheme Citizen sets for its theme. A
+ * member can set its own instead with "dark" (e.g. a white singer: "color":
+ * "#000000", "dark": "#ffffff").
  * The member color variables are also defined on .ccl-<part>, the class
  * Module:ColorCodedLyrics puts on its legend and data block.
  */
@@ -119,7 +121,7 @@ function sheet(config, configPath) {
   const report = [];
   const decl = [];
   for (const m of members) {
-    const dark = darkVariant(m.color, config.background.dark);
+    const dark = m.dark ?? darkVariant(m.color, config.background.dark);
     decl.push(`\t${v(m)}: light-dark(${m.color}, ${dark});`);
     report.push({
       group: config.group,
@@ -323,7 +325,7 @@ const dataDoc = (config, path) => [
   '! Class !! Aliases !! Member !! Color',
   ...config.members.flatMap(m => [
     '|-',
-    `| <code>${m.key}</code> || ${(m.aliases || []).map(a => `<code>${a}</code>`).join(', ')} || [[${m.link || m.name}|${m.name}]] || <code>${m.color}</code>`,
+    `| <code>${m.key}</code> || ${(m.aliases || []).map(a => `<code>${a}</code>`).join(', ')} || [[${m.link || m.name}|${m.name}]] || <code>${m.color}</code>${m.dark ? ` (Dark theme: <code>${m.dark}</code>)` : ''}`,
   ]),
   '|}',
   '',

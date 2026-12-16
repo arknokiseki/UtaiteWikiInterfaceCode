@@ -2,6 +2,33 @@
   "group": "Solo",
   "partClass": "ccl-solo",
   "solo": true,
-  "background": { "light": "#f5f8fa", "dark": "#2b3233" },
-  "members": []
+  "background": {
+    "light": "#f5f8fa",
+    "dark": "#2b3233"
+  },
+  "members": [
+    {
+      "key": "mafumafu",
+      "name": "Mafumafu",
+      "color": "#000000",
+      "dark": "#ffffff",
+      "icon": "Mafu beruwhite.png",
+      "iconCrop": {
+        "position": "50% 0%",
+        "origin": "74% 5%",
+        "zoom": 1.8
+      }
+    },
+    {
+      "key": "amatsuki",
+      "name": "Amatsuki",
+      "color": "#db2e00",
+      "icon": "Amatsuki nologic sample.png",
+      "iconCrop": {
+        "position": "50% 0%",
+        "origin": "56% 2%",
+        "zoom": 1.5
+      }
+    }
+  ]
 }
