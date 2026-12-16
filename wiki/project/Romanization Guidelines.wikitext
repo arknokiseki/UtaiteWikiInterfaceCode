@@ -1,83 +1,230 @@
 {{Policy navbox}}
 = Romanization Guidelines =
-This page outlines the standardized romanization rules for Japanese text on Utaite Wiki. We use the Modified Hepburn system with one change: long vowels are spelled out with the kana's own letters instead of macrons (see [[#Long Vowels]]). Kunrei-shiki references are provided for comparison.
+This page outlines the standardized romanization rules for Japanese text on Utaite Wiki. We follow 「ローマ字のつづり方」 (''Rōmaji no Tsuzurikata''), the spelling rules of Cabinet Notice No. 4 of 22 December 2025.<ref name="notice" /> The notice replaced the 1954 one that had made Kunrei-shiki the official system,<ref name="qa1" /> and its spellings are based on Hepburn (shi, chi, tsu, fu, ji).<ref name="qa3" />
+
+The notice allows two ways to write a long vowel: with a macron (ō) or with the vowels written out (ou, oo).<ref name="notice" /> '''Utaite Wiki always writes the vowels out''' and never uses macrons, so every word can be typed and searched on any keyboard (see [[#Long Vowels]]).
 <br /><br />For Lyrics Romanization Guidelines, refer [[Project:Romanization Guidelines/Lyrics|here]]
 __notoc__
 == Basic Rules ==
-=== Vowels ===
+=== The Kana Table ===
 {| class="wikitable"
-! Hiragana
-! Hepburn
-! Kunrei
-! Examples
+! Row
+! Utaite Wiki
+! Kunrei-shiki (1954, for comparison)
 |-
-| あ, ア
-| a
-| a
-| アニメ → anime
+| あ行
+| a, i, u, e, o
+| a, i, u, e, o
 |-
-| い, イ
-| i
-| i
-| イラスト → irasuto
+| か行
+| ka, ki, ku, ke, ko
+| ka, ki, ku, ke, ko
 |-
-| う, ウ
-| u
-| u
-| ウタ → uta
+| さ行
+| sa, '''shi''', su, se, so
+| sa, si, su, se, so
 |-
-| え, エ
-| e
-| e
-| エビ → ebi
+| た行
+| ta, '''chi''', '''tsu''', te, to
+| ta, ti, tu, te, to
 |-
-| お, オ
-| o
-| o
-| オト → oto
+| な行
+| na, ni, nu, ne, no
+| na, ni, nu, ne, no
+|-
+| は行
+| ha, hi, '''fu''', he, ho
+| ha, hi, hu, he, ho
+|-
+| ま行
+| ma, mi, mu, me, mo
+| ma, mi, mu, me, mo
+|-
+| や行
+| ya, yu, yo
+| ya, yu, yo
+|-
+| ら行
+| ra, ri, ru, re, ro
+| ra, ri, ru, re, ro
+|-
+| わ行
+| wa, '''o''' (を)
+| wa, o
+|-
+| が行
+| ga, gi, gu, ge, go
+| ga, gi, gu, ge, go
+|-
+| ざ行
+| za, '''ji''', zu, ze, zo
+| za, zi, zu, ze, zo
+|-
+| だ行
+| da, '''ji''' (ぢ), '''zu''' (づ), de, do
+| da, zi, zu, de, do
+|-
+| ば行
+| ba, bi, bu, be, bo
+| ba, bi, bu, be, bo
+|-
+| ぱ行
+| pa, pi, pu, pe, po
+| pa, pi, pu, pe, po
+|-
+| ん
+| n
+| n
+|}
+
+==== Combined Sounds (拗音) ====
+{| class="wikitable"
+! Kana
+! Utaite Wiki
+! Kunrei-shiki (1954, for comparison)
+|-
+| きゃ きゅ きょ
+| kya, kyu, kyo
+| kya, kyu, kyo
+|-
+| しゃ しゅ しょ
+| '''sha, shu, sho'''
+| sya, syu, syo
+|-
+| ちゃ ちゅ ちょ
+| '''cha, chu, cho'''
+| tya, tyu, tyo
+|-
+| にゃ にゅ にょ
+| nya, nyu, nyo
+| nya, nyu, nyo
+|-
+| ひゃ ひゅ ひょ
+| hya, hyu, hyo
+| hya, hyu, hyo
+|-
+| みゃ みゅ みょ
+| mya, myu, myo
+| mya, myu, myo
+|-
+| りゃ りゅ りょ
+| rya, ryu, ryo
+| rya, ryu, ryo
+|-
+| ぎゃ ぎゅ ぎょ
+| gya, gyu, gyo
+| gya, gyu, gyo
+|-
+| じゃ じゅ じょ<br />ぢゃ ぢゅ ぢょ
+| '''ja, ju, jo'''
+| zya, zyu, zyo
+|-
+| びゃ びゅ びょ
+| bya, byu, byo
+| bya, byu, byo
+|-
+| ぴゃ ぴゅ ぴょ
+| pya, pyu, pyo
+| pya, pyu, pyo
 |}
 
 ==== Notes ====
-* Each of the five vowels (a, i, u, e, o) may also appear as a long vowel. On Utaite Wiki long vowels are spelled out as the kana are written (aa, ii, uu, ei, ou, oo), not with macrons (ā, ī, ū, ē, ō). See [[#Long Vowels]].
+* The spellings in bold are where the notice differs from Kunrei-shiki.<ref name="notice" />
+* を, ぢ and づ are pronounced the same as お, じ and ず in modern Japanese, so they are spelled the same: を → '''o''', ぢ → '''ji''', づ → '''zu''' (and ぢゃ ぢゅ ぢょ → '''ja, ju, jo''').<ref name="qa17" /> The older Nihon-shiki spellings '''wo''', '''di''', '''du''' (and dya, dyu, dyo) are not used.<ref group="note">Nihon-shiki keeps these kana apart to show the regular structure of the kana table. Its spellings still appear in some personal and group names; see [[#Names and Official Romanization]].</ref><ref name="notice" />
+* The kana ゐ ('''wi''') and ゑ ('''we''') historically belonged to the わ行 (wa-row), but they are now obsolete in modern Japanese.
+* Sounds used only in loanwords (ファ, ティ, ヴァ, シェ…) and dialect sounds are outside the notice, which sets no spelling for them.<ref name="qa11" /> On Utaite Wiki, English words written in katakana use their English spelling (see [[#English Words in Japanese Titles]]).
+
+=== ん (n) ===
+ん is always '''n''', also before b, m and p.<ref name="notice" /> The older Hepburn habit of writing '''m''' there is not used.<ref name="qa3" />
+{| class="wikitable"
+! Japanese
+! Correct
+! Incorrect
+|-
+| 新聞
+| shinbun
+| shimbun
+|-
+| 乾杯
+| kanpai
+| kampai
+|-
+| 散歩
+| sanpo
+| sampo
+|}
+When ん comes before a vowel or y, put an apostrophe after the n so it is not read as part of the next syllable:<ref name="notice" />
+* 単位 → tan'i (not ''tani'')
+* 船員 → sen'in
+* 問屋 → ton'ya
+
+=== っ (Doubled Consonants) ===
+A small っ doubles the consonant after it. When that consonant is written with two letters, only the first letter is doubled: '''ssh''' for っし and '''cch''' for っち.<ref name="notice" /> The older Hepburn spelling '''tch''' (for っち) is not used.<ref name="qa3" />
+{| class="wikitable"
+! Japanese
+! Correct
+! Incorrect
+|-
+| 雑誌
+| zasshi
+| zashi
+|-
+| 鉄板
+| teppan
+| tepan
+|-
+| 一緒
+| issho
+| isho
+|-
+| 日直
+| nicchoku
+| nitchoku
+|}
 
 === Long Vowels ===
-Long vowels are written the way the kana spell them, so <code>ou</code> and <code>oo</code> stay distinct and every word can be typed and searched on any keyboard. Macrons are not used.
+Long vowels are written out the way the kana spell them, following 現代仮名遣い (modern kana usage). This is the second of the two ways the notice allows; Utaite Wiki uses it everywhere and never uses macrons (ā, ī, ū, ē, ō) or circumflexes (â, ô).<ref name="notice" /> Because the romaji copies the kana one by one, '''ou''' and '''oo''' stay distinct: 王様 (おうさま) → ousama, 大雨 (おおあめ) → ooame.<ref name="qa25" />
 
 {| class="wikitable"
 ! Pattern
 ! Utaite Wiki
-! Hepburn (for comparison)
+! Macron spelling (not used)
 ! Example
+|-
+| ああ
+| aa
+| ā
+| お母さん (おかあさん) → okaasan
+|-
+| いい
+| ii
+| ī
+| かわいい → kawaii
+|-
+| うう
+| uu
+| ū
+| 風流 (ふうりゅう) → fuuryuu
+|-
+| ええ
+| ee
+| ē
+| お姉さん (おねえさん) → oneesan
+|-
+| えい
+| ei
+| ē
+| 先生 (せんせい) → sensei
 |-
 | おう
 | ou
 | ō
-| とうきょう → toukyou
+| 東京 (とうきょう) → toukyou
 |-
 | おお
 | oo
 | ō
 | おおかみ → ookami
-|-
-| えい
-| ei
-| ei
-| せんせい → sensei
-|-
-| ああ
-| aa
-| ā
-| おかあさん → okaasan
-|-
-| いい
-| ii
-| ii
-| おにいさん → oniisan
-|-
-| うう
-| uu
-| ū
-| くうき → kuuki
 |-
 | Small vowel kana (ぁぃぅぇぉ)
 | the vowel repeated
@@ -87,200 +234,170 @@ Long vowels are written the way the kana spell them, so <code>ou</code> and <cod
 | Long vowel mark (ー)
 | the vowel repeated
 | ā, ī, …
-| ラーメン → raamen
+| すごーい → sugooi, おーい → ooi
 |}
 
 ==== Notes ====
-* '''えい''' is romanized '''ei''' even though it is often pronounced as a long '''ē''' (e.g. 先生 → sensei, pronounced closer to [sensee]).
+* '''えい''' is romanized '''ei''' even though it is often pronounced as a long '''ē''' (先生 → sensei, pronounced closer to [sensee]). The notice itself calls this the usual spelling.<ref name="notice" />
 * '''おう''' and '''おお''' are both a long ''o'' in speech, but they are kept apart in writing: おう → '''ou''', おお → '''oo'''.
-* A vowel lengthened by a small kana or by ー is written twice, the same as a spelled-out long vowel: さぁ → '''saa''', not ''sa'' or ''sā''.
-* English words written in katakana use their English spelling instead (see [[#English Words in Japanese Titles]]): ライフゲーム → Life Game, not raifu geemu.
-* Official romanization by the artist or publisher always takes priority.
+* The last two rows are Utaite Wiki's own rule, because the notice gives none for them.<ref group="note">The notice spells long vowels the way 現代仮名遣い (modern kana usage) writes them, which has no ー or lengthening small kana, and it leaves loanword-only sounds out altogether.</ref><ref name="qa25" /><ref name="qa11" /> A vowel lengthened by a small kana or by ー is written twice, the same as a spelled-out long vowel: さぁ → '''saa''', not ''sa'' or ''sā''.
+* English words written in katakana use their English spelling instead (see [[#English Words in Japanese Titles]]): イカサマライフゲイム → Ikasama Life Game, not ikasama raifu geemu.
+* Official romanization by the artist or publisher always takes priority (see [[#Names and Official Romanization]]).
 
-=== Consonants ===
-{| class="wikitable"
-! Hiragana
-! Hepburn
-! Kunrei
-! Examples
-|-
-| か行
-| ka, ki, ku, ke, ko
-| ka, ki, ku, ke, ko
-| かきくけこ
-|-
-| さ行
-| sa, shi, su, se, so
-| sa, si, su, se, so
-| さしすせそ
-|-
-| た行
-| ta, chi, tsu, te, to
-| ta, ti, tu, te, to
-| たちつてと
-|-
-| な行
-| na, ni, nu, ne, no
-| na, ni, nu, ne, no
-| なにぬねの
-|-
-| は行
-| ha, hi, fu, he, ho
-| ha, hi, hu, he, ho
-| はひふへほ
-|-
-| ま行
-| ma, mi, mu, me, mo
-| ma, mi, mu, me, mo
-| まみむめも
-|-
-| や行
-| ya, yu, yo
-| ya, yu, yo
-| やゆよ
-|-
-| ら行
-| ra, ri, ru, re, ro
-| ra, ri, ru, re, ro
-| らりるれろ
-|-
-| わ行
-| wa, wo
-| wa, wo
-| わを
-|}
+=== Vowels That Are Not Long ===
+When two vowels meet but are not one long vowel, an apostrophe between them shows the break:<ref name="notice" /><ref name="qa30" />
+* 小唄 (こ・うた) → ko'uta, so it is not read as a long ''kouta''
+* 大伯父 (おお・おじ) → oo'oji
+Use it only where the word could be misread; most words do not need it.<ref name="qa31" />
 
-==== Notes ====
-* The kana ゐ ('''wi''') and ゑ ('''we''') historically belonged to the わ行 (wa-row), but they are now obsolete in modern Japanese.
-* The kana を is romanized as '''wo''' in most systems, but in contemporary usage it is almost always pronounced simply as '''o''' when used as a particle.
-* The は行 (ha-row) kana は, ひ, ふ, へ, ほ are pronounced with an /h/ sound today, except ふ which is closer to [ɸ] (a bilabial fricative). In Hepburn it is written '''fu''', while in Kunrei it is '''hu'''.
+=== Particles ===
+* の → no
+* は → '''wa''' (as the topic particle; otherwise '''ha''')
+* へ → '''e''' (as the direction particle; otherwise '''he''')
+* を → '''o'''
+* と → to
+The notice writes the particles は, へ and を as '''wa''', '''e''' and '''o'''.<ref name="notice" />
 
+'''Notes:'''
+* The kana '''は''' is romanized as '''wa''' only when it functions as the particle (e.g. 僕はArkと申します → Boku '''wa''' Ark to moushimasu). In all other cases, it remains '''ha''' (e.g. 母 → '''Haha''').
+* The kana '''を''' is always '''o''', also when it is part of a word (をどる → '''Odoru''').<ref name="notice" /> '''Wo''' is used only when it is the official romanization of a title or name.
 
-=== Special Cases ===
+Example:
+* 僕を見つけて → Boku o Mitsukete
+
+=== Hyphens ===
+The notice allows a hyphen between the parts of a compound word (九谷焼 → Kutani-yaki), but says it should not be used freely, and that a space is often enough.<ref name="notice" /><ref name="qa32" /> On Utaite Wiki:
+* A compound word is written as one word, without a hyphen (千本桜 → Senbonzakura).
+* Separate words are separated with a space, not a hyphen (see [[Project:Romanization Guidelines/Lyrics#Word Separation Rules|Word Separation Rules]]).
+* Hyphens are used only for repeated sounds (どきどき → doki-doki).
+
+=== Comparison with Other Systems ===
+The notice compares its spellings with the two tables of the 1954 notice, Kunrei-shiki and Nihon-shiki:<ref name="notice" /><ref name="qa17" />
 {| class="wikitable"
 ! Kana
-! Hepburn
+! Utaite Wiki
 ! Kunrei-shiki
+! Nihon-shiki
 ! IPA (modern Tokyo)
-! Example (kana → reading → romaji)
 ! Notes
 |-
 | ち
 | chi
 | ti
+| ti
 | [t͡ɕi]
-| ちち → ちち → chichi
-| Base kana for the "chi" sound.
-|-
-| ぢ
-| ji (or di)
-| di
-| [d͡ʑi] (in historical/practical terms often same as じ)
-| 鼻血 → はなぢ → hanaji (often written/romanized as hanaji)
-| Etymologically different from じ, but pronounced the same as じ in modern standard Japanese. Kunrei notes it as '''di''' to mirror kana spelling.
+| ちぐさ → chigusa
 |-
 | つ
 | tsu
 | tu
+| tu
 | [tsɯ]
-| つづく → つづく → tsuzuku (Hepburn) / tuduku (Kunrei)
-| Base kana for the "tsu" sound.
-|-
-| づ
-| zu (or du)
-| du
-| [d͡zɯ] (historical; in modern Tokyo usually [zɯ])
-| 続く → つづく → tsuzuku (commonly romanized as tsuzuku)
-| Like ぢ, づ is historically distinct from ず but merges in modern standard pronunciation. Kunrei uses '''du''' to preserve kana.
+| つづく → tsuzuku
 |-
 | じ
 | ji
 | zi
-| [d͡ʑi] (modern)
-| じかん → じかん → jikan / zikan
-| Commonly romanized *ji* in Hepburn; Kunrei represents it as '''zi'''.
+| zi
+| [d͡ʑi]
+| じかん → jikan
+|-
+| ぢ
+| ji
+| zi
+| di
+| [d͡ʑi]
+| 鼻血 (はなぢ) → hanaji
 |-
 | ず
 | zu
 | zu
+| zu
 | [zɯ]
-| ずっと → ずっと → zutto
-| No difference between systems for the kana itself (both use "zu").
+| ずっと → zutto
+|-
+| づ
+| zu
+| zu
+| du
+| [zɯ]
+| 続く (つづく) → tsuzuku
+|-
+| を
+| o
+| o
+| wo
+| [o]
+| 僕を → boku o
 |}
 
-=== Quick usage notes ===
-
-* '''Hepburn''' prioritizes how words are pronounced today; it's the most familiar to foreign learners and the de facto standard on signage and passports. Hepburn often writes ぢ→'''ji''' and づ→'''zu''', merging them with じ/ず.
-* '''Kunrei-shiki''' (official in Japan for some purposes) maps kana to roman letters more systematically: ち→'''ti''', じ→'''zi''', ぢ→'''di''', つ→'''tu''', ず→'''zu''', づ→'''du'''. This makes kana-origin visible in the romaji but may look odd to learners expecting "chi/ji/tsu/zu".
-* In modern Tokyo pronunciation, ぢ/じ are pronounced the same and づ/ず are pronounced the same in almost all words; exceptions exist in some compound words historically reflecting voiced rendaku.
+=== Quick Usage Notes ===
+* '''Hepburn''' was devised with English in mind,<ref name="qa13" /> and it is the spelling most used in daily life in Japan, which is why the 2025 notice is based on it.<ref name="qa3" />
+* '''Kunrei-shiki''' (si, ti, tu, hu, zi) was the official system from 1954 until the 2025 notice.<ref name="qa1" /> '''Nihon-shiki''' (di, du, wo) is the older system Kunrei-shiki grew out of. Both spell each row of the kana table with one consonant (ta, ti, tu, te, to), which keeps the romaji close to the kana but further from how the words sound.<ref name="qa13" /> Utaite Wiki does not use them.
+* Pages written before these rules (for example with ''tuduku'', ''matcha'' or ''wo'') do not have to be fixed all at once, as the notice itself does not ask for older spellings to change right away.<ref name="notice" /> Update them to these rules when you edit the page.
+* The 2025 notice is based on Hepburn but drops two older Hepburn habits: ん before b, m and p is '''n''', not ''m'' (shinbun, not ''shimbun''), and っち is '''cch''', not ''tch'' (kocchi, not ''kotchi'').<ref name="qa3" />
 
 == Common Song Title Patterns ==
-=== Particles ===
-* の → no
-* は → wa (when used as the topic particle; otherwise '''ha''')
-* へ → e
-* を → o (when used as a particle; otherwise '''wo''')
-* と → to
-
-'''Notes:'''
-* The kana '''は''' is romanized as '''wa''' only when it functions as the topic particle (e.g. 僕はArkと申します → Boku '''wa''' Ark to moushimasu). In all other cases, it remains '''ha''' (e.g. 母 → '''Haha''').
-
-* The kana '''を''' is romanized as '''o''' when it functions as the object particle. The romanization '''wo''' is only used when を appears as part of a word or name (e.g. をどる → '''Wodoru''').
-
-Example:
-* 僕を見つけて → Boku o Mitsukete (を as particle)
-* をどる → Wodoru (を as part of word)
-
 === Examples ===
 {| class="wikitable"
 ! Japanese
-! Hepburn
-! Kunrei
+! Utaite Wiki
 ! Notes
 |-
 | 千本桜
-| Senbonzakura
 | Senbonzakura
 | Compound words stay together
 |-
 | ハロー・プラネット
 | Hello Planet
-| Hello Planet
 | Use English when originally in English
 |-
 | 夜もすがら君想ふ
 | Yomosugara Kimi Omou
-| Yomosugara Kimi Omou
 | Separate distinct words
 |-
 | 命に嫌われている。
-| Inochi ni Kirawarete iru
-| Inoti ni Kirawarete iru
-| Keep natural spacing for sentence-like titles
+| Inochi ni Kirawarete iru.
+| Keep natural spacing for sentence-like titles; 。 becomes a full stop
+|-
+| 東京テディベア
+| Tokyo Teddy Bear
+| The artist's own romanization (Neru's YouTube channel) takes priority over the rules, which would give ''Toukyou''
 |}
 
 == Special Considerations ==
+=== Names and Official Romanization ===
+* Official romanization by the artist or publisher always takes priority, even where it differs from these rules (e.g. ''wo'' for を, or ''Oh'' for a long ''o''). The notice itself asks that names of people and groups be written the way the person or group wants.<ref name="notice" /><ref name="qa41" />
+* Without an official romanization, follow the rules on this page.
+
 === English Words in Japanese Titles ===
 * Use the original English spelling when known
 * Keep stylized English as-is (e.g. all caps stays all caps)
-* Example: ライフゲーム → Life Game (not Raifu Gēmu)
+* Example: イカサマライフゲイム → Ikasama Life Game (not Ikasama Raifu Geemu)
 
 === Numbers ===
-* Write numbers in Arabic numerals unless part of a proper noun
-* Example: 39の約束 → 39 no Yakusoku
-* Keep kanji numerals if used for aesthetic effect
-* Example: 一触即発☆禅ガール → Isshoku Sokuhatsu☆Zen Girl
+* Write numbers as digits (0–9) unless part of a proper noun
+** Example: 21世紀イグゼンプリファイ → 21 Seiki Exemplify
+* A kanji number that is part of a word is romanized by its reading, not turned into digits
+** Example: 千本桜 → Senbonzakura (not ''1000bonzakura'')
+
+=== Stylized Characters ===
+* A stylized kana or kanji (circled, enclosed, and so on) is romanized as the character it stands for
+** Example: ㋰責任集合体 → Musekinin Shuugoutai
+* Symbols that are not letters stay as they are, including characters used as pictures, like the 彡 in ☆彡 (a shooting star, not read)
+** Example: 88☆彡 → 88☆彡
+** Example: 一触即発☆禅ガール → Isshoku Sokuhatsu☆Zen Girl
 
 === Capitalization ===
 * Capitalize the first letter of each major word (title case)
 * Particles (no, wa, o, ni) remain lowercase unless at the start
+* Proper nouns always start with a capital letter<ref name="notice" />
 * Respect official stylization if given (e.g. all lowercase or all caps)
 * Example: 転生林檎 → Tensei Ringo
 
 === Punctuation ===
-* Remove Japanese punctuation (。、・）unless stylistically significant
+* A title's 。 becomes a full stop: 命に嫌われている。 → Inochi ni Kirawarete iru.
 * Keep exclamation marks and question marks
-* Example: 恋愛裁判！？ → Renai Saiban!?
 
 == FAQ ==
 === Q: When should I use English titles? ===
@@ -293,17 +410,37 @@ A: Use English titles when:
 A: Follow these principles:
 * Keep English parts in English
 * Romanize Japanese parts
-* Example: ハッピーシンセサイザ → Happy Synthesizer
+* Example: ブリキノダンス → Buriki no Dance
 
 === Q: What about artistic spellings? ===
-A: Use the official spelling if:
-* It's been used in official materials
-* It's widely recognized by the community
-* Example: 初音ミクの消失 → The Disappearance of Hatsune Miku
+A: When the artist or publisher spells a title their own way, such as in the video title, description or on the release, use their spelling, even where it differs from these rules (see [[#Names and Official Romanization]]).
+* Example: 廻 → Meguri
+* A spelling that is only common among fans is not official: follow the rules instead.
 
+=== Q: Why not macrons, like Tōkyō? ===
+A: The notice allows both ways, and asks that one document keep to one of them.<ref name="qa22" /> Utaite Wiki keeps to written-out vowels because they can be typed on any keyboard, match how most people type Japanese,<ref name="qa25" /> and keep '''ou''' and '''oo''' apart.
 
 == See Also ==
 * [[Utaite Wiki:Tutorial|Tutorial]]
 * [[Utaite_Wiki:Video Playlist Formatting Guidelines|Video Playlist Formatting Guidelines]]
 * [[Utaite_Wiki:Romanization_Guidelines/Numbers|Japanese Numbers]]
 * [[Utaite_Wiki:Romanization_Guidelines/Lyrics|Lyrics Romanization Guidelines]]
+
+== Notes ==
+<references group="note" />
+
+== References ==
+<references>
+<ref name="notice">Agency for Cultural Affairs. [https://www.bunka.go.jp/kokugo_nihongo/sisaku/joho/joho/kijun/naikaku/pdf/94303201_01.pdf 「ローマ字のつづり方」（令和7年内閣告示第4号）]. Cabinet Notice No. 4, 22 December 2025.</ref>
+<ref name="qa1">Agency for Cultural Affairs, Japanese Language Division. [https://www.bunka.go.jp/seisaku/kokugo_nihongo/kokugo_shisaku/pdf/94340701_01.pdf 「ローマ字のつづり方」（令和7年内閣告示第4号）に関するQ&A]. February 2026. 問1.</ref>
+<ref name="qa3">Agency for Cultural Affairs, Japanese Language Division. [https://www.bunka.go.jp/seisaku/kokugo_nihongo/kokugo_shisaku/pdf/94340701_01.pdf Q&A on 「ローマ字のつづり方」]. February 2026. 問3.</ref>
+<ref name="qa11">Agency for Cultural Affairs, Japanese Language Division. [https://www.bunka.go.jp/seisaku/kokugo_nihongo/kokugo_shisaku/pdf/94340701_01.pdf Q&A on 「ローマ字のつづり方」]. February 2026. 問11.</ref>
+<ref name="qa13">Agency for Cultural Affairs, Japanese Language Division. [https://www.bunka.go.jp/seisaku/kokugo_nihongo/kokugo_shisaku/pdf/94340701_01.pdf Q&A on 「ローマ字のつづり方」]. February 2026. 問13.</ref>
+<ref name="qa17">Agency for Cultural Affairs, Japanese Language Division. [https://www.bunka.go.jp/seisaku/kokugo_nihongo/kokugo_shisaku/pdf/94340701_01.pdf Q&A on 「ローマ字のつづり方」]. February 2026. 問17.</ref>
+<ref name="qa22">Agency for Cultural Affairs, Japanese Language Division. [https://www.bunka.go.jp/seisaku/kokugo_nihongo/kokugo_shisaku/pdf/94340701_01.pdf Q&A on 「ローマ字のつづり方」]. February 2026. 問22.</ref>
+<ref name="qa25">Agency for Cultural Affairs, Japanese Language Division. [https://www.bunka.go.jp/seisaku/kokugo_nihongo/kokugo_shisaku/pdf/94340701_01.pdf Q&A on 「ローマ字のつづり方」]. February 2026. 問25.</ref>
+<ref name="qa30">Agency for Cultural Affairs, Japanese Language Division. [https://www.bunka.go.jp/seisaku/kokugo_nihongo/kokugo_shisaku/pdf/94340701_01.pdf Q&A on 「ローマ字のつづり方」]. February 2026. 問30.</ref>
+<ref name="qa31">Agency for Cultural Affairs, Japanese Language Division. [https://www.bunka.go.jp/seisaku/kokugo_nihongo/kokugo_shisaku/pdf/94340701_01.pdf Q&A on 「ローマ字のつづり方」]. February 2026. 問31.</ref>
+<ref name="qa32">Agency for Cultural Affairs, Japanese Language Division. [https://www.bunka.go.jp/seisaku/kokugo_nihongo/kokugo_shisaku/pdf/94340701_01.pdf Q&A on 「ローマ字のつづり方」]. February 2026. 問32.</ref>
+<ref name="qa41">Agency for Cultural Affairs, Japanese Language Division. [https://www.bunka.go.jp/seisaku/kokugo_nihongo/kokugo_shisaku/pdf/94340701_01.pdf Q&A on 「ローマ字のつづり方」]. February 2026. 問41.</ref>
+</references>

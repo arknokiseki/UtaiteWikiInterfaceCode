@@ -2,7 +2,7 @@
 This page outlines the standardized rules for romanizing Japanese lyrics on Utaite Wiki. Word separation is particularly important for readability and accuracy.
 __notoc__
 == Basic Principles ==
-* Follow the [[Project:Romanization Guidelines|standard romanization rules]] for converting Japanese to roman letters
+* Follow the [[Project:Romanization Guidelines|standard romanization rules]] for converting Japanese to roman letters. They follow the government's 2025 spelling rules,<ref name="notice" /> with long vowels always written out (never macrons)
 * Romanize what is sung: when the lyrics give a reading (furigana), romanize the reading, not the usual reading of the kanji
 * Maintain proper word boundaries for accurate meaning and readability
 * Consider grammatical structures when separating words
@@ -44,22 +44,22 @@ Lyrics often give kanji an unusual reading (ateji, wordplay, puns). The romaji f
 | 君を
 | kimi o
 | kimi wo
-| を as the object particle → '''o'''
+| を → '''o'''
 |-
 | 僕は
 | boku wa
 | boku ha
-| は as the topic particle → '''wa'''
+| は as a particle → '''wa'''
 |-
 | 空へ
 | sora e
 | sora he
 | へ as the direction particle → '''e'''
 |}
-を is written '''wo''' only when it is part of a word or name (e.g. をどる → wodoru).
+を is always '''o''', also inside a word (をどる → odoru).<ref name="notice" /> It is written '''wo''' only when the artist's official romanization uses it.
 
 === Long Vowels ===
-Long vowels are spelled out as the kana write them, never with macrons (see [[Project:Romanization Guidelines#Long Vowels|Long Vowels]]).
+Long vowels are spelled out as the kana write them, never with macrons (see [[Project:Romanization Guidelines#Long Vowels|Long Vowels]]). The government's rules allow both ways;<ref name="notice" /> Utaite Wiki always uses this one, so keep to it on every page.
 {| class="wikitable"
 ! Japanese
 ! Correct
@@ -85,9 +85,20 @@ Long vowels are spelled out as the kana write them, never with macrons (see [[Pr
 | nee
 | ne, nē
 | Same
+|-
+| すごーい
+| sugooi
+| sugoi, sugōi
+| The long vowel mark (ー) also lengthens the vowel: write it twice
+|-
+| 王様 / 大雨
+| ousama / ooame
+| ōsama / ōame
+| おう → ou, おお → oo: copy the kana, so the two stay apart<ref name="qa25" />
 |}
 
 === Hepburn Spellings ===
+These follow the government's 2025 spelling rules, which are based on Hepburn.<ref name="notice" />
 {| class="wikitable"
 ! Kana
 ! Correct
@@ -116,7 +127,49 @@ Long vowels are spelled out as the kana write them, never with macrons (see [[Pr
 | ぢ
 | ji
 | di, dji
+|-
+| ぢゃ ぢゅ ぢょ
+| ja, ju, jo
+| dya, dyu, dyo
+|-
+| ん before b, m, p
+| n (新聞 → shinbun, 散歩 → sanpo)
+| m (shimbun, sampo)
+|-
+| っし, っち
+| ssh, cch (一緒 → issho, こっち → kocchi)
+| sh, tch (isho, kotchi)
 |}
+
+=== Apostrophes ===
+Put an apostrophe where a word could otherwise be misread:<ref name="notice" /><ref name="qa30" />
+{| class="wikitable"
+! Japanese
+! Correct
+! Incorrect
+! Notes
+|-
+| 恋愛 (れんあい)
+| ren'ai
+| renai
+| ん before a vowel: without the apostrophe it reads れない
+|-
+| 原因 (げんいん)
+| gen'in
+| genin
+| Same
+|-
+| 今夜 (こんや)
+| kon'ya
+| konya
+| ん before y: without the apostrophe it reads こにゃ
+|-
+| 小唄 (こうた)
+| ko'uta
+| kouta
+| Two vowels that are not one long vowel
+|}
+Only use it where it is needed; across a space between words it never is (君を → kimi o).
 
 == Word Separation Rules ==
 
@@ -329,7 +382,7 @@ Songs that rely on ateji or puns romanize the sung reading as it is heard, as on
 <br />'''Incorrect:''' hashiritsuzuketeiku
 
 === Example 4: A Full Song ===
-[[SIXFONIA/Songs/廻 (Meguri)]] is full of ateji and wordplay, and its romaji shows these rules together: the sung readings from the furigana, を as '''o''', づ as '''zu''', lengthened vowels written twice ('''saa''', '''aa'''), the te-form separated ('''kiete yuku''') but contractions kept ('''hagareteku'''), and fixed expressions kept whole ('''ichinuketa''').
+[[SIXFONIA/Songs/廻 (Meguri)]] is full of ateji and wordplay, so its romaji puts many of these rules to work at once. Take a look, and share what you notice on the [[Utaite_Wiki_talk:Romanization_Guidelines/Lyrics|talk page]]!
 
 == FAQ ==
 
@@ -360,3 +413,10 @@ A: Yes, maintain the same line structure as the original Japanese lyrics for:
 == See Also ==
 * [[Project:Romanization Guidelines|General Romanization Guidelines]]
 * [[Utaite Wiki:Tutorial|Tutorial]]
+
+== References ==
+<references>
+<ref name="notice">Agency for Cultural Affairs. [https://www.bunka.go.jp/kokugo_nihongo/sisaku/joho/joho/kijun/naikaku/pdf/94303201_01.pdf 「ローマ字のつづり方」（令和7年内閣告示第4号）]. Cabinet Notice No. 4, 22 December 2025.</ref>
+<ref name="qa25">Agency for Cultural Affairs, Japanese Language Division. [https://www.bunka.go.jp/seisaku/kokugo_nihongo/kokugo_shisaku/pdf/94340701_01.pdf 「ローマ字のつづり方」（令和7年内閣告示第4号）に関するQ&A]. February 2026. 問25.</ref>
+<ref name="qa30">Agency for Cultural Affairs, Japanese Language Division. [https://www.bunka.go.jp/seisaku/kokugo_nihongo/kokugo_shisaku/pdf/94340701_01.pdf Q&A on 「ローマ字のつづり方」]. February 2026. 問30.</ref>
+</references>
