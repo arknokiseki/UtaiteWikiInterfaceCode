@@ -49,7 +49,7 @@ Lyrics often give kanji an unusual reading (ateji, wordplay, puns). The romaji f
 | 僕は
 | boku wa
 | boku ha
-| は as the topic particle → '''wa'''
+| は as a particle → '''wa'''
 |-
 | 空へ
 | sora e
@@ -85,6 +85,11 @@ Long vowels are spelled out as the kana write them, never with macrons (see [[Pr
 | nee
 | ne, nē
 | Same
+|-
+| すごーい
+| sugooi
+| sugoi, sugōi
+| The long vowel mark (ー) also lengthens the vowel: write it twice
 |-
 | 王様 / 大雨
 | ousama / ooame
@@ -128,12 +133,12 @@ These follow the government's 2025 spelling rules, which are based on Hepburn.<r
 | dya, dyu, dyo
 |-
 | ん before b, m, p
-| n (新聞 → shinbun, 天ぷら → tenpura)
-| m (shimbun, tempura)
+| n (新聞 → shinbun, 散歩 → sanpo)
+| m (shimbun, sampo)
 |-
 | っし, っち
-| ssh, cch (一緒 → issho, 抹茶 → maccha)
-| sh, tch (isho, matcha)
+| ssh, cch (一緒 → issho, こっち → kocchi)
+| sh, tch (isho, kotchi)
 |}
 
 === Apostrophes ===
@@ -377,7 +382,7 @@ Songs that rely on ateji or puns romanize the sung reading as it is heard, as on
 <br />'''Incorrect:''' hashiritsuzuketeiku
 
 === Example 4: A Full Song ===
-[[SIXFONIA/Songs/廻 (Meguri)]] is full of ateji and wordplay, and its romaji shows these rules together: the sung readings from the furigana, を as '''o''', づ as '''zu''', lengthened vowels written twice ('''saa''', '''aa'''), the te-form separated ('''kiete yuku''') but contractions kept ('''hagareteku'''), and fixed expressions kept whole ('''ichinuketa''').
+[[SIXFONIA/Songs/廻 (Meguri)]] is full of ateji and wordplay, so its romaji puts many of these rules to work at once. Take a look, and share what you notice on the [[Utaite_Wiki_talk:Romanization_Guidelines/Lyrics|talk page]]!
 
 == FAQ ==
 
