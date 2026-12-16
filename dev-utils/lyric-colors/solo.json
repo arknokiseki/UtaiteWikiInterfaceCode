@@ -1,0 +1,7 @@
+{
+  "group": "Solo",
+  "partClass": "ccl-solo",
+  "solo": true,
+  "background": { "light": "#f5f8fa", "dark": "#2b3233" },
+  "members": []
+}

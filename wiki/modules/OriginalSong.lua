@@ -471,15 +471,34 @@ function p.main(frame)
 	local title = trim(args.title) ~= '' and trim(args.title) or pageTitle
 	local romaji = trim(args.romaji) ~= '' and trim(args.romaji) or pageRomaji
 	local group = ccl._groupName({ args.group })
-	local data = ccl._loadGroup(group)
-
 	local state = { categories = {}, bucket = {} }
 	local singers, unknown = {}, {}
-	if data then
-		singers, unknown = p._selectSingers(data, args.singers)
-		if #unknown > 0 then state.categories[#state.categories + 1] = 'Original songs with unknown singers' end
+	local data
+	-- (ccl._isSolo is checked first, so this module still works next to an older
+	-- Module:ColorCodedLyrics without solo support)
+	if ccl._isSolo and ccl._isSolo(args) then
+		-- |solo=yes: a song by one utaite (the page's, see Module:ColorCodedLyrics).
+		-- Listed in the Solo data, they get their photo and color; |singers= can
+		-- name more listed utaite for a duet. Unlisted, the header links their
+		-- page instead, and the page isn't tracked as an unknown group.
+		data = ccl._loadGroup(ccl.SOLO_GROUP)
+		if data then
+			if trim(args.singers) ~= '' then
+				singers, unknown = p._selectSingers(data, args.singers)
+				if #unknown > 0 then state.categories[#state.categories + 1] = 'Original songs with unknown singers' end
+			else
+				singers = { ccl._soloMember(data, group) }
+			end
+			if #singers == 0 and #unknown == 0 then data = nil end
+		end
 	else
-		state.categories[#state.categories + 1] = 'Original songs with unknown group'
+		data = ccl._loadGroup(group)
+		if data then
+			singers, unknown = p._selectSingers(data, args.singers)
+			if #unknown > 0 then state.categories[#state.categories + 1] = 'Original songs with unknown singers' end
+		else
+			state.categories[#state.categories + 1] = 'Original songs with unknown group'
+		end
 	end
 
 	local ctx = {

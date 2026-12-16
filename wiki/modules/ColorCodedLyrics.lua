@@ -18,6 +18,9 @@ local p = {}
 local SHARED_STYLES = 'Template:ColorCodedLyrics/styles.css'
 local CATEGORY = 'Pages with color-coded lyrics' -- also what loads the tooltip gadget
 local MISSING_CATEGORY = 'Pages with missing lyric colors'
+-- Solo utaite share one data module and one sheet, made like a group's from
+-- dev-utils/lyric-colors/solo.json: each utaite is a "member" of it.
+local SOLO_GROUP = 'Solo'
 local ICON_WIDTH = '96px' -- the thumbnail requested; shown as a much smaller circle
 
 local function category(name)
@@ -143,10 +146,58 @@ end
 
 local YES = { yes = true, y = true, ['true'] = true, ['1'] = true, on = true }
 
+local function isSolo(args)
+	return YES[mw.ustring.lower(args.solo or '')] == true
+end
+
+-- The utaite a solo page is about, in the Solo data: the name in |1=, or the
+-- page's root (Mafumafu/Songs/... gives Mafumafu), matched against each entry's
+-- page, name, class and aliases, ignoring case. nil if they aren't listed.
+local function soloMember(data, name)
+	local wanted = mw.ustring.lower(mw.text.trim(name or ''))
+	for _, member in ipairs(data.members) do
+		if member.key == wanted
+			or mw.ustring.lower(member.name) == wanted
+			or (type(member.link) == 'string' and mw.ustring.lower(member.link) == wanted) then
+			return member
+		end
+		for _, alias in ipairs(member.aliases) do
+			if alias == wanted then return member end
+		end
+	end
+	return nil
+end
+
+-- {{ColorCodedLyrics|solo=yes}}: a song by one utaite. No group to look up: the
+-- page gets the Solo sheet (the lyric size and layout, and this utaite's color
+-- when they're listed) and the category that loads the gadget (column buttons,
+-- size slider, timing with the video). A listed utaite also gets the hidden
+-- member block, so hovering a part shows them. An unlisted one is no error.
+local function soloMain(frame, args)
+	local data = loadGroup(SOLO_GROUP)
+	if not data then
+		return frame:extensionTag('templatestyles', '', { src = SHARED_STYLES }) .. category(CATEGORY)
+	end
+	local out = styles(frame, data)
+	local member = soloMember(data, groupName(args))
+	if member then
+		local block = container('ccl-data', data):css('display', 'none')
+		if YES[mw.ustring.lower(args.names or '')] then
+			block:attr('data-tooltip-names', 'yes')
+		end
+		addMember(block, data, member, args, false)
+		out = out .. tostring(block)
+	end
+	return out .. category(CATEGORY)
+end
+
 -- {{ColorCodedLyrics}}: the group's sheets, plus hidden member data for the tooltip.
 -- |names=yes adds the singers' names under the icons in the tooltip.
 function p.main(frame)
 	local args = getArgs(frame)
+	if isSolo(args) then
+		return soloMain(frame, args)
+	end
 	local name = groupName(args)
 	local data = loadGroup(name)
 	if not data then
@@ -184,5 +235,8 @@ p._loadGroup = loadGroup
 p._iconFor = iconFor
 p._addMember = addMember
 p._styles = styles
+p._isSolo = isSolo
+p._soloMember = soloMember
+p.SOLO_GROUP = SOLO_GROUP
 
 return p

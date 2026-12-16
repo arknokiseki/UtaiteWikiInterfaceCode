@@ -1,0 +1,154 @@
+== Original Song Pages ==
+An original song page is for a song that an utaite or an utaite unit released as their own: not a cover of someone else's song. It shows the song's video, who made it, and the lyrics in Japanese, romaji and English, with each part colored by who sings it.
+
+A good example to look at while you read: [[SIXFONIA/Songs/廻 (Meguri)]].
+
+=== Step 1: Name the page ===
+An original song page goes under the singer's page, in a <code>Songs</code> folder, with the song's title and its romanization in brackets:
+<pre>
+Singer/Songs/Original Title (Romanization)
+</pre>
+For example:
+* A unit's song: <code>SIXFONIA/Songs/廻 (Meguri)</code>
+* A solo utaite's song: <code>Mafumafu/Songs/Song Title (Romanization)</code>
+The title and romanization in the song box are taken from this name, so get it right first. Romanize the title the way the [[Utaite Wiki:Romanization Guidelines|Romanization Guidelines]] say, unless the artist has their own spelling.
+
+Type the page name here to start it:
+<inputbox>
+type=create
+preload=Template:OriginalSong/preload
+width=40
+placeholder=Singer/Songs/Original Title (Romanization)
+</inputbox>
+
+=== Step 2: Load the preload ===
+If you started the page from the box above, the preload is already in the editor. Otherwise, choose '''Original Song''' from the preload dropdown at the bottom of the editor. It fills in three things to complete: the song box, the lyrics table and the credits.
+
+=== Step 3: Fill in the song box ===
+The song box is the part at the top, starting with <code><nowiki>{{OriginalSong</nowiki></code>. Write each answer after the <code>=</code> sign. Leave a line empty if you don't know it yet.
+{| class="wikitable"
+! Line !! What to write !! Example
+|-
+| <code>videoid</code> || The YouTube video's ID: the part after <code>watch?v=</code> in its link || <code>4LAeWSN0KIQ</code>
+|-
+| <code>lyrics</code>, <code>music</code>, <code>arrangement</code> || Who wrote the lyrics, the music and the arrangement. Put a name in <code><nowiki>[[ ]]</nowiki></code> to link it || <code><nowiki>[[alto]]</nowiki></code>
+|-
+| <code>mix</code>, <code>illustration</code>, <code>video</code>, <code>thumbnail</code> || Who mixed the song, drew the illustration, made the video and made the thumbnail || <code>スンセア</code>
+|-
+| <code>date</code> || The day the song came out, as year-month-day || <code>2023-01-29</code>
+|-
+| <code>views_youtube</code> || The video's view count, as a plain number without commas || <code>2780000</code>
+|-
+| <code>viewsdate</code> || The day you checked the views || <code>2026-12-16</code>
+|}
+You don't need to write the title, the romanization or the group: they come from the page name. If the same person did several jobs (music and arrangement, for example), write their name in each line; the song box puts them together for you.
+
+'''For a solo utaite''', add this line to the song box:
+<pre>
+|solo = yes
+</pre>
+More options (an English title, Niconico or Spotify links, guest singers, and more) are listed on [[Template:OriginalSong]].
+
+=== Step 4: Write the lyrics ===
+The lyrics go in a table with three columns: '''Japanese''', '''Romaji''' and '''English'''. Each row is one ''part'': a stretch of the song sung by the same singer or singers. A row starts with <code>|-</code>, and its three cells each start with <code>|</code>:
+<pre>
+|- class="sxfn lan"
+| the Japanese line
+| its romaji
+| its English
+</pre>
+
+==== Who sings the part ====
+The label after <code>class=</code> says who sings the part, and gives it their color:
+* '''First the group's short name''', then the '''singer's name''': <code>class="sxfn lan"</code> is SIXFONIA's LAN. The short names are listed on [[Template:ColorCodedLyrics]].
+* '''Several singers''': add each of them, <code>class="sxfn lan kosame"</code>. The line fades through their colors.
+* '''Everyone''': only the group's short name, <code>class="sxfn"</code>.
+* '''Nobody''' (a ♪ for an instrumental part): <code>class="sxfn none"</code>.
+* '''A solo utaite''': change <code><nowiki>{{ColorCodedLyrics}}</nowiki></code> above the table to <code><nowiki>{{ColorCodedLyrics|solo=yes}}</nowiki></code>, and use <code>class="ccl-solo"</code> on every row. If they have a color on the wiki, add their name too, like <code>class="ccl-solo mafumafu"</code> ([[Module:ColorCodedLyrics/data/Solo|see who has one]]). If they don't, the lyrics simply show in the normal text color; nothing breaks.
+
+==== More than one line ====
+When one part has several lines, write each line on its own line under its cell. Each column gets the same number of lines:
+<pre>
+|- class="sxfn illma lan"
+| first Japanese line
+second Japanese line
+| first romaji line
+second romaji line
+| first English line
+second English line
+</pre>
+
+==== A new verse ====
+Add <code>ccl-stanza</code> to the first part of each new verse or chorus. It leaves a little space above it:
+<pre>
+|- class="sxfn mikoto ccl-stanza"
+</pre>
+
+==== Romaji and English ====
+* Write the romaji by the [[Utaite Wiki:Romanization Guidelines/Lyrics|Lyrics Romanization Guidelines]].
+* The English column can stay empty until someone translates the song. An empty column is hidden until it's filled in.
+
+=== Step 5: Time the lyrics with the video (optional) ===
+You can add the time each part starts in the video. Then the line being sung lights up while the video plays, and readers can click a line to jump to it.
+
+Add <code>data-t=</code> to the row, with the time in minutes and seconds:
+<pre>
+|- class="sxfn kosame" data-t="0:24.4"
+</pre>
+* Pause the video when the line starts and read the time from the player. You can add tenths or hundredths of a second, like <code>0:24.46</code>, for more precision.
+* For a part with several lines, give one time per line, separated by spaces: <code>data-t="1:24.08 1:29.63"</code>.
+* You can time a song a bit at a time: rows without a time just don't light up.
+
+=== Step 6: Credits and notes ===
+Under the lyrics, the credits say who wrote the romaji and the English:
+<pre>
+{{LyricsCredits
+|romanization = [[User:YourName|YourName]]
+|translation = YourName
+}}
+</pre>
+If the English comes from the artist's own video subtitles, write <code><nowiki>|translation = YouTube subtitles</nowiki></code> and add <code><nowiki>|translationofficial = yes</nowiki></code>.
+
+To explain a word or a pun, put a note right after it in the romaji or English, like <code><nowiki>tsutau<ref group="tl">Your note here.</ref></nowiki></code>. Then take away the <code><nowiki><!-- --></nowiki></code> around the '''TL notes''' section at the bottom of the preload, so the notes show.
+
+=== Before you save ===
+* Press '''Show preview''' and check that the colors and the video look right.
+* '''Don't start a line with a space.''' It turns the line into a gray code box.
+* '''Don't leave a blank line inside a part.''' To leave a gap, start a new row.
+* Make sure every part's three columns have the same number of lines.
+
+=== A short example ===
+This is the start of a song page, ready to save:
+<pre>
+{{OriginalSong
+|videoid = 4LAeWSN0KIQ
+|lyrics = alto
+|music = alto
+|arrangement = alto
+|date = 2023-01-29
+|views_youtube = 2780000
+|viewsdate = 2026-12-16
+}}
+
+{{ColorCodedLyrics}}
+{| class="ccl-lyrics"
+! Japanese !! Romaji !! English
+|- class="sxfn kosame" data-t="0:24.46"
+| first Japanese line
+| first romaji line
+| first English line
+|- class="sxfn hima72" data-t="0:36.0"
+| second Japanese line
+| second romaji line
+| second English line
+|}
+
+{{LyricsCredits
+|romanization = [[User:Ark|Ark]]
+|translation = YouTube subtitles
+|translationofficial = yes
+}}
+</pre>
+For a solo utaite, the same page would have <code>|solo = yes</code> in the song box, <code><nowiki>{{ColorCodedLyrics|solo=yes}}</nowiki></code> above the table, and <code>class="ccl-solo"</code> on each row.
+
+Stuck, or found something that doesn't look right? Ask on the [[Utaite Wiki talk:Tutorial|tutorial's talk page]].

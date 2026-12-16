@@ -11,7 +11,9 @@
 // A part is a <div> (single language) or a table row (one column per language); a
 // row clips each cell, so every column gets the whole gradient.
 .mw-parser-output .sxfn:not(tr),
-.mw-parser-output tr.sxfn > :is(td, th) {
+.mw-parser-output tr.sxfn > :is(td, th),
+.mw-parser-output .ccl-solo:not(tr),
+.mw-parser-output tr.ccl-solo > :is(td, th) {
   background-image: var(--lyric-gradient, linear-gradient(currentColor, currentColor));
   -webkit-background-clip: text;
   background-clip: text;

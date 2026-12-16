@@ -98,8 +98,21 @@ What readers get:
 {| class="wikitable"
 ! Group !! Part class !! Member classes
 |-
+| Solo utaite (<code>solo=yes</code>) || <code>ccl-solo</code> || one per listed utaite, see [[Module:ColorCodedLyrics/data/Solo]]
+|-
 | [[SIXFONIA]] || <code>sxfn</code> || <code>lan</code> (LAN), <code>kosame</code> (Ameno Kosame), <code>illma</code> (Illma), <code>natsu</code> or <code>hima72</code> (Hima72), <code>mikoto</code> (Mikoto), <code>suchi</code> (Suchi)
 |}
+
+=== Songs by one utaite ===
+For a song by a solo utaite (a page like <code>Mafumafu/Songs/…</code>), add <code>solo=yes</code>:
+<pre>
+{{ColorCodedLyrics|solo=yes}}
+</pre>
+* The lyrics table works as usual: the column buttons, the size slider and the timing with the video. There's no group to look up, so there's no error.
+* Give each part the class <code>ccl-solo</code>, plus the utaite's class if they're listed (see below): <code><nowiki>|- class="ccl-solo mafumafu"</nowiki></code>. A listed utaite's lyrics take their color, and hovering a part shows them. An unlisted utaite's lyrics use the normal text color.
+* The utaite is the page's root (<code>Mafumafu/Songs/…</code> gives Mafumafu). Anywhere else, name them: <code><nowiki>{{ColorCodedLyrics|Mafumafu|solo=yes}}</nowiki></code>.
+* For a song with a featured utaite, give the parts they sing both classes; the part takes the first listed utaite's color (solo colors have no fades between singers).
+* Solo utaite share one list, [[Module:ColorCodedLyrics/data/Solo]], made like a group's from <code>dev-utils/lyric-colors/solo.json</code> (one color and one photo each). Ask an interface administrator to add one. Their pages work before they're listed, just without their color and photo.
 
 === How it works ===
 * [[Module:ColorCodedLyrics]] draws the legend and loads the group's sheets. Member names, icons, icon crop and classes are in <code>Module:ColorCodedLyrics/data/''GROUP''</code>.

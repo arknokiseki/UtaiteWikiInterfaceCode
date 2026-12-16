@@ -17,7 +17,8 @@
 ! Japanese !! Romaji !! English
 <!--One row per sung part: the group's part class (SIXFONIA: sxfn) and one class per singer; a part with no singer class is everyone.
 ccl-stanza starts a new stanza. data-t: when each line starts (m:ss or m:ss.ss), one time per line.
-A part nobody sings (♪): class="sxfn none". See Template:ColorCodedLyrics/doc-->
+A part nobody sings (♪): class="sxfn none". See Template:ColorCodedLyrics/doc
+A solo utaite's song: add |solo = yes to OriginalSong, write {{ColorCodedLyrics|solo=yes}}, and use class="ccl-solo" on every row.-->
 <!-- 1A -->
 |- class="sxfn member" data-t="m:ss"
 | Japanese line
@@ -65,7 +66,8 @@ English line 2
 ! Japanese !! Romaji !! English
 <!--One row per sung part: the group's part class (SIXFONIA: sxfn) and one class per singer; a part with no singer class is everyone.
 ccl-stanza starts a new stanza. data-t: when each line starts (m:ss or m:ss.ss), one time per line.
-A part nobody sings (♪): class="sxfn none". See Template:ColorCodedLyrics/doc-->
+A part nobody sings (♪): class="sxfn none". See Template:ColorCodedLyrics/doc
+A solo utaite's song: add |solo = yes to OriginalSong, write {{ColorCodedLyrics|solo=yes}}, and use class="ccl-solo" on every row.-->
 <!-- 1A -->
 |- class="sxfn member" data-t="m:ss"
 | Japanese line
