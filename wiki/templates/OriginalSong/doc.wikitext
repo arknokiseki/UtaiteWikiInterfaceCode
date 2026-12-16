@@ -32,6 +32,9 @@ An unknown <code>license</code> value shows the fair use notice and puts the pag
 === Singers ===
 Every member of the group, unless <code><nowiki>|singers=</nowiki></code> lists some (member classes or aliases, as in the lyrics). Featured artists from outside go in <code><nowiki>|guests=</nowiki></code>. A member's photo for this song: <code><nowiki>|lan=File.png</nowiki></code>, the same parameter as on {{tl|ColorCodedLyrics/legend}}.
 
+=== Songs by one utaite ===
+On a solo utaite's page (<code>Mafumafu/Songs/…</code>), add <code><nowiki>|solo=yes</nowiki></code>, as on {{tl|ColorCodedLyrics}}. The singer is the page's utaite: with their photo and color when they're listed in [[Module:ColorCodedLyrics/data/Solo]], as a link to their page when they aren't. For a duet between listed utaite, name both in <code><nowiki>|singers=</nowiki></code> (their classes); other featured artists go in <code><nowiki>|guests=</nowiki></code>. The page isn't put in [[:Category:Original songs with unknown group]].
+
 === Page heading ===
 On a subpage the heading shows only the song (<code>廻 (Meguri)</code>); the page's real title doesn't change. <code><nowiki>|displaytitle=no</nowiki></code> keeps the full heading.
 
@@ -75,9 +78,10 @@ Each song is saved to [[Bucket:Original songs]] (titles, group, singers, credits
 		"views_niconico": { "label": "Niconico views", "type": "number" },
 		"views_bilibili": { "label": "Bilibili views", "type": "number" },
 		"viewsdate": { "label": "Views as of", "description": "YYYY-MM or YYYY-MM-DD.", "type": "date", "example": "2026-12" },
+		"solo": { "label": "Solo utaite", "description": "yes for a song by one utaite, on a page under them. See Songs by one utaite.", "type": "boolean", "example": "yes" },
 		"displaytitle": { "label": "Short heading", "description": "no keeps the page's full heading.", "type": "boolean", "default": "yes" }
 	},
-	"paramOrder": ["title", "romaji", "english", "englishofficial", "group", "singers", "guests", "videoid", "image", "lyrics", "music", "arrangement", "mix", "mastering", "illustration", "thumbnail", "video", "credit1label", "credit1", "license", "customlicense", "date", "album", "youtube", "niconico", "bilibili", "spotify", "applemusic", "views_youtube", "views_niconico", "views_bilibili", "viewsdate", "displaytitle"]
+	"paramOrder": ["title", "romaji", "english", "englishofficial", "group", "solo", "singers", "guests", "videoid", "image", "lyrics", "music", "arrangement", "mix", "mastering", "illustration", "thumbnail", "video", "credit1label", "credit1", "license", "customlicense", "date", "album", "youtube", "niconico", "bilibili", "spotify", "applemusic", "views_youtube", "views_niconico", "views_bilibili", "viewsdate", "displaytitle"]
 }
 </templatedata>
 

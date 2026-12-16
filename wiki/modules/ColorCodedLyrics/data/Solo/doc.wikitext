@@ -1,0 +1,7 @@
+Data for solo utaite's color-coded lyrics, read by [[Module:ColorCodedLyrics]] and [[Module:OriginalSong]] on pages with <code><nowiki>{{ColorCodedLyrics|solo=yes}}</nowiki></code>. Each utaite is one entry; lyric parts use the class <code>ccl-solo</code> plus the utaite's class below; see [[Template:ColorCodedLyrics/doc]].
+
+This page and [[Template:UtaiteUnit/group/Solo/styles.css]] are generated from <code>dev-utils/lyric-colors/solo.json</code> in the interface code repository. Change that file and regenerate rather than editing here, or the next generation overwrites the change.
+
+{| class="wikitable"
+! Class !! Aliases !! Member !! Color
+|}
