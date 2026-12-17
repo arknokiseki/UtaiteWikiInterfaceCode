@@ -198,7 +198,10 @@
             if (c.changed) parts.push(c.changed + ' changed');
             if (c.deleted) parts.push(c.deleted + ' deleted');
             const lines = diffLines();
-            const names = lines.slice(0, 3).map(function (l: any) { return l.title.slice(0, 40); });
+            const names = lines.slice(0, 3).map(function (l: any) {
+                const t = String(l.title);
+                return t.length > 40 ? t.slice(0, 39) + '…' : t;   // mark the cut so it does not read as a typo
+            });
             return '[SonglistCRUD] ' + parts.join(', ') +
                 ' (' + names.join(', ') + (lines.length > 3 ? ', …' : '') + ')';
         }

@@ -82,6 +82,12 @@ describe('SonglistEditModel state', () => {
     expect(m.summary()).toBe('[SonglistCRUD] 1 added, 1 changed, 1 deleted (New, Your, KING)');
   });
 
+  it('marks a title cut short in the summary', () => {
+    const m = M().createModel(base());
+    m.addRow({ title: 'Watashi ga Ashita Shinu nara/Kitani Tatsuya' });
+    expect(m.summary()).toBe('[SonglistCRUD] 1 added (Watashi ga Ashita Shinu nara/Kitani Tat…)');
+  });
+
   it('notifies listeners on changes', () => {
     const m = M().createModel(base());
     const fn = jest.fn();
