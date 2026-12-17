@@ -47,9 +47,19 @@ if (PURGE) {
     eilimit: 'max', einamespace: '0',
   });
   const titles: string[] = (res.query?.embeddedin ?? []).map((p: { title: string }) => p.title);
-  for (let i = 0; i < titles.length; i += 20) {
-    await bot.purge(titles.slice(i, i + 20), { forcelinkupdate: true });
+  // One page per request, no forcelinkupdate: batches of 20 with it timed
+  // out (60s). The template edit already queues the link updates; the purge
+  // only has to make each page re-render now.
+  let purged = 0;
+  for (const title of titles) {
+    try {
+      await bot.purge([title]);
+      purged++;
+    } catch (e) {
+      failed++;
+      console.log(`FAILED purge ${title}: ${(e as Error).message}`);
+    }
   }
-  console.log(`purged ${titles.length} pages`);
+  console.log(`purged ${purged} of ${titles.length} pages`);
 }
 process.exitCode = failed ? 1 : 0;
