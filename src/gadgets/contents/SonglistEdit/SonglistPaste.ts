@@ -30,6 +30,7 @@
         'featured_artists', 'song_type', 'title_translation', 'version', 'notes'];
 
     const GUESS_ORDER = ['youtube_id', 'niconico_id', 'bilibili_id', 'upload_date'];
+    const VIDEO_FIELDS: Record<string, boolean> = { youtube_id: true, niconico_id: true, bilibili_id: true };
 
     function S() { return root.SonglistSchema; }
 
@@ -54,6 +55,17 @@
     function guessColumn(values: string[]) {
         const vals = values.filter(function (v) { return v !== ''; });
         if (!vals.length) return 'ignore';
+        // A "Link" column mixing sites: name it after its most common site;
+        // build() sends each URL to its own site's field.
+        const sites: Record<string, number> = {};
+        let urls = 0;
+        vals.forEach(function (v) {
+            const x = extractId(v);
+            if (x) { urls++; sites[x.field] = (sites[x.field] || 0) + 1; }
+        });
+        if (urls / vals.length >= 0.6) {
+            return Object.keys(sites).sort(function (a, b) { return sites[b] - sites[a]; })[0];
+        }
         for (let i = 0; i < GUESS_ORDER.length; i++) {
             const f = GUESS_ORDER[i];
             const hits = vals.filter(function (v) { return looksLike(f, v); }).length;
@@ -129,6 +141,15 @@
                 if (field === 'ignore') return;
                 const raw = cells[c] || '';
                 if (raw === '' && field === 'song_type') return;
+                if (VIDEO_FIELDS[field]) {
+                    // A URL for another site goes to that site's field, unless
+                    // that field already has a value from its own column.
+                    const x = extractId(raw);
+                    if (x && x.field !== field && !entry[x.field]) {
+                        entry[x.field] = x.id;
+                        return;
+                    }
+                }
                 const v = toValue(field, raw);
                 const res = S().sanitizeValue(field, v, entry);
                 entry[field] = res.value;

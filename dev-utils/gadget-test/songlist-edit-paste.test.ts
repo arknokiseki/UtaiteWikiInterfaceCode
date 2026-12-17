@@ -47,6 +47,10 @@ describe('SonglistPaste.parse', () => {
     expect(p.columns).toEqual(['youtube_id']);
     expect(p.rows).toHaveLength(2);
   });
+  it('treats a column of mixed video sites as one link column', () => {
+    const p = P().parse('A\thttps://youtu.be/N2oCvXq3rOc\nB\thttps://www.nicovideo.jp/watch/sm12345\n');
+    expect(p.columns).toEqual(['title', 'youtube_id']);
+  });
 });
 
 describe('SonglistPaste.build', () => {
@@ -59,6 +63,20 @@ describe('SonglistPaste.build', () => {
   it('flags songs already in the list', () => {
     const out = P().build([['https://youtu.be/N2oCvXq3rOc'], ['https://youtu.be/cm3xEe8bWv8']], ['youtube_id'], [{ youtube_id: 'N2oCvXq3rOc' }]);
     expect(out.duplicates).toEqual([0]);
+  });
+
+  it('puts each video URL in its own site field, whatever the column', () => {
+    const out = P().build([['A', 'https://www.nicovideo.jp/watch/sm12345'], ['B', 'https://youtu.be/N2oCvXq3rOc']],
+      ['title', 'youtube_id'], []);
+    expect(out.entries[0]).toMatchObject({ youtube_id: null, niconico_id: 'sm12345' });
+    expect(out.entries[1]).toMatchObject({ youtube_id: 'N2oCvXq3rOc', niconico_id: null });
+    expect(out.errors).toEqual([]);
+  });
+
+  it('does not let a routed URL overwrite a value from its own column', () => {
+    const out = P().build([['sm111', 'https://www.nicovideo.jp/watch/sm222']], ['niconico_id', 'youtube_id'], []);
+    expect(out.entries[0].niconico_id).toBe('sm111');
+    expect(out.errors).toEqual([expect.objectContaining({ row: 0, field: 'youtube_id' })]);
   });
 
   it('reports a hostile ID as an error', () => {
