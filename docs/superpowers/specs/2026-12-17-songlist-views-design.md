@@ -58,15 +58,17 @@ only rendering with no JavaScript.
 ### Row
 
 ```
-42. "We Are!" (translation) -ver.- [yt][nnd][bb][other]  (note) [Original] [Deleted]   2019-04-10
+42. "We Are!" (translation) -ver.- [yt][nnd][bb]  (note) [Original] [Deleted]   2019-04-10
     [Root] [Vau] [Terutokun] [Pretz] [Atto] [Ketchup] [Shion] [Rose] [Lapis]
 ```
 
 - The row is a two-column grid: content on the left (`minmax(0, 1fr)`), date on
   the right (`auto`, tabular numbers, no wrap).
 - **Line 1:** the title in quotes, then the translation, version and title note
-  in `<small>`, then link icons for the sites the song has. Icons for missing
-  sites are left out; today YouTube and NicoNico show greyed out. Then the
+  in `<small>`, then link icons for the sites the song has (YouTube,
+  NicoNico, Bilibili, as the list shows today; other services stay
+  table-only). Icons for missing sites are left out; today YouTube and
+  NicoNico show greyed out in the table. Then the
   notes, the Original and Self-cover badges, and the Deleted and Privated
   badges.
 - **Line 2** (only when the song has featured artists): the chips, wrapping
@@ -190,8 +192,10 @@ only rendering with no JavaScript.
 | `wiki/templates/SonglistTable.wikitext` | List shown everywhere; table block hidden until opened; four-column thead; `listview` becomes a no-op |
 | `src/gadgets/contents/SonglistMobile/SonglistMobile.less` | Row grid; soft-tint chips; `flow-root`; desktop scroll container; print rule; mobile numbers |
 | `src/gadgets/contents/SonglistCRUD/SonglistRenderer.ts` | Four columns; owner hiding; blank empty cells; present-only icons |
-| `src/gadgets/contents/SonglistCRUD/SonglistCRUD.ts` | Toolbar redesign; type filter for readers; hover action icons; column-index constants updated |
+| `src/gadgets/contents/SonglistCRUD/SonglistCRUD.ts` | Toolbar and type filter move out to SonglistToolbar; editor buttons join its slot; hover action icons; column indices updated |
 | `src/gadgets/contents/SonglistCRUD/SonglistViewSwitch.ts` (new) | Switcher, stored preference, lazy table initialization |
+| `src/gadgets/contents/SonglistCRUD/SonglistToolbar.ts` (new) | Search, type chips and year menu for every reader; slot for editor buttons |
+| `dev-sync/deploy-songlist-views.ts` (new) | Save the module and template; purge the pages that use the template |
 | `src/gadgets/contents/SonglistCRUD/SonglistCRUD.less` | Toolbar, chips, switcher, action icons |
 | `src/gadgets/core/datatables/datatables-helper.ts` | Skip song-list tables until the switcher opens them; page-size menu with All; no colvis for song lists |
 | `src/gadgets/gadgets-definition.yaml` | Add `SonglistViewSwitch.ts` to `SonglistCRUD` |
