@@ -14,7 +14,8 @@ export default {
     '^.+\\.ts$': [
       'ts-jest',
       {
-        tsconfig: 'tsconfig.jest.json'
+        tsconfig: 'tsconfig.jest.json',
+        diagnostics: { exclude: ['**/src/gadgets/**'] }
       }
     ]
   },

@@ -14,6 +14,16 @@
    renders the list view there. Do not gate them behind a width query.
    ══════════════════════════════════════════════════════════════════ */
 
+// Light/Dark rules go through this helper so they also apply to Citizen's
+// Automatic theme (skin-theme-clientpref-os) when the OS scheme matches.
+// Copied per file: a cross-gadget @import breaks the build (commit e05de9f).
+.uw-dark(@rules; @el: ~'') {
+  @{el}.skin-theme-clientpref-night & { @rules(); }
+  @media (prefers-color-scheme: dark) {
+    @{el}.skin-theme-clientpref-os & { @rules(); }
+  }
+}
+
 /* ── which container wins ───────────────────────────────────────────
    Moved verbatim from Gadget-SonglistCRUD.css, where they never loaded
    on mobile — which is why an empty six-column DataTables header used
@@ -30,6 +40,25 @@
 
 .mw-mf .songlist-mobile,
 .is-mobile-device .songlist-mobile  { display: block; }
+
+/* The .songlist-desktop / .songlist-mobile rules above are for pages whose
+   HTML predates the views markup. They can go once every page has been
+   re-parsed.
+
+   ── which view shows ───────────────────────────────────────────────
+   The list is the default and the only view without JS. The table block
+   is shown only after SonglistViewSwitch adds .songlist-views--table.
+   Phones never get the table: no switcher is drawn there, and these
+   rules keep a stored "table" preference from hiding the list.
+   ------------------------------------------------------------------ */
+.songlist-view-table { display: none; }
+.songlist-views--table .songlist-view-list  { display: none; }
+.songlist-views--table .songlist-view-table { display: flow-root; }
+
+.mw-mf, .is-mobile-device {
+    .songlist-views .songlist-view-list  { display: block; }
+    .songlist-views .songlist-view-table { display: none; }
+}
 
 /* ── year jump index ────────────────────────────────────────────────
    The only navigation a zero-JS list can offer. Chips are ordinary
@@ -54,78 +83,166 @@
     text-decoration: none;
 }
 
+/* flow-root: the block sits beside a floated infobox instead of running
+   under it. Without it the year heading's background painted over the
+   infobox on desktop. */
+.songlist-ml-wrap { display: flow-root; }
+
 .songlist-ml-yr {
-    position: sticky;
-    top: 0;
-    z-index: 1;
     padding: 0.35em 0;
     font-weight: 700;
     background: var(--background-color-base, #fff);
     border-bottom: 2px solid var(--border-color-base, #c8ccd1);
 }
 
-/* ── the list ───────────────────────────────────────────────────────
-   No max-height and no overflow. The list flows with the page; a nested
-   scroll region is what made this unusable.
-   ------------------------------------------------------------------ */
-.songlist-mobile-list {
-    list-style: decimal;
-    padding-left: 2.25em;
-    margin: 0 0 0.75em;
-}
-
-.songlist-mobile-list li {
-    display: flex;
-    align-items: center;
-    gap: 0.5em;
-    padding: 0.35em 0;
-    border-bottom: 1px solid var(--border-color-base, #c8ccd1);
-    line-height: 1.45;
-}
-
-.songlist-mobile-list li:last-child { border-bottom: none; }
-
-/* min-width:0 lets a long title wrap instead of forcing the row wider
-   than the viewport. */
-.songlist-ml-main {
-    flex: 1 1 auto;
-    min-width: 0;
-}
-
-.songlist-ml-title {
-    display: block;
-    font-weight: 600;
-}
-
-.songlist-ml-title small {
+.songlist-ml-yrcount {
     font-weight: 400;
     color: var(--secondary-text-color, #72777d);
 }
 
-.songlist-ml-meta {
-    display: block;
-    font-size: 0.875em;
+/* ── the list ───────────────────────────────────────────────────────
+   Phones: no max-height and no overflow. The list flows with the page;
+   a nested scroll region is what made the list unusable there.
+   Desktop: lists over 20 songs (.songlist-ml-wrap--long, set by the
+   module) scroll inside a 70vh box beside the infobox, with the year
+   chips above it. Wheel scrolling chains to the page at either end.
+   ------------------------------------------------------------------ */
+.songlist-ml-wrap--long .songlist-ml-scroll {
+    max-height: 70vh;
+    overflow-y: auto;
+    padding: 0 0.75em;
+    border: 1px solid var(--border-color-base, #c8ccd1);
+    border-radius: 4px;
+}
+
+/* In the box the year heading sticks to the box's top. Outside it, it
+   does not stick at all on desktop: the site's sticky header would
+   cover it. */
+.songlist-ml-wrap--long .songlist-ml-yr {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
+
+.songlist-mobile-list {
+    list-style: decimal;
+    padding-left: 2.5em;
+    margin: 0 0 0.75em;
+}
+
+/* The li stays display:list-item; a flex li loses its number. */
+.songlist-mobile-list > li {
+    padding: 0.3em 0;
+    border-bottom: 1px solid var(--border-color-base, #c8ccd1);
+    line-height: 1.5;
+}
+
+.songlist-mobile-list > li:last-child { border-bottom: none; }
+
+/* Desktop row: content left, date right. */
+.songlist-ml-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 1em;
+    align-items: baseline;
+}
+
+.songlist-ml-title small,
+.songlist-ml-info {
     color: var(--secondary-text-color, #54595d);
+}
+
+.songlist-ml-info { font-size: 0.9em; }
+.songlist-ml-links { white-space: nowrap; }
+
+.songlist-ml-feat {
+    display: block;
     margin-top: 2px;
 }
 
-/* ── tap targets ────────────────────────────────────────────────────
-   The icons themselves stay ~19px; the ANCHOR grows to the 44px
-   minimum around them. {{yt}}/{{nnd}}/{{bb}} are shared site-wide and
-   are not modified — only their containers here.
-   ------------------------------------------------------------------ */
-.songlist-ml-links {
-    flex: 0 0 auto;
-    display: flex;
-    align-items: center;
+.songlist-ml-date {
+    font-size: 0.9em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: var(--secondary-text-color, #54595d);
 }
 
-.songlist-ml-links a {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 44px;
-    min-height: 44px;
+/* ── featured artists: soft tint ────────────────────────────────────
+   Scoped to the song list and its table. {{feat}} is on 441 articles
+   and its site-wide style (badge.css) is not changed here.
+   ------------------------------------------------------------------ */
+.songlist-ml-feat .orikyoku-badge__featuring,
+.songlist-dt .orikyoku-badge__featuring {
+    background-color: rgba(233, 30, 99, 0.14);
+    color: #ad1457;
+    border: none;
+    box-shadow: none;
+    transition: none;
+
+    &:hover {
+        background-color: rgba(233, 30, 99, 0.22);
+        box-shadow: none;
+        transform: none;
+    }
+
+    a { color: inherit !important; }
+
+    .uw-dark({ color: #f48fb1; });
+}
+
+/* ── phones ─────────────────────────────────────────────────────────
+   Links take their own right-hand column with 44px tap targets; the
+   date goes under the title. display:contents lifts the main span's
+   children into the row grid so they can be placed.
+   The icons themselves stay ~19px; only the ANCHOR grows. {{yt}},
+   {{nnd}} and {{bb}} are shared site-wide and are not modified.
+   ------------------------------------------------------------------ */
+.mw-mf, .is-mobile-device {
+    .songlist-ml-wrap--long .songlist-ml-scroll {
+        max-height: none;
+        overflow: visible;
+        padding: 0;
+        border: none;
+    }
+
+    .songlist-ml-yr {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+    }
+
+    .songlist-ml-row {
+        column-gap: 0.5em;
+        align-items: start;
+    }
+
+    .songlist-ml-main { display: contents; }
+    .songlist-ml-title { grid-column: 1; grid-row: 1; font-weight: 600; }
+    .songlist-ml-date  { grid-column: 1; grid-row: 2; font-size: 0.85em; }
+    .songlist-ml-info  { grid-column: 1; grid-row: 3; }
+    .songlist-ml-feat  { grid-column: 1; grid-row: 4; }
+
+    .songlist-ml-links {
+        grid-column: 2;
+        grid-row: 1 / span 4;
+        display: flex;
+        align-items: center;
+    }
+
+    .songlist-ml-links a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 44px;
+        min-height: 44px;
+    }
+}
+
+@media print {
+    .songlist-ml-wrap--long .songlist-ml-scroll {
+        max-height: none;
+        overflow: visible;
+    }
 }
 
 /* ── back to the year chips ─────────────────────────────────────────

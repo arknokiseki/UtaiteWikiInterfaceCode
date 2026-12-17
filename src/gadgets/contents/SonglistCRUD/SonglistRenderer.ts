@@ -285,23 +285,117 @@
         return `<span class="${badge.cls} select-none">${icons}&nbsp;${badge.word}</span>`;
     }
 
-    (window as any).SonglistRenderer = {
-        parseWikiMarkup: parseWikiMarkup,
-        renderMediaBadge: renderMediaBadge,
-        renderOtherService: renderOtherService,
-        getOptions: function ($table: any) {
-            let jsonPage = $table.attr('data-json');
-            if (!jsonPage) {
-                const root = (mw.config.get('wgTitle') || '').split('/')[0];
-                jsonPage = root + '/Songs/songs.json';
-            }
+    // ── Page owner ───────────────────────────────────────────────────────
+    // Mirrors isOwnerArtist() in Module:SonglistFromJson, so the list and
+    // the table hide the same names.
+    function normName(s: any) {
+        return String(s || '').replace(/_/g, ' ').trim().toLowerCase();
+    }
 
-            return {
-                ajax: {
-                    url: mw.util.getUrl(jsonPage, { action: 'raw', ctype: 'application/json' }),
-                    dataSrc: ''
-                },
-                columns: [
+    function ownerOf(jsonPage: any) {
+        return String(jsonPage || '').split('/')[0] || '';
+    }
+
+    function isOwnerArtist(artist: any, owner: any) {
+        const o = normName(owner);
+        if (!o) return false;
+        const s = String(artist || '').replace(/\{\{!\}\}/g, '|');
+        const m = /^\s*\[\[([^\]|]+)\|?([^\]]*)\]\]\s*$/.exec(s);
+        if (m) return normName(m[1]) === o || (m[2] !== '' && normName(m[2]) === o);
+        return normName(s) === o;
+    }
+
+    // ── Cells ────────────────────────────────────────────────────────────
+    // Links for the sites the song has. Missing sites are left out rather
+    // than shown as grey icons.
+    function renderLinks(row: any) {
+        const parts = [];
+        if (row.youtube_id) {
+            const id = escapeHtml(row.youtube_id);
+            parts.push(`<span class="video-link yt-link" data-yt-id="${id}" style="color:#d20438"><abbr class="no-external" title="&nbsp;${id}"><a href="https://youtu.be/${id}" target="_blank" rel="noopener noreferrer" style="color: inherit;"><i class="fa-brands fa-youtube"></i></a></abbr></span>`);
+        }
+        if (row.niconico_id) {
+            const id = escapeHtml(row.niconico_id);
+            parts.push(`<abbr class="no-external" title="&nbsp;${id}"><span class="nnd-link" data-nnd-id="${id}"><a href="https://www.nicovideo.jp/watch/${id}" target="_blank" rel="noopener noreferrer" style="color: var(--primary-color);"><i class="uw-icon uw-nicovideo uw-lg"></i></a></span></abbr>`);
+        }
+        if (row.bilibili_id) {
+            const id = escapeHtml(row.bilibili_id);
+            parts.push(`<abbr class="no-external" title="&nbsp;${id}"><a href="https://www.bilibili.com/video/${id}/" target="_blank" rel="noopener noreferrer" style="color: #74C0FC;"><i class="fa-brands fa-bilibili"></i></a></abbr>`);
+        }
+        (row.other_services || []).forEach(function (svc: any) {
+            parts.push(renderOtherService(svc));
+        });
+        return parts.join('');
+    }
+
+    function renderTitle(row: any) {
+        let s = `<span class="slcrud-title-text">${parseWikiMarkup(row.title || '(untitled)')}</span>`;
+        if (row.version) s += `&#160;<small>-${escapeHtml(row.version)} ver.-</small>`;
+        const links = renderLinks(row);
+        if (links) s += ` <span class="sl-links">${links}</span>`;
+        if (row.title_translation) s += `<br/><small>(${escapeHtml(row.title_translation)})</small>`;
+        if (row.title_note) s += `<br/><small>${escapeHtml(row.title_note)}</small>`;
+        return s;
+    }
+
+    const STATUS_TEXT: Record<string, string> = {
+        community_only: '(Community only)',
+        unlisted: '(Unlisted)',
+        defunct: '(Defunct link)',
+    };
+
+    // Featured chips (owner left out) on their own line, then the badges
+    // and notes. Empty string when there is nothing to show.
+    function renderDetails(row: any, owner: any) {
+        const out = [];
+        const feat = (row.featured_artists || []).filter(function (a: any) {
+            return a && !isOwnerArtist(a, owner);
+        });
+        if (feat.length) {
+            out.push('<div class="sl-feat">' + feat.map(function (a: any) {
+                return `<span class="orikyoku-badge__featuring">${parseWikiMarkup(a)}</span>`;
+            }).join('') + '</div>');
+        }
+
+        const parts = [];
+        if (row.is_original) {
+            parts.push('<span class="orikyoku-badge">✨Original</span>');
+            (row.orikyoku_with || []).forEach(function (w: any) {
+                if (w) parts.push(`<span class="orikyoku-badge__with">${parseWikiMarkup(w)}</span>`);
+            });
+        }
+        // Must stay byte-identical to Template:Self cover (see renderMediaBadge).
+        if (row.is_self_cover) parts.push('<span class="self-cover-badge select-none">🔁Self-cover</span>');
+        (row.notes || []).forEach(function (n: any) {
+            if (!n) return;
+            const r = parseWikiMarkup(n);
+            // {{UT}}/{{YTB}} etc. already emit their own (parentheses).
+            parts.push(/^\(.*\)$/.test(r) ? r : `(${r})`);
+        });
+        if ((row.deleted_sites && row.deleted_sites.length > 0) || row.status === 'deleted') {
+            parts.push(renderMediaBadge('deleted', row.deleted_sites));
+        }
+        if ((row.privated_sites && row.privated_sites.length > 0) || row.status === 'private') {
+            parts.push(renderMediaBadge('privated', row.privated_sites));
+        }
+        if (STATUS_TEXT[row.status]) parts.push(`<b>${STATUS_TEXT[row.status]}</b>`);
+        if (parts.length) out.push(parts.join('<br/>'));
+        return out.join('');
+    }
+
+    // Blank for an unknown date; sorts by the shared key so unknown dates
+    // go last, as in the list.
+    function renderDate(row: any, type: any) {
+        const key = (window as any).SonglistSchema.dateSortKey(row);
+        if (type === 'sort' || type === 'type') return key;
+        return key === '9999-12-31' ? '' : escapeHtml(row.upload_date);
+    }
+
+    // The six columns of the pre-views template. Pages whose HTML predates
+    // the views markup still carry six <th>; giving them four columns would
+    // make DataTables throw. Delete once every page has been re-parsed.
+    function legacyColumns() {
+        return [
                     {
                         data: null,
                         render: (_data: any, _type: any, _row: any, meta: any) => meta.row + 1
@@ -395,7 +489,77 @@
                             return isUnknown ? 'N/A' : escapeHtml(raw);
                         }
                     }
-                ]
+        ];
+    }
+
+    function viewColumns(owner: any) {
+        return [
+            {
+                data: null,
+                render: (_data: any, _type: any, _row: any, meta: any) => meta.row + 1
+            },
+            {
+                data: 'title',
+                render: (_data: any, _type: any, row: any) => renderTitle(row)
+            },
+            {
+                data: null,
+                orderable: false,
+                render: (_data: any, _type: any, row: any) => renderDetails(row, owner)
+            },
+            {
+                data: 'upload_date',
+                className: 'sl-date',
+                render: (_data: any, type: any, row: any) => renderDate(row, type)
+            }
+        ];
+    }
+
+    (window as any).SonglistRenderer = {
+        parseWikiMarkup: parseWikiMarkup,
+        renderMediaBadge: renderMediaBadge,
+        renderOtherService: renderOtherService,
+        isOwnerArtist: isOwnerArtist,
+        ownerOf: ownerOf,
+        renderLinks: renderLinks,
+        renderTitle: renderTitle,
+        renderDetails: renderDetails,
+        renderDate: renderDate,
+        getOptions: function ($table: any) {
+            let jsonPage = $table.attr('data-json');
+            if (!jsonPage) {
+                const root = (mw.config.get('wgTitle') || '').split('/')[0];
+                jsonPage = root + '/Songs/songs.json';
+            }
+            const ajax = {
+                url: mw.util.getUrl(jsonPage, { action: 'raw', ctype: 'application/json' }),
+                dataSrc: ''
+            };
+
+            if (!$table.closest('.songlist-views').length) {
+                return { ajax: ajax, columns: legacyColumns() };
+            }
+
+            return {
+                ajax: ajax,
+                lengthMenu: [[25, 50, 100, -1], [25, 50, 100, 'All']],
+                // The toolbar (SonglistToolbar) brings its own search box.
+                layout: {
+                    topStart: null,
+                    topEnd: null,
+                    bottomStart: ['info', 'pageLength'],
+                    bottomEnd: 'paging'
+                },
+                language: {
+                    info: '_START_–_END_ of _TOTAL_',
+                    infoEmpty: 'No songs',
+                    infoFiltered: '(filtered from _MAX_)',
+                    lengthMenu: 'Show _MENU_',
+                    zeroRecords: 'No matching songs',
+                    emptyTable: 'No songs yet',
+                    paginate: { first: 'First', last: 'Last', next: 'Next', previous: 'Previous' }
+                },
+                columns: viewColumns(ownerOf(jsonPage))
             };
         }
     };

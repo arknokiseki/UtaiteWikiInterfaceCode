@@ -41,7 +41,6 @@
 
     const JSON_SUFFIX = '/Songs/songs.json';
 
-    const _filterMemory = {};
 
     // ══════════════════════════════════════════════════════════════════
     //  RATE-LIMITED WRITE QUEUE
@@ -337,9 +336,9 @@
         const rowTitle = ($tc.find('.slcrud-title-text').first().text() || $tc.text()).trim();
         const normalisedRowTitle = rowTitle.toLowerCase();
 
-        // Extract Date (column 5) and Streaming HTML (column 2)
-        const rowDate = $row.find('td').eq(5).text().trim();
-        const streamHtml = $row.find('td').eq(2).html() || '';
+        // Date is column 3; the link icons sit in the title cell (column 1).
+        const rowDate = $row.find('td').eq(3).text().trim();
+        const streamHtml = $tc.html() || '';
 
         let bestMatch = null;
         let bestScore = -1;
@@ -357,7 +356,7 @@
 
                 // Match Date
                 const sDate = song.upload_date || 'N/A';
-                if (sDate === rowDate || (isUnknown(sDate) && rowDate === 'N/A')) {
+                if (sDate === rowDate || (isUnknown(sDate) && rowDate === '')) {
                     score += 2;
                 }
 
@@ -1322,7 +1321,13 @@
             ? $table.DataTable().page()
             : 0;
 
-        var $currentMobile = $table.closest('.songlist-desktop').next('.songlist-mobile');
+        // The list view in the views markup, or the hidden mobile list in
+        // pages that predate it.
+        var $views = $table.closest('.songlist-views');
+        var listSelector = $views.length ? '.songlist-view-list' : '.songlist-mobile';
+        var $currentMobile = $views.length
+            ? $views.children('.songlist-view-list')
+            : $table.closest('.songlist-desktop').next('.songlist-mobile');
 
         $table.addClass('slcrud-refreshing');
 
@@ -1354,7 +1359,7 @@
                 });
             }).then(function (result) {
                 var $parsed = $('<div>').html(result.parse.text['*']);
-                var $freshMobile = $parsed.find('.songlist-mobile').first();
+                var $freshMobile = $parsed.find(listSelector).first();
                 if ($freshMobile.length) {
                     $currentMobile.replaceWith($freshMobile);
                 }
@@ -1368,9 +1373,10 @@
 
     function injectActionsColumn($table: any, jsonPage: any) {
         var ACTION_CELL_HTML = '<td class="slcrud-actions">' +
-            '<button type="button" class="slcrud-btn slcrud-btn-edit" data-action="edit">Edit</button>' +
-            '\u00A0' + // non-breaking space
-            '<button type="button" class="slcrud-btn slcrud-btn-row-delete" data-action="delete">Delete</button>' +
+            '<button type="button" class="slcrud-icon-btn" data-action="edit" title="Edit song" aria-label="Edit song">' +
+            '<i class="fa-solid fa-pen" aria-hidden="true"></i></button>' +
+            '<button type="button" class="slcrud-icon-btn slcrud-icon-btn--danger" data-action="delete" title="Delete song" aria-label="Delete song">' +
+            '<i class="fa-solid fa-trash" aria-hidden="true"></i></button>' +
             '</td>';
 
         /**
@@ -1386,7 +1392,7 @@
             if ($th.length) {
                 $thead.append($th); // move to end in case a column was re-inserted after it
             } else {
-                $thead.append('<th class="slcrud-actions-header" style="width:110px;">Actions</th>');
+                $thead.append('<th class="slcrud-actions-header" style="width:4em;"><span class="slcrud-sr">Actions</span></th>');
             }
 
             // ── Body ───────────────────────────────────────────────────
@@ -1422,83 +1428,18 @@
         // Re-ensure position when a column is hidden or shown
         $table.on('column-visibility.dt', refreshActionCells);
 
-        // ── Status filter ─────────────────────────────────────────────
-        const _restoredType = (_filterMemory as any)[jsonPage] || 'all';
-        const filterState = { type: _restoredType };
-
-        /**
-         * DataTables custom search function.
-         * Scoped to this specific table via settings.nTable comparison.
-         * Reads `data[SONG_STATUS_COL]` (the Info cell HTML) to determine
-         * whether the row should be shown for the active filter.
-         */
-        const statusSearchFn = function (settings: any, _data: any, _dataIndex: any, rowData: any) {
-            if (settings.nTable !== $table[0]) return true;
-            if (filterState.type === 'all') return true;
-
-            // AJAX exposes raw JSON via rowData
-            const isDeleted = (rowData.deleted_sites && rowData.deleted_sites.length > 0) || rowData.status === 'deleted';
-            const isPrivated = (rowData.privated_sites && rowData.privated_sites.length > 0) || rowData.status === 'private';
-            const isOriginal = !!rowData.is_original;
-            const isSelfCover = !!rowData.is_self_cover;
-
-            const isStream = rowData.song_type === 'stream';
-
-            switch (filterState.type) {
-                case 'deleted': return isDeleted;
-                case 'privated': return isPrivated;
-                case 'original': return isOriginal;
-                case 'self-cover': return isSelfCover;
-                case 'stream': return isStream;
-                case 'covered': return !isOriginal && !isSelfCover && !isDeleted && !isPrivated && !isStream;
-                default: return true;
-            }
-        };
-
-        ($.fn as any).dataTable.ext.search.push(statusSearchFn);
-
-        // Remove our search function when the table is destroyed
-        // (e.g. on refreshTable → DataTable().destroy())
-        $table.one('destroy.dt', function () {
-            var idx = ($.fn as any).dataTable.ext.search.indexOf(statusSearchFn);
-            if (idx !== -1) ($.fn as any).dataTable.ext.search.splice(idx, 1);
-        });
-
-        // ── Add Song toolbar ──────────────────────────────────────────
-        const $filterSelect = $('<select class="slcrud-filter-select">').append(
-            $('<option value="all">All types</option>'),
-            $('<option value="covered">Covered</option>'),
-            $('<option value="original">Original</option>'),
-            $('<option value="self-cover">Self-cover</option>'),
-            $('<option value="stream">Stream</option>'),
-            $('<option value="privated">Privated</option>'),
-            $('<option value="deleted">Deleted</option>')
-        );
-
-        const $toolbar = $('<div class="slcrud-toolbar">').append(
-            $('<div class="slcrud-filter-bar">').append(
-                $('<label class="slcrud-filter-label">').text('Type:'),
-                $filterSelect
-            ),
+        // ── Editor tools ──────────────────────────────────────────────
+        // Search, type and year live in SonglistToolbar, for every reader.
+        // Editors add Spreadsheet and Add song to its end slot.
+        const $toolbar = $('<div class="slcrud-editor-tools">').append(
             $('<button type="button" class="slcrud-btn slcrud-btn-sheet">⊞ Spreadsheet</button>'),
-            $('<button type="button" class="slcrud-btn slcrud-btn-add">+ Add Song</button>')
+            $('<button type="button" class="slcrud-btn slcrud-btn-add">+ Add song</button>')
         );
-
-        // Insert before the table (or its .dt-container if already wrapped)
-        const $container = $table.closest('.dt-container');
-        ($container.length ? $container : $table).before($toolbar);
-
-        $filterSelect.val(_restoredType);
-
-        // ── Event: Filter change ──────────────────────────────────────
-        $toolbar.on('change', '.slcrud-filter-select', function () {
-            filterState.type = this.value;
-            (_filterMemory as any)[jsonPage] = this.value;
-            $table.DataTable().draw();
-        });
-
-        if (_restoredType !== 'all') {
-            $table.DataTable().draw();
+        const $slot = $table.data('sltoolbarEnd');
+        if ($slot) {
+            $slot.append($toolbar);
+        } else {
+            $table.one('sltoolbar:ready', function (_e: any, $end: any) { $end.append($toolbar); });
         }
 
         // ── Event: Spreadsheet ────────────────────────────────────────
@@ -1721,6 +1662,12 @@
     mw.hook('wikipage.content').add(processContent);
     mw.hook('datatables.loaded').add(function () {
         processContent($('#mw-content-text'));
+    });
+
+    // Tables opened later (the song-list switcher) are set up after
+    // datatables.loaded has fired; DataTables' own init event catches them.
+    $(document).on('init.dt', function (_e: any, settings: any) {
+        if (settings && settings.nTable) processContent($(settings.nTable).closest('.dt-container'));
     });
 
 })(jQuery, mediaWiki);
