@@ -2,8 +2,8 @@
 /**
  * SonglistToolbar
  * One compact row above every song-list table, for every reader: search,
- * type chips and a year menu. Editors' Spreadsheet and Add song buttons
- * are added to its end slot by SonglistCRUD.
+ * type chips and a year menu. Its end slot (.sltb-end) is left empty for
+ * now: editors reach Edit mode from the view switcher instead.
  *
  * Built on DataTables' init.dt, which for these AJAX tables fires once the
  * songs have loaded, so the year menu can be filled straight away.
