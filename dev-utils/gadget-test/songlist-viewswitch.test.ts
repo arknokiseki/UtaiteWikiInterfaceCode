@@ -1,0 +1,111 @@
+/* eslint-disable @typescript-eslint/no-require-imports */
+const g = globalThis as any;
+const fired: unknown[] = [];
+
+beforeAll(() => {
+  g.mediaWiki = {
+    hook: (name: string) => ({
+      add: () => undefined,
+      fire: (arg: unknown) => { if (name === 'datatables.init') fired.push(arg); },
+    }),
+  };
+  g.jQuery = (x: unknown) => x;
+  require('../../src/gadgets/contents/SonglistCRUD/SonglistViewSwitch.ts');
+});
+
+const S = () => g.SonglistViewSwitch;
+
+function page(): { block: HTMLElement; heading: HTMLElement } {
+  document.body.innerHTML = `
+    <section class="citizen-section">
+      <div class="mw-heading citizen-section-heading"><h2>Songs</h2>
+        <button class="citizen-section-toggle"></button></div>
+      <div class="citizen-section-body">
+        <div class="songlist-views">
+          <div class="songlist-view-list"></div>
+          <div class="songlist-view-table"><table class="songlist-dt dt-songlist-X"></table></div>
+        </div>
+      </div>
+    </section>`;
+  return {
+    block: document.querySelector('.songlist-views') as HTMLElement,
+    heading: document.querySelector('.citizen-section-heading') as HTMLElement,
+  };
+}
+
+beforeEach(() => { localStorage.clear(); fired.length = 0; });
+
+describe('SonglistViewSwitch preference', () => {
+  it('defaults to list', () => {
+    expect(S().readView()).toBe('list');
+  });
+  it('reads a stored table', () => {
+    localStorage.setItem('songlist-view', 'table');
+    expect(S().readView()).toBe('table');
+  });
+  it('ignores an invalid value', () => {
+    localStorage.setItem('songlist-view', 'grid');
+    expect(S().readView()).toBe('list');
+  });
+});
+
+describe('SonglistViewSwitch init', () => {
+  it('puts the switcher in the section heading, before the toggle', () => {
+    const { block, heading } = page();
+    S().init(block);
+    const sw = heading.querySelector('.slviews-switch');
+    expect(sw).not.toBeNull();
+    expect(sw!.nextElementSibling!.classList.contains('citizen-section-toggle')).toBe(true);
+  });
+
+  it('starts on the list and does not set up the table', () => {
+    const { block } = page();
+    S().init(block);
+    expect(block.classList.contains('songlist-views--table')).toBe(false);
+    expect(block.querySelector('table')!.classList.contains('datatable')).toBe(false);
+    expect(fired).toHaveLength(0);
+  });
+
+  it('opens the table on click, sets it up once, and remembers it', () => {
+    const { block, heading } = page();
+    S().init(block);
+    const tableBtn = heading.querySelector('[data-view="table"]') as HTMLElement;
+    tableBtn.click();
+    tableBtn.click();
+    expect(block.classList.contains('songlist-views--table')).toBe(true);
+    expect(block.querySelector('table')!.classList.contains('datatable')).toBe(true);
+    expect(fired).toHaveLength(1);
+    expect(localStorage.getItem('songlist-view')).toBe('table');
+    expect(tableBtn.getAttribute('aria-checked')).toBe('true');
+  });
+
+  it('starts on the table when that was stored', () => {
+    localStorage.setItem('songlist-view', 'table');
+    const { block } = page();
+    S().init(block);
+    expect(block.classList.contains('songlist-views--table')).toBe(true);
+  });
+
+  it('does not let the click reach the heading (Citizen collapses on heading clicks)', () => {
+    const { block, heading } = page();
+    S().init(block);
+    let reached = false;
+    heading.addEventListener('click', () => { reached = true; });
+    (heading.querySelector('[data-view="table"]') as HTMLElement).click();
+    expect(reached).toBe(false);
+  });
+
+  it('falls back to the top of the block when there is no section heading', () => {
+    document.body.innerHTML = '<div class="songlist-views"><div class="songlist-view-list"></div></div>';
+    const block = document.querySelector('.songlist-views') as HTMLElement;
+    S().init(block);
+    expect(block.firstElementChild!.classList.contains('slviews-switch--inline')).toBe(true);
+  });
+
+  it('runs only once per block', () => {
+    const { block, heading } = page();
+    S().init(block);
+    S().init(block);
+    expect(heading.querySelectorAll('.slviews-switch')).toHaveLength(1);
+  });
+});
