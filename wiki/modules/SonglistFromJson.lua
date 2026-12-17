@@ -83,6 +83,37 @@ local function sanitiseArtist( s )
     return table.concat( safe )
 end
 
+local ulower = ( mw.ustring and mw.ustring.lower ) or string.lower
+
+--- Normalise a page or artist name for comparison: '_' → ' ', trimmed,
+--- lowercased.
+local function normName( s )
+    s = tostring( s or '' ):gsub( '_', ' ' )
+    return ulower( s:match( '^%s*(.-)%s*$' ) )
+end
+
+--- The artist a songs.json page belongs to: its first path segment
+--- ('Rinu' for 'Rinu/Songs/songs.json'). Same root getOptions() derives.
+local function ownerOf( jsonPage )
+    return tostring( jsonPage or '' ):match( '^([^/]*)' ) or ''
+end
+
+--- True when a featured_artists entry names the page's own artist.
+--- '[[Target|Display]]' matches on either part; anything else matches on
+--- the whole value. Variant spellings and aliases do not match, on purpose:
+--- they stay visible rather than risk hiding someone else.
+--- Mirrors SonglistRenderer.isOwnerArtist().
+local function isOwnerArtist( artist, owner )
+    local o = normName( owner )
+    if o == '' then return false end
+    local s = tostring( artist or '' ):gsub( '{{!}}', '|' )
+    local target, display = s:match( '^%s*%[%[([^%]|]+)|?([^%]]*)%]%]%s*$' )
+    if target then
+        return normName( target ) == o or ( display ~= '' and normName( display ) == o )
+    end
+    return normName( s ) == o
+end
+
 -- ── Column builders (return wikitext strings) ─────────────────────────────────
 
 --- Title cell content.
@@ -564,5 +595,7 @@ p._yearAnchor      = yearAnchor
 p._groupByYear     = groupByYear
 p._buildYearNav    = buildYearNav
 p._buildMobileItem = buildMobileItem
+p._isOwnerArtist   = isOwnerArtist
+p._ownerOf         = ownerOf
 
 return p
