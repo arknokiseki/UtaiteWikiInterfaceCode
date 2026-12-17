@@ -89,8 +89,9 @@ flow-root`), in about 780px.
 - **Row colors:** changed rows yellow (`--bg-warning`-like tint), new rows
   green, deleted rows struck through until Commit.
 - **Validation:** invalid cells get a red outline with the reason on hover,
-  from `SonglistSchema.validateEntry`. Commit is blocked while any error
-  remains.
+  from `SonglistSchema.sanitizeValue`. Commit is blocked by errors in fields
+  the editor changed and in new rows (`validateEntry`). Untouched old values
+  never block, as in the spreadsheet. A bad date is only a warning.
 
 ### Side panel
 
@@ -190,8 +191,8 @@ spreadsheet's old failure, and step 2 is what prevents it.
   below the browser's ~5 MB per site.
 - **Saved half a second after the last change**, not per keystroke.
 - **Restoring** re-finds each song in the current file with the matching
-  rules above; a song that can no longer be found is listed in Review as a
-  conflict.
+  rules above. Songs that can no longer be found are left out, and a notice
+  says how many.
 - **Storage full or blocked:** editing continues, and the commit bar says
   "Draft can't be saved on this device".
 - **Leaving the page** with changes pending triggers the browser's

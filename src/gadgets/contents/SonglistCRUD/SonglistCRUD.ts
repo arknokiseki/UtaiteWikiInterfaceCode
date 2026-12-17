@@ -1610,6 +1610,10 @@
         sortByDate: sortByDate,
         reindex: reindex,
         toast: toast,
+        applyPlacement: applyPlacement,
+        identity: identity,
+        PLACE_FIRST: PLACE_FIRST,
+        refreshTable: refreshTable,
         attachTitleSuggestions: attachTitleSuggestions,
         // Test/debug seams. Not part of the gadget contract.
         _buildNewEntry: buildNewEntry,
