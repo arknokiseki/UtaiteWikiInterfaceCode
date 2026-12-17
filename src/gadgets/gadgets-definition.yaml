@@ -275,12 +275,14 @@ gadgets:
         default: true
         hidden: true
     SonglistCRUD:
-      description: "Add / Edit / Delete controls for SonglistTable datatables, reading and writing <Artist>/Songs/songs.json via the MediaWiki API. Bundles SonglistSchema (the songs.json entry shape) and SonglistRenderer (client-side rendering)."
+      description: "List | Table views for {{SonglistTable}} (switcher, reader toolbar) and Add / Edit / Delete controls for editors, reading and writing <Artist>/Songs/songs.json via the MediaWiki API. Bundles SonglistSchema (the songs.json entry shape) and SonglistRenderer (client-side rendering)."
       authors:
         - Ark
       code:
         - SonglistSchema.ts
         - SonglistRenderer.ts
+        - SonglistViewSwitch.ts
+        - SonglistToolbar.ts
         - SonglistCRUD.ts
         - SonglistCRUD.less
       resourceLoader:
