@@ -974,7 +974,8 @@ interface JQueryFactory extends JQueryStatic {
       const dataTable = $table.DataTable(options);
 
       // Inline column toggles
-      if (INLINE_COLUMN_TOGGLES) {
+      // Song lists have four columns and nothing worth hiding.
+      if (INLINE_COLUMN_TOGGLES && !isSonglist) {
         renderInlineColumnToggles($table, dataTable);
       }
 
@@ -1283,6 +1284,10 @@ interface JQueryFactory extends JQueryStatic {
   // MediaWiki Hooks
   // --------------------------
   mw.hook('wikipage.content').add(handleContent);
+  // Sets up tables that were left out at page load, e.g. the song-list table
+  // that SonglistViewSwitch opens on demand. Unlike re-firing
+  // wikipage.content, this does not re-run every other gadget on the block.
+  mw.hook('datatables.init').add(handleContent);
 
   mw.hook('wikipage.editform').add(cleanup);
 })(jQuery as unknown as JQueryFactory, mediaWiki as unknown as MediaWiki);
