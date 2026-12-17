@@ -305,6 +305,27 @@ gadgets:
         dependencies:
           - ext.gadget.jspreadsheet
           - ext.gadget.SonglistCRUD
+    SonglistEdit:
+      description: "Edit mode for {{SonglistTable}}: in-place cells, paste and bulk actions, one Commit per batch. Loaded by SonglistViewSwitch on the first click of Edit."
+      authors:
+        - Ark
+      code:
+        - SonglistEditModel.ts
+        - SonglistEditDraft.ts
+        - SonglistPaste.ts
+        - SonglistEditDialog.ts
+        - SonglistEditCommit.ts
+        - SonglistEditPanel.ts
+        - SonglistEditGrid.ts
+        - SonglistEdit.ts
+        - SonglistEdit.less
+      resourceLoader:
+        hidden: true
+        dependencies:
+          - ext.gadget.SonglistCRUD
+          - mediawiki.api
+          - mediawiki.util
+          - jquery
     SonglistMobile:
       description: "The songlist rules that must reach mobile view: list styles and the desktop/mobile container toggles. Styles only."
       authors:
