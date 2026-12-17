@@ -1,0 +1,233 @@
+/* ══════════════════════════════════════════════════════════════════
+   SONGLIST EDIT MODE
+   Beside the infobox like the other views; dialogs and the side panel
+   float above the page.
+   ══════════════════════════════════════════════════════════════════ */
+.songlist-view-edit {
+    display: flow-root;
+    font-size: 0.875rem;
+}
+
+.sle-toolbar,
+.sle-bulk {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5em;
+    margin: 0 0 0.5em;
+    font-size: 0.8125rem;
+}
+
+.sle-bulk {
+    padding: 0.35em 0.6em;
+    border-radius: 6px;
+    background: var(--background-color-interactive-subtle, #f8f9fa);
+}
+
+.sle-count { margin-left: auto; color: var(--color-subtle, #54595d); }
+
+.sle-btn {
+    padding: 0.15em 0.7em;
+    border: 1px solid var(--border-color-base, #a2a9b1);
+    border-radius: 4px;
+    background: var(--background-color-base, #fff);
+    color: var(--color-base, #202122);
+    font: inherit;
+    cursor: pointer;
+
+    &:hover { background: var(--background-color-interactive-subtle, #f8f9fa); }
+    &:disabled { opacity: 0.5; cursor: not-allowed; }
+}
+
+.sle-btn--primary {
+    border-color: var(--color-progressive, #36c);
+    background: var(--color-progressive, #36c);
+    color: #fff;
+
+    &:hover { background: var(--color-progressive--hover, #447ff5); }
+}
+
+.sle-btn--danger { color: #d33; }
+
+.sle-link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-progressive, #36c);
+    font: inherit;
+    cursor: pointer;
+    text-align: left;
+}
+
+.sle-bulk-select,
+.sle-input {
+    font: inherit;
+    color: var(--color-base, #202122);
+    background: var(--background-color-base, #fff);
+    border: 1px solid var(--border-color-base, #a2a9b1);
+    border-radius: 4px;
+}
+
+.sle-grid {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+
+    th, td {
+        padding: 2px 4px;
+        border-bottom: 1px solid var(--border-color-subtle, #c8ccd1);
+        text-align: left;
+        vertical-align: middle;
+    }
+
+    th { font-weight: 600; color: var(--color-subtle, #54595d); }
+
+    th.sle-sel, td.sle-sel { width: 1.8em; }
+    td.sle-no { width: 2.8em; color: var(--color-subtle, #54595d); font-variant-numeric: tabular-nums; }
+    th.sle-more, td.sle-more { width: 4.5em; text-align: right; }
+}
+
+.sle-sort {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.sle-cell {
+    display: block;
+    min-height: 1.6em;
+    padding: 2px 4px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    cursor: text;
+
+    &:hover { border-color: var(--border-color-base, #a2a9b1); }
+    &:focus { outline: 2px solid var(--color-progressive, #36c); outline-offset: -1px; }
+}
+
+.sle-td .sle-input { width: 100%; box-sizing: border-box; padding: 2px 4px; }
+
+.sle-chips-edit {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    align-items: center;
+
+    .sle-chips-input { flex: 1; min-width: 5em; }
+}
+
+.sle-chip {
+    display: inline-block;
+    margin: 0 2px 0 0;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: rgba(233, 30, 99, 0.14);
+    font-size: 0.85em;
+}
+
+.sle-chip-x {
+    margin-left: 2px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+}
+
+.sle-row--changed td { background: rgba(255, 196, 0, 0.12); }
+.sle-row--new td { background: rgba(0, 175, 137, 0.12); }
+.sle-row--deleted td.sle-td { text-decoration: line-through; opacity: 0.6; }
+.sle-td--changed .sle-cell { font-weight: 600; }
+.sle-td--error .sle-cell { border-color: #d33; }
+.sle-td--warn .sle-cell { border-color: #e8a400; }
+
+.sle-more-btn,
+.sle-restore-btn {
+    padding: 0 0.4em;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    color: var(--color-subtle, #54595d);
+    font: inherit;
+    cursor: pointer;
+
+    &:hover { background: var(--background-color-interactive-subtle, #f8f9fa); }
+}
+
+.sle-commitbar {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    margin-top: 0.5em;
+    padding: 0.5em 0.75em;
+    border: 1px solid var(--border-color-base, #a2a9b1);
+    border-radius: 6px;
+    background: var(--background-color-base, #fff);
+
+    .sle-spacer { flex: 1; }
+}
+
+/* ── dialogs ── */
+.sle-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.45);
+}
+
+.sle-dialog {
+    width: min(36em, 92vw);
+    max-height: 85vh;
+    overflow: auto;
+    padding: 1em 1.25em;
+    border-radius: 8px;
+    background: var(--background-color-base, #fff);
+    color: var(--color-base, #202122);
+}
+
+.sle-dialog-title { margin: 0 0 0.5em; font-size: 1.1em; }
+.sle-dialog-foot { display: flex; justify-content: flex-end; gap: 0.5em; margin-top: 1em; }
+.sle-review h4 { margin: 0.75em 0 0.25em; }
+.sle-review ul { margin: 0; padding-left: 1.2em; }
+.sle-conflict { margin: 0.5em 0; border: 1px solid var(--border-color-base, #a2a9b1); border-radius: 6px; }
+.sle-conflict-opt { display: block; }
+.sle-paste .sle-textarea { width: 100%; box-sizing: border-box; font-family: monospace; }
+.sle-paste-map { display: flex; flex-wrap: wrap; gap: 0.3em; margin: 0.5em 0; }
+
+/* ── side panel ── */
+.sle-panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 900;
+    width: min(24em, 92vw);
+    overflow-y: auto;
+    padding: 0.75em 1em;
+    border-left: 1px solid var(--border-color-base, #a2a9b1);
+    background: var(--background-color-base, #fff);
+    color: var(--color-base, #202122);
+    font-size: 0.875rem;
+}
+
+.sle-panel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5em; }
+.sle-panel-close { border: 0; background: none; font-size: 1.3em; cursor: pointer; color: inherit; }
+.sle-field { display: flex; flex-direction: column; gap: 2px; margin-bottom: 0.6em; }
+.sle-field-label { font-weight: 600; font-size: 0.85em; }
+.sle-field-error { color: #d33; font-size: 0.85em; }
+.sle-field .sle-textarea { width: 100%; box-sizing: border-box; }
+.sle-sites { display: flex; gap: 0.75em; }
+.sle-panel-actions { display: flex; gap: 0.5em; margin-top: 1em; }
