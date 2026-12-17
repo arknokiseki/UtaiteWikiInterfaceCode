@@ -492,6 +492,60 @@ function p.render( frame )
     return table.concat( rows, '\n' )
 end
 
+--- Lists longer than this get the desktop scroll box
+--- (.songlist-ml-wrap--long in Gadget-SonglistMobile.css). Shorter lists
+--- flow with the page.
+local LONG_LIST = 20
+
+local function songCount( n )
+    return n == 1 and '1 song' or ( n .. ' songs' )
+end
+
+--- Render a decoded songs array as the list view. Sorts in place.
+--- owner is the page's artist, hidden from featured-artist lines.
+local function renderList( frame, songs, owner )
+    table.sort( songs, songLess )
+
+    local groups = groupByYear( songs )
+    local out    = {}
+
+    local nav = buildYearNav( groups )
+    if nav ~= '' then table.insert( out, nav ) end
+
+    -- The year groups go in their own element so the desktop scroll box
+    -- leaves the year chips above it, always in view.
+    local body = {}
+    for _, g in ipairs( groups ) do
+        local label = esc( safeId( g.label ) )
+            .. ' <span class="songlist-ml-yrcount">· ' .. songCount( #g.songs ) .. '</span>'
+        table.insert( body, g.anchor
+            and ( '<div class="songlist-ml-yr" id="' .. g.anchor .. '">' .. label .. '</div>' )
+            or  ( '<div class="songlist-ml-yr">' .. label .. '</div>' ) )
+
+        local items = {}
+        for j, song in ipairs( g.songs ) do
+            table.insert( items, buildMobileItem( frame, song, g.start + j - 1, owner ) )
+        end
+
+        -- start= keeps the numbering continuous across groups, so it still
+        -- matches the table's No. column.
+        table.insert( body, '<ol class="songlist-mobile-list" start="' .. g.start .. '">'
+            .. table.concat( items, '\n' ) .. '</ol>' )
+    end
+    table.insert( out, '<div class="songlist-ml-scroll">' .. table.concat( body, '' ) .. '</div>' )
+
+    -- Back to the year chips (mobile only; see the CSS for why it is inside
+    -- the wrap).
+    table.insert( out, '<div class="songlist-ml-totop">[[#songlist-top|↑ Top]]</div>' )
+
+    local cls = 'songlist-ml-wrap'
+    if #songs > LONG_LIST then cls = cls .. ' songlist-ml-wrap--long' end
+
+    -- Blocks are joined without newlines so the parser cannot open a stray
+    -- <p> between them.
+    return '<div class="' .. cls .. '" id="songlist-top">' .. table.concat( out, '' ) .. '</div>'
+end
+
 --- Render the full song list as a mobile-friendly <ol>.
 --- Same date-ascending sort order as render(); no DataTables, read-only.
 function p.renderMobile( frame )
@@ -526,48 +580,7 @@ function p.renderMobile( frame )
         return '<p class="songlist-ml-empty">No tracks available yet.</p>'
     end
 
-    table.sort( songs, songLess )
-
-    local groups = groupByYear( songs )
-    local out    = {}
-
-    local nav = buildYearNav( groups )
-    if nav ~= '' then table.insert( out, nav ) end
-
-    for _, g in ipairs( groups ) do
-        local label = esc( safeId( g.label ) )
-        table.insert( out, g.anchor
-            and ( '<div class="songlist-ml-yr" id="' .. g.anchor .. '">' .. label .. '</div>' )
-            or  ( '<div class="songlist-ml-yr">' .. label .. '</div>' ) )
-
-        local items = {}
-        for j, song in ipairs( g.songs ) do
-            table.insert( items, buildMobileItem( frame, song, g.start + j - 1, ownerOf( jsonPage ) ) )
-        end
-
-        -- start= keeps the numbering continuous across groups, so it still
-        -- matches the desktop '#' column.
-        table.insert( out, '<ol class="songlist-mobile-list" start="' .. g.start .. '">'
-            .. table.concat( items, '\n' ) .. '</ol>' )
-    end
-
-    -- Back to the year chips. It lives INSIDE the wrap on purpose: on mobile
-    -- the Songs section is collapsible, and a display:none ancestor hides a
-    -- position:fixed descendant too -- so the button shows exactly while the
-    -- list is open, with no JS deciding that. The anchor sits on the wrap
-    -- rather than on the nav, because a single-year page emits no nav.
-    -- Mobile needs this: Citizen's own back-to-top is unavailable there (the
-    -- TOC one collapses to 0x0, the sticky-header one is hidden).
-    table.insert( out, '<div class="songlist-ml-totop">[[#songlist-top|↑ Top]]</div>' )
-
-    -- NOT wrapped in {{Playlist}} any more. That template contributes
-    -- max-height:300px + overflow:auto, which put all 227 songs of a page into
-    -- a 300px window -- 7 rows visible, nested inside the page's own scroll.
-    -- The ~500 legacy {{Playlist}} pages keep it; only the 46 module pages
-    -- change. Blocks are joined without newlines so the parser cannot open a
-    -- stray <p> between them.
-    return '<div class="songlist-ml-wrap" id="songlist-top">'
-        .. table.concat( out, '' ) .. '</div>'
+    return renderList( frame, songs, ownerOf( jsonPage ) )
 end
 
 -- Test seams. Exercised by tests/test_lua_mobile_grouping.py through lupa;
@@ -579,5 +592,6 @@ p._buildYearNav    = buildYearNav
 p._buildMobileItem = buildMobileItem
 p._isOwnerArtist   = isOwnerArtist
 p._ownerOf         = ownerOf
+p._renderList      = renderList
 
 return p

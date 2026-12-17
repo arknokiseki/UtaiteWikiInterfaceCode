@@ -95,3 +95,39 @@ describe('Module:SonglistFromJson list row', () => {
     expect(row({ title: 'Kilmer' })).not.toContain('songlist-ml-info');
   });
 });
+
+describe('Module:SonglistFromJson list body', () => {
+  let m: LuaModule;
+  beforeEach(() => { m = loadLuaModule(MODULE); });
+  const list = (songs: object[], owner = 'Rinu') =>
+    m.eval(`M._renderList(${FRAME}, ${toLua(songs)}, ${JSON.stringify(owner)})`);
+  const n = (count: number, year = '2020') =>
+    Array.from({ length: count }, (_, i) => ({
+      title: `T${String(i).padStart(2, '0')}`,
+      upload_date: `${year}-01-${String((i % 28) + 1).padStart(2, '0')}`,
+    }));
+
+  it('counts the songs in each year heading', () => {
+    const html = list([...n(2, '2020'), ...n(1, '2021')]);
+    expect(html).toContain('<span class="songlist-ml-yrcount">');
+    expect(html).toMatch(/2020 <span class="songlist-ml-yrcount">[^<]*2 songs<\/span>/);
+    expect(html).toMatch(/2021 <span class="songlist-ml-yrcount">[^<]*1 song<\/span>/);
+  });
+  it('keeps numbering continuous across years', () => {
+    expect(list([...n(2, '2020'), ...n(1, '2021')]))
+      .toContain('<ol class="songlist-mobile-list" start="3">');
+  });
+  it('wraps the year groups in a scroll element', () => {
+    expect(list(n(3))).toContain('<div class="songlist-ml-scroll">');
+  });
+  it('marks lists over 20 songs as long', () => {
+    expect(list(n(21))).toContain('class="songlist-ml-wrap songlist-ml-wrap--long"');
+  });
+  it('does not mark a 20-song list as long', () => {
+    expect(list(n(20))).toContain('class="songlist-ml-wrap"');
+  });
+  it('hides the owner in rows', () => {
+    expect(list([{ title: 'A', upload_date: '2020-01-01', featured_artists: ['Rinu', 'Jel'] }]))
+      .toContain('{{feat|Jel}}');
+  });
+});
