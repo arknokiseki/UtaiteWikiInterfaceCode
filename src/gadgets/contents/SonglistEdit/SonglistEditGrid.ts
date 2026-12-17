@@ -207,7 +207,12 @@
         thSel.appendChild(allBox);
         htr.appendChild(thSel);
         htr.appendChild(sortHeader('index', 'No.'));
-        GRID.forEach(function (f) { htr.appendChild(SORTABLE[f.key] ? sortHeader(f.key, f.label) : el('th', null, f.label)); });
+        htr.lastChild.classList.add('sle-col-no');
+        GRID.forEach(function (f) {
+            const th = SORTABLE[f.key] ? sortHeader(f.key, f.label) : el('th', null, f.label);
+            th.classList.add('sle-col-' + f.key);   // fixed layout takes column widths from these
+            htr.appendChild(th);
+        });
         htr.appendChild(el('th', 'sle-more'));
         thead.appendChild(htr);
         const tbody = el('tbody');
@@ -238,7 +243,9 @@
         bar.append(barText, showAll, el('span', 'sle-spacer'), discardBtn, reviewBtn, commitBtn);
 
         container.textContent = '';
-        container.append(toolbar, bulk, names, table, bar);
+        const scroller = el('div', 'sle-grid-scroll');   // sideways scroll when the space beside the infobox is narrow
+        scroller.appendChild(table);
+        container.append(toolbar, bulk, names, scroller, bar);
 
         // ── rows ──────────────────────────────────────────────────────
         function sortKey(r: any): any {

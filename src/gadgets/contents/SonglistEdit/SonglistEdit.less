@@ -82,10 +82,30 @@
 
     th { font-weight: 600; color: var(--color-subtle, #54595d); }
 
-    th.sle-sel, td.sle-sel { width: 1.8em; }
-    td.sle-no { width: 2.8em; color: var(--color-subtle, #54595d); font-variant-numeric: tabular-nums; }
-    th.sle-more, td.sle-more { width: 4.5em; text-align: right; }
+    /* table-layout: fixed sizes columns from the header row, so the widths
+       live on the th cells. Title and Featured share what is left. */
+    th.sle-sel { width: 1.8em; }
+    th.sle-col-no { width: 2.6em; }
+    th.sle-col-youtube_id { width: 8.4em; }   /* 11-character IDs in full */
+    th.sle-col-niconico_id { width: 6.2em; }
+    th.sle-col-song_type { width: 6.2em; }
+    th.sle-col-featured_artists { width: 18%; }
+    th.sle-col-upload_date { width: 6.8em; }
+    th.sle-more { width: 4.5em; }   /* room for "Restore" on deleted rows */
+    td.sle-no { color: var(--color-subtle, #54595d); font-variant-numeric: tabular-nums; }
+    td.sle-more { text-align: right; }
 }
+
+/* Below this width Title gets too little room; scroll sideways instead. */
+.sle-grid-scroll {
+    overflow-x: auto;
+
+    .sle-grid { min-width: 62em; }
+}
+
+/* Bars, Show all and the cell being edited are hidden with the hidden
+   attribute; their own display rules would otherwise win over it. */
+[class*="sle-"][hidden] { display: none !important; }
 
 .sle-sort {
     padding: 0;
