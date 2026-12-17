@@ -193,7 +193,7 @@ end
 --- Additional information cell content.
 --- Order: Orikyoku → Self-cover → Notes → Status templates.
 --- Notes are NOT escaped — they may contain wikitext (links, templates).
-local function infoContent( frame, song )
+local function infoContent( frame, song, sep )
     local parts = {}
 
     if song.is_original then
@@ -238,79 +238,7 @@ local function infoContent( frame, song )
     elseif song.status == 'defunct'        then table.insert( parts, "'''(Defunct link)'''"   )
     end
 
-    return #parts > 0 and table.concat( parts, '<br/>' ) or 'N/A'
-end
-
---- Build one mobile list item (<li>) for a song.
---- Output format (mirrors the desktop table columns):
----   Title line : "Title" [yt][nnd][bb] (Translation) -Version ver.- Note
----   Meta line  : [feat badges…]  (date)  [info badges…]
-local function buildMobileItem( frame, song, i )
-    -- ── Title line ──────────────────────────────────────────────────
-    local titleParts = {}
-
-    table.insert( titleParts, '"' .. esc( song.title or '(untitled)' ) .. '"' )
-
-    -- The icons go in their own span, not in the title. They render ~19x19px,
-    -- and every one of the 364 links on a 227-song page was below the 44px tap
-    -- minimum; they cannot be given a real hit area while they are inline in
-    -- the middle of wrapping title text.
-    local linkParts = {}
-    local yt  = safeId( song.youtube_id )
-    local nnd = safeId( song.niconico_id )
-    local bb  = safeId( song.bilibili_id )
-    if yt  ~= '' then table.insert( linkParts, frame:preprocess( '{{yt|'  .. yt  .. '}}' ) ) end
-    if nnd ~= '' then table.insert( linkParts, frame:preprocess( '{{nnd|' .. nnd .. '}}' ) ) end
-    if bb  ~= '' then table.insert( linkParts, frame:preprocess( '{{bb|'  .. bb  .. '}}' ) ) end
-
-    if song.title_translation and song.title_translation ~= '' then
-        table.insert( titleParts, '<small>(' .. esc( song.title_translation ) .. ')</small>' )
-    end
-    if song.version and song.version ~= '' then
-        table.insert( titleParts, '<small>-' .. esc( song.version ) .. ' ver.-</small>' )
-    end
-    if song.title_note and song.title_note ~= '' then
-        table.insert( titleParts, '<small>' .. esc( song.title_note ) .. '</small>' )
-    end
-
-    -- ── Meta line ───────────────────────────────────────────────────
-    local metaParts = {}
-
-    local fa = song.featured_artists
-    if fa and #fa > 0 then
-        local featParts = {}
-        for _, artist in ipairs( fa ) do
-            local s = sanitiseArtist( tostring( artist ) )
-            if s ~= '' then
-                table.insert( featParts, frame:preprocess( '{{feat|' .. s .. '}}' ) )
-            end
-        end
-        if #featParts > 0 then
-            table.insert( metaParts, table.concat( featParts, '' ) )
-        end
-    end
-
-    local raw = song.upload_date
-    local isUnknown = not raw or raw == '' or raw == 'N/A' or raw == '-'
-                   or raw:lower() == 'unknown'
-    table.insert( metaParts, '(' .. ( isUnknown and 'N/A' or esc( raw ) ) .. ')' )
-
-    local infoHtml = infoContent( frame, song )
-    if infoHtml ~= 'N/A' then
-        table.insert( metaParts, infoHtml )
-    end
-
-    local text = '<span class="songlist-ml-main">'
-        .. '<span class="songlist-ml-title">' .. table.concat( titleParts, ' ' ) .. '</span>'
-        .. '<span class="songlist-ml-meta">'  .. table.concat( metaParts,  ' ' ) .. '</span>'
-        .. '</span>'
-
-    local links = ''
-    if #linkParts > 0 then
-        links = '<span class="songlist-ml-links">' .. table.concat( linkParts, '' ) .. '</span>'
-    end
-
-    return '<li>' .. text .. links .. '</li>'
+    return #parts > 0 and table.concat( parts, sep or '<br/>' ) or 'N/A'
 end
 
 --- Sort key for a song's upload_date.
@@ -347,6 +275,60 @@ local function orderKey( song )
     local v = song and song.order
     if type( v ) == 'number' and v == v and v >= 1 then return v end
     return math.huge
+end
+
+--- Build one list item (<li>) for a song. Layout is CSS's job
+--- (Gadget-SonglistMobile.css): on desktop the content sits left and the
+--- date right; on phones the links take their own column for 44px taps.
+--- The <li> stays display:list-item so its number shows.
+local function buildMobileItem( frame, song, _i, owner )
+    local titleParts = { '"' .. esc( song.title or '(untitled)' ) .. '"' }
+    if song.title_translation and song.title_translation ~= '' then
+        table.insert( titleParts, '<small>(' .. esc( song.title_translation ) .. ')</small>' )
+    end
+    if song.version and song.version ~= '' then
+        table.insert( titleParts, '<small>-' .. esc( song.version ) .. ' ver.-</small>' )
+    end
+    if song.title_note and song.title_note ~= '' then
+        table.insert( titleParts, '<small>' .. esc( song.title_note ) .. '</small>' )
+    end
+
+    local linkParts = {}
+    local yt  = safeId( song.youtube_id )
+    local nnd = safeId( song.niconico_id )
+    local bb  = safeId( song.bilibili_id )
+    if yt  ~= '' then table.insert( linkParts, frame:preprocess( '{{yt|'  .. yt  .. '}}' ) ) end
+    if nnd ~= '' then table.insert( linkParts, frame:preprocess( '{{nnd|' .. nnd .. '}}' ) ) end
+    if bb  ~= '' then table.insert( linkParts, frame:preprocess( '{{bb|'  .. bb  .. '}}' ) ) end
+
+    local featParts = {}
+    for _, artist in ipairs( song.featured_artists or {} ) do
+        if not isOwnerArtist( artist, owner ) then
+            local s = sanitiseArtist( tostring( artist ) )
+            if s ~= '' then
+                table.insert( featParts, frame:preprocess( '{{feat|' .. s .. '}}' ) )
+            end
+        end
+    end
+
+    local main = { '<span class="songlist-ml-title">' .. table.concat( titleParts, ' ' ) .. '</span>' }
+    if #linkParts > 0 then
+        table.insert( main, '<span class="songlist-ml-links">' .. table.concat( linkParts, '' ) .. '</span>' )
+    end
+    local info = infoContent( frame, song, ' ' )
+    if info ~= 'N/A' then
+        table.insert( main, '<span class="songlist-ml-info">' .. info .. '</span>' )
+    end
+    if #featParts > 0 then
+        table.insert( main, '<span class="songlist-ml-feat">' .. table.concat( featParts, '' ) .. '</span>' )
+    end
+
+    local date = dateSortKey( song ) == '9999-12-31' and '' or esc( song.upload_date )
+
+    return '<li><div class="songlist-ml-row">'
+        .. '<div class="songlist-ml-main">' .. table.concat( main, ' ' ) .. '</div>'
+        .. '<span class="songlist-ml-date">' .. date .. '</span>'
+        .. '</div></li>'
 end
 
 --- The year a song is filed under on mobile.
@@ -560,7 +542,7 @@ function p.renderMobile( frame )
 
         local items = {}
         for j, song in ipairs( g.songs ) do
-            table.insert( items, buildMobileItem( frame, song, g.start + j - 1 ) )
+            table.insert( items, buildMobileItem( frame, song, g.start + j - 1, ownerOf( jsonPage ) ) )
         end
 
         -- start= keeps the numbering continuous across groups, so it still
