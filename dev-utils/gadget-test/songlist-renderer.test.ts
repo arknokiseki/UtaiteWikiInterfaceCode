@@ -1,0 +1,86 @@
+/* eslint-disable @typescript-eslint/no-require-imports */
+const g = globalThis as any;
+
+beforeAll(() => {
+  g.mediaWiki = {
+    util: { getUrl: (t: string) => '/wiki/' + String(t).replace(/ /g, '_') },
+    config: { get: () => 'Rinu' },
+  };
+  g.jQuery = function () { return undefined; };
+  require('../../src/gadgets/contents/SonglistCRUD/SonglistSchema.ts');
+  require('../../src/gadgets/contents/SonglistCRUD/SonglistRenderer.ts');
+});
+
+const R = () => g.SonglistRenderer;
+
+describe('SonglistRenderer owner matching (mirrors the Lua tests)', () => {
+  it.each([
+    ['[[Rinu]]', 'Rinu', true],
+    ['rinu', 'Rinu', true],
+    ['[[Light_Akarui|Akarui Light]]', 'Light Akarui', true],
+    ['[[Light Akarui|Akarui Light]]', 'Akarui Light', true],
+    ['[[Light Akarui{{!}}Akarui Light]]', 'Akarui Light', true],
+    ['Jel', 'Rinu', false],
+    ['[[Rinu-chan]]', 'Rinu', false],
+    ['', '', false],
+  ])('isOwnerArtist(%j, %j) is %s', (artist, owner, expected) => {
+    expect(R().isOwnerArtist(artist, owner)).toBe(expected);
+  });
+
+  it('takes the owner from the first path segment', () => {
+    expect(R().ownerOf('Rinu/Songs/songs.json')).toBe('Rinu');
+  });
+});
+
+describe('SonglistRenderer cells', () => {
+  it('renders only the links a song has', () => {
+    const html = R().renderLinks({ youtube_id: 'N2oCvXq3rOc' });
+    expect(html).toContain('youtu.be/N2oCvXq3rOc');
+    expect(html).not.toContain('dead-icon-link');
+    expect(html).not.toContain('uw-nicovideo');
+  });
+
+  it('puts the links right after the title, before the translation', () => {
+    const html = R().renderTitle({ title: 'Kilmer', title_translation: 'K', youtube_id: 'N2oCvXq3rOc' });
+    expect(html.indexOf('youtu.be')).toBeLessThan(html.indexOf('(K)'));
+  });
+
+  it('drops the owner from featured chips', () => {
+    const html = R().renderDetails({ featured_artists: ['Rinu', '[[Root]]'] }, 'Rinu');
+    expect((html.match(/orikyoku-badge__featuring/g) || []).length).toBe(1);
+    expect(html).toContain('>Root</a>');
+  });
+
+  it('is empty when there is nothing to say', () => {
+    expect(R().renderDetails({}, 'Rinu')).toBe('');
+  });
+
+  it('shows the status text, like the Lua list', () => {
+    expect(R().renderDetails({ status: 'unlisted' }, 'Rinu')).toBe('<b>(Unlisted)</b>');
+  });
+
+  it('shows no date for an unknown date but sorts it last', () => {
+    expect(R().renderDate({ upload_date: 'N/A' }, 'display')).toBe('');
+    expect(R().renderDate({ upload_date: 'N/A' }, 'sort')).toBe('9999-12-31');
+    expect(R().renderDate({ upload_date: '2020-05-05' }, 'display')).toBe('2020-05-05');
+  });
+});
+
+describe('SonglistRenderer options', () => {
+  const $table = (inViews: boolean) => ({
+    attr: () => 'Rinu/Songs/songs.json',
+    closest: () => ({ length: inViews ? 1 : 0 }),
+  });
+
+  it('gives four columns inside the views block', () => {
+    expect(R().getOptions($table(true)).columns).toHaveLength(4);
+  });
+
+  it('keeps the six legacy columns for old markup', () => {
+    expect(R().getOptions($table(false)).columns).toHaveLength(6);
+  });
+
+  it('offers an All page size', () => {
+    expect(R().getOptions($table(true)).lengthMenu).toEqual([[25, 50, 100, -1], [25, 50, 100, 'All']]);
+  });
+});
