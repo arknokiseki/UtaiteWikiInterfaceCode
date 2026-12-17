@@ -16,6 +16,7 @@
         ['list', 'fa-list', 'List'],
         ['table', 'fa-table', 'Table'],
     ];
+    const EDIT_OPTION = ['edit', 'fa-pen', 'Edit'];
 
     function readView(): string {
         try {
@@ -39,20 +40,22 @@
             document.body.classList.contains('is-mobile-device');
     }
 
+    function optionButton(o: string[]) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'slviews-switch__opt';
+        b.setAttribute('role', 'radio');
+        b.dataset.view = o[0];
+        b.innerHTML = '<i class="fa-solid ' + o[1] + '" aria-hidden="true"></i><span>' + o[2] + '</span>';
+        return b;
+    }
+
     function buildSwitcher(): HTMLElement {
         const group = document.createElement('div');
         group.className = 'slviews-switch';
         group.setAttribute('role', 'radiogroup');
         group.setAttribute('aria-label', 'Song list view');
-        OPTIONS.forEach(function (o) {
-            const b = document.createElement('button');
-            b.type = 'button';
-            b.className = 'slviews-switch__opt';
-            b.setAttribute('role', 'radio');
-            b.dataset.view = o[0];
-            b.innerHTML = '<i class="fa-solid ' + o[1] + '" aria-hidden="true"></i><span>' + o[2] + '</span>';
-            group.appendChild(b);
-        });
+        OPTIONS.forEach(function (o) { group.appendChild(optionButton(o)); });
         return group;
     }
 
@@ -79,8 +82,37 @@
         mw.hook('datatables.init').fire($(block));
     }
 
+    function jsonPageOf(block: HTMLElement) {
+        const t = block.querySelector('table.songlist-dt');
+        const j = t && t.getAttribute('data-json');
+        return j || ((mw.config.get('wgTitle') || '').split('/')[0] + '/Songs/songs.json');
+    }
+
+    // Signed-in users who may edit the songs.json page get the Edit option.
+    // One small query per block; any failure means no Edit option. Readers
+    // stop at the first line, before anything else is read.
+    function canEdit(block: HTMLElement): Promise<boolean> {
+        if (!mw.user || mw.user.isAnon() || !mw.Api) return Promise.resolve(false);
+        return Promise.resolve(new mw.Api().get({
+            action: 'query', prop: 'info', intestactions: 'edit', titles: jsonPageOf(block), formatversion: 2,
+        })).then(function (r: any) {
+            const p = r && r.query && r.query.pages && r.query.pages[0];
+            return !!(p && p.actions && p.actions.edit);
+        }, function () { return false; });
+    }
+
+    function openEdit(block: HTMLElement, sw: HTMLElement) {
+        Promise.resolve(mw.loader.using('ext.gadget.SonglistEdit')).then(function () {
+            return (window as any).SonglistEdit.open(block, { jsonPage: jsonPageOf(block) });
+        }).then(null, function () {
+            setView(block, sw, readView(), false);
+        });
+    }
+
     function setView(block: HTMLElement, sw: HTMLElement, view: string, focus: boolean) {
+        block.dataset.view = view;
         block.classList.toggle('songlist-views--table', view === 'table');
+        block.classList.toggle('songlist-views--edit', view === 'edit');
         Array.prototype.forEach.call(sw.querySelectorAll('.slviews-switch__opt'), function (b: HTMLElement) {
             const on = b.dataset.view === view;
             b.setAttribute('aria-checked', on ? 'true' : 'false');
@@ -88,6 +120,23 @@
             if (on && focus) b.focus();
         });
         if (view === 'table') openTable(block);
+        if (view === 'edit') openEdit(block, sw);
+    }
+
+    // Leaving Edit mode goes through SonglistEdit.requestExit (it may ask
+    // to commit). Every other change is immediate. Edit is never stored as
+    // the preference.
+    function go(block: HTMLElement, sw: HTMLElement, view: string, focus: boolean) {
+        const cur = block.dataset.view || 'list';
+        if (view === cur) return;
+        function apply() {
+            if (view !== 'edit') writeView(view);
+            setView(block, sw, view, focus);
+        }
+        if (cur !== 'edit' || !(window as any).SonglistEdit) { apply(); return; }
+        Promise.resolve((window as any).SonglistEdit.requestExit(block)).then(function (ok: boolean) {
+            if (ok) apply();
+        });
     }
 
     function init(block: HTMLElement) {
@@ -103,19 +152,32 @@
             e.stopPropagation();
             const b = (e.target as HTMLElement).closest('.slviews-switch__opt') as HTMLElement | null;
             if (!b || !b.dataset.view) return;
-            writeView(b.dataset.view);
-            setView(block, sw, b.dataset.view, false);
+            go(block, sw, b.dataset.view, false);
         });
         sw.addEventListener('keydown', function (e) {
-            if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].indexOf(e.key) === -1) return;
+            const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1
+                : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+            if (!step) return;
             e.preventDefault();
             e.stopPropagation();
-            const next = block.classList.contains('songlist-views--table') ? 'list' : 'table';
-            writeView(next);
-            setView(block, sw, next, true);
+            const views = Array.prototype.map.call(sw.querySelectorAll('.slviews-switch__opt'),
+                function (b: HTMLElement) { return b.dataset.view; }) as string[];
+            const i = views.indexOf(block.dataset.view || 'list');
+            go(block, sw, views[(i + step + views.length) % views.length], true);
         });
 
         setView(block, sw, readView(), false);
+
+        // The Edit button arrives after the first setView, so it starts
+        // unchecked and out of the tab order like any unchosen option.
+        canEdit(block).then(function (ok) {
+            if (ok && !sw.querySelector('[data-view="edit"]')) {
+                const b = optionButton(EDIT_OPTION);
+                b.setAttribute('aria-checked', 'false');
+                b.tabIndex = -1;
+                sw.appendChild(b);
+            }
+        });
     }
 
     function processContent($content: any) {

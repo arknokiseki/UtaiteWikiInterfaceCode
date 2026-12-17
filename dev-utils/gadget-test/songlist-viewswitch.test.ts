@@ -109,3 +109,72 @@ describe('SonglistViewSwitch init', () => {
     expect(heading.querySelectorAll('.slviews-switch')).toHaveLength(1);
   });
 });
+
+describe('SonglistViewSwitch Edit option', () => {
+  const flush = () => new Promise((r) => setTimeout(r, 0));
+
+  afterEach(() => {
+    delete g.mediaWiki.user;
+    delete g.mediaWiki.Api;
+    delete g.mediaWiki.loader;
+    delete g.mediaWiki.config;
+    delete g.SonglistEdit;
+  });
+
+  function editor(canEdit: boolean) {
+    g.mediaWiki.user = { isAnon: () => false };
+    g.mediaWiki.config = { get: () => 'Rinu' };
+    g.mediaWiki.Api = function () {
+      return { get: () => Promise.resolve({ query: { pages: [{ actions: { edit: canEdit } }] } }) };
+    };
+    g.mediaWiki.loader = { using: () => Promise.resolve() };
+  }
+
+  it('adds Edit for someone who can edit songs.json', async () => {
+    editor(true);
+    const { block, heading } = page();
+    S().init(block);
+    await flush();
+    expect(heading.querySelector('[data-view="edit"]')).not.toBeNull();
+  });
+
+  it('leaves Edit out otherwise', async () => {
+    editor(false);
+    const { block, heading } = page();
+    S().init(block);
+    await flush();
+    expect(heading.querySelector('[data-view="edit"]')).toBeNull();
+  });
+
+  it('opens Edit mode without storing it as the preference', async () => {
+    editor(true);
+    const opened: any[] = [];
+    g.SonglistEdit = { open: (_b: any, o: any) => { opened.push(o.jsonPage); return Promise.resolve(); }, requestExit: () => Promise.resolve(true) };
+    const { block, heading } = page();
+    S().init(block);
+    await flush();
+    (heading.querySelector('[data-view="edit"]') as HTMLElement).click();
+    await flush();
+    expect(block.classList.contains('songlist-views--edit')).toBe(true);
+    expect(opened).toEqual(['Rinu/Songs/songs.json']);
+    expect(localStorage.getItem('songlist-view')).toBeNull();
+  });
+
+  it('asks before leaving Edit mode and stays when refused', async () => {
+    editor(true);
+    let answer = false;
+    g.SonglistEdit = { open: () => Promise.resolve(), requestExit: () => Promise.resolve(answer) };
+    const { block, heading } = page();
+    S().init(block);
+    await flush();
+    (heading.querySelector('[data-view="edit"]') as HTMLElement).click();
+    await flush();
+    (heading.querySelector('[data-view="list"]') as HTMLElement).click();
+    await flush();
+    expect(block.classList.contains('songlist-views--edit')).toBe(true);
+    answer = true;
+    (heading.querySelector('[data-view="list"]') as HTMLElement).click();
+    await flush();
+    expect(block.classList.contains('songlist-views--edit')).toBe(false);
+  });
+});
