@@ -138,3 +138,6 @@ describe('SonglistEditGrid', () => {
     expect(m.status('b1')).toBe('same');
   });
 });
+
+// Makes this file a module, so its top-level names stay out of the other tests.
+export {};

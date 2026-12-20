@@ -178,3 +178,6 @@ describe('SonglistViewSwitch Edit option', () => {
     expect(block.classList.contains('songlist-views--edit')).toBe(false);
   });
 });
+
+// Makes this file a module, so its top-level names stay out of the other tests.
+export {};

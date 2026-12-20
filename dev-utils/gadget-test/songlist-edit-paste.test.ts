@@ -84,3 +84,6 @@ describe('SonglistPaste.build', () => {
     expect(out.errors).toEqual([expect.objectContaining({ row: 0, field: 'youtube_id' })]);
   });
 });
+
+// Makes this file a module, so its top-level names stay out of the other tests.
+export {};

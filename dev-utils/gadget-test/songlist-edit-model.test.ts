@@ -238,3 +238,6 @@ describe('SonglistEditModel merge', () => {
     expect(out.lostPlacements).toEqual(['b0']);
   });
 });
+
+// Makes this file a module, so its top-level names stay out of the other tests.
+export {};

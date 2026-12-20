@@ -84,3 +84,6 @@ describe('SonglistRenderer options', () => {
     expect(R().getOptions($table(true)).lengthMenu).toEqual([[25, 50, 100, -1], [25, 50, 100, 'All']]);
   });
 });
+
+// Makes this file a module, so its top-level names stay out of the other tests.
+export {};

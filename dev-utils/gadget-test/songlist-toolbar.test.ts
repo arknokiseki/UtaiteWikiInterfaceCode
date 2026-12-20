@@ -50,3 +50,6 @@ describe('SonglistToolbar years', () => {
     expect(T().yearsOf(rows)).toEqual(['2020', '2021']);
   });
 });
+
+// Makes this file a module, so its top-level names stay out of the other tests.
+export {};

@@ -70,3 +70,6 @@ describe('SonglistEditPanel', () => {
     expect(document.querySelector('.sle-panel')).toBeNull();
   });
 });
+
+// Makes this file a module, so its top-level names stay out of the other tests.
+export {};

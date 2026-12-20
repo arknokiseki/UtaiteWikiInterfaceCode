@@ -107,3 +107,6 @@ describe('SonglistEditCommit review body', () => {
     expect(body.textContent).toContain('<img src=x onerror=alert(1)>');
   });
 });
+
+// Makes this file a module, so its top-level names stay out of the other tests.
+export {};
