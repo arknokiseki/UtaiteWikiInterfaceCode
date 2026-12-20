@@ -136,6 +136,26 @@ describe('SonglistEditModel drafts', () => {
 describe('SonglistEditModel merge', () => {
   const merge = (m: any, theirs: any[], res: any = {}, place?: any) => M().merge(m, theirs, res, place);
 
+  it('does not add a new row that is already on the wiki', () => {
+    const m = M().createModel(base());
+    m.addRow({ title: 'New', youtube_id: 'aaaaaaaaaaa', upload_date: '2021-01-01' });
+    // Saved rows gain sort_index, and order when placed; key order can differ.
+    const theirs = [...base(), { sort_index: 9, order: 1, upload_date: '2021-01-01', title: 'New', youtube_id: 'aaaaaaaaaaa' }];
+    const out = merge(m, theirs);
+    expect(out.conflicts).toEqual([]);
+    expect(out.songs).toEqual(theirs);
+  });
+
+  it('still adds a row that differs in any field, and each of two equal new rows', () => {
+    const m = M().createModel(base());
+    m.addRow({ title: 'New', version: 'v2' });
+    expect(merge(m, [...base(), { title: 'New', version: null }]).songs).toHaveLength(5);
+    const m2 = M().createModel(base());
+    m2.addRow({ title: 'New' });
+    m2.addRow({ title: 'New' });
+    expect(merge(m2, [...base(), { title: 'New' }]).songs).toHaveLength(5);
+  });
+
   it('merges changes to different songs', () => {
     const m = M().createModel(base());
     m.set('b1', 'featured_artists', ['[[Rui]]', '[[Hima72]]']);

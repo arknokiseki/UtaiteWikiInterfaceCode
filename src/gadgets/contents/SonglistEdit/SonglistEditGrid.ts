@@ -143,6 +143,7 @@
         let editing: any = null;
         let quiet = false;
         let draftOk = true;
+        let saving = false;
         let searchTimer: any = null;
 
         // ── toolbar ───────────────────────────────────────────────────
@@ -481,6 +482,14 @@
             focusSpan(tr.querySelector('td[data-field="' + field + '"]'), isQuiet);
         }
 
+        // While a commit runs nothing here can be clicked or typed in: a second
+        // commit would add the new rows twice, and edits would be lost on reload.
+        function setSaving(on: boolean) {
+            saving = on;
+            container.toggleAttribute('inert', on);
+            updateBars();
+        }
+
         // ── bars ──────────────────────────────────────────────────────
         function updateBars() {
             const nSel = Object.keys(selected).length;
@@ -500,7 +509,8 @@
                 (draftOk ? ' · draft saved on this device' : ' · draft can\'t be saved on this device');
             showAll.hidden = hidden === 0;
             const errors = ctx.blockers().length;
-            commitBtn.disabled = errors > 0;
+            commitBtn.disabled = saving || errors > 0;
+            commitBtn.textContent = saving ? 'Saving…' : 'Commit';
             commitBtn.title = errors ? errors + ' error(s) to fix first' : '';
         }
 
@@ -608,6 +618,7 @@
             setValue: setValue,
             focusCell: focusCell,
             finishEdit: finishEdit,
+            setSaving: setSaving,
             setDraftState: function (ok: boolean) { draftOk = ok; updateBars(); },
         };
     }

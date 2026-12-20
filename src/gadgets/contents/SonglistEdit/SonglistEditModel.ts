@@ -34,6 +34,14 @@
         }).join(SEP);
     }
 
+    // A song's own data, for spotting a new row that is already saved. Saving
+    // adds sort_index, and order when songs of one day are placed.
+    function savedKey(song: any) {
+        return JSON.stringify(Object.keys(song).filter(function (k) {
+            return k !== 'sort_index' && k !== 'order';
+        }).sort().map(function (k) { return [k, song[k]]; }));
+    }
+
     function createModel(baseSongs: any[]) {
         const rows: any[] = (baseSongs || []).map(function (s: any, i: number) {
             return { key: 'b' + i, index: i, base: clone(s), cur: clone(s), deleted: false, isNew: false };
@@ -347,9 +355,19 @@
             objOf[r.key] = target;
         });
 
+        // A new row the wiki already has, field for field, was saved by an
+        // earlier commit whose reply was lost, or comes from a draft of one.
+        // Adding it again would double it.
+        const saved: Record<string, number[]> = {};
+        (theirs || []).forEach(function (s: any, i: number) {
+            if (!used[i]) (saved[savedKey(s)] = saved[savedKey(s)] || []).push(i);
+        });
+
         const songs = out.filter(function (_s: any, i: number) { return toRemove.indexOf(i) === -1; });
         model.list().forEach(function (r: any) {
             if (!r.isNew) return;
+            const there = saved[savedKey(r.cur)];
+            if (there && there.length) { objOf[r.key] = out[there.shift() as number]; return; }
             const o = clone(r.cur);
             songs.push(o);
             objOf[r.key] = o;

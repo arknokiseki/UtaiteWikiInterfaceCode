@@ -157,13 +157,24 @@
         });
     }
 
+    function setSaving(s: any, on: boolean) {
+        s.saving = on;
+        s.grid.setSaving(on);
+    }
+
     function commit(s: any, choices: any, reopen: boolean): Promise<boolean> {
         const C = W().SonglistEditCommit;
         const Api = W().SonglistCRUDApi;
+        if (s.saving) return Promise.resolve(false);
         s.grid.finishEdit(true);
         if (C.blockers(s.model).length) { review(s); return Promise.resolve(false); }
         s.saver.flush();
-        return C.run({ model: s.model, jsonPage: s.jsonPage, choices: choices }).then(function (res: any) {
+        W().SonglistEditPanel.close();
+        setSaving(s, true);
+        return C.run({ model: s.model, jsonPage: s.jsonPage, choices: choices }).then(null, function (err: any) {
+            return { status: 'error', message: Api.apiErrorMessage(err, null, 'Commit failed') };
+        }).then(function (res: any) {
+            if (res.status !== 'saved') setSaving(s, false);
             if (res.status === 'conflicts') return resolveConflicts(s, res.conflicts, choices, reopen);
             if (res.status === 'error') { Api.toast(res.message, 'error', 8000); return false; }
             const summary = s.model.summary().replace(/^\[SonglistCRUD\] /, '');
@@ -280,6 +291,10 @@
     function requestExit(block: any): Promise<boolean> {
         const s = find(block);
         if (!s) return Promise.resolve(true);
+        if (s.saving) {
+            W().SonglistCRUDApi.toast('Still saving. Try again in a moment.', 'info', 5000);
+            return Promise.resolve(false);
+        }
         s.grid.finishEdit(true);
         if (!s.model.isDirty()) { teardown(s); return Promise.resolve(true); }
         return W().SonglistEditDialog.open({
