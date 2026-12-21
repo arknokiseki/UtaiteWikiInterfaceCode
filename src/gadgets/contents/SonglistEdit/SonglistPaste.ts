@@ -85,7 +85,10 @@
             while (c.length < width) c.push('');
             return c;
         });
-        const head = padded[0].map(function (c) { return HEADERS[c.toLowerCase()] || null; });
+        const head = padded[0].map(function (c) {
+            const name = c.toLowerCase();
+            return Object.prototype.hasOwnProperty.call(HEADERS, name) ? HEADERS[name] : null;
+        });
         const hasHeader = head.filter(Boolean).length >= Math.ceil(width / 2);
         const rows = hasHeader ? padded.slice(1) : padded;
 
@@ -126,8 +129,8 @@
     }
 
     function build(rows: string[][], columns: string[], existing: any[]) {
-        const yt: Record<string, boolean> = {};
-        const nnd: Record<string, boolean> = {};
+        const yt: Record<string, boolean> = Object.create(null);
+        const nnd: Record<string, boolean> = Object.create(null);
         (existing || []).forEach(function (s: any) {
             if (s.youtube_id) yt[String(s.youtube_id)] = true;
             if (s.niconico_id) nnd[String(s.niconico_id)] = true;

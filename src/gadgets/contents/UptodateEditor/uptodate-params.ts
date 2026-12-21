@@ -205,6 +205,33 @@ function serialize(rawName: string, params: UptodateParam[]): string {
     return '{{' + rawName + (params.length ? '|' + body : '') + '}}';
 }
 
+/** Whether `value`, written into a template call, reads back as exactly that value. */
+function survives(value: string, named: boolean): boolean {
+    const body = '{{X|' + (named ? 'v=' : '') + value;
+    // Once as the last parameter, once followed by another: a trailing `}` only
+    // breaks the first, an unclosed `[[` only the second.
+    return [body + '}}', body + '|end}}'].every((text, i) => {
+        const call = findTemplateCall(text, ['X']);
+        return !!call && call.start === 0 && call.end === text.length
+            && call.params.length === i + 1
+            && call.params[0].name === (named ? 'v' : null)
+            && call.params[0].value === value.trim();
+    });
+}
+
+/**
+ * The edited fields whose value would break the {{Uptodate}} call, for example
+ * by ending it early or starting another parameter. Nested templates and links
+ * are fine.
+ */
+export function unsafeFields(edits: UptodateEdits): Array<keyof UptodateEdits> {
+    return (Object.keys(edits) as Array<keyof UptodateEdits>).filter(key => {
+        const value = edits[key];
+        // The date may be positional, where an `=` would turn it into a named parameter.
+        return typeof value === 'string' && !survives(value, key !== 'date');
+    });
+}
+
 /**
  * Applies `edits` to the first {{Uptodate}} call in `wikitext`.
  *

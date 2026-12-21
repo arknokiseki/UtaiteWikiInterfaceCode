@@ -150,9 +150,9 @@ export function detectStatus(wikitext: string): StatusDetection {
         );
     }
 
-    const bare = LEXICON[value.toLowerCase()];
-    if (bare) {
-        return result(bare, 'confident', 'Infobox status reads "' + value + '".', raw);
+    const word = value.toLowerCase();
+    if (Object.prototype.hasOwnProperty.call(LEXICON, word)) {
+        return result(LEXICON[word], 'confident', 'Infobox status reads "' + value + '".', raw);
     }
 
     return result(

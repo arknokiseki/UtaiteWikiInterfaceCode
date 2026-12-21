@@ -1,0 +1,143 @@
+/* eslint-disable @typescript-eslint/no-require-imports */
+import { $ } from './mini-jquery.js';
+
+const g = globalThis as any;
+const wait = () => new Promise((r) => setTimeout(r, 60));
+
+describe('getuserprofile', () => {
+  let fire: (el: any) => void;
+  let asked: string[];
+  const avatars: Record<string, string> = {};
+
+  beforeEach(() => {
+    asked = [];
+    sessionStorage.clear();
+    g.jQuery = $;
+    g.mediaWiki = g.mw = {
+      loader: { using: () => Promise.resolve() },
+      hook: () => ({ add: (f: any) => { fire = f; } }),
+      Api: function () {
+        return {
+          get: (p: any) => {
+            asked.push(p.user_name);
+            const done = Promise.resolve({ query: [{ 'profile-avatar': avatars[p.user_name] }] });
+            return { then: (ok: any) => ({ always: (f: any) => { done.then(ok).then(f); } }) };
+          },
+        };
+      },
+    };
+    jest.isolateModules(() => { require('../../src/gadgets/utility/getuserprofile/getuserprofile.ts'); });
+    return wait();
+  });
+
+  async function show(...spans: string[]) {
+    document.body.innerHTML = spans.join('');
+    fire($(document.body));
+    await wait();
+    return [...document.querySelectorAll('img')].map((i) => i.getAttribute('src'));
+  }
+  const span = (name: string, fallback = '') =>
+    `<span class="useravatar-container" data-username="${name}"${fallback && ` data-fallback="${fallback}"`}></span>`;
+
+  it.each(['constructor', 'toString', '__proto__'])('loads the avatars after a user called %s', async (name) => {
+    avatars.Bob = 'https://static.wikitide.net/bob.png';
+    expect((await show(span(name), span('Bob')))[1]).toBe('https://static.wikitide.net/bob.png');
+    expect(asked).toEqual([name, 'Bob']);
+  });
+
+  it.each([
+    '//static.wikitide.net/utaitewiki/thumb/5/58/JUN.png/40px-JUN.png',
+    'https://static.wikitide.net/utaitewiki/5/58/JUN.png',
+    '/wiki/Special:FilePath/JUN.png?width=60',
+  ])('uses the fallback %s', async (url) => {
+    expect(await show(span('Nobody', url))).toEqual([url]);
+  });
+
+  it.each([
+    'https://attacker.example/t.png',
+    '//attacker.example/t.png',
+    'https://static.wikitide.net.attacker.example/t.png',
+    'javascript:alert(1)',
+    'https://[',
+    '   ',
+  ])('keeps the placeholder for the fallback %s', async (url) => {
+    expect((await show(span('Nobody', url)))[0]).toContain('Site-logo.png');
+  });
+});
+
+describe('discord widget', () => {
+  function load(attrs: string) {
+    document.body.innerHTML = `<span id="discord-widget" data-width="100%" data-height="250px" ${attrs}>text</span>`;
+    g.jQuery = $;
+    jest.isolateModules(() => { require('../../src/gadgets/community/discord/discord.ts'); });
+    return document.querySelector('iframe')?.getAttribute('src');
+  }
+  const url = 'https://discord.com/widget?id=1085024965914529833&theme=';
+
+  it.each([['dark', 'dark'], ['light', 'light'], ['', 'dark'], ['light&x=1', 'dark']])('theme %j gives %s', (theme, used) => {
+    expect(load(`data-id="1085024965914529833" data-theme="${theme}"`)).toBe(url + used);
+  });
+
+  it.each(['', '123', '1085024965914529833&x=1', 'abc'])('draws nothing for the id %j', (id) => {
+    expect(load(`data-id="${id}"`)).toBeUndefined();
+  });
+});
+
+describe('QuickPurge', () => {
+  const purged: string[] = [];
+  let fail: ((code: string, data: unknown) => void) | undefined;
+  beforeAll(() => {
+    const config: Record<string, unknown> = { wgScript: '/w/index.php', wgArticlePath: '/wiki/$1', wgAction: 'view', wgPageName: 'Main' };
+    g.$ = $;
+    g.mw = {
+      config: { get: (k: string) => config[k] ?? null },
+      util: { getUrl: (t: string) => '/wiki/' + t },
+      Title: function (t: string) { if (!t) throw new Error('Unable to parse title'); return { namespace: 0, title: t }; },
+      // Never succeeds, so the page is not reloaded. mw.Api rejects with two arguments.
+      Api: function () { return { post: (p: any) => { purged.push(p.titles); return { then: (_ok: any, no: any) => { fail = no; } }; } }; },
+    };
+    document.body.addEventListener('click', (e) => e.preventDefault());
+    jest.spyOn(console, 'log').mockImplementation(() => { /* the gadget logs each click */ });
+    require('../../src/gadgets/core/QuickPurge/QuickPurge.ts');
+  });
+
+  function click(html: string, selector: string) {
+    const box = document.createElement('div');
+    box.innerHTML = html;
+    document.body.append(box);
+    box.querySelector<HTMLElement>(selector)!.click();
+  }
+
+  // One page load, in order: neither of the first two may block the third.
+  it('leaves links to other sites alone', () => {
+    click('<a href="https://other.example/w/index.php?title=Foo&action=purge">x</a>', 'a');
+    expect(purged).toEqual([]);
+  });
+
+  it('is not blocked after a link it cannot read', () => {
+    const errors: unknown[] = [];
+    const onError = (e: ErrorEvent) => { errors.push(e.message); e.preventDefault(); };
+    window.addEventListener('error', onError);
+    click('<a href="/wiki/?action=purge">x</a>', 'a');
+    window.removeEventListener('error', onError);
+    expect(purged).toEqual([]);
+  });
+
+  it('purges when an icon inside the link is clicked', () => {
+    click('<a href="/w/index.php?title=Foo&action=purge"><i>x</i></a>', 'i');
+    expect(purged).toEqual(['Foo']);
+  });
+
+  it.each([
+    ['an API error', { error: { info: 'Rate limited' } }],
+    ['a network error', { textStatus: 'error' }],
+  ])('can purge again after %s', (_name, data) => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => { /* expected */ });
+    const before = purged.length;
+    fail!('code', data);
+    expect(warn).toHaveBeenCalledTimes(1);
+    warn.mockRestore();
+    click('<a href="/w/index.php?title=Bar&action=purge">x</a>', 'a');
+    expect(purged).toHaveLength(before + 1);
+  });
+});
