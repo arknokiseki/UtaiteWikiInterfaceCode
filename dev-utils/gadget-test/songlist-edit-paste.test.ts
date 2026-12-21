@@ -95,3 +95,9 @@ describe('SonglistPaste headers', () => {
     expect(p.rows).toHaveLength(2);
   });
 });
+
+describe('SonglistPaste duplicates', () => {
+  it('does not take an object property name for a known video', () => {
+    expect(P().build([['A', 'constructor']], ['title', 'youtube_id'], []).duplicates).toEqual([]);
+  });
+});

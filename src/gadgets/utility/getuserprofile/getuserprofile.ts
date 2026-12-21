@@ -51,6 +51,7 @@
     }
     /** The fallback image if it is one of the wiki's own files, else ''. */
     function ownFile(url: string) {
+        if (!url) return '';
         try {
             const host = new URL(url, location.href).host;
             return host === location.host || host === 'static.wikitide.net' ? url : '';
@@ -68,7 +69,7 @@
                 const $img = $el.find('img').removeClass('useravatar-loading');
                 // data-fallback ({{GetUserAvatar|fallback=File.png}}) covers users with no
                 // account here, or only the extension's default avatar
-                const fallback = ownFile(String($el.data('fallback') || ''));
+                const fallback = ownFile(String($el.data('fallback') || '').trim());
                 const src = url && !/\/default\.png(\?|$)/.test(url) ? url : (fallback || url);
                 if (src) {
                     $img.attr('src', src); // otherwise the placeholder logo stays

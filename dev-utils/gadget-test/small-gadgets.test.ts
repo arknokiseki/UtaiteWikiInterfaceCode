@@ -59,6 +59,7 @@ describe('getuserprofile', () => {
     'https://static.wikitide.net.attacker.example/t.png',
     'javascript:alert(1)',
     'https://[',
+    '   ',
   ])('keeps the placeholder for the fallback %s', async (url) => {
     expect((await show(span('Nobody', url)))[0]).toContain('Site-logo.png');
   });
@@ -84,6 +85,7 @@ describe('discord widget', () => {
 
 describe('QuickPurge', () => {
   const purged: string[] = [];
+  let fail: ((code: string, data: unknown) => void) | undefined;
   beforeAll(() => {
     const config: Record<string, unknown> = { wgScript: '/w/index.php', wgArticlePath: '/wiki/$1', wgAction: 'view', wgPageName: 'Main' };
     g.$ = $;
@@ -91,8 +93,8 @@ describe('QuickPurge', () => {
       config: { get: (k: string) => config[k] ?? null },
       util: { getUrl: (t: string) => '/wiki/' + t },
       Title: function (t: string) { if (!t) throw new Error('Unable to parse title'); return { namespace: 0, title: t }; },
-      // Never settles, so the page is not reloaded.
-      Api: function () { return { post: (p: any) => { purged.push(p.titles); return new Promise(() => { /* pending */ }); } }; },
+      // Never succeeds, so the page is not reloaded. mw.Api rejects with two arguments.
+      Api: function () { return { post: (p: any) => { purged.push(p.titles); return { then: (_ok: any, no: any) => { fail = no; } }; } }; },
     };
     document.body.addEventListener('click', (e) => e.preventDefault());
     jest.spyOn(console, 'log').mockImplementation(() => { /* the gadget logs each click */ });
@@ -124,5 +126,18 @@ describe('QuickPurge', () => {
   it('purges when an icon inside the link is clicked', () => {
     click('<a href="/w/index.php?title=Foo&action=purge"><i>x</i></a>', 'i');
     expect(purged).toEqual(['Foo']);
+  });
+
+  it.each([
+    ['an API error', { error: { info: 'Rate limited' } }],
+    ['a network error', { textStatus: 'error' }],
+  ])('can purge again after %s', (_name, data) => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => { /* expected */ });
+    const before = purged.length;
+    fail!('code', data);
+    expect(warn).toHaveBeenCalledTimes(1);
+    warn.mockRestore();
+    click('<a href="/w/index.php?title=Bar&action=purge">x</a>', 'a');
+    expect(purged).toHaveLength(before + 1);
   });
 });

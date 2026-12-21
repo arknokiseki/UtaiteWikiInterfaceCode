@@ -57,10 +57,12 @@ declare global {
                     console.log('Purge Result:', res);
                     location.replace(mw.util.getUrl(page));
                 },
-                function (_: unknown, e: ApiError): void {
+                function (code: unknown, e: Partial<ApiError>): void {
+                    purging = false;
                     console.warn(
                         'API Error in purging the page "' + page + '":',
-                        e.error.info
+                        // A network failure has no API error, only a code
+                        e.error ? e.error.info : code
                     );
                 }
             );
