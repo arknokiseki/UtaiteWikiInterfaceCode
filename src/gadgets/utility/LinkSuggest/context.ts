@@ -14,6 +14,9 @@ export interface SuggestContext {
     stripPrefix: boolean;
 }
 
+// In two pieces: written whole, the wiki would carry it out when this page is saved.
+const SUBST = ['{{', 'subst:'].join('');
+
 /** What is being typed at the caret, or null when there is nothing to suggest for. */
 export function parseContext(text: string, caret: number): SuggestContext | null {
     let i, c, c1, query, searchQuery, format;
@@ -72,11 +75,11 @@ export function parseContext(text: string, caret: number): SuggestContext | null
             if (query.length >= 6 && query.toLowerCase().substring(0, 6) === 'subst:') {
                 if (query.length >= 7 && query.charAt(6) === ':') {
                     searchQuery = query.slice(7);
-                    format = '{{subst::$1}}';
+                    format = SUBST + ':$1}}';
                 } else {
                     searchQuery = 'Template:' + query.slice(6);
                     stripPrefix = true;
-                    format = '{{subst:$1}}';
+                    format = SUBST + '$1}}';
                 }
             } else if (query.charAt(0) === ':') {
                 searchQuery = query.slice(1);
