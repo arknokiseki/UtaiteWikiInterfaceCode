@@ -17,80 +17,76 @@
  * <span class="post-countdown" style="display:none;">Voting has ended.</span>
  */
 
-(function ($, mw) {
+(function (mw: any) {
   'use strict';
 
-  function updateCountdowns() {
-    $('.countdown:not(.countdown-js-attached)').each(function () {
-      var $countdownElement = $(this);
-      $countdownElement.addClass('countdown-js-attached');
-
-      var $dateElement = $countdownElement.find('.countdowndate');
-      if (!$dateElement.length) {
-        return;
-      }
-
-      var targetDateString = $dateElement.text();
-      var targetTime = new Date(targetDateString).getTime();
-
-      if (isNaN(targetTime)) {
-        $countdownElement.text('Invalid date');
-        $countdownElement.show();
-        return;
-      }
-
-      $countdownElement.closest('.MessageBox, div').find('.nocountdown').hide();
-      $countdownElement.show();
-
-      var timerInterval = setInterval(function () {
-        var now = new Date().getTime();
-        var distance = targetTime - now;
-
-        if (distance < 0) {
-          clearInterval(timerInterval);
-
-          if ($countdownElement.data('end') === 'toggle') {
-            var $container = $countdownElement.closest('.MessageBox, div');
-            $countdownElement.hide();
-            $container.find('.post-countdown').show();
-          } else {
-            $countdownElement.text('Ended');
-          }
-          return;
-        }
-
-        var days = Math.floor(distance / (1000 * 60 * 60 * 24));
-        var hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-        var minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-        var seconds = Math.floor((distance % (1000 * 60)) / 1000);
-
-        var output = 'Ends in ';
-        var parts = [];
-
-        if (days > 0) {
-          parts.push(days + (days === 1 ? ' day' : ' days'));
-        }
-        if (hours > 0) {
-          parts.push(hours + (hours === 1 ? ' hour' : ' hours'));
-        }
-        if (minutes > 0) {
-          parts.push(minutes + (minutes === 1 ? ' minute' : ' minutes'));
-        }
-        if (parts.length === 0 || seconds > 0) {
-          parts.push(seconds + (seconds === 1 ? ' second' : ' seconds'));
-        }
-
-        output += parts.slice(0, 2).join(', ');
-
-        $countdownElement.html('<b>' + output + '</b>');
-
-      }, 1000);
-    });
+  /**
+   * The .nocountdown or .post-countdown text that belongs to this countdown: the ones
+   * after it up to the next countdown, else those of its box when it is alone there.
+   */
+  function partners(countdown: Element, selector: string): HTMLElement[] {
+    const after: HTMLElement[] = [];
+    for (let el = countdown.nextElementSibling; el && !el.matches('.countdown'); el = el.nextElementSibling) {
+      if (el.matches(selector)) after.push(el as HTMLElement);
+    }
+    if (after.length) return after;
+    const box = countdown.closest('.MessageBox, div');
+    if (!box || box.querySelectorAll('.countdown').length > 1) return [];
+    return Array.from(box.querySelectorAll<HTMLElement>(selector));
   }
 
-  $(document).ready(updateCountdowns);
-  mw.hook('wikipage.content').add(updateCountdowns);
+  function remaining(ms: number): string {
+    const seconds = Math.floor(ms / 1000);
+    const parts = ([
+      [Math.floor(seconds / 86400), 'day'],
+      [Math.floor(seconds / 3600) % 24, 'hour'],
+      [Math.floor(seconds / 60) % 60, 'minute'],
+      [seconds % 60, 'second'],
+    ] as [number, string][]).filter(([n]) => n > 0).map(([n, unit]) => n + ' ' + unit + (n === 1 ? '' : 's'));
+    return parts.slice(0, 2).join(', ') || '0 seconds';
+  }
 
-}(jQuery, mediaWiki));
+  function start(countdown: HTMLElement): void {
+    countdown.classList.add('countdown-js-attached');
+    const date = countdown.querySelector('.countdowndate');
+    if (!date) return;
+
+    const end = new Date(date.textContent || '').getTime();
+    if (isNaN(end)) {
+      countdown.textContent = 'Invalid date';
+      countdown.style.display = '';
+      return;
+    }
+
+    partners(countdown, '.nocountdown').forEach((el) => { el.style.display = 'none'; });
+
+    let timer = 0;
+    // False once there is nothing left to do
+    function tick(): boolean {
+      if (!countdown.isConnected) return false; // the page's content was replaced
+      const left = end - Date.now();
+      if (left < 0) {
+        if (countdown.dataset.end === 'toggle') {
+          countdown.style.display = 'none';
+          partners(countdown, '.post-countdown').forEach((el) => { el.style.display = ''; });
+        } else {
+          countdown.textContent = 'Ended';
+        }
+        return false;
+      }
+      const text = document.createElement('b');
+      text.textContent = 'Ends in ' + remaining(left);
+      countdown.replaceChildren(text);
+      return true;
+    }
+
+    countdown.style.display = '';
+    if (tick()) timer = window.setInterval(() => { if (!tick()) clearInterval(timer); }, 1000);
+  }
+
+  mw.hook('wikipage.content').add(function () {
+    document.querySelectorAll<HTMLElement>('.countdown:not(.countdown-js-attached)').forEach(start);
+  });
+}(mediaWiki));
 
 export {};

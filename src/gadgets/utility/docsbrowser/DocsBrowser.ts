@@ -18,6 +18,8 @@ interface CachedIndex {
 interface SearchResult {
     title: string;
     pageid: number;
+    /** The start of the page, as HTML with the match marked */
+    snippet?: string;
 }
 
 interface ApiSearchResponse {
@@ -29,19 +31,6 @@ interface ApiSearchResponse {
     };
 }
 
-interface ApiExtractsPage {
-    title: string;
-    pageid: number;
-    extract?: string;
-    fullurl?: string;
-}
-
-interface ApiExtractsResponse {
-    query?: {
-        pages?: ApiExtractsPage[];
-    };
-}
-
 interface ApiParseResponse {
     parse?: {
         text?: string;
@@ -49,7 +38,7 @@ interface ApiParseResponse {
 }
 
 interface MwApi {
-    get: (params: Record<string, unknown>) => JQuery.Promise<ApiSearchResponse | ApiExtractsResponse | ApiParseResponse>;
+    get: (params: Record<string, unknown>) => JQuery.Promise<ApiSearchResponse | ApiParseResponse>;
 }
 
 interface ModalInstance {
@@ -92,9 +81,8 @@ declare global {
         return;
     }
 
-    const CACHE_KEY = 'docsIndex_v1';
+    const CACHE_KEY = 'docsIndex_v2';
     const CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 1 day
-    const BATCH_SIZE = 50; // titles per extracts request
 
     // Ensure ModalBuilder exists
     if (!window.ModalBuilder) {
@@ -176,86 +164,49 @@ declare global {
     // API helper using the efficient list=search
     function fetchAllPagesWithDoc(onProgress?: (msg: string) => void): JQuery.Promise<DocItem[]> {
         const api = new mw.Api();
-        const allMatches: SearchResult[] = [];
+        const docs: DocItem[] = [];
 
-        function walk(sroffset?: number): JQuery.Promise<SearchResult[]> {
+        function plain(html: string): string {
+            return new DOMParser().parseFromString(html, 'text/html').body.textContent || '';
+        }
+
+        // The search answer already carries the start of each page, so one request per
+        // 500 docs is enough. (prop=extracts gives a single excerpt per request here.)
+        function walk(sroffset?: number): JQuery.Promise<DocItem[]> {
             const params: Record<string, unknown> = {
                 action: 'query',
                 list: 'search',
                 srsearch: 'intitle:"/doc"',
                 srnamespace: '10',
                 srlimit: 'max',
-                srprop: ''
+                srprop: 'snippet'
             };
             if (sroffset) params.sroffset = sroffset;
 
             return (api.get(params) as JQuery.Promise<ApiSearchResponse>).then(function (
                 res: ApiSearchResponse
-            ): JQuery.Promise<SearchResult[]> | SearchResult[] {
+            ): JQuery.Promise<DocItem[]> | DocItem[] {
                 const pages = res.query?.search ?? [];
                 pages.forEach(function (p: SearchResult): void {
-                    allMatches.push({ title: p.title, pageid: p.pageid });
+                    docs.push({
+                        title: p.title,
+                        pageid: p.pageid,
+                        excerpt: plain(p.snippet || ''),
+                        fullurl: mw.util.getUrl(p.title)
+                    });
                 });
 
                 if (res.continue?.sroffset) {
                     if (typeof onProgress === 'function') {
-                        onProgress(allMatches.length + ' found, continuing...');
+                        onProgress(docs.length + ' found, continuing...');
                     }
                     return walk(res.continue.sroffset);
                 }
-                return allMatches;
+                return docs;
             });
         }
 
-        function fetchExtractsBatched(hits: SearchResult[]): JQuery.Promise<DocItem[]> {
-            const out: DocItem[] = [];
-            let i = 0;
-
-            function nextBatch(): JQuery.Promise<DocItem[]> {
-                if (i >= hits.length) {
-                    return $.Deferred<DocItem[]>().resolve(out).promise();
-                }
-                const slice = hits.slice(i, i + BATCH_SIZE).map(function (h: SearchResult): string {
-                    return h.title;
-                });
-                i += BATCH_SIZE;
-
-                return (
-                    api.get({
-                        action: 'query',
-                        prop: 'extracts|info',
-                        exchars: 200,
-                        explaintext: true,
-                        titles: slice.join('|'),
-                        inprop: 'url',
-                        redirects: true,
-                        formatversion: 2
-                    }) as JQuery.Promise<ApiExtractsResponse>
-                ).then(function (res: ApiExtractsResponse): JQuery.Promise<DocItem[]> {
-                    if (res.query?.pages) {
-                        res.query.pages.forEach(function (p: ApiExtractsPage): void {
-                            out.push({
-                                title: p.title,
-                                pageid: p.pageid,
-                                excerpt: p.extract || '',
-                                fullurl: p.fullurl || mw.util.getUrl(p.title)
-                            });
-                        });
-                    }
-                    if (typeof onProgress === 'function') {
-                        onProgress('Indexed ' + out.length + ' / ' + hits.length);
-                    }
-                    return nextBatch();
-                });
-            }
-
-            return nextBatch();
-        }
-
-        return walk().then(function (matches: SearchResult[]): JQuery.Promise<DocItem[]> | DocItem[] {
-            if (matches.length === 0) return [];
-            return fetchExtractsBatched(matches);
-        });
+        return walk();
     }
 
     // Build modal HTML template
@@ -281,7 +232,7 @@ declare global {
                     </div>
                 </div>
             </div>
-            <div class="docs-log tm-log hidden" aria-live="polite"></div>
+            <div class="docs-log tm-log" hidden aria-live="polite"></div>
         `;
     }
 
@@ -339,7 +290,7 @@ declare global {
             if (!logEl) return;
             logEl.innerHTML =
                 '<div class="tm-log-entry tm-log-info">' + mw.html.escape(msg) + '</div>';
-            if (show) logEl.classList.remove('hidden');
+            if (show) logEl.hidden = false;
         }
 
         function renderList(items: DocItem[] | null): void {
@@ -366,9 +317,12 @@ declare global {
             });
         }
 
+        let selected = '';
+
         function selectDoc(item: DocItem): void {
             if (!item || !previewTitle || !previewContent || !openWikiLink || !copyTitleBtn) return;
 
+            selected = item.title;
             previewTitle.textContent = item.title;
             openWikiLink.href = item.fullurl || mw.util.getUrl(item.title);
             copyTitleBtn.onclick = function (): void {
@@ -398,13 +352,16 @@ declare global {
                     if (res.parse?.text) {
                         const html = res.parse.text;
                         sessionPreviewCache[item.title] = html;
-                        previewContent.innerHTML = html;
+                    }
+                    if (selected !== item.title) return; // another doc was picked meanwhile
+                    if (res.parse?.text) {
+                        previewContent.innerHTML = res.parse.text;
                     } else {
                         previewContent.innerHTML = '<em>No preview available.</em>';
                     }
                 })
                 .catch(function (err: unknown): void {
-                    previewContent.innerHTML = '<em>Error loading preview.</em>';
+                    if (selected === item.title) previewContent.innerHTML = '<em>Error loading preview.</em>';
                     console.error('Docs preview error', err);
                 });
         }
@@ -432,7 +389,8 @@ declare global {
                 e.preventDefault();
                 const first = list?.querySelector('.docs-item') as HTMLElement | null;
                 if (first) first.click();
-            } else if (e.key === 'Escape') {
+            } else if (e.key === 'Escape' && searchInput.value) {
+                e.stopPropagation(); // clears the search first; the next Escape closes
                 searchInput.value = '';
                 renderList(indexData || []);
             }

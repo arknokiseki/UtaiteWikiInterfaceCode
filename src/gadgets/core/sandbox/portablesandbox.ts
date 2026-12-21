@@ -32,7 +32,8 @@ interface ParseResponse {
 }
 
 interface MwApi {
-    post: (params: Record<string, unknown>) => JQuery.Promise<ParseResponse>;
+    // rejects with (code, result), not (jqXHR, textStatus)
+    post: (params: Record<string, unknown>) => any;
 }
 
 interface StyleSheetElement extends HTMLStyleElement {
@@ -222,11 +223,6 @@ declare const mediaWiki: typeof mw;
             } catch (e) {
                 /* ignore */
             }
-            try {
-                $(document).off('mousemove touchmove mouseup touchend mousedown touchstart');
-            } catch (e) {
-                /* ignore */
-            }
         } catch (e) {
             // ignore
         }
@@ -299,7 +295,7 @@ declare const mediaWiki: typeof mw;
         }
 
         function updatePreview(text: string): void {
-            if (!text || !text.trim) {
+            if (!text || !text.trim()) {
                 setStatus('Ready');
                 $('#sandbox-preview').html('Preview will appear here...');
                 return;
@@ -328,12 +324,12 @@ declare const mediaWiki: typeof mw;
                     }
                     setStatus('Ready');
                 })
-                .fail(function (jqXHR: JQuery.jqXHR, textStatus: string): void {
+                .fail(function (code: string, result: { textStatus?: string }): void {
                     setStatus('Error');
                     let err = 'Error parsing WikiText';
-                    if (textStatus === 'timeout') {
+                    if (result && result.textStatus === 'timeout') {
                         err = 'Request timed out.';
-                    } else if (jqXHR && jqXHR.status === 429) {
+                    } else if (code === 'ratelimited') {
                         err = 'Too many requests.';
                     }
                     $('#sandbox-preview').html('<em>' + err + '</em>');

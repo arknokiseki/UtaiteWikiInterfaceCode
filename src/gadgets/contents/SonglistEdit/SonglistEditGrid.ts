@@ -479,7 +479,9 @@
             if (!rowEl(key)) resetView();
             const tr = rowEl(key);
             if (!tr) return;
-            focusSpan(tr.querySelector('td[data-field="' + field + '"]'), isQuiet);
+            const td = tr.querySelector('td[data-field="' + field + '"]');
+            if (td) focusSpan(td, isQuiet);
+            else ctx.onAction('details', key, field);   // the field is only in the details panel
         }
 
         // While a commit runs nothing here can be clicked or typed in: a second

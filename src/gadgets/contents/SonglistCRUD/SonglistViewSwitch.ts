@@ -102,10 +102,12 @@
     }
 
     function openEdit(block: HTMLElement, sw: HTMLElement) {
+        // Loading takes a moment; the reader may have picked another view by then.
+        function wanted() { return block.dataset.view === 'edit'; }
         Promise.resolve(mw.loader.using('ext.gadget.SonglistEdit')).then(function () {
-            return (window as any).SonglistEdit.open(block, { jsonPage: jsonPageOf(block) });
+            return wanted() ? (window as any).SonglistEdit.open(block, { jsonPage: jsonPageOf(block) }) : undefined;
         }).then(null, function () {
-            setView(block, sw, readView(), false);
+            if (wanted()) setView(block, sw, readView(), false);
         });
     }
 

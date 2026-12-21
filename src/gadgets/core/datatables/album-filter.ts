@@ -21,10 +21,11 @@ function readSections(root: HTMLElement): Section[] {
 
   root.querySelectorAll<HTMLElement>('.album-track-section').forEach((header) => {
     let node = header.nextElementSibling;
-    while (node && !node.matches('table.album-track-table')) {
+    // Up to the next header: a disc can be empty.
+    while (node && !node.matches('table.album-track-table, .album-track-section')) {
       node = node.nextElementSibling;
     }
-    if (!node) return;
+    if (!node || !node.matches('table')) return;
 
     const table = node as HTMLElement;
     sections.push({

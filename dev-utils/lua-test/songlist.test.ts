@@ -131,3 +131,15 @@ describe('Module:SonglistFromJson list body', () => {
       .toContain('{{feat|Jel}}');
   });
 });
+
+describe('Module:SonglistFromJson YouTube offset', () => {
+  const frame = `{ preprocess = function(_, s) return (s:gsub('{{yt|([^}]*)}}', '[https://youtu.be/%1 icon]')) end }`;
+  const item = (song: object) => loadLuaModule(MODULE).eval(`M._buildMobileItem(${frame}, ${toLua(song)}, 1, "X")`);
+
+  it('starts the video at the offset', () => {
+    expect(item({ title: 'A', youtube_id: 'a-b_CvXq3rO', youtube_timestamp: '314s' })).toContain('[https://youtu.be/a-b_CvXq3rO?t=314 icon]');
+  });
+  it('leaves the link alone without an offset', () => {
+    expect(item({ title: 'A', youtube_id: 'a-b_CvXq3rO', youtube_timestamp: '0s' })).toContain('[https://youtu.be/a-b_CvXq3rO icon]');
+  });
+});

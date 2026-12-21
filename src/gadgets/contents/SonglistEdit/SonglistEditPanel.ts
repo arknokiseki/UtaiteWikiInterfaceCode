@@ -171,7 +171,8 @@
         panel.addEventListener('keydown', function (e: any) { if (e.key === 'Escape') close(); });
         document.body.appendChild(panel);
         current = panel;
-        const firstInput = panel.querySelector('input, textarea, select');
+        const at = ctx.focus ? panel.querySelector('.sle-field[data-field="' + ctx.focus + '"]') : null;
+        const firstInput = (at || panel).querySelector('input, textarea, select');
         if (firstInput) firstInput.focus();
     }
 

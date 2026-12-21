@@ -101,3 +101,18 @@ describe('SonglistPaste duplicates', () => {
     expect(P().build([['A', 'constructor']], ['title', 'youtube_id'], []).duplicates).toEqual([]);
   });
 });
+
+describe('SonglistPaste values', () => {
+  it.each([
+    ['n.d.', 'n.d.'], ['2021-n.d.', '2021-n.d.'], ['2016.11.n.d.', '2016-11-n.d.'],
+    ['2020.05.04', '2020-05-04'], ['2016-11.', '2016-11.'],
+  ])('reads the date %s as %s', (raw, date) => {
+    const out = P().build([[raw]], ['upload_date'], []);
+    expect(out.entries[0].upload_date).toBe(date);
+    expect(out.errors).toEqual([]);
+  });
+
+  it('reads a YouTube live URL', () => {
+    expect(P().extractId('https://www.youtube.com/live/N2oCvXq3rOc?si=x')).toEqual({ field: 'youtube_id', id: 'N2oCvXq3rOc' });
+  });
+});

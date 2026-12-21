@@ -3,6 +3,8 @@
  * Displays lock icons with details about page protection levels using OOUI.
  */
 
+import { mayBeProtected, formatExpiry, formatTime, userLink } from './protection.js';
+
 // --- Type Definitions ---
 
 interface ProtectionConfig {
@@ -41,7 +43,7 @@ interface ApiProtectionResponse {
 }
 
 interface ApiLogItem {
-    user: string;
+    user?: string;
     timestamp: string;
     comment: string;
 }
@@ -85,7 +87,7 @@ declare const OO: {
 
 declare const mw: {
     config: {
-        get: <T>(key: string) => T;
+        get: <T>(key?: string) => T;
     };
     util: {
         getUrl: (title: string) => string;
@@ -140,7 +142,7 @@ declare const mediaWiki: typeof mw;
         if (action !== 'view') return false;
         if (!config.showIconsOnMainPage && isMainPage()) return false;
 
-        return true;
+        return mayBeProtected(mw.config.get<Record<string, unknown>>(), namespace);
     }
 
     function fetchProtectionData(callback: (err: unknown, data: ApiProtectionResponse | null) => void): void {
@@ -150,11 +152,9 @@ declare const mediaWiki: typeof mw;
         api.get({
             action: 'query',
             format: 'json',
-            prop: 'info|revisions',
+            prop: 'info',
             inprop: 'protection',
-            titles: pageTitle,
-            rvprop: 'timestamp',
-            rvlimit: 1
+            titles: pageTitle
         }).then(function (data: unknown) {
             callback(null, data as ApiProtectionResponse);
         }).catch(function (error: unknown) {
@@ -217,42 +217,17 @@ declare const mediaWiki: typeof mw;
         return protections;
     }
 
-    function formatExpiry(expiry: string): string {
-        if (!expiry || expiry === 'infinity' || expiry === 'infinite') {
-            return 'infinite';
-        }
-
-        try {
-            const date = new Date(expiry);
-            const monthNames = ['January', 'February', 'March', 'April', 'May', 'June',
-                'July', 'August', 'September', 'October', 'November', 'December'];
-
-            return ('0' + date.getHours()).slice(-2) + ':' +
-                ('0' + date.getMinutes()).slice(-2) + ', ' +
-                date.getDate() + ' ' + monthNames[date.getMonth()] + ' ' +
-                date.getFullYear();
-        } catch (e) {
-            return 'infinite';
-        }
-    }
-
     function formatLogData(logData: ApiLogResponse): string {
         if (!logData.query || !logData.query.logevents || logData.query.logevents.length === 0) {
             return '<p style="font-size: 0.9em; color: #666; margin: 5px 0;">No recent log entries.</p>';
         }
 
         const log = logData.query.logevents[0];
-        const date = new Date(log.timestamp);
-        const formattedDate = ('0' + date.getHours()).slice(-2) + ':' +
-            ('0' + date.getMinutes()).slice(-2) + ', ' +
-            date.getDate() + ' ' +
-            ['January', 'February', 'March', 'April', 'May', 'June',
-                'July', 'August', 'September', 'October', 'November', 'December'][date.getMonth()] + ' ' +
-            date.getFullYear();
+        const formattedDate = formatTime(new Date(log.timestamp));
 
         let html = '<div style="font-size: 0.9em; margin-top: 5px; line-height: 1.6;">';
         html += '<span style="color: #666;">' + formattedDate + '</span> ';
-        html += '<a href="' + mw.util.getUrl('User:' + log.user) + '">' + mw.html.escape(log.user) + '</a> ';
+        html += userLink(log.user, mw.util.getUrl, mw.html.escape) + ' ';
 
         if (log.comment) {
             html += '<span style="color: #666;">(<em>' + mw.html.escape(log.comment) + '</em>)</span>';
@@ -348,10 +323,31 @@ declare const mediaWiki: typeof mw;
         });
     }
 
+    let lockCount = 0;
+
     function initProtectionIndicator(protection: ProtectionData, $container: JQuery, logData: ApiLogResponse | null): void {
         const explanation = generateExplanation(protection, logData);
         const icon = createLockIcon(protection, explanation);
         let popup: OOUIWidget | null = null;
+        // Per lock: closing one popup must not stop the next one from closing.
+        const outside = 'click.protectionindicator-' + (++lockCount);
+
+        function show(widget: OOUIWidget): void {
+            widget.toggle(true);
+            setTimeout(function () {
+                $(document).off(outside).on(outside, function (evt) {
+                    if (!$(evt.target).closest(icon.$element[0]).length &&
+                        !$(evt.target).closest(widget.$element[0]).length) {
+                        hide(widget);
+                    }
+                });
+            }, 10);
+        }
+
+        function hide(widget: OOUIWidget): void {
+            widget.toggle(false);
+            $(document).off(outside);
+        }
 
         icon.$element.on('click', function (e) {
             e.preventDefault();
@@ -369,34 +365,11 @@ declare const mediaWiki: typeof mw;
                 popup = createPopupWidget(explanation, icon.$element);
                 popup.$element.data('ooui-widget', popup);
                 icon.$element.after(popup.$element);
-                popup.toggle(true);
-
-                setTimeout(function () {
-                    $(document).on('click.protectionindicator', function (evt) {
-                        if (!$(evt.target).closest(icon.$element[0]).length &&
-                            !$(evt.target).closest(popup!.$element[0]).length) {
-                            popup!.toggle(false);
-                            $(document).off('click.protectionindicator');
-                        }
-                    });
-                }, 10);
+                show(popup);
+            } else if (popup.isVisible()) {
+                hide(popup);
             } else {
-                const isVisible = popup.isVisible();
-                popup.toggle(!isVisible);
-
-                if (!isVisible) {
-                    setTimeout(function () {
-                        $(document).on('click.protectionindicator', function (evt) {
-                            if (!$(evt.target).closest(icon.$element[0]).length &&
-                                !$(evt.target).closest(popup!.$element[0]).length) {
-                                popup!.toggle(false);
-                                $(document).off('click.protectionindicator');
-                            }
-                        });
-                    }, 10);
-                } else {
-                    $(document).off('click.protectionindicator');
-                }
+                show(popup);
             }
         });
 
@@ -457,34 +430,37 @@ declare const mediaWiki: typeof mw;
 
     function init(): void {
         if (!shouldShowIndicators()) return;
-        if ($('suppressProtectionIndicator').length > 0) return;
+        if ($('.suppressProtectionIndicator, #suppressProtectionIndicator').length > 0) return;
 
-        fetchProtectionData(function (err, data) {
-            if (err || !data) return;
+        mw.loader.using(['mediawiki.util', 'mediawiki.api']).then(function () {
+            fetchProtectionData(function (err, data) {
+                if (err || !data) return;
 
-            const protections = parseProtectionData(data);
-            if (protections.length === 0) return;
+                const protections = parseProtectionData(data);
+                if (protections.length === 0) return;
 
-            if (config.showLogInPopup) {
-                fetchProtectionLog(function (_logErr, logData) {
-                    displayIndicators(protections, logData);
-                });
-            } else {
-                displayIndicators(protections, null);
-            }
+                if (config.showLogInPopup) {
+                    fetchProtectionLog(function (_logErr, logData) {
+                        draw(protections, logData);
+                    });
+                } else {
+                    draw(protections, null);
+                }
+            });
         });
     }
 
-    if (mw.loader) {
+    // OOUI is about 300 KB, so it is loaded only once there is a lock to draw.
+    function draw(protections: ProtectionData[], logData: ApiLogResponse | null): void {
         mw.loader.using([
-            'mediawiki.util',
-            'mediawiki.api',
             'oojs-ui-core',
             'oojs-ui-widgets',
             'oojs-ui.styles.icons-moderation'
         ]).then(function () {
-            $(init);
+            displayIndicators(protections, logData);
         });
     }
+
+    $(init);
 
 })(mediaWiki, jQuery);

@@ -78,6 +78,9 @@
 	text-transform: uppercase;
 	letter-spacing: 0.3px;
 	white-space: nowrap;
+	/* any namespace without its own colors below */
+	background-color: #F5F5F5;
+	color: #616161;
 }
 
 /* ===================
@@ -289,18 +292,6 @@
 	color: #FF8F00;
 }
 
-/* Default fallback for unknown namespaces */
-// .linksuggest-chip[class*="linksuggest-ns-"] {
-	/* Already styled above, this is just a fallback selector */
-// }
-
-.linksuggest-chip:not([class*="linksuggest-ns-"]),
-.linksuggest-dropdown li .linksuggest-chip {
-	/* Ensure base styling applies */
-	background-color: #F5F5F5;
-	color: #616161;
-}
-
 /* ===================
    Dark Theme Overrides
    =================== */
@@ -308,6 +299,9 @@
 .uw-dark({
 	.linksuggest-chip {
 		filter: none;
+		/* any namespace without its own colors below */
+		background-color: #3D3D3D;
+		color: #BDBDBD;
 	}
 });
 
@@ -435,15 +429,6 @@
 	.linksuggest-ns-829 {
 		background-color: #35284D;
 		color: #B39DDB;
-	}
-});
-
-/* Dark mode fallback */
-.uw-dark({
-	.linksuggest-chip:not([class*="linksuggest-ns-"]),
-	.linksuggest-dropdown li .linksuggest-chip {
-		background-color: #3D3D3D;
-		color: #BDBDBD;
 	}
 });
 

@@ -27,7 +27,6 @@ type ConfettiFunction = (options?: ConfettiOptions) => Promise<null> | null;
 declare global {
     interface Window {
         confetti?: ConfettiFunction;
-        __confettiLibLoading?: boolean;
     }
 }
 
@@ -51,41 +50,13 @@ declare const mediaWiki: typeof mw;
         return;
     }
 
-    const CONFETTI_GADGET_URL = 'https://utaite.miraheze.org/wiki/MediaWiki:Gadget-confetti.js?action=raw&ctype=text/javascript';
+    const CONFETTI_GADGET_URL = '/w/index.php?title=MediaWiki:Gadget-confetti.js&action=raw&ctype=text/javascript';
 
-    /**
-     * Ensures the confetti library is loaded.
-     * Uses a lock mechanism to prevent double loading.
-     */
+    /** Loads the confetti library, once per page view. */
     function ensureConfettiLib(): Promise<void> {
         return new Promise((resolve, reject) => {
-            if (window.confetti) {
-                return resolve();
-            }
-
-            if (window.__confettiLibLoading) {
-                const wait = setInterval(() => {
-                    if (window.confetti) {
-                        clearInterval(wait);
-                        resolve();
-                    }
-                }, 100);
-                return;
-            }
-
-            window.__confettiLibLoading = true;
-
-            mw.loader.getScript(CONFETTI_GADGET_URL).then(
-                () => {
-                    window.__confettiLibLoading = false;
-                    resolve();
-                },
-                (err: unknown) => {
-                    window.__confettiLibLoading = false;
-                    console.error('Failed to load Confetti gadget:', err);
-                    reject(err);
-                }
-            );
+            if (window.confetti) return resolve();
+            mw.loader.getScript(CONFETTI_GADGET_URL).then(() => resolve(), reject);
         });
     }
 
@@ -141,7 +112,7 @@ declare const mediaWiki: typeof mw;
                         origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 }
                     }));
                 }, 250);
-            });
+            }).catch((err: unknown) => { console.error('Failed to load Confetti gadget:', err); });
         }
     });
 

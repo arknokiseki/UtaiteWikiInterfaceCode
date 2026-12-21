@@ -3,6 +3,8 @@
  * Handles manifest injection, Service Worker registration, and Install/Update UI.
  */
 
+import { inAppUrl } from './links.js';
+
 // --- Type Definitions ---
 
 interface BeforeInstallPromptEvent extends Event {
@@ -22,9 +24,6 @@ interface MwConfig {
 
 declare const mw: {
     config: MwConfig;
-    hook: (name: string) => {
-        add: (handler: (content: JQuery<HTMLElement>) => void) => void;
-    };
 };
 
 declare const mediaWiki: typeof mw;
@@ -76,6 +75,8 @@ declare global {
     let deferredPrompt: BeforeInstallPromptEvent | null = null;
     const btnSelector = '.utaite-pwa-install-btn';
     let swRegistration: ServiceWorkerRegistration | null = null;
+    let updating = false; // "Update Ready!" was clicked here
+    let checking = false; // "Check Updates" is running
 
     const nav = navigator as NavigatorIOS;
     // Basic iOS detection
@@ -119,8 +120,10 @@ declare global {
                 Log.error('[PWA] SW Failed:', err);
             });
 
+        // Only the tab where the update was clicked: the first install takes over open
+        // pages too, and another tab may hold an unsaved edit.
         navigator.serviceWorker.addEventListener('controllerchange', function () {
-            window.location.reload();
+            if (updating) window.location.reload();
         });
     }
 
@@ -130,6 +133,9 @@ declare global {
             alert("Service worker is not active yet. Try again in a moment.");
             return;
         }
+
+        if (checking) return;
+        checking = true;
 
         const $btn = $(btnSelector);
         const originalHtml = $btn.html();
@@ -142,12 +148,14 @@ declare global {
             .then(function () {
                 setTimeout(function () {
                     if (swRegistration && swRegistration.waiting) {
+                        checking = false;
                         showUpdateNotification();
                     } else {
                         // Success - No update
                         $btn.html('<i class="fa-solid fa-check"></i>&nbsp;Up to date ' + chipHtml);
                         setTimeout(function () {
                             $btn.html(originalHtml).css('opacity', '1');
+                            checking = false;
                         }, 2000);
                     }
                 }, 1000);
@@ -157,6 +165,7 @@ declare global {
                 $btn.html('<i class="fa-solid fa-xmark"></i> Error');
                 setTimeout(function () {
                     $btn.html(originalHtml).css('opacity', '1');
+                    checking = false;
                 }, 2000);
             });
     }
@@ -170,6 +179,7 @@ declare global {
             .off('click')
             .on('click', function () {
                 if (swRegistration && swRegistration.waiting) {
+                    updating = true;
                     swRegistration.waiting.postMessage({ type: 'SKIP_WAITING' });
                 } else {
                     window.location.reload();
@@ -199,73 +209,49 @@ declare global {
 
                 $(btnSelector)
                     .removeAttr('style')
-                    .removeClass('pwa-btn-standalone pwa-btn-update')
+                    .off('click.pwa')
                     .addClass('pwa-btn-installed')
                     .html(successHtml);
             }
         });
     }
 
-    function setupInterface($content: JQuery<HTMLElement>): void {
-        const $btn = $content.find(btnSelector);
+    // The button is in the page footer (MediaWiki:Citizen-footer-desc), hidden until
+    // there is something for it to do.
+    function setupInterface(): void {
+        const $btn = $(btnSelector);
         if ($btn.length === 0) return;
 
-        $btn.off('click');
-
-        // CASE 1: STANDALONE APP
         if (isStandalone) {
             $btn.removeAttr('style')
-                .removeClass('pwa-btn-installed pwa-btn-update')
                 .addClass('pwa-btn-standalone')
                 .html('<span><i class="fa-solid fa-rotate-right"></i> Check Updates</span>' + chipHtml)
                 .on('click', function (e) {
                     e.preventDefault();
                     checkForUpdates();
                 });
-            return;
+        } else if (isIOS) {
+            offerInstall();
         }
+    }
 
-        // CASE 2: BROWSER MODE
-        $btn.show().css('opacity', '1');
-
-        if (deferredPrompt || (isIOS && !isStandalone)) {
-            // SUB-CASE: INSTALLABLE
-            $btn.css('cursor', 'pointer');
-        } else {
-            // SUB-CASE: ALREADY INSTALLED ... OR NOT SUPPORTED
-            const fallbackHtml =
-                '<div>' +
-                '<span><i class="fa-solid fa-check"></i> App Active</span>' +
-                '<span class="pwa-subtext">...or not installable</span>' +
-                '</div>' +
-                chipHtml;
-
-            $btn.removeAttr('style')
-                .removeClass('pwa-btn-standalone pwa-btn-update')
-                .addClass('pwa-btn-installed')
-                .html(fallbackHtml);
-            return;
-        }
-
-        // Bind Install Click (only if not handled above)
-        if (!$('body').data('pwa-click-bound')) {
-            $('body')
-                .on('click', btnSelector, function (e) {
-                    const $target = $(this);
-                    if (!$target.hasClass('pwa-btn-standalone') && !$target.hasClass('pwa-btn-installed')) {
-                        e.preventDefault();
-                        handleInstallClick();
-                    }
-                })
-                .data('pwa-click-bound', true);
-        }
+    /** Shows the install button; harmless to call again. */
+    function offerInstall(): void {
+        $(btnSelector)
+            .css({ display: '', opacity: '1', cursor: 'pointer' })
+            .off('click.pwa')
+            .on('click.pwa', function (e) {
+                e.preventDefault();
+                handleInstallClick();
+            });
     }
 
     // --- 7. INITIALIZATION ---
     window.addEventListener('beforeinstallprompt', function (e: Event) {
         e.preventDefault();
         deferredPrompt = e as BeforeInstallPromptEvent;
-        $(btnSelector).show();
+        // The browser can send this before or after the page is ready
+        $(offerInstall);
     });
 
     $(function () {
@@ -275,16 +261,17 @@ declare global {
         // to prevent jumping out to Safari/Chrome
         if (isStandalone) {
             $(document).on('click', 'a', function (e) {
+                if (e.isDefaultPrevented() || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
                 const href = $(this).attr('href');
-                if (href && href.indexOf('/wiki/') === 0) {
+                const target = href && inAppUrl(href, scriptPath, window.location.origin);
+                if (target) {
                     e.preventDefault();
-                    const title = href.replace('/wiki/', '');
-                    window.location.href = scriptPath + '/index.php?title=' + title;
+                    window.location.href = target;
                 }
             });
         }
 
-        mw.hook('wikipage.content').add(setupInterface);
+        setupInterface();
     });
 
 })(mediaWiki, jQuery);

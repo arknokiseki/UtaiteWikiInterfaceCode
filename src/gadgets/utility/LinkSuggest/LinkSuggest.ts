@@ -7,6 +7,9 @@
  * @license CC BY-SA 4.0
  */
 
+import { parseContext, fill, replacement, lineHeightPx } from './context.js';
+import type { SuggestContext } from './context.js';
+
 // --- Interfaces for Data Structures ---
 
 interface LinkSuggestConfig {
@@ -20,16 +23,6 @@ interface NamespaceInfo {
     id: number;
     name: string;
     displayTitle: string;
-}
-
-interface SuggestContext {
-    type: 'link' | 'template';
-    start: number;
-    end: number;
-    query: string;
-    searchQuery: string;
-    format: string;
-    stripPrefix: boolean;
 }
 
 interface SuggestionItem {
@@ -251,6 +244,8 @@ declare global {
     let searchTimeout: number | null = null;
     let currentMode: 'codemirror' | 'textarea' | null = null;
     let boundElement: HTMLElement | null = null;
+    // Takes the listeners off the previous CodeMirror when a new one is bound
+    let cmListeners: AbortController | null = null;
     let isInserting = false;
     let currentRequest: MwApiPromise<ApiPrefixSearchResponse> | null = null;
     let cachedCM6View: CM6View | null = null;
@@ -377,97 +372,6 @@ declare global {
         updateSelection();
     }
 
-    function parseContext(text: string, caret: number): SuggestContext | null {
-        let i, c, c1, query, searchQuery, format;
-        let stripPrefix = false;
-
-        // Scan forward
-        for (i = caret; i < text.length; i++) {
-            c = text.charAt(i);
-            c1 = i > 0 ? text.charAt(i - 1) : '';
-
-            if (c === '\n') break;
-            if (c === '[' && c1 === '[') break;
-            if (c === ']' && c1 === ']') return null;
-            if (c === '{' && c1 === '{') break;
-            if (c === '}' && c1 === '}') return null;
-        }
-
-        // Scan backward
-        for (i = caret - 1; i >= 0; i--) {
-            c = text.charAt(i);
-
-            if (c === '\n') break;
-            if (c === ']' || c === '}' || c === '|' || c === '#') return null;
-
-            // Link detection
-            if (c === '[' && i > 0 && text.charAt(i - 1) === '[') {
-                query = text.substring(i + 1, caret);
-                stripPrefix = false;
-
-                if (query.charAt(0) === ':') {
-                    searchQuery = query.slice(1);
-                    format = '[[:$1]]';
-                } else {
-                    searchQuery = query;
-                    format = '[[$1]]';
-                }
-
-                log('Link context found, query:', searchQuery);
-                return {
-                    type: 'link',
-                    start: i - 1,
-                    end: caret,
-                    query: query,
-                    searchQuery: searchQuery,
-                    format: format,
-                    stripPrefix: stripPrefix
-                };
-            }
-
-            // Template detection
-            if (c === '{' && i > 0 && text.charAt(i - 1) === '{') {
-                if (i > 1 && text.charAt(i - 2) === '{') return null; // Avoid {{{param}}}
-
-                query = text.substring(i + 1, caret);
-                stripPrefix = false;
-
-                if (query.length >= 6 && query.toLowerCase().substring(0, 6) === 'subst:') {
-                    if (query.length >= 7 && query.charAt(6) === ':') {
-                        searchQuery = query.slice(7);
-                        format = '{{subst::$1}}';
-                    } else {
-                        searchQuery = 'Template:' + query.slice(6);
-                        stripPrefix = true;
-                        format = '{{#invoke:$var|$1}}'; 
-                    }
-                } else if (query.charAt(0) === ':') {
-                    searchQuery = query.slice(1);
-                    format = '{{:$1}}';
-                } else if (query.charAt(0) === '#') {
-                    return null;
-                } else {
-                    searchQuery = 'Template:' + query;
-                    stripPrefix = true;
-                    format = '{{$1}}';
-                }
-
-                log('Template context found, query:', searchQuery);
-                return {
-                    type: 'template',
-                    start: i - 1,
-                    end: caret,
-                    query: query,
-                    searchQuery: searchQuery,
-                    format: format,
-                    stripPrefix: stripPrefix
-                };
-            }
-        }
-
-        return null;
-    }
-
     function performSearch(context: SuggestContext, callback: (results: SuggestionItem[]) => void): void {
         if (currentRequest) {
             currentRequest.abort();
@@ -551,7 +455,7 @@ declare global {
 
             return {
                 label: displayTitle,
-                value: context.format.replace('$1', displayTitle),
+                value: fill(context.format, displayTitle),
                 context: context,
                 fullTitle: title,
                 nsId: nsInfo.id,
@@ -648,25 +552,14 @@ declare global {
         try {
             const cursorPos = view.state.selection.main.head;
             const text = view.state.doc.toString();
-            const prefix = item.value.substring(0, 2);
-            let startPos = cursorPos;
+            const change = replacement(text, cursorPos, item.context, item.value);
+            if (!change) return;
 
-            for (let i = cursorPos - 2; i >= 0; i--) {
-                if (text.substring(i, i + 2) === prefix) {
-                    startPos = i;
-                    break;
-                }
-            }
-
-            log('CM6 replacing from', startPos, 'to', cursorPos, 'with:', item.value);
+            log('CM6 replacing from', change.from, 'to', change.to, 'with:', change.insert);
 
             view.dispatch({
-                changes: {
-                    from: startPos,
-                    to: cursorPos,
-                    insert: item.value
-                },
-                selection: { anchor: startPos + item.value.length }
+                changes: change,
+                selection: { anchor: change.from + change.insert.length }
             });
 
             view.focus();
@@ -684,18 +577,11 @@ declare global {
 
         const text = textarea.value;
         const caret = textarea.selectionStart;
-        const prefix = item.value.substring(0, 2);
-        let startPos = caret;
+        const change = replacement(text, caret, item.context, item.value);
+        if (!change) return;
 
-        for (let i = caret - 2; i >= 0; i--) {
-            if (text.substring(i, i + 2) === prefix) {
-                startPos = i;
-                break;
-            }
-        }
-
-        const newText = text.substring(0, startPos) + item.value + text.substring(caret);
-        const newPos = startPos + item.value.length;
+        const newText = text.substring(0, change.from) + change.insert + text.substring(change.to);
+        const newPos = change.from + change.insert.length;
 
         textarea.value = newText;
         textarea.setSelectionRange(newPos, newPos);
@@ -886,7 +772,7 @@ declare global {
         $mirror.text(textBefore).append($marker);
 
         const markerPos = $marker.position();
-        const lineHeight = parseInt($textarea.css('line-height') || '20', 10);
+        const lineHeight = lineHeightPx($textarea.css('line-height'), $textarea.css('font-size'));
 
         $mirror.remove();
 
@@ -1019,25 +905,27 @@ declare global {
         boundElement = cmContent;
         cachedCM6View = null;
 
-        $(cmContent).off('.linksuggest');
+        if (cmListeners) cmListeners.abort();
+        cmListeners = new AbortController();
+        const signal = cmListeners.signal;
 
         cmContent.addEventListener('input', function () {
             if (!isInserting) {
                 log('CM input event');
                 scheduleSearch();
             }
-        }, false);
+        }, { signal });
 
         cmContent.addEventListener('keyup', function (e: KeyboardEvent) {
             if (!isInserting && [37, 38, 39, 40, 13, 27, 9].indexOf(e.keyCode) === -1) {
                 log('CM keyup event');
                 scheduleSearch();
             }
-        }, false);
+        }, { signal });
 
         cmContent.addEventListener('keydown', function (e: KeyboardEvent) {
             handleKeydown(e);
-        }, true);
+        }, { capture: true, signal });
 
         const cmScroller = document.querySelector('.cm-scroller');
         if (cmScroller) {
@@ -1130,6 +1018,8 @@ declare global {
         const observer = new MutationObserver(function (mutations) {
             let shouldCheck = false;
             for (let i = 0; i < mutations.length; i++) {
+                // Typing redraws lines inside the editor; only a new editor matters here.
+                if ((mutations[i].target as Element).closest('.cm-editor')) continue;
                 if (mutations[i].addedNodes.length > 0) {
                     for (let j = 0; j < mutations[i].addedNodes.length; j++) {
                         const node = mutations[i].addedNodes[j] as Element;

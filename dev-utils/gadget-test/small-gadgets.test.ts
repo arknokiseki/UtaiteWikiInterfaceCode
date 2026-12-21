@@ -5,23 +5,28 @@ const g = globalThis as any;
 const wait = () => new Promise((r) => setTimeout(r, 60));
 
 describe('getuserprofile', () => {
-  let fire: (el: any) => void;
+  let hooks: Record<string, (el: any) => void>;
+  const fire = (el: any) => hooks['wikipage.content'](el);
   let asked: string[];
   const avatars: Record<string, string> = {};
+  let failWith: string | null = null;
 
   beforeEach(() => {
     asked = [];
+    hooks = {};
+    failWith = null;
     sessionStorage.clear();
     g.jQuery = $;
     g.mediaWiki = g.mw = {
       loader: { using: () => Promise.resolve() },
-      hook: () => ({ add: (f: any) => { fire = f; } }),
+      hook: (name: string) => ({ add: (f: any) => { hooks[name] = f; } }),
       Api: function () {
         return {
           get: (p: any) => {
             asked.push(p.user_name);
+            const code = failWith;
             const done = Promise.resolve({ query: [{ 'profile-avatar': avatars[p.user_name] }] });
-            return { then: (ok: any) => ({ always: (f: any) => { done.then(ok).then(f); } }) };
+            return { then: (ok: any, no: any) => ({ always: (f: any) => { done.then((d) => (code ? no(code) : ok(d))).then(f); } }) };
           },
         };
       },
@@ -63,12 +68,44 @@ describe('getuserprofile', () => {
   ])('keeps the placeholder for the fallback %s', async (url) => {
     expect((await show(span('Nobody', url)))[0]).toContain('Site-logo.png');
   });
+
+  it('fills avatars in the content and in the header userblog adds', async () => {
+    avatars.Bob = 'https://static.wikitide.net/bob.png';
+    expect(Object.keys(hooks).sort()).toEqual(['getuserprofile.content', 'wikipage.content']);
+    document.body.innerHTML = span('Bob');
+    hooks['getuserprofile.content']($(document.body));
+    await wait();
+    expect(document.querySelector('img')!.getAttribute('src')).toBe(avatars.Bob);
+  });
+
+  it('asks again after a network error, but not for a user the wiki does not know', async () => {
+    jest.spyOn(console, 'debug').mockImplementation(() => undefined);
+    avatars.Bob = 'https://static.wikitide.net/bob.png';
+    failWith = 'http';
+    await show(span('Bob'));
+    failWith = null;
+    expect(await show(span('Bob'))).toEqual([avatars.Bob]);
+    failWith = 'userprofilev2-apierror-invalidusername';
+    await show(span('Ghost'));
+    await show(span('Ghost'));
+    expect(asked).toEqual(['Bob', 'Bob', 'Ghost']);
+    jest.restoreAllMocks();
+  });
+
+  it('shows an avatar it already knows at once, without the logo first', async () => {
+    avatars.Bob = 'https://static.wikitide.net/bob.png';
+    await show(span('Bob'));
+    document.body.innerHTML = span('Bob');
+    fire($(document.body));
+    expect(document.querySelector('img')!.getAttribute('src')).toBe(avatars.Bob);
+  });
 });
 
 describe('discord widget', () => {
   function load(attrs: string) {
     document.body.innerHTML = `<span id="discord-widget" data-width="100%" data-height="250px" ${attrs}>text</span>`;
     g.jQuery = $;
+    g.mediaWiki = { hook: () => ({ add: (f: any) => f() }) };
     jest.isolateModules(() => { require('../../src/gadgets/community/discord/discord.ts'); });
     return document.querySelector('iframe')?.getAttribute('src');
   }

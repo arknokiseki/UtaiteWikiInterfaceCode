@@ -70,3 +70,10 @@ describe('describeColor', () => {
     expect(describeColor('#a97a3f')).toContain('30 months');
   });
 });
+
+test('a word that is no colour is refused', () => {
+  expect(classifyColor('banana')).toBe('invalid');
+  expect(classifyColor('RebeccaPurple')).toBe('css');
+  expect(classifyColor('transparent')).toBe('css');
+  expect(classifyColor('currentColor')).toBe('css');
+});

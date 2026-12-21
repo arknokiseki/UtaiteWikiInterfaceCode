@@ -20,7 +20,12 @@ declare const mw: MediaWiki | undefined;
   function getUrlParameter(name: string): string {
     const regex = new RegExp('[?&]' + name + '=([^&#]*)');
     const results = regex.exec(location.search);
-    return results === null ? '' : decodeURIComponent(results[1].replace(/\+/g, ' '));
+    if (results === null) return '';
+    try {
+      return decodeURIComponent(results[1].replace(/\+/g, ' '));
+    } catch (e) {
+      return ''; // a broken %xx in a hand-edited URL
+    }
   }
 
   /**

@@ -18,6 +18,24 @@
 
 export type ColorKind = 'empty' | 'hex' | 'css' | 'invalid';
 
+/** The CSS named colours, plus the two keywords that also work as one. */
+const NAMED = new Set((
+    'aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue blueviolet brown burlywood ' +
+    'cadetblue chartreuse chocolate coral cornflowerblue cornsilk crimson cyan darkblue darkcyan darkgoldenrod darkgray ' +
+    'darkgreen darkgrey darkkhaki darkmagenta darkolivegreen darkorange darkorchid darkred darksalmon darkseagreen ' +
+    'darkslateblue darkslategray darkslategrey darkturquoise darkviolet deeppink deepskyblue dimgray dimgrey dodgerblue ' +
+    'firebrick floralwhite forestgreen fuchsia gainsboro ghostwhite gold goldenrod gray green greenyellow grey honeydew ' +
+    'hotpink indianred indigo ivory khaki lavender lavenderblush lawngreen lemonchiffon lightblue lightcoral lightcyan ' +
+    'lightgoldenrodyellow lightgray lightgreen lightgrey lightpink lightsalmon lightseagreen lightskyblue lightslategray ' +
+    'lightslategrey lightsteelblue lightyellow lime limegreen linen magenta maroon mediumaquamarine mediumblue ' +
+    'mediumorchid mediumpurple mediumseagreen mediumslateblue mediumspringgreen mediumturquoise mediumvioletred ' +
+    'midnightblue mintcream mistyrose moccasin navajowhite navy oldlace olive olivedrab orange orangered orchid ' +
+    'palegoldenrod palegreen paleturquoise palevioletred papayawhip peachpuff peru pink plum powderblue purple ' +
+    'rebeccapurple red rosybrown royalblue saddlebrown salmon sandybrown seagreen seashell sienna silver skyblue ' +
+    'slateblue slategray slategrey snow springgreen steelblue tan teal thistle tomato turquoise violet wheat white ' +
+    'whitesmoke yellow yellowgreen transparent currentcolor'
+).split(' '));
+
 /** Exactly `#RRGGBB` or `RRGGBB` — what `core.is_hex` accepts. */
 export function isHexColor(value: string): boolean {
     return /^#?[0-9a-fA-F]{6}$/.test(value.trim());
@@ -40,8 +58,7 @@ export function isCssColor(value: string): boolean {
 
     // #RGB, #RGBA, #RRGGBB, #RRGGBBAA
     if (/^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(s)) return true;
-    // X11 / CSS named colours, plus keywords like `transparent`, `currentColor`
-    if (/^[a-zA-Z][a-zA-Z0-9-]*$/.test(s)) return true;
+    if (NAMED.has(low)) return true;
     // var(--name) and var(--name, fallback)
     if (/^var\(\s*--[\w-]+\s*(,[^()]*)?\)$/.test(s)) return true;
     // rgb()/rgba()/hsl()/hsla(), legacy comma and modern space syntax

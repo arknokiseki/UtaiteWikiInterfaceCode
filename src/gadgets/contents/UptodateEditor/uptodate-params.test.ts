@@ -197,3 +197,17 @@ describe('unsafeFields', () => {
     expect(unsafeFields({ reason: null })).toEqual([]);
   });
 });
+
+describe('calls the parser must tell apart', () => {
+  test('a commented-out call is not the one that is edited', () => {
+    expect(applyEdits('<!-- {{Uptodate|old}} -->\n{{Uptodate|March 1, 2026}}', { date: 'NEW' }))
+      .toBe('<!-- {{Uptodate|old}} -->\n{{Uptodate|NEW}}');
+    expect(findUptodateCall('<!-- {{Uptodate|old}} -->')).toBeNull();
+    expect(findUptodateCall('<!-- never closed {{Uptodate|old}}')).toBeNull();
+  });
+
+  test('an explicit |1= is the date', () => {
+    expect(applyEdits('{{Uptodate|1=March 1, 2026|reason=x}}', { date: 'NEW' })).toBe('{{Uptodate|1=NEW|reason=x}}');
+    expect(findUptodateCall('{{Uptodate| 1 = March 1, 2026}}')!.params[0]).toMatchObject({ index: 1, value: 'March 1, 2026' });
+  });
+});

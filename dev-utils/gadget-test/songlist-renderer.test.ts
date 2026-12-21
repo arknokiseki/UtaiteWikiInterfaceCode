@@ -94,3 +94,26 @@ describe('SonglistRenderer status', () => {
     expect(R().renderDetails({ status: 'toString' }, '')).toBe('');
   });
 });
+
+describe('SonglistRenderer bold and italic', () => {
+  it.each([
+    ["'''x [[A|b''' c]]", '<b>x <a href="/wiki/A" target="_blank" rel="noopener noreferrer">b c</a></b>'],
+    ["[[A|''b]] c'' d", '<a href="/wiki/A" target="_blank" rel="noopener noreferrer">b</a> c d'],
+    ["'''a''' ''b''", '<b>a</b> <i>b</i>'],
+  ])('closes every tag it opens in %s', (text, html) => {
+    expect(R().parseWikiMarkup(text)).toBe(html);
+  });
+});
+
+describe('SonglistRenderer YouTube offset', () => {
+  it.each([['314s', '?t=314'], [90, '?t=90'], ['0s', ''], [null, ''], ['1m', '']])('links to %j', (offset, query) => {
+    expect(R().renderLinks({ youtube_id: 'N2oCvXq3rOc', youtube_timestamp: offset })).toContain(`href="https://youtu.be/N2oCvXq3rOc${query}"`);
+  });
+});
+
+describe('SonglistSchema artists', () => {
+  // The same rule as sanitiseArtist() in Module:SonglistFromJson: a pipe survives only inside a link.
+  it('drops {{!}} outside links and keeps it inside, like the Lua module', () => {
+    expect(g.SonglistSchema.sanitizeValue('featured_artists', ['A{{!}}B', '[[A{{!}}B]]'], {}).value).toEqual(['AB', '[[A|B]]']);
+  });
+});

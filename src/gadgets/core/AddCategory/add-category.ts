@@ -1,3 +1,5 @@
+import { applyCategoryEdits, canHoldCategories, escapeHTML, highlightMatch } from './category-text.js';
+
 declare const mw: any;
 declare const $: any;
 
@@ -17,7 +19,7 @@ interface CacheData {
 interface MwPage {
   title?: string;
   missing?: boolean;
-  categories?: Array<{ title: string }>;
+  categories?: Array<{ title: string; hidden?: boolean }>;
   revisions?: Array<{
     timestamp: string;
     slots: { main: { content: string } };
@@ -32,13 +34,12 @@ interface MwPage {
   }
 
   const contentModel: string = mw.config.get('wgPageContentModel');
-  const excludedModels: string[] = ['css', 'javascript', 'json'];
 
   if (
     !mw.config.get('wgIsArticle') ||
     !mw.config.get('wgIsProbablyEditable') ||
     mw.config.get('wgArticleId') === 0 ||
-    excludedModels.indexOf(contentModel) !== -1
+    !canHoldCategories(contentModel)
   ) {
     return;
   }
@@ -89,8 +90,6 @@ interface MwPage {
     // =========================
     const now = () => (new Date()).getTime();
     
-    const escRe = (s: string) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    
     const toSpaces = (name: string) => String(name || '').replace(/_/g, ' ');
     
     const toUnderscores = (name: string) => String(name || '').replace(/ /g, '_');
@@ -105,13 +104,6 @@ interface MwPage {
         if (!seen[low]) { seen[low] = 1; out.push(k); }
       }
       return out;
-    };
-
-    const escapeHTML = (s: string) => {
-      const entityMap: Record<string, string> = {
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      };
-      return String(s || '').replace(/[&<>"']/g, (c) => entityMap[c]);
     };
 
     const readCache = (): string[] | null => {
@@ -217,37 +209,15 @@ interface MwPage {
     (window as any).getWikiCategories = getWikiCategories;
 
     const fetchPageCategories = (cb: (vis: string[], hid: string[]) => void) => {
-      const vis: string[] = [];
-      const hid: string[] = [];
-      
       api.get({
-        action: 'query', prop: 'categories', titles: PAGE_TITLE, cllimit: 'max', clshow: '!hidden', format: 'json'
+        action: 'query', prop: 'categories', titles: PAGE_TITLE, cllimit: 'max', clprop: 'hidden', formatversion: 2
       }).done((data: MwApiQueryResponse) => {
-        const pages = (data.query && data.query.pages) as Record<string, MwPage> | undefined;
-        
-        if (pages) {
-          for (const k in pages) {
-            const cats = pages[k].categories || [];
-            for (let i = 0; i < cats.length; i++) {
-              vis.push(toSpaces((cats[i].title || '').split(':').slice(1).join(':')));
-            }
-          }
-        }
-        api.get({
-          action: 'query', prop: 'categories', titles: PAGE_TITLE, cllimit: 'max', clshow: 'hidden', format: 'json'
-        }).done((data2: MwApiQueryResponse) => {
-          const pages2 = (data2.query && data2.query.pages) as Record<string, MwPage> | undefined;
-          
-          if (pages2) {
-            for (const k2 in pages2) {
-              const cats2 = pages2[k2].categories || [];
-              for (let j = 0; j < cats2.length; j++) {
-                hid.push(toSpaces((cats2[j].title || '').split(':').slice(1).join(':')));
-              }
-            }
-          }
-          cb(uniq(vis), uniq(hid));
-        }).fail(() => cb(uniq(vis), []));
+        const pages = (data.query && data.query.pages) as MwPage[] | undefined;
+        const cats = (pages && pages[0] && pages[0].categories) || [];
+        const names = (hidden: boolean) => uniq(cats
+          .filter((c) => !!c.hidden === hidden)
+          .map((c) => toSpaces(c.title.split(':').slice(1).join(':'))));
+        cb(names(false), names(true));
       }).fail(() => cb([], []));
     };
 
@@ -260,7 +230,7 @@ interface MwPage {
 
     const buildUI = () => {
       const $catlinks = $('#catlinks');
-      if (!$catlinks.length) return;
+      if (!$catlinks.length) return; // a skin or page without a category bar
 
       $panel = $('<div class="cs-panel is-collapsed" id="csArticleCategories"></div>');
       const html = `
@@ -356,6 +326,7 @@ interface MwPage {
         e.preventDefault();
         const $body = $panel.find('.cs-body');
         const isExpanded = $body.is(':visible');
+        if (!isExpanded) loadPageCategories();
 
         $body.slideToggle(200);
         $panel.toggleClass('is-collapsed is-expanded');
@@ -370,6 +341,7 @@ interface MwPage {
           $input.val('').focus();
           suggestIndex = -1;
           updateSuggestions('');
+          loadAllCategories();
         } else {
           $inputWrap.hide();
           $addBtn.attr('aria-expanded', 'false');
@@ -451,14 +423,6 @@ interface MwPage {
       suggestIndex = -1;
       renderLists();
       $input.focus();
-    };
-
-    const highlightMatch = (text: string, query: string) => {
-      const t = String(text || '');
-      const q = String(query || '').trim();
-      if (!q) return escapeHTML(t);
-      const re = new RegExp('(' + escRe(q) + ')', 'ig');
-      return escapeHTML(t).replace(re, '<span class="match">$1</span>');
     };
 
     const updateSuggestions = (query: string) => {
@@ -589,40 +553,6 @@ interface MwPage {
       });
     };
 
-    const buildCategoryRegex = (name: string) => {
-      const namePattern = escRe(name).replace(/[ _]+/g, '[ _]+');
-      const nsPattern = escRe(CAT_NS_NAME); 
-      return new RegExp(
-        `\\[\\[\\s*${nsPattern}\\s*:\\s*${namePattern}\\s*(?:\\|[^\\]]*)?\\]\\]`,
-        'gi'
-      );
-    };
-
-    const applyEditsToText = (text: string) => {
-      let name;
-      // Remove selected categories
-      for (name in pendingRemove) {
-        if (Object.prototype.hasOwnProperty.call(pendingRemove, name)) {
-          text = text.replace(buildCategoryRegex(name), '');
-        }
-      }
-      // Add new ones
-      const additions: string[] = [];
-      for (name in pendingAdd) {
-        if (Object.prototype.hasOwnProperty.call(pendingAdd, name)) {
-          const re = buildCategoryRegex(name);
-          if (!re.test(text)) additions.push(`[[${CAT_NS_NAME}:${name}]]`);
-        }
-      }
-      if (additions.length) {
-        if (!/\n$/.test(text)) text += '\n';
-        text += additions.join('\n') + '\n';
-      }
-      // Tidy up blank lines
-      text = text.replace(/\n{3,}/g, '\n\n');
-      return text;
-    };
-
     const ensureCategoryPages = (names: string[], done: () => void) => {
       if (!AUTO_CREATE_CATEGORY_PAGES || !names || !names.length) { done && done(); return; }
 
@@ -677,7 +607,12 @@ interface MwPage {
             return; 
         }
         
-        const newText = applyEditsToText(info.text);
+        const newText = applyCategoryEdits(info.text, {
+          add: addedNames,
+          remove: Object.keys(pendingRemove),
+          namespace: CAT_NS_NAME,
+          template: mw.config.get('wgNamespaceNumber') === 10
+        });
         if (newText === info.text) { 
             alert('No changes to save.'); 
             $saveBtn.text('Save'); 
@@ -724,16 +659,31 @@ interface MwPage {
     };
 
     // =========================
-    // Boot
+    // Boot: nothing is fetched until the panel is opened, and the wiki's list of
+    // categories not until somebody goes to add one.
     // =========================
-    buildUI();
-    getWikiCategories(function (cats) {
-      allCategories = cats || [];
+    let pageAsked = false;
+    const loadPageCategories = () => {
+      if (pageAsked) return;
+      pageAsked = true;
+      $status.text('Loading…');
       fetchPageCategories(function (vis, hid) {
         pageCatsVisible = vis;
         pageCatsHidden = hid;
         renderLists();
       });
-    });
+    };
+
+    let allAsked = false;
+    const loadAllCategories = () => {
+      if (allAsked) return;
+      allAsked = true;
+      getWikiCategories(function (cats) {
+        allCategories = cats || [];
+        updateSuggestions($.trim($input.val()));
+      });
+    };
+
+    buildUI();
   });
 })();

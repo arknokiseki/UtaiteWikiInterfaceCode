@@ -159,7 +159,7 @@
      * server-side Lua path rendered them properly (F6).
      *
      * Park the tags on private-use sentinels instead. escapeHtml() does not
-     * touch U+E000..U+E003, so they survive the walk intact and escapeText()
+     * touch U+E000..U+E003, so they survive the walk intact and promoteMarks()
      * turns them into real tags once escaping is done -- which also means a
      * span that opens before a template and closes after it still works, since
      * each half lands in its own plain slice.
@@ -168,12 +168,23 @@
     const MARK_I0 = '\uE002', MARK_I1 = '\uE003';
     const SENTINELS = /[\uE000-\uE003]/g;
 
-    // Escape a plain-text slice, then promote the sentinels it carries. Only
-    // ever called on text that sits OUTSIDE a wikitext construct.
-    function escapeText(str: any) {
-        return escapeHtml(str)
-            .replace(/\uE000/g, '<b>').replace(/\uE001/g, '</b>')
-            .replace(/\uE002/g, '<i>').replace(/\uE003/g, '</i>');
+    // Turn the sentinels left in the finished HTML into tags. A mark whose partner
+    // sat inside a link label is gone by now, so an end without a start is dropped
+    // and a start without an end is closed at the end of the text.
+    function promoteMarks(html: string) {
+        const open: string[] = [];
+        const out = html.replace(SENTINELS, function (mark) {
+            const tag = mark === MARK_B0 || mark === MARK_B1 ? 'b' : 'i';
+            if (mark === MARK_B0 || mark === MARK_I0) {
+                open.push(tag);
+                return '<' + tag + '>';
+            }
+            const at = open.lastIndexOf(tag);
+            if (at === -1) return '';
+            open.splice(at, 1);
+            return '</' + tag + '>';
+        });
+        return out + open.reverse().map(function (tag) { return '</' + tag + '>'; }).join('');
     }
 
     // Single-pass segment walk replacing templates, piped links, plain links, and external links
@@ -194,8 +205,10 @@
         let match;
 
         while ((match = regex.exec(text)) !== null) {
-            result += escapeText(text.slice(lastIndex, match.index));
+            result += escapeHtml(text.slice(lastIndex, match.index));
             lastIndex = regex.lastIndex;
+            // A mark inside a link target or label would push a tag into an href.
+            match = match.map(function (part) { return part && part.replace(SENTINELS, ''); });
 
             if (match[1]) {
                 const tpl = match[1].toUpperCase();
@@ -227,10 +240,8 @@
                 result += `<a href="${escapeHtml(match[7])}" class="external" target="_blank" rel="noopener noreferrer">${escapeHtml(match[8])}</a>`;
             }
         }
-        result += escapeText(text.slice(lastIndex));
-        // Any sentinel still standing sat inside a link target or label, where
-        // promoting it would push a tag into an href. Drop those.
-        return result.replace(SENTINELS, '');
+        result += escapeHtml(text.slice(lastIndex));
+        return promoteMarks(result);
     }
 
     // ── Deleted / Privated badges ────────────────────────────────────────
@@ -305,6 +316,13 @@
         return normName(s) === o;
     }
 
+    /** The song's YouTube link, starting at its offset ("314s" or 314) when it has one. */
+    function youtubeUrl(row: any) {
+        const at = /^(\d+)s?$/.exec(String(row.youtube_timestamp || ''));
+        const from = at ? Number(at[1]) : 0;
+        return 'https://youtu.be/' + escapeHtml(row.youtube_id) + (from ? '?t=' + from : '');
+    }
+
     // ── Cells ────────────────────────────────────────────────────────────
     // Links for the sites the song has. Missing sites are left out rather
     // than shown as grey icons.
@@ -312,7 +330,7 @@
         const parts = [];
         if (row.youtube_id) {
             const id = escapeHtml(row.youtube_id);
-            parts.push(`<span class="video-link yt-link" data-yt-id="${id}" style="color:#d20438"><abbr class="no-external" title="&nbsp;${id}"><a href="https://youtu.be/${id}" target="_blank" rel="noopener noreferrer" style="color: inherit;"><i class="fa-brands fa-youtube"></i></a></abbr></span>`);
+            parts.push(`<span class="video-link yt-link" data-yt-id="${id}" style="color:#d20438"><abbr class="no-external" title="&nbsp;${id}"><a href="${youtubeUrl(row)}" target="_blank" rel="noopener noreferrer" style="color: inherit;"><i class="fa-brands fa-youtube"></i></a></abbr></span>`);
         }
         if (row.niconico_id) {
             const id = escapeHtml(row.niconico_id);
@@ -416,7 +434,7 @@
                             let parts = [];
                             if (row.youtube_id) {
                                 const id = row.youtube_id;
-                                parts.push(`<span class="video-link yt-link" data-yt-id="${escapeHtml(id)}" style="color:#d20438"><abbr class="no-external" title="&nbsp;${escapeHtml(id)}"><a href="https://youtu.be/${escapeHtml(id)}" target="_blank" rel="noopener noreferrer" style="color: inherit;"><i class="fa-brands fa-youtube"></i></a></abbr></span>`);
+                                parts.push(`<span class="video-link yt-link" data-yt-id="${escapeHtml(id)}" style="color:#d20438"><abbr class="no-external" title="&nbsp;${escapeHtml(id)}"><a href="${youtubeUrl(row)}" target="_blank" rel="noopener noreferrer" style="color: inherit;"><i class="fa-brands fa-youtube"></i></a></abbr></span>`);
                             } else {
                                 parts.push(`<span class="video-link yt-link pointer-events-none dead-icon-link" style="color: #d0d0d0 !important; opacity: 0.7;"><i class="fa-brands fa-youtube"></i></span>`);
                             }

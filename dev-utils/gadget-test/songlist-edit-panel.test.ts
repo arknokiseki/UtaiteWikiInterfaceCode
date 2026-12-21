@@ -73,3 +73,11 @@ describe('SonglistEditPanel', () => {
 
 // Makes this file a module, so its top-level names stay out of the other tests.
 export {};
+
+describe('SonglistEditPanel focus', () => {
+  it('starts at the field it was opened for', () => {
+    const { m } = setup();
+    g.SonglistEditPanel.open({ model: m, key: 'b0', focus: 'deleted_sites', setValue() {}, onChange() {}, onRevert() {}, onDelete() {} });
+    expect((document.activeElement as HTMLElement).closest('.sle-field')!.getAttribute('data-field')).toBe('deleted_sites');
+  });
+});

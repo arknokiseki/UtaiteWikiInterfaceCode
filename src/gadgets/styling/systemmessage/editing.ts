@@ -5,23 +5,6 @@
 
 // --- Type Definitions ---
 
-interface ApiPageInfo {
-    pageid: number;
-    ns: number;
-    title: string;
-    missing?: string;
-}
-
-interface ApiQueryInfoResponse {
-    query?: {
-        pages?: Record<string, ApiPageInfo>;
-    };
-}
-
-interface MwApi {
-    get: (params: Record<string, unknown>) => JQuery.Promise<ApiQueryInfoResponse>;
-}
-
 declare const mw: {
     config: {
         get: <T>(key: string) => T;
@@ -32,7 +15,6 @@ declare const mw: {
     loader: {
         using: (modules: string[]) => JQuery.Promise<void>;
     };
-    Api: new () => MwApi;
 };
 
 declare const mediaWiki: typeof mw;
@@ -42,57 +24,35 @@ declare const mediaWiki: typeof mw;
 (function (mw: typeof mediaWiki, $: JQueryStatic): void {
     'use strict';
 
-    // Ensure API and Util modules are loaded
-    mw.loader.using(['mediawiki.api', 'mediawiki.util']).then(function (): void {
+    const action = mw.config.get<string>('wgAction');
+    if (action !== 'edit' && action !== 'submit') return;
+
+    mw.loader.using(['mediawiki.util']).then(function (): void {
         $(function (): void {
-            if (mw.config.get<string>('wgAction') !== 'edit') {
-                return;
+            const heading = document.querySelector('.citizen-page-heading');
+            if (!heading) return;
+            // The page keeps its <h1>: screen readers and other scripts look for it.
+            const title = heading.querySelector('h1') || document.createElement('h1');
+
+            const pageName = mw.config.get<string>('wgPageName');
+            const label = document.createElement('div');
+            label.style.cssText = 'font-size: 12px; font-weight: 700;';
+            label.innerHTML = '<i class="fa-regular fa-pen-to-square"></i>&nbsp;EDIT PAGE';
+
+            // Linked if the page exists, plain text if it is new
+            const name = pageName.replace(/_/g, ' ');
+            if (mw.config.get<number>('wgArticleId') !== 0) {
+                const link = document.createElement('a');
+                link.href = mw.util.getUrl(pageName);
+                link.textContent = name;
+                title.replaceChildren(link);
+            } else {
+                title.textContent = name;
             }
+            title.style.cssText = 'margin: 0; font: inherit; font-size: 1.15em; font-weight: 700;';
 
-            const targetElement = document.querySelector('.citizen-page-heading');
-
-            if (targetElement) {
-                $(targetElement).addClass('edit-header');
-
-                const pageName = mw.config.get<string>('wgPageName');
-                // Simple formatting: replace underscores with spaces
-                const displayTitle = pageName.replace(/_/g, ' ');
-
-                const api = new mw.Api();
-                api.get({
-                    action: 'query',
-                    prop: 'info',
-                    titles: pageName,
-                    format: 'json'
-                }).then(function (data: ApiQueryInfoResponse): void {
-                    if (!data || !data.query || !data.query.pages) {
-                        return;
-                    }
-
-                    const pages = data.query.pages;
-                    const pageId = Object.keys(pages)[0];
-                    // Check if page exists: ID is not -1 AND 'missing' property is absent
-                    const pageExists = pageId !== '-1' && !Object.prototype.hasOwnProperty.call(pages[pageId], 'missing');
-
-                    const linkUrl = mw.util.getUrl(pageName);
-                    
-                    let newHtml = '';
-
-                    // Line 1: Label
-                    newHtml += '<div style="font-size: 12px; font-weight: 700;"><i class="fa-regular fa-pen-to-square"></i>&nbsp;EDIT PAGE</div>';
-
-                    // Line 2: Title (Linked if exists, Text if new)
-                    newHtml += '<div style="font-size:1.15em; font-weight: 700;">';
-                    if (pageExists) {
-                        newHtml += '<a href="' + linkUrl + '">' + displayTitle + '</a>';
-                    } else {
-                        newHtml += displayTitle;
-                    }
-                    newHtml += '</div>';
-
-                    targetElement.innerHTML = newHtml;
-                });
-            }
+            heading.classList.add('edit-header');
+            heading.replaceChildren(label, title);
         });
     });
 })(mediaWiki, jQuery);

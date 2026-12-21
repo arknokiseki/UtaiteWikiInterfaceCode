@@ -60,17 +60,21 @@
             return '';
         }
     }
-    function apply(username: any) {
+    /** What to show for this slot, or '' for the site logo. */
+    function sourceFor($el: any, username: string): string {
         const url = cache[username];
+        // data-fallback ({{GetUserAvatar|fallback=File.png}}) covers users with no
+        // account here, or only the extension's default avatar
+        const fallback = ownFile(String($el.data('fallback') || '').trim());
+        return url && !/\/default\.png(\?|$)/.test(url) ? url : (fallback || url || '');
+    }
+    function apply(username: any) {
         const $els = (waiting as any)[username] || [];
         delete (waiting as any)[username];
         requestAnimationFrame(function () {
             $els.forEach(function ($el: any) {
                 const $img = $el.find('img').removeClass('useravatar-loading');
-                // data-fallback ({{GetUserAvatar|fallback=File.png}}) covers users with no
-                // account here, or only the extension's default avatar
-                const fallback = ownFile(String($el.data('fallback') || '').trim());
-                const src = url && !/\/default\.png(\?|$)/.test(url) ? url : (fallback || url);
+                const src = sourceFor($el, username);
                 if (src) {
                     $img.attr('src', src); // otherwise the placeholder logo stays
                 }
@@ -89,9 +93,10 @@
             }).then(function (data) {
                 cache[username] = extractAvatar(data);
             }, function (code) {
-                // e.g. userprofilev2-apierror-invalidusername: no local account with that name.
-                // Remember it so we don't ask again this session; not worth a console error.
-                cache[username] = '';
+                // userprofilev2-apierror-invalidusername: no local account with that name.
+                // Remember that so we don't ask again this session; not worth a console error.
+                // Anything else (network, server) may work on the next page.
+                if (String(code).indexOf('userprofilev2') === 0) cache[username] = '';
                 console.debug('[getuserprofile] no avatar for', username, code);
             }).always(function () {
                 running--;
@@ -113,9 +118,11 @@
                 return;
             const size = $el.data('size') || 138;
             const radius = $el.data('radius') || '50%';
+            const known = Object.prototype.hasOwnProperty.call(cache, username);
             const $placeholder = $('<img>', {
-                src: PLACEHOLDER_THUMB + (size <= 80 ? '80px' : '160px') + '-Site-logo.png',
-                class: 'useravatar-img useravatar-loading',
+                src: (known && sourceFor($el, username)) ||
+                    PLACEHOLDER_THUMB + (size <= 80 ? '80px' : '160px') + '-Site-logo.png',
+                class: 'useravatar-img' + (known ? '' : ' useravatar-loading'),
                 alt: username
             }).css({
                 width: size + 'px',
@@ -126,21 +133,20 @@
                 objectFit: 'cover'
             });
             $el.empty().append($placeholder);
+            if (known) return;
             const isNew = !(waiting as any)[username];
             ((waiting as any)[username] = (waiting as any)[username] || []).push($el);
-            if (Object.prototype.hasOwnProperty.call(cache, username)) {
-                apply(username);
-            }
-            else if (isNew && queue.indexOf(username) === -1) {
+            if (isNew && queue.indexOf(username) === -1) {
                 queue.push(username);
             }
         });
-        pump();
+        // Only now, so a page without avatars doesn't load the API module
+        if (queue.length) mw.loader.using(['mediawiki.api']).then(pump);
     }
-    // Ensure API module is loaded before attaching hook
-    mw.loader.using(['mediawiki.api']).then(function () {
-        mw.hook('wikipage.content').add(processAvatars);
-    });
+    mw.hook('wikipage.content').add(processAvatars);
+    // For gadgets that add avatars outside the content (userblog's header). Firing
+    // wikipage.content for those would replace what later listeners get as the page.
+    mw.hook('getuserprofile.content').add(processAvatars);
 })(mediaWiki, jQuery);
 
 export {};

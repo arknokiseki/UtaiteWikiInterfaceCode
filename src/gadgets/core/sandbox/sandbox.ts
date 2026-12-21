@@ -43,7 +43,8 @@ interface ParseResponse {
 }
 
 interface MwApi {
-    post: (params: Record<string, unknown>) => JQuery.Promise<ParseResponse>;
+    // rejects with (code, result), not (jqXHR, textStatus)
+    post: (params: Record<string, unknown>) => any;
 }
 
 declare const CodeMirror: CodeMirrorStatic | undefined;
@@ -581,16 +582,12 @@ declare const mediaWiki: typeof mw;
                     $('#sandbox-preview').html(data.parse.text['*']);
                     $('#sandbox-status').text('Ready');
                 })
-                .fail(function (
-                    jqXHR: JQuery.jqXHR,
-                    textStatus: string,
-                    _errorThrown: string
-                ): void {
+                .fail(function (code: string, result: { textStatus?: string }): void {
                     $('#sandbox-status').text('Error');
                     let errorMsg = 'Error parsing WikiText';
-                    if (textStatus === 'timeout') {
+                    if (result && result.textStatus === 'timeout') {
                         errorMsg = 'Request timed out. Text may be too complex.';
-                    } else if (jqXHR.status === 429) {
+                    } else if (code === 'ratelimited') {
                         errorMsg = 'Too many requests. Please slow down.';
                     }
                     $('#sandbox-preview').html('<em>' + errorMsg + '</em>');
@@ -752,10 +749,10 @@ declare const mediaWiki: typeof mw;
                     const pos = JSON.parse(saved) as SavedPosition;
                     this.applyPosition(pos);
                 } catch (e) {
-                    this.resetPosition();
+                    this.resetPosition(true);
                 }
             } else {
-                this.resetPosition();
+                this.resetPosition(true);
             }
         },
 
@@ -796,7 +793,8 @@ declare const mediaWiki: typeof mw;
             });
         },
 
-        resetPosition: function (): void {
+        /** Without the notice when nobody asked for it, like on the first visit. */
+        resetPosition: function (quiet?: boolean): void {
             const $container = $('#sandbox-container');
             $container.css({
                 width: '800px',
@@ -807,7 +805,7 @@ declare const mediaWiki: typeof mw;
                 bottom: 'auto'
             });
             this.savePosition();
-            mw.notify('Position reset!', { type: 'success' });
+            if (!quiet) mw.notify('Position reset!', { type: 'success' });
         },
 
         loadFromStorage: function (): void {

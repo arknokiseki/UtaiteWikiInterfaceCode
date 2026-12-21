@@ -13,12 +13,16 @@
         return root.SonglistEditDialog.el(tag, cls, text);
     }
 
+    // Video ID field -> its key in deleted_sites / privated_sites.
+    const SITE_OF: Record<string, string> = { youtube_id: 'yt', niconico_id: 'nnd', bilibili_id: 'bb' };
+
     // Re-check one field after an edit. Only fields that differ from the
     // loaded file are checked, so old dirty values never block. A bad date
-    // is only a warning.
+    // is only a warning. An ID also re-checks the site marks that need it.
     function check(model: any, key: string, field: string) {
         const r = model.get(key);
         if (!r) return;
+        if (SITE_OF[field]) checkSiteMarks(model, key, field);
         if (!r.isNew && model.changedFields(key).indexOf(field) === -1) {
             model.setError(key, field, null);
             return;
@@ -26,6 +30,19 @@
         const res = S().sanitizeValue(field, r.cur[field], r.cur);
         if (res.error) model.setError(key, field, res.error, field === 'upload_date' ? 'warning' : 'error');
         else model.setError(key, field, res.warning, 'warning');
+    }
+
+    // "Deleted on YouTube" makes no sense once the YouTube ID is cleared.
+    function checkSiteMarks(model: any, key: string, idField: string) {
+        const cur = model.get(key).cur;
+        ['deleted_sites', 'privated_sites'].forEach(function (marks) {
+            const site = SITE_OF[idField];
+            const marked = Array.isArray(cur[marks]) && cur[marks].indexOf(site) !== -1;
+            const cleared = model.get(key).isNew || model.changedFields(key).indexOf(idField) !== -1;
+            const res = marked && cleared ? S().sanitizeValue(marks, [site], cur) : null;
+            if (res && res.error) model.setError(key, marks, res.error, 'error');
+            else check(model, key, marks);
+        });
     }
 
     function blockers(model: any) {
@@ -135,6 +152,7 @@
     function run(ctx: any): Promise<any> {
         const Api = root.SonglistCRUDApi;
         let tries = 0;
+        function codeOf(err: any) { return typeof err === 'string' ? err : err && err.code; }
         function attempt(): Promise<any> {
             tries += 1;
             return Promise.resolve(Api.readJson(ctx.jsonPage)).then(function (fresh: any) {
@@ -146,7 +164,7 @@
                     .then(function () {
                         return { status: 'saved', lostPlacements: m.lostPlacements };
                     }, function (code: any, result?: any) {
-                        if (code === 'editconflict' && tries < 3) return attempt();
+                        if (codeOf(code) === 'editconflict' && tries < 3) return attempt();
                         return { status: 'error', message: Api.apiErrorMessage(code, result, 'Commit failed') };
                     });
             }, function (code: any, result?: any) {

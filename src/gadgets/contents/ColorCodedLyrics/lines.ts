@@ -1,3 +1,45 @@
+/** Splits lyrics into lines that can be lit one at a time. */
+export const LINE_CLASS = 'ccl-line';
+
+interface Row {
+  /** The newline or <br> before this line, null for the first */
+  br: Node | null;
+  /** The element's piece of this line, null when the line is empty in it */
+  node: Node | null;
+}
+
+/** An inline element as one piece per line it covers; the element itself for a single line */
+function splitInline(el: HTMLElement): Row[] {
+  if (el.tagName === 'RUBY') return [{ br: null, node: el }];
+  const rows: { br: Node | null; nodes: Node[] }[] = [{ br: null, nodes: [] }];
+  const put = (node: Node | null): void => { if (node) rows[rows.length - 1].nodes.push(node); };
+  Array.from(el.childNodes).forEach(child => {
+    if (child.nodeType === Node.TEXT_NODE) {
+      (child as Text).data.split('\n').forEach((piece, i) => {
+        if (i > 0) rows.push({ br: el.ownerDocument.createTextNode('\n'), nodes: [] });
+        if (piece !== '') put(el.ownerDocument.createTextNode(piece));
+      });
+    } else if (child instanceof HTMLElement && child.tagName === 'BR') {
+      rows.push({ br: child, nodes: [] });
+    } else if (child instanceof HTMLElement) {
+      splitInline(child).forEach((row, i) => {
+        if (i > 0) rows.push({ br: row.br, nodes: [] });
+        put(row.node);
+      });
+    } else {
+      put(child);
+    }
+  });
+  if (rows.length === 1) return [{ br: null, node: el }];
+  return rows.map(({ br, nodes }, i) => {
+    if (nodes.length === 0) return { br, node: null };
+    const piece = el.cloneNode(false) as HTMLElement;
+    if (i > 0) piece.removeAttribute('id');
+    piece.append(...nodes);
+    return { br, node: piece };
+  });
+}
+
 /**
  * Splits a lyric part's cell (or a <div> part) into its lines, each wrapped in
  * <span class="ccl-line" data-line="i">, so one line can be lit at a time.
@@ -5,12 +47,11 @@
  * Lines are separated by newlines inside text nodes (lyrics are laid out with
  * white-space: pre-line) and by MediaWiki's <p> wrapping: in a part of two or more
  * lines, the lines after the first sit in a <p>. A <br> ends a line too. Inline
- * elements (ruby, links, spans from templates) are kept whole inside their line.
+ * elements (ruby, links, spans from templates) are kept whole inside their line; one
+ * that holds several lines, like <i> around a verse, is split into one per line.
  * The newlines stay outside the spans, so the text lays out exactly as before.
  * Running it again on the same element returns the spans it already made.
  */
-export const LINE_CLASS = 'ccl-line';
-
 export function wrapLines(container: HTMLElement): HTMLElement[] {
   if (container.dataset.cclLines !== undefined) {
     return Array.from(container.querySelectorAll<HTMLElement>(`.${LINE_CLASS}`));
@@ -59,7 +100,19 @@ export function wrapLines(container: HTMLElement): HTMLElement[] {
         current = null;
         return;
       }
-      add(node, parent, node);
+      const rows = splitInline(node);
+      if (rows.length === 1) {
+        add(node, parent, node);
+        return;
+      }
+      rows.forEach(({ br, node: piece }) => {
+        if (br) {
+          parent.insertBefore(br, node);
+          current = null;
+        }
+        if (piece) add(piece, parent, node);
+      });
+      parent.removeChild(node);
     });
   };
 

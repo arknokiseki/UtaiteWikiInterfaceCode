@@ -269,6 +269,11 @@ import { YouTubePlayer, watchIframe } from './player.js';
   // header's), once the page has timed parts
   let sync: LyricsSync | null = null;
   function videoSync(): void {
+    // The page's content was replaced, and the video with it
+    if (sync && !sync.figure.isConnected) {
+      sync.destroy();
+      sync = null;
+    }
     if (!document.querySelector(TIMED_PARTS)) return;
     if (!sync) {
       const figure = document.querySelector<HTMLElement>('.mw-parser-output figure.embedvideo[data-service="youtube"]');

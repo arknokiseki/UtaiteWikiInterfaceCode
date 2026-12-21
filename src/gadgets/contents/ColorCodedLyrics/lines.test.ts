@@ -102,3 +102,26 @@ describe('partContainers', () => {
     expect(partContainers(root, [])).toEqual([]);
   });
 });
+
+describe('formatting that runs over several lines', () => {
+  test('is split, so each line is a line of its own', () => {
+    const td = cell('<i class="x" id="i">one\ntwo <b>and\nthree</b></i>\nfour');
+    const before = td.textContent;
+    const lines = wrapLines(td);
+    expect(texts(lines)).toEqual(['one', 'two and', 'three', 'four']);
+    expect(td.textContent).toBe(before);
+    expect(lines.slice(0, 3).every(l => l.querySelector('i.x'))).toBe(true);
+    expect(lines[2].querySelector('b')!.textContent).toBe('three');
+    expect(td.querySelectorAll('#i')).toHaveLength(1);
+  });
+
+  test('also with <br> inside', () => {
+    const td = cell('<span>a<br>b</span> c');
+    expect(texts(wrapLines(td))).toEqual(['a', 'b c']);
+    expect(td.querySelectorAll('br')).toHaveLength(1);
+  });
+
+  test('a line break at its edge makes no empty line', () => {
+    expect(texts(wrapLines(cell('<i>a\n</i>b')))).toEqual(['a', 'b']);
+  });
+});

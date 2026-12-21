@@ -110,3 +110,38 @@ describe('SonglistEditCommit review body', () => {
 
 // Makes this file a module, so its top-level names stay out of the other tests.
 export {};
+
+describe('SonglistEditCommit site marks', () => {
+  const marked = () => M().createModel([{ title: 'A', youtube_id: 'N2oCvXq3rOc', niconico_id: 'sm1', deleted_sites: ['yt'], upload_date: '2020-01-01' }]);
+
+  it('blocks clearing an ID that is still marked deleted, until the mark or the ID is back', () => {
+    const m = marked();
+    m.set('b0', 'youtube_id', null);
+    C().check(m, 'b0', 'youtube_id');
+    expect(C().blockers(m)).toEqual([expect.objectContaining({ key: 'b0', field: 'deleted_sites' })]);
+    m.set('b0', 'youtube_id', 'N2oCvXq3rOc');
+    C().check(m, 'b0', 'youtube_id');
+    expect(C().blockers(m)).toEqual([]);
+  });
+
+  it('says nothing when another ID is cleared', () => {
+    const m = marked();
+    m.set('b0', 'niconico_id', null);
+    C().check(m, 'b0', 'niconico_id');
+    expect(C().blockers(m)).toEqual([]);
+  });
+});
+
+describe('SonglistEditCommit.run with a real error object', () => {
+  it('retries an edit conflict', async () => {
+    let calls = 0;
+    g.SonglistCRUDApi = {
+      readJson: () => Promise.resolve({ songs: base(), timestamp: 't1', curtimestamp: 't2' }),
+      writeJson: () => (++calls === 1 ? Promise.reject(Object.assign(new Error('x'), { code: 'editconflict' })) : Promise.resolve({})),
+      apiErrorMessage: (e: any) => 'failed: ' + e.code,
+    };
+    const m = M().createModel(base());
+    m.set('b0', 'niconico_id', 'sm1');
+    expect((await C().run({ model: m, jsonPage: 'X', choices: {} })).status).toBe('saved');
+  });
+});

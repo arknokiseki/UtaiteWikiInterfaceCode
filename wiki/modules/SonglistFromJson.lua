@@ -140,6 +140,19 @@ local function titleContent( song )
     return s
 end
 
+--- The {{yt}} link, starting at the song's offset ("314s" or 314) when it has one.
+--- {{yt}} takes no start time, so it is added to the expanded link.
+--- Mirrors SonglistRenderer.youtubeUrl().
+local function youtubeLink( frame, song, yt )
+    local html = frame:preprocess( '{{yt|' .. yt .. '}}' )
+    local at = tonumber( tostring( song.youtube_timestamp or '' ):match( '^(%d+)s?$' ) )
+    if not at or at == 0 then return html end
+    local url = 'youtu.be/' .. yt
+    local s, e = html:find( url, 1, true )
+    if not s then return html end
+    return html:sub( 1, e ) .. '?t=' .. string.format( '%d', at ) .. html:sub( e + 1 )
+end
+
 --- Streaming services cell content.
 --- YouTube and NicoNico always render (disabled icon when missing).
 --- Bilibili renders only when a BB ID is present.
@@ -153,7 +166,7 @@ local function streamingContent( frame, song )
     local parts = {}
 
     if yt ~= '' then
-        table.insert( parts, frame:preprocess( '{{yt|' .. yt .. '}}' ) )
+        table.insert( parts, youtubeLink( frame, song, yt ) )
     else
         table.insert( parts, frame:preprocess( '{{yt|no link available|forcedisabled=true}}' ) )
     end
@@ -297,7 +310,7 @@ local function buildMobileItem( frame, song, _i, owner )
     local yt  = safeId( song.youtube_id )
     local nnd = safeId( song.niconico_id )
     local bb  = safeId( song.bilibili_id )
-    if yt  ~= '' then table.insert( linkParts, frame:preprocess( '{{yt|'  .. yt  .. '}}' ) ) end
+    if yt  ~= '' then table.insert( linkParts, youtubeLink( frame, song, yt ) ) end
     if nnd ~= '' then table.insert( linkParts, frame:preprocess( '{{nnd|' .. nnd .. '}}' ) ) end
     if bb  ~= '' then table.insert( linkParts, frame:preprocess( '{{bb|'  .. bb  .. '}}' ) ) end
 

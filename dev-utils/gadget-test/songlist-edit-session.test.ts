@@ -133,3 +133,42 @@ describe('SonglistEdit while a commit is saving', () => {
 
 // Makes this file a module, so its top-level names stay out of the other tests.
 export {};
+
+describe('SonglistEdit left while it is still loading', () => {
+  it('does not mount after the reader has gone back to the list', async () => {
+    const { block } = await setup();
+    localStorage.clear();
+    expect(document.querySelector('.sle-dialog')).toBeNull();
+    const other = document.createElement('div');
+    document.body.appendChild(other);
+    let answer: any;
+    const read = g.SonglistCRUDApi.readJson;
+    g.SonglistCRUDApi.readJson = () => new Promise((r) => { answer = () => read().then(r); });
+    const opening = g.SonglistEdit.open(other, { jsonPage: 'Y/Songs/songs.json' });
+    expect(await g.SonglistEdit.requestExit(other)).toBe(true);
+    answer();
+    await opening;
+    expect(other.querySelector('.songlist-view-edit')).toBeNull();
+    g.SonglistCRUDApi.readJson = read;
+    await g.SonglistEdit.open(other, { jsonPage: 'Y/Songs/songs.json' });
+    expect(other.querySelectorAll('tbody tr')).toHaveLength(1);
+    expect(block).toBeTruthy();
+  });
+
+  it('can be left while the draft question is open', async () => {
+    const { block, button } = await setup();
+    expect(button('Commit').disabled).toBe(false);
+    window.dispatchEvent(new Event('beforeunload'));
+    const leaving = g.SonglistEdit.requestExit(block);
+    (document.querySelector('.sle-dialog [data-id="keep"]') as HTMLElement).click();
+    expect(await leaving).toBe(true);
+    const opening = g.SonglistEdit.open(block, { jsonPage: PAGE });
+    await tick();
+    expect(document.querySelector('.sle-dialog')!.textContent).toContain('Unsaved draft');
+    expect(await g.SonglistEdit.requestExit(block)).toBe(true);
+    await opening;
+    expect(document.querySelector('.sle-dialog')).toBeNull();
+    expect(block.querySelector('.songlist-view-edit')).toBeNull();
+    expect(Object.keys(localStorage)).toHaveLength(1);
+  });
+});

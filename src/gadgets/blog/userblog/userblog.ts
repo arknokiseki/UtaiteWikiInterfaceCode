@@ -2,6 +2,7 @@
   mw.loader.using(["mediawiki.api"]).then(function() {
     $(function() {
       var USER_BLOG_NAMESPACE = 3e3;
+      var EXTRACTS_PER_REQUEST = 20;
       // Set once ext.gadget.Skeleton has loaded (only on blog pages, see the bottom)
       var Skeleton: NonNullable<typeof window.Skeleton>;
       // Same per-user fallback images as the main page blog cards (Module:BlogCard):
@@ -29,7 +30,10 @@
         }).then(function(data: any) {
           var page = data && data.query && data.query.pages && data.query.pages[0];
           var rev = page && page.revisions && page.revisions[0];
-          var map = rev ? (JSON.parse(rev.slots.main.content).avatarFallback || {}) : {};
+          var map: any = {};
+          try {
+            map = (rev && JSON.parse(rev.slots.main.content).avatarFallback) || {};
+          } catch (e) { /* broken JSON on the wiki: no fallbacks, the avatar still loads */ }
           var want = normaliseUser(username);
           for (var name in map) {
             if (normaliseUser(name) !== want) continue;
@@ -61,7 +65,7 @@
           if (file) {
             $slot.attr("data-fallback", mw.util.getUrl("Special:FilePath/" + file, { width: size * 2 }));
           }
-          mw.hook("wikipage.content").fire($(container as HTMLElement));
+          mw.hook("getuserprofile.content").fire($(container as HTMLElement));
         });
       }
 
@@ -181,10 +185,6 @@
       }
 
       function initializeListingPage() {
-        var pageActions = document.querySelector(".page-actions");
-        if (pageActions) {
-          (pageActions as any).style.display = "none";
-        }
         var toc = document.getElementById("citizen-toc");
         if (toc) {
           toc.remove();
@@ -220,7 +220,7 @@
           list: "allpages",
           apnamespace: USER_BLOG_NAMESPACE,
           apprefix: username + "/",
-          aplimit: 50,
+          aplimit: "max",
           format: "json"
         }).then(function(data: any): any {
           var pages = (data.query) ? data.query.allpages : null;
@@ -232,32 +232,31 @@
             return;
           }
 
-          // Second query: batch-fetch revision timestamps and extracts via titles param
-          var titles = pages.map(function(p: any) { return p.title; }).join("|");
-
-          return new mw.Api().get({
-            action: "query",
-            titles: titles,
-            prop: "revisions|extracts",
-            rvprop: "timestamp",
-            exchars: 200,
-            exintro: true,
-            explaintext: true,
-            format: "json"
-          });
-        }).then(function(data: any) {
-          if (!data) return;
-          loading.done();
-          var pagesObj = ((data as any).query) ? (data as any).query.pages : null;
-
-          if (!pagesObj) {
-            listingContainer!.insertAdjacentHTML("beforeend",
-              "<p>This user hasn't written any blog posts yet.</p>");
-            return;
+          // Then their timestamps and excerpts. The wiki gives at most 20 excerpts per answer.
+          var titles: string[] = pages.map(function(p: any) { return p.title; });
+          var requests = [];
+          for (var i = 0; i < titles.length; i += EXTRACTS_PER_REQUEST) {
+            requests.push(new mw.Api().get({
+              action: "query",
+              titles: titles.slice(i, i + EXTRACTS_PER_REQUEST).join("|"),
+              prop: "revisions|extracts",
+              rvprop: "timestamp",
+              exlimit: EXTRACTS_PER_REQUEST,
+              exchars: 200,
+              exintro: true,
+              explaintext: true,
+              format: "json"
+            }));
           }
+          return Promise.all(requests);
+        }).then(function(answers: any) {
+          if (!answers) return;
+          loading.done();
 
           // Convert to array and sort newest-first by latest revision timestamp
-          var posts = Object.values(pagesObj).sort(function(a, b) {
+          var posts = answers.reduce(function(all: any[], data: any) {
+            return all.concat(Object.values((data.query && data.query.pages) || {}));
+          }, []).sort(function(a: any, b: any) {
             var tsA = ((a as any).revisions && (a as any).revisions[0]) ? (a as any).revisions[0].timestamp : "";
             var tsB = ((b as any).revisions && (b as any).revisions[0]) ? (b as any).revisions[0].timestamp : "";
             return tsB.localeCompare(tsA);

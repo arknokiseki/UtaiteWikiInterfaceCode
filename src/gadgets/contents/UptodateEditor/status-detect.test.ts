@@ -145,3 +145,9 @@ describe('detectStatus — the unreadable tail', () => {
 test('a status named after an object property is unknown', () => {
   expect(detectStatus(infobox('constructor')).activity).toBe('unknown');
 });
+
+test('a status between a self-closing ref and a full one is still read', () => {
+  const s = detectStatus('{{Utaite|status=<ref name="a"/> {{Inactive}} <ref>x</ref>}}');
+  expect(s.activity).toBe('inactive');
+  expect(s.suggestPin).toBe(true);
+});

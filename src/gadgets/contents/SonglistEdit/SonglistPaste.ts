@@ -10,7 +10,7 @@
 
     // Whole-string matches only, so nothing after the ID can ride along.
     const URL_RULES = [
-        { field: 'youtube_id', re: /^https?:\/\/(?:www\.|m\.|music\.)?(?:youtube\.com\/(?:watch\?(?:[^#\s"<>]*&)?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})(?:[?&#/][^\s"<>]*)?$/ },
+        { field: 'youtube_id', re: /^https?:\/\/(?:www\.|m\.|music\.)?(?:youtube\.com\/(?:watch\?(?:[^#\s"<>]*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})(?:[?&#/][^\s"<>]*)?$/ },
         { field: 'niconico_id', re: /^https?:\/\/(?:www\.|sp\.)?(?:nicovideo\.jp\/watch\/|nico\.ms\/)((?:sm|nm|so)\d+)(?:[?#/][^\s"<>]*)?$/ },
         { field: 'bilibili_id', re: /^https?:\/\/(?:www\.|m\.)?bilibili\.com\/video\/(BV[0-9A-Za-z]{10}|av\d+)(?:[?#/][^\s"<>]*)?$/ },
     ];
@@ -124,7 +124,7 @@
             const x = extractId(raw);
             return x && x.field === field ? x.id : raw;
         }
-        if (field === 'upload_date') return raw.replace(/\./g, '-');
+        if (field === 'upload_date') return raw.replace(/(\d)\.(?=\d|n\.d\.|\?\?)/gi, '$1-'); // the dots of "n.d." stay
         return raw === '' ? null : raw;
     }
 

@@ -208,12 +208,6 @@
 
     const SITE_ID_FIELD = { yt: 'youtube_id', nnd: 'niconico_id', bb: 'bilibili_id' };
 
-    // Placeholder standing in for {{!}} while braces are stripped. A control
-    // character so it cannot collide with anything a human would type. Built at
-    // runtime: the build would print '\u0001' as a raw byte, and MediaWiki turns
-    // raw control characters into U+FFFD when the page is saved.
-    const PIPE_SENTINEL = String.fromCharCode(1);
-
     function okResult(value: any, warning: any) {
         return { value: value, changed: false, error: null, warning: warning || null };
     }
@@ -224,13 +218,13 @@
 
     /**
      * Strip characters that would break out of a wikitext template call, while
-     * preserving [[wikilinks]] and their internal pipe. Port of sanitiseArtist()
-     * in Module:SonglistFromJson — these values are interpolated into
-     * {{feat|...}} server-side.
+     * preserving [[wikilinks]] and their internal pipe, also when it is written
+     * {{!}}. Port of sanitiseArtist() in Module:SonglistFromJson, step for step:
+     * these values are interpolated into {{feat|...}} server-side.
      */
     function sanitiseArtist(str: any) {
         let s = String(str === null || str === undefined ? '' : str);
-        s = s.replace(/\{\{!\}\}/g, PIPE_SENTINEL);   // survive the brace strip below
+        s = s.replace(/\{\{!\}\}/g, '|');   // before the brace strip below
         s = s.replace(/[{}]/g, '');
 
         const out = [];
@@ -248,7 +242,7 @@
             out.push(s.substr(start, m[0].length));
             pos = start + m[0].length;
         }
-        return out.join('').split(PIPE_SENTINEL).join('|');
+        return out.join('');
     }
 
     /** Remove C0/C1 control characters that would corrupt the JSON payload. */
@@ -418,9 +412,9 @@
     }
 
     /**
-     * THE sort key. Four implementations must stay identical: this one,
-     * SonglistCRUD.sortByDate, the two table.sort calls in
-     * Module:SonglistFromJson, and finalize_output.get_sort_key.
+     * THE sort key. Three implementations must stay identical: this one, the
+     * two table.sort calls in Module:SonglistFromJson, and
+     * finalize_output.get_sort_key.
      *
      * The title tiebreak is not cosmetic -- it makes the comparison TOTAL,
      * which is the only reason Lua's table.sort (not stable) can agree with

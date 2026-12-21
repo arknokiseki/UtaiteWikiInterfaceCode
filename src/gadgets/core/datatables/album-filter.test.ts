@@ -108,3 +108,11 @@ describe('album filter bar', () => {
     expect(heads[1].style.display).toBe('');
   });
 });
+
+it('a disc without a table does not take the next disc\'s', () => {
+  const root = build();
+  root.querySelector('table')!.remove();
+  initAlbumFilter(root);
+  expect([...root.querySelectorAll('.album-filter-chip')].map((c) => c.textContent)).toEqual(['All', 'Disc 2']);
+  expect(root.querySelector('.album-filter-count')!.textContent).toBe('1 of 1');
+});

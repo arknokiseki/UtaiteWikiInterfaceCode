@@ -70,6 +70,9 @@ declare global {
 
     if (!hasPermission) return;
 
+    // Per tool: undoes what an open modal did to the page around it
+    const discard: Record<string, () => void> = Object.create(null);
+
     const ModalBuilder: ModalBuilderInterface = {
         initialized: false,
 
@@ -103,6 +106,8 @@ declare global {
             const overlayId = `${toolId}-overlay`;
             const existingModal = document.getElementById(overlayId);
             if (existingModal) existingModal.remove();
+            const discardExisting = discard[toolId];
+            if (discardExisting) discardExisting();
 
             const themeConfig: ThemeConfig = this.themes[theme] || this.themes.default;
 
@@ -139,16 +144,23 @@ declare global {
 
             const openModal = (): void => {
                 requestAnimationFrame(() => {
+                    if (!modal.isConnected) return; // replaced in the meantime
+                    discard[toolId] = release;
                     modal.classList.add('is-open');
                     document.body.style.overflow = 'hidden';
                     document.addEventListener('keydown', handleEscape);
                 });
             };
 
-            const closeModal = (): void => {
-                modal.classList.remove('is-open');
+            const release = (): void => {
+                delete discard[toolId];
                 document.body.style.overflow = '';
                 document.removeEventListener('keydown', handleEscape);
+            };
+
+            const closeModal = (): void => {
+                modal.classList.remove('is-open');
+                release();
                 if (typeof onClose === 'function') {
                     setTimeout(onClose, 150);
                 }

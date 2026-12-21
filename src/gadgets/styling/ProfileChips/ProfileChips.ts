@@ -15,41 +15,28 @@
     var ATTRIBUTES_SEL = '.profile-header-attributes',
 	    TAG_CLASS      = 'profile-chip',
 	    BADGE_SEL      = '.profile-user-group',
-	    LINK_RE        = /^\[\[(.+?)\|(.+?)\]\]$/,
-	    MAX_RETRIES    = 20,
-	    RETRY_DELAY    = 250;
+	    LINK_RE        = /^\[\[(.+?)\|(.+?)\]\]$/;
 
-    mw.loader.using( 'mediawiki.util' ).then( function () {
+    $.when( mw.loader.using( 'mediawiki.util' ), $.ready ).then( function () {
+        // The extension draws the masthead on the server, on main user and talk pages only
+        var $masthead = $( ATTRIBUTES_SEL );
+        if ( !$masthead.length ) return;
         $.getJSON( mw.util.wikiScript(), {
             action: 'raw',
             title:  'MediaWiki:ProfileChips.json',
-            ctype:  'application/json'
+            ctype:  'application/json',
+            maxage: 300,
+            smaxage: 300
         } )
         .done( function ( cfg ) {
             var tags = cfg && cfg.users && cfg.users[ (profileUser as any) ];
             if ( !tags || !tags.length ) return;
-            (whenReady as any)( function ( $ct: any ) {
-                render( $ct, tags, cfg.hideTags !== false );
-            } );
+            render( $masthead, tags, cfg.hideTags !== false );
         } )
         .fail( function () {
             mw.log.warn( '[ProfileChips]: failed to fetch MediaWiki:ProfileChips.json' );
         } );
     } );
-
-    function whenReady( fn: any, attempt: any ) {
-        attempt = attempt || 0;
-        var $el = $( ATTRIBUTES_SEL );
-        if ( $el.length ) {
-            fn( $el );
-            return;
-        }
-        if ( attempt < MAX_RETRIES ) {
-            setTimeout( function () { whenReady( fn, attempt + 1 ); }, RETRY_DELAY );
-        } else {
-            mw.log.warn( '[ProfileChips]: container "' + ATTRIBUTES_SEL + '" not found after ' + MAX_RETRIES + ' retries.' );
-        }
-    }
 
     function render( $container: any, tags: any, hide: any ) {
         if ( hide ) $container.find( BADGE_SEL ).remove();

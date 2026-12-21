@@ -25,3 +25,32 @@ describe('gadgets-definition.yaml', () => {
     expect(missing).toEqual([]);
   });
 });
+
+describe('what every page has to load', () => {
+  const rl = (name: string) => byName.get(name)?.resourceLoader ?? {};
+
+  it.each(['SonglistCRUD', 'sandbox', 'docsbrowser', 'ModalBuilder'])('%s waits until something asks for it', (name) => {
+    expect(byName.has(name)).toBe(true);
+    expect(rl(name).default).toBeFalsy();
+  });
+
+  it('OnDemand asks only for gadgets that exist', () => {
+    const source = readFileSync('src/gadgets/core/OnDemand/OnDemand.ts', 'utf8');
+    const asked = [...source.matchAll(/load\('(\w+)'\)/g)].map((m) => m[1]);
+    expect(asked.sort()).toEqual(['SonglistCRUD', 'docsbrowser', 'sandbox']);
+    expect(asked.filter((n) => !byName.has(n))).toEqual([]);
+  });
+
+  // MediaWiki delivers a gadget as plain styles only when it has no script and no dependencies.
+  it.each(['HideTags', 'hidesnonedit'])('%s is styles only', (name) => {
+    expect(byName.get(name).code.every((f: string) => f.endsWith('.less'))).toBe(true);
+    expect(rl(name).type).toBe('styles');
+  });
+
+  it('gadgets declare the modules they call', () => {
+    expect(rl('QuickPurge').dependencies).toEqual(['mediawiki.api', 'mediawiki.util', 'mediawiki.Title']);
+    expect(rl('userlinks').dependencies).toEqual(['mediawiki.util', 'mediawiki.api']);
+    expect(rl('lightboxmodoki').dependencies).toEqual(['mediawiki.util']);
+    expect(rl('sandbox').dependencies).toEqual(['mediawiki.api']);
+  });
+});

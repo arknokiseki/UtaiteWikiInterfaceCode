@@ -15,17 +15,9 @@ declare global {
     }
 }
 
-declare const mw: {
-    hook: (name: string) => {
-        add: (handler: (content: JQuery<HTMLElement>) => void) => void;
-    };
-};
-
-declare const mediaWiki: typeof mw;
-
 // --- Implementation ---
 
-(function (mw: typeof mediaWiki, $: JQueryStatic): void {
+(function ($: JQueryStatic): void {
     'use strict';
 
     if (document.body.classList.contains('mw-mf') || document.body.classList.contains('is-mobile-device')) {
@@ -55,9 +47,10 @@ declare const mediaWiki: typeof mw;
         'autoconfirmed':     { icon: 'fa-user-check',      color: '#1abc9c' }
     };
 
-    function iconizeRoles(root: Element): void {
+    /** True once the card has its list of groups */
+    function iconizeRoles(root: Element): boolean {
         const list = root.querySelector('ul.citizen-userInfo-usergroups');
-        if (!list) return;
+        if (!list) return false;
 
         list.classList.add('uw-role-icon-list');
 
@@ -106,43 +99,17 @@ declare const mediaWiki: typeof mw;
         if (window.FontAwesome && window.FontAwesome.dom && typeof window.FontAwesome.dom.i2svg === 'function') {
             window.FontAwesome.dom.i2svg({ node: list });
         }
+        return true;
     }
 
-    function runAll(): void {
-        const cards = document.querySelectorAll('#citizen-userMenu__card');
-        for (let i = 0; i < cards.length; i++) {
-            iconizeRoles(cards[i]);
-        }
-    }
-
-    // Initial run
-    $(runAll);
-
-    mw.hook('wikipage.content').add(function ($content: JQuery<HTMLElement>): void {
-        $content.find('#citizen-userMenu__card').each(function (this: Element) {
-            iconizeRoles(this);
+    // The skin fills the user menu in after the page has loaded, once. Watch only until then.
+    $(function () {
+        const card = document.getElementById('citizen-userMenu__card');
+        if (!card || iconizeRoles(card)) return;
+        const observer = new MutationObserver(function () {
+            if (iconizeRoles(card)) observer.disconnect();
         });
+        observer.observe(card, { childList: true, subtree: true });
     });
 
-    const obs = new MutationObserver(function (muts: MutationRecord[]): void {
-        for (let i = 0; i < muts.length; i++) {
-            const mut = muts[i];
-            const addedNodes = mut.addedNodes;
-            for (let j = 0; j < addedNodes.length; j++) {
-                const n = addedNodes[j];
-                if (n.nodeType !== 1) continue;
-                
-                const element = n as Element;
-                if (element.id === 'citizen-userMenu__card') {
-                    iconizeRoles(element);
-                } else if (element.querySelector) {
-                    const card = element.querySelector('#citizen-userMenu__card');
-                    if (card) iconizeRoles(card);
-                }
-            }
-        }
-    });
-
-    obs.observe(document.body, { childList: true, subtree: true });
-
-})(mediaWiki, jQuery);
+})(jQuery);

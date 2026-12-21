@@ -13,7 +13,8 @@ import {
     resolveTarget,
     fetchPage,
     savePage,
-    formatJstDate
+    formatJstDate,
+    describeError
 } from './page-target.js';
 import type { WikiApi, FetchedPage } from './page-target.js';
 import { openUptodateModal } from './uptodate-modal.js';
@@ -24,6 +25,7 @@ interface MwApiConstructor {
 
 declare const mw: {
     config: { get: (key: string) => unknown };
+    hook: (name: string) => { add: (handler: () => void) => void };
     Api: MwApiConstructor;
 };
 
@@ -60,7 +62,7 @@ declare global {
 
     async function launch(button: HTMLButtonElement): Promise<void> {
         const api = new mw.Api();
-        const pageName = mw.config.get('wgPageName') as string;
+        const pageName = (mw.config.get('wgPageName') as string).replace(/_/g, ' ');
 
         button.disabled = true;
         button.textContent = 'Loading…';
@@ -116,8 +118,7 @@ declare global {
                 }
             });
         } catch (err) {
-            const e = err as { error?: { info?: string } };
-            window.alert('UptodateEditor failed: ' + ((e && e.error && e.error.info) || 'unknown error.'));
+            window.alert('UptodateEditor failed: ' + describeError(err));
         } finally {
             button.disabled = false;
             button.textContent = 'Update Freshness';
@@ -142,9 +143,6 @@ declare global {
         }
     }
 
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', init);
-    } else {
-        init();
-    }
+    // Fires once the content is there, and again whenever it is replaced.
+    mw.hook('wikipage.content').add(init);
 })();

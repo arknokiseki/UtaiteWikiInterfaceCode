@@ -13,7 +13,7 @@ export interface UptodateParam {
     raw: string;
     /** Trimmed parameter name; null for positional parameters. */
     name: string | null;
-    /** 1-based positional index; null for named parameters. */
+    /** 1-based positional index, also when written out as `1=`; null for named parameters. */
     index: number | null;
     /** Trimmed parameter value. */
     value: string;
@@ -140,10 +140,11 @@ function parseParams(slices: string[]): UptodateParam[] {
             positional++;
             params.push({ raw, name: null, index: positional, value: raw.trim() });
         } else {
+            const name = raw.slice(0, eq).trim();
             params.push({
                 raw,
-                name: raw.slice(0, eq).trim(),
-                index: null,
+                name,
+                index: /^[1-9]\d*$/.test(name) ? Number(name) : null,
                 value: raw.slice(eq + 1).trim()
             });
         }
@@ -154,13 +155,19 @@ function parseParams(slices: string[]): UptodateParam[] {
 /**
  * Locates the first transclusion of any template in `names`. Names are compared
  * after normalization, so the first character is case-insensitive but interior
- * case is significant.
+ * case is significant. Calls inside an HTML comment are not transclusions.
  *
  * Shared by the Uptodate parser and the infobox status reader — one scanner,
  * one set of brace-handling bugs to get right.
  */
 export function findTemplateCall(wikitext: string, names: string[]): TemplateCall | null {
     for (let i = 0; i < wikitext.length - 1; i++) {
+        if (wikitext.startsWith('<!--', i)) {
+            const close = wikitext.indexOf('-->', i);
+            if (close === -1) return null; // an unclosed comment hides the rest of the page
+            i = close + 2;
+            continue;
+        }
         if (wikitext.substr(i, 2) !== '{{') continue;
         const end = findMatchingClose(wikitext, i);
         if (end === -1) continue;
@@ -180,6 +187,14 @@ export function findTemplateCall(wikitext: string, names: string[]): TemplateCal
         };
     }
     return null;
+}
+
+/** Position of the parameter holding the date, or -1: `updated-at`, else the last first positional. */
+export function dateParamIndex(params: UptodateParam[]): number {
+    const alias = params.findIndex(p => p.name === DATE_ALIAS);
+    if (alias !== -1) return alias;
+    // As in MediaWiki, a later value for the same parameter wins.
+    return params.map(p => p.index).lastIndexOf(1);
 }
 
 /**
@@ -243,17 +258,7 @@ export function applyEdits(wikitext: string, edits: UptodateEdits): string | nul
     const call = findUptodateCall(wikitext);
     if (!call) return null;
 
-    // Cloned field-by-field rather than with object spread: MediaWiki's
-    // ResourceLoader JavaScriptMinifier rejects `{...x}` with
-    // "Parse error: Unexpected: ...", even on MW 1.45. Other modern syntax
-    // (arrow functions, optional chaining, async/await) is fine — object
-    // spread specifically is not. Do not "simplify" this back.
-    const params: UptodateParam[] = call.params.map(p => ({
-        raw: p.raw,
-        name: p.name,
-        index: p.index,
-        value: p.value
-    }));
+    const params: UptodateParam[] = call.params.map(p => ({ ...p }));
 
     const setNamed = (name: string, value: string | null): void => {
         const idx = params.findIndex(p => p.name === name);
@@ -275,16 +280,10 @@ export function applyEdits(wikitext: string, edits: UptodateEdits): string | nul
 
         if (key === 'date') {
             const dateValue = value as string;
-            const alias = params.findIndex(p => p.name === DATE_ALIAS);
-            if (alias !== -1) {
-                params[alias].raw = replaceValueInRaw(params[alias].raw, dateValue);
-                params[alias].value = dateValue;
-                continue;
-            }
-            const first = params.findIndex(p => p.index === 1);
-            if (first !== -1) {
-                params[first].raw = replaceValueInRaw(params[first].raw, dateValue);
-                params[first].value = dateValue;
+            const at = dateParamIndex(params);
+            if (at !== -1) {
+                params[at].raw = replaceValueInRaw(params[at].raw, dateValue);
+                params[at].value = dateValue;
             } else {
                 params.unshift({ raw: dateValue, name: null, index: 1, value: dateValue });
             }

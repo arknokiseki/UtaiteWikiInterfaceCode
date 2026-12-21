@@ -9,11 +9,17 @@
     'use strict';
 
     const sessions: any[] = [];
+    // Blocks whose Edit mode is still loading: { block, container, left, close }
+    const loading: any[] = [];
     function W(): any { return window as any; }
     function S() { return W().SonglistSchema; }
 
     function find(block: any) {
         return sessions.filter(function (s) { return s.block === block; })[0] || null;
+    }
+
+    function findLoading(block: any) {
+        return loading.filter(function (l) { return l.block === block; })[0] || null;
     }
 
     function namesOf(model: any) {
@@ -41,7 +47,7 @@
         sessions.splice(sessions.indexOf(s), 1);
     }
 
-    function restoreDraft(s: any): Promise<void> {
+    function restoreDraft(s: any, l: any): Promise<void> {
         const Draft = W().SonglistEditDraft;
         const Api = W().SonglistCRUDApi;
         const loaded = Draft.load(s.jsonPage, S());
@@ -57,7 +63,9 @@
             body: 'You have ' + n + ' unsaved change(s) to this list from an earlier visit.',
             buttons: [{ id: 'discard', label: 'Discard', danger: true }, { id: 'restore', label: 'Restore', primary: true }],
             cancelId: 'restore',
+            onReady: function (h: any) { l.close = h.close; },
         }).then(function (choice: string) {
+            if (l.left) return;   // the draft stays for next time
             if (choice === 'discard') { Draft.clear(s.jsonPage); return; }
             const lost = s.model.applyDraft(d);
             revalidate(s.model);
@@ -67,19 +75,22 @@
         });
     }
 
-    function start(block: any, container: any, jsonPage: string, res: any) {
+    function start(l: any, jsonPage: string, res: any) {
+        const block = l.block;
+        const container = l.container;
         const Api = W().SonglistCRUDApi;
         const model = W().SonglistEditModel.createModel(res.songs);
         const s: any = { block: block, container: container, jsonPage: jsonPage, model: model, baseTimestamp: res.timestamp };
-        sessions.push(s);
-        return restoreDraft(s).then(function () {
+        return restoreDraft(s, l).then(function () {
+            if (l.left) return;
+            sessions.push(s);
             s.grid = W().SonglistEditGrid.createGrid(container, {
                 model: model,
                 years: W().SonglistToolbar.yearsOf(res.songs),
                 names: namesOf(model),
                 blockers: function () { return W().SonglistEditCommit.blockers(model); },
                 notify: function (msg: string) { Api.toast(msg, 'info', 5000); },
-                onAction: function (action: string, key?: string) { onAction(s, action, key); },
+                onAction: function (action: string, key?: string, field?: string) { onAction(s, action, key, field); },
             });
             s.saver = W().SonglistEditDraft.createSaver(jsonPage,
                 function () { return model.toDraft(s.baseTimestamp); },
@@ -94,6 +105,8 @@
 
     function open(block: any, opts: any): Promise<void> {
         if (find(block)) return Promise.resolve();
+        const already = findLoading(block);
+        if (already) return already.done;
         const Api = W().SonglistCRUDApi;
         let container = block.querySelector('.songlist-view-edit');
         if (!container) {
@@ -102,13 +115,29 @@
             block.appendChild(container);
         }
         container.textContent = 'Loading…';
-        return Promise.resolve(Api.readJson(opts.jsonPage)).then(function (res: any) {
-            return start(block, container, opts.jsonPage, res);
+        const l: any = { block: block, container: container, left: false, close: null };
+        function over() {
+            const i = loading.indexOf(l);
+            if (i !== -1) loading.splice(i, 1);
+        }
+        loading.push(l);
+        l.done = Promise.resolve(Api.readJson(opts.jsonPage)).then(function (res: any) {
+            return l.left ? undefined : start(l, opts.jsonPage, res);
         }, function (code: any) {
+            if (l.left) return;
             container.remove();
             Api.toast(Api.apiErrorMessage(code, null, 'Could not load the song list'), 'error', 8000);
             throw new Error('SonglistEdit: load failed');
-        });
+        }).then(over, function (err: any) { over(); throw err; });
+        return l.done;
+    }
+
+    // Leaving before Edit mode is up: nothing has been edited yet, so just stop.
+    function abandon(l: any) {
+        l.left = true;
+        loading.splice(loading.indexOf(l), 1);
+        if (l.close) l.close('restore');
+        l.container.remove();
     }
 
     function reload(s: any) {
@@ -257,11 +286,12 @@
         });
     }
 
-    function onAction(s: any, action: string, key?: string) {
+    function onAction(s: any, action: string, key?: string, field?: string) {
         if (action === 'details' && key) {
             W().SonglistEditPanel.open({
                 model: s.model,
                 key: key,
+                focus: field,
                 setValue: s.grid.setValue,
                 onChange: function (k: string) { s.grid.refreshRow(k); },
                 onRevert: function (k: string) { s.model.revertRow(k); s.grid.refreshRow(k); },
@@ -289,6 +319,8 @@
     }
 
     function requestExit(block: any): Promise<boolean> {
+        const l = findLoading(block);
+        if (l) abandon(l);
         const s = find(block);
         if (!s) return Promise.resolve(true);
         if (s.saving) {

@@ -109,19 +109,19 @@ declare const mw: {
         // Lift entire main above footer
         if (mainEl) {
             ensurePositioned(mainEl);
-            backupAndSet(mainEl, { zIndex: String(TOP_Z - 2) });
+            backupAndSet(mainEl, { 'z-index': String(TOP_Z - 2) });
         }
 
         // Lift header even higher (covers sticky bits)
         if (headerEl) {
             ensurePositioned(headerEl);
-            backupAndSet(headerEl, { zIndex: String(TOP_Z - 1) });
+            backupAndSet(headerEl, { 'z-index': String(TOP_Z - 1) });
         }
 
         // Finally, lift the card itself
         if (cardEl) {
             ensurePositioned(cardEl);
-            backupAndSet(cardEl, { zIndex: String(TOP_Z) });
+            backupAndSet(cardEl, { 'z-index': String(TOP_Z) });
         }
     }
 
@@ -139,11 +139,14 @@ declare const mw: {
         if (containerEl) restore(containerEl);
     }
 
+    let tries = 0;
+
     function init(): void {
         const root = document.querySelector(SELECTORS.root);
-        if (!root) { 
-            setTimeout(init, 100); 
-            return; 
+        if (!root) {
+            // Not every reader has this menu: stop looking after 5 seconds
+            if (++tries < 50) setTimeout(init, 100);
+            return;
         }
 
         const details = root.querySelector(SELECTORS.details) as HTMLDetailsElement | null;

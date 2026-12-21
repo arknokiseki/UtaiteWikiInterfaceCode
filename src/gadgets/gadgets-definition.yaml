@@ -78,6 +78,9 @@ gadgets:
       resourceLoader:
         default: true
         hidden: true
+        dependencies:
+          - mediawiki.util
+          - mediawiki.api
     forum:
       description: "Lightweight forum helper script for MediaWiki Forum pages."
       authors:
@@ -98,6 +101,8 @@ gadgets:
       resourceLoader:
         default: true
         hidden: true
+        dependencies:
+          - mediawiki.util
     twitter:
       commentedOut: true
       description: "Embed Twitter."
@@ -139,13 +144,15 @@ gadgets:
         hidden: true
     ModalBuilder:
       description: "Modal Builder utility."
+      comment: |
+        Library gadget for staff tools: hidden and NOT default. A gadget that draws a
+        modal lists it as a dependency or loads it with mw.loader.using.
       authors:
         - ark
       code:
         - ModalBuilder.ts
         - ModalBuilder.less
       resourceLoader:
-        default: true
         hidden: true
     Skeleton:
       description: "Shared loading states (skeleton placeholders and spinner) for gadgets that fetch content."
@@ -178,6 +185,10 @@ gadgets:
         default: true
         hidden: true
         rights: purge
+        dependencies:
+          - mediawiki.api
+          - mediawiki.util
+          - mediawiki.Title
     LinkPreview:
       commentedOut: true
       description: "Hover-based link preview system for MediaWiki, inspired by Extension:Popups. <br/>Displays a smart™ preview with extracted lead text and the best™ available page image."
@@ -229,29 +240,37 @@ gadgets:
       authors:
         - ark
       code:
-        - hidesnonedit.ts
+        - hidesnonedit.less
       resourceLoader:
         default: true
         hidden: true
         rights: edit
+        type: styles
+        actions:
+          - edit
+          - submit
     sandbox:
       description: "A WikiText sandbox editor with live preview."
+      comment: "Loaded by OnDemand, on the pages that have a sandbox."
       authors:
         - ark
       code:
         - portablesandbox.ts
         - sandbox.ts
         - sandbox.less
-        - sandbox.json
-      verbatim:
-        - sandbox.json
+      resourceLoader:
+        hidden: true
+        dependencies:
+          - mediawiki.api
+    OnDemand:
+      description: "Loads the large gadgets that few pages or people need (sandbox, docsbrowser, SonglistCRUD) where they are needed."
+      authors:
+        - ark
+      code:
+        - OnDemand.ts
       resourceLoader:
         default: true
         hidden: true
-        actions:
-          - view
-        rights: edit
-        namespaces: "0,4"
 
   contents:
     spoiler:
@@ -276,6 +295,7 @@ gadgets:
         hidden: true
     SonglistCRUD:
       description: "List | Table views for {{SonglistTable}} (switcher, reader toolbar) and Add / Edit / Delete controls for editors, reading and writing <Artist>/Songs/songs.json via the MediaWiki API. Bundles SonglistSchema (the songs.json entry shape) and SonglistRenderer (client-side rendering)."
+      comment: "Loaded by OnDemand, on pages with a song list."
       authors:
         - Ark
       code:
@@ -291,7 +311,6 @@ gadgets:
           - mediawiki.util
           - mediawiki.user
           - jquery
-        default: true
         hidden: true
     SonglistEdit:
       description: "Edit mode for {{SonglistTable}}: in-place cells, paste and bulk actions, one Commit per batch. Loaded by SonglistViewSwitch on the first click of Edit."
@@ -373,13 +392,13 @@ gadgets:
         hidden: true
     docsbrowser:
       description: "Documentation Browser Modal."
+      comment: "Loaded by OnDemand, for staff."
       authors:
         - ark
       code:
         - DocsBrowser.ts
         - DocsBrowser.less
       resourceLoader:
-        default: true
         hidden: true
         dependencies:
           - mediawiki.api
@@ -412,7 +431,6 @@ gadgets:
         - Ark
       code:
         - Countdown.ts
-        - Countdown.less
       resourceLoader:
         default: true
         hidden: true
@@ -439,7 +457,7 @@ gadgets:
       resourceLoader:
         default: true
         hidden: true
-        rights: edit
+        rights: editsitejson
         dependencies:
           - mediawiki.api
 
@@ -570,7 +588,8 @@ gadgets:
         hidden: true
         actions:
           - view
-        namespaces: "0"
+        categories:
+          - Today's Birthdays
     usersignaturestyle:
       description: "User Signature styling."
       code:
@@ -597,15 +616,18 @@ gadgets:
       resourceLoader:
         default: true
         hidden: true
+        namespaces: "2,3"
     HideTags:
       description: "Hides some user group tags on profile mastheads (autopatrolled, commentadmin, csmoderator, smw*)."
       authors:
         - Ark
       code:
-        - HideTags.ts
+        - HideTags.less
       resourceLoader:
         default: true
         hidden: true
+        type: styles
+        namespaces: "2,3"
     documentation:
       description: "Documentation styling."
       links:
@@ -671,7 +693,8 @@ gadgets:
 
   # `dependencies` below sits outside resourceLoader, so it is NOT emitted. Keep it
   # there while ToolsMenu is commented out: MediaWiki refuses to load a gadget that
-  # depends on an unregistered one. Move it under resourceLoader when ToolsMenu is back.
+  # depends on an unregistered one. Move it under resourceLoader when ToolsMenu is back;
+  # these gadgets need it, since ModalBuilder no longer loads by itself.
   "moderation-housekeeping":
     massrename:
       description: "Mass Rename tool (admin-only)."

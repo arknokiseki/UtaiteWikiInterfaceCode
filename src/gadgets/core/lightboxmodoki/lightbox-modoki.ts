@@ -91,7 +91,7 @@ interface LightboxState {
         useFA: true,
         faEnabled: null,
         boundCapture: false,
-        debug: true
+        debug: false
     };
 
     // -------------------------------------------------------------------------
@@ -493,7 +493,8 @@ interface LightboxState {
         // Share
         $share.on('click', () => {
             if (!LB.items.length || LB.index < 0) return;
-            const url = LB.items[LB.index].filePage || LB.items[LB.index].originalUrl || location.href;
+            const page = LB.items[LB.index].filePage || LB.items[LB.index].originalUrl;
+            const url = page ? new URL(page, location.href).href : location.href;
             if (navigator.clipboard && navigator.clipboard.writeText) {
                 navigator.clipboard.writeText(url).then(() => flash($share, 'Copied!'), () => legacyCopy(url, $share));
             } else {
@@ -737,7 +738,9 @@ interface LightboxState {
 
         // Load the image
         const temp = new Image();
+        const current = () => LB.items[LB.index] === item;
         temp.onload = function() {
+            if (!current()) return; // the reader has moved on to another image
             LB.$img.attr('src', item.displayUrl || item.originalUrl || '');
             LB.$spinner.hide();
             LB.$img.addClass('is-ready');
@@ -745,6 +748,7 @@ interface LightboxState {
             preloadNeighbor(LB.index - 1);
         };
         temp.onerror = function() {
+            if (!current()) return;
             LB.$spinner.hide();
             LB.$img.removeClass('is-ready');
         };

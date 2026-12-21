@@ -26,7 +26,7 @@ function setup(songs?: any[]) {
     model: m, years: ['2020', '2021'], names: ['[[Rui]]'],
     blockers: () => g.SonglistEditCommit.blockers(m),
     notify: () => undefined,
-    onAction: (a: string, k?: string) => actions.push([a, k]),
+    onAction: (a: string, k?: string, f?: string) => actions.push(f ? [a, k, f] : [a, k]),
   });
   return { m, grid, actions, c: document.getElementById('c') as HTMLElement };
 }
@@ -141,3 +141,11 @@ describe('SonglistEditGrid', () => {
 
 // Makes this file a module, so its top-level names stay out of the other tests.
 export {};
+
+describe('SonglistEditGrid focusCell', () => {
+  it('opens the details at a field that has no column', () => {
+    const { grid, actions } = setup();
+    grid.focusCell('b0', 'deleted_sites', false);
+    expect(actions).toEqual([['details', 'b0', 'deleted_sites']]);
+  });
+});

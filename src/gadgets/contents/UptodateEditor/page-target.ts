@@ -31,7 +31,9 @@ export interface FetchedPage {
 const SONGS_SUFFIX = '/Songs';
 
 /** Decides which page to edit and which article carries the infobox. */
-export function resolveTarget(pageName: string, wikitext: string): PageTarget {
+export function resolveTarget(rawName: string, wikitext: string): PageTarget {
+    // wgPageName has underscores, the titles the API returns have spaces.
+    const pageName = rawName.replace(/_/g, ' ');
     if (pageName.endsWith(SONGS_SUFFIX)) {
         return {
             editTitle: pageName,
@@ -58,16 +60,42 @@ export function formatJstDate(now: Date): string {
     return MONTHS[jst.getUTCMonth()] + ' ' + jst.getUTCDate() + ', ' + jst.getUTCFullYear();
 }
 
+/**
+ * An mw.Api promise as a native one. mw.Api rejects with two arguments,
+ * (code, result), and `await` keeps only the first, which loses the wiki's
+ * message. Rejects with `{ error: { code, info } }` instead.
+ */
+function settled<T>(request: PromiseLike<T>): Promise<T> {
+    return new Promise((resolve, reject) => {
+        const fail = (code: unknown, result?: { error?: { code?: string; info?: string } }): void => {
+            if (typeof code !== 'string') { reject(code); return; }
+            const info = (result && result.error && result.error.info)
+                || (code === 'http' ? 'network error' : code);
+            reject({ error: { code, info } });
+        };
+        request.then(resolve, fail);
+    });
+}
+
+/** What went wrong, in words, for anything fetchPage or savePage rejects with. */
+export function describeError(err: unknown): string {
+    const e = err as { error?: { code?: string; info?: string }; message?: string } | null;
+    if (e && e.error && e.error.code === 'editconflict') {
+        return 'someone else edited the page. Reload and try again.';
+    }
+    return (e && ((e.error && e.error.info) || e.message)) || 'unknown error.';
+}
+
 /** Reads a page's current wikitext, or null when it does not exist. */
 export async function fetchPage(api: WikiApi, title: string): Promise<FetchedPage | null> {
-    const data = await api.get({
+    const data = await settled(api.get({
         action: 'query',
         prop: 'revisions',
         rvprop: 'content|timestamp',
         rvslots: 'main',
         titles: title,
         formatversion: 2
-    });
+    }));
 
     const pages = data && data.query && data.query.pages;
     if (!pages || !pages.length) return null;
@@ -93,7 +121,7 @@ export async function savePage(
     text: string,
     summary: string
 ): Promise<void> {
-    await api.postWithToken('csrf', {
+    await settled(api.postWithToken('csrf', {
         action: 'edit',
         title: page.title,
         text: text,
@@ -102,5 +130,5 @@ export async function savePage(
         starttimestamp: page.timestamp,
         nocreate: 1,
         formatversion: 2
-    });
+    }));
 }

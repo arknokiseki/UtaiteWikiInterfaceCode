@@ -121,3 +121,21 @@ describe('savePage', () => {
     await expect(savePage(api, page, 'new', 's')).rejects.toBeDefined();
   });
 });
+
+describe('titles and errors as the wiki gives them', () => {
+  test('wgPageName underscores become the spaces of a page title', () => {
+    expect(resolveTarget('Some_Singer/Songs', '')).toEqual({ editTitle: 'Some Singer/Songs', rootTitle: 'Some Singer' });
+    expect(resolveTarget('Some_Singer', '{{Uptodate|x}}')).toEqual({ editTitle: 'Some Singer', rootTitle: 'Some Singer' });
+  });
+
+  // mw.Api rejects with (code, result); awaiting it alone would keep only the code.
+  test.each([
+    ['editconflict', { error: { code: 'editconflict', info: 'Edit conflict.' } }, { code: 'editconflict', info: 'Edit conflict.' }],
+    ['http', { textStatus: 'error' }, { code: 'http', info: 'network error' }],
+  ])('a %s failure keeps its message', async (code, result, error) => {
+    const failing = { then: (_ok: unknown, no: (c: string, r: unknown) => void) => no(code, result) } as any;
+    const api = stubApi({ get: () => failing, postWithToken: () => failing });
+    await expect(fetchPage(api, 'A')).rejects.toMatchObject({ error });
+    await expect(savePage(api, { title: 'A', content: '', timestamp: 'T' }, 'x', 's')).rejects.toMatchObject({ error });
+  });
+});

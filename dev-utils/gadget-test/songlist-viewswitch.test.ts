@@ -181,3 +181,25 @@ describe('SonglistViewSwitch Edit option', () => {
 
 // Makes this file a module, so its top-level names stay out of the other tests.
 export {};
+
+describe('SonglistViewSwitch while Edit mode loads', () => {
+  it('does not open Edit mode once the reader has picked another view', async () => {
+    g.mediaWiki.user = { isAnon: () => false };
+    g.mediaWiki.config = { get: () => 'Rinu/Songs' };
+    g.mediaWiki.Api = function () { return { get: () => Promise.resolve({ query: { pages: [{ actions: { edit: true } }] } }) }; };
+    let loaded: any;
+    g.mediaWiki.loader = { using: () => new Promise((r) => { loaded = r; }) };
+    delete g.SonglistEdit;
+    const { block, heading } = page();
+    S().init(block);
+    await new Promise((r) => setTimeout(r, 0));
+    (heading.querySelector('[data-view="edit"]') as HTMLElement).click();
+    (heading.querySelector('[data-view="table"]') as HTMLElement).click();
+    const open = jest.fn(() => Promise.resolve());
+    g.SonglistEdit = { open, requestExit: () => Promise.resolve(true) };
+    loaded();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(open).not.toHaveBeenCalled();
+    expect(block.dataset.view).toBe('table');
+  });
+});

@@ -1,4 +1,9 @@
 import { initAlbumFilter } from './album-filter.js';
+import { trackNumber, once } from './shared.js';
+
+// mobile-datatables-helper, the next file of this gadget, uses these too. It can't
+// import them: a module used by two entry files becomes a chunk MediaWiki can't load.
+window.uwTables = { trackNumber, once, initAlbumFilter };
 
 // ====================
 // Type Definitions
@@ -191,10 +196,14 @@ interface MediaWiki {
 
 declare global {
   interface Window {
-    __dtLibLoaded?: boolean;
-    __dtLibLoading?: boolean;
     __dtUrlSearchPopstateBound?: boolean;
     previousViewportConfig?: ViewportConfig;
+    /** Shared with mobile-datatables-helper */
+    uwTables?: {
+      trackNumber: typeof trackNumber;
+      once: typeof once;
+      initAlbumFilter: typeof initAlbumFilter;
+    };
     /** Supplied by a separate songlist gadget when it is loaded. */
     SonglistRenderer?: {
       getOptions(table: JQuery): Partial<DataTableOptions>;
@@ -236,10 +245,6 @@ interface JQueryFactory extends JQueryStatic {
 
   // State
   const processedTables = new WeakMap<HTMLElement, boolean>();
-
-  // Track DT lib loading
-  window.__dtLibLoaded = !!($.fn && $.fn.DataTable);
-  window.__dtLibLoading = false;
 
   // --------------------------
   // URL <-> Search helpers
@@ -1027,6 +1032,10 @@ interface JQueryFactory extends JQueryStatic {
       processTable($(this));
     });
 
+    processAlbums($content);
+  };
+
+  const processAlbums = ($content: JQuery): void => {
     // Sectioned album tracklists deliberately carry no DataTables instance —
     // section headers would be sorted as data rows — so they get their own
     // chip and text filter instead.
@@ -1103,38 +1112,15 @@ interface JQueryFactory extends JQueryStatic {
   // --------------------------
   // Ensure DataTables library is loaded
   // --------------------------
-  const ensureDataTablesLib = (): Promise<void> =>
-    new Promise((resolve, reject) => {
-      if ($.fn && $.fn.DataTable) {
-        window.__dtLibLoaded = true;
-        return resolve();
-      }
-
-      if (window.__dtLibLoading) {
-        const waitInterval = setInterval(() => {
-          if ($.fn && $.fn.DataTable) {
-            clearInterval(waitInterval);
-            window.__dtLibLoaded = true;
-            resolve();
-          }
-        }, 100);
-        return;
-      }
-
-      window.__dtLibLoading = true;
-      mw.loader
-        .getScript(DATATABLES_GADGET_URL)
-        .then(() => {
-          window.__dtLibLoading = false;
-          window.__dtLibLoaded = true;
-          resolve();
-        })
-        .catch((err: unknown) => {
-          window.__dtLibLoading = false;
-          console.error('Failed to load DataTables gadget:', err);
-          reject(err);
-        });
+  const ensureDataTablesLib = once(() => {
+    if ($.fn && $.fn.DataTable) return Promise.resolve();
+    return new Promise<void>((resolve, reject) => {
+      mw.loader.getScript(DATATABLES_GADGET_URL).then(() => resolve(), (err: unknown) => {
+        console.error('Failed to load DataTables gadget:', err);
+        reject(err);
+      });
     });
+  });
 
   // --------------------------
   // Register custom sorting type
@@ -1142,32 +1128,7 @@ interface JQueryFactory extends JQueryStatic {
   const registerTrackNumberSort = (): void => {
     if (!$.fn || !$.fn.DataTable || !$.fn.dataTable?.ext) return;
 
-    $.fn.dataTable.ext.type.order['track-number-pre'] = (data: string): number => {
-      const cleaned = data.replace(/<.*?>/g, '').trim();
-      const matches = cleaned.match(/^(\d+)(.*)$/);
-
-      if (matches) {
-        const num = parseInt(matches[1], 10);
-        const suffix = matches[2].trim().toLowerCase();
-        let suffixValue = 0;
-
-        if (suffix) {
-          const firstChar = suffix.charAt(0);
-          if (firstChar >= 'a' && firstChar <= 'z') {
-            suffixValue = firstChar.charCodeAt(0) - 96;
-          } else if (suffix.startsWith('-')) {
-            const nextChar = suffix.charAt(1);
-            if (nextChar >= 'a' && nextChar <= 'z') {
-              suffixValue = nextChar.charCodeAt(0) - 96;
-            }
-          }
-        }
-
-        return num * 1000 + suffixValue;
-      }
-
-      return 999999;
-    };
+    $.fn.dataTable.ext.type.order['track-number-pre'] = trackNumber;
 
     console.log('Track number sorting registered');
   };
@@ -1275,7 +1236,8 @@ interface JQueryFactory extends JQueryStatic {
         console.log('DataTables Helper initialization complete.');
       },
       () => {
-        process($c);
+        // The tables stay plain, and unmarked, so the next content on this page tries again.
+        processAlbums($c);
       }
     );
   };

@@ -202,8 +202,6 @@ declare global {
     let $help: JQuery<HTMLElement>;
 
     const mwc = mw.config.get(['wgAction', 'wgFormattedNamespaces']);
-    const $module = $('div#wpSummaryLabel'); // UCP source editors
-    const $moduleOld = $('div.module_content:first'); // Old Non-UCP Source Editor
     const visualEditorSelector = 'div.ve-ui-toolbar.ve-ui-positionedTargetToolbar'; // Visual Editor
 
     const LC_PREFIX_PLTEMPLATES_PRIMARY = 'wiki_preload_templates_data_primary';
@@ -212,7 +210,8 @@ declare global {
     const LC_PREFIX_PLTEMPLATES_LIST_PAGENAME_SECONDARY = 'wiki_preload_templates_list-pagename_secondary';
     const LC_PREFIX_PLTEMPLATES_EXPIRATION = 'wiki_preload_templates_expiration';
 
-    if (mwc.wgAction !== 'edit') {
+    // submit: the edit form again, after Show preview or Show changes
+    if (mwc.wgAction !== 'edit' && mwc.wgAction !== 'submit') {
         return;
     }
 
@@ -530,7 +529,10 @@ declare global {
         if (vsEditor === true) {
             $(visualEditorSelector).after($main);
         } else {
-            // Appending HTML to editor
+            // Appending HTML to editor. Looked up here, not when the script runs:
+            // the form may not be on the page yet then.
+            const $module = $('div#wpSummaryLabel'); // UCP source editors
+            const $moduleOld = $('div.module_content:first'); // Old Non-UCP Source Editor
             if ($module.length) {
                 $module.after($main);
             } else if ($moduleOld.length) {
@@ -786,7 +788,7 @@ declare global {
         };
     }
 
-    $.when(loadMessages(), mw.loader.using('mediawiki.util')).then(function (
+    $.when(loadMessages(), mw.loader.using('mediawiki.util'), $.ready).then(function (
         i18nData: I18nInterface
     ) {
         preInit(i18nData);
@@ -794,11 +796,9 @@ declare global {
         // mw.hook('ve.activationComplete').add(function () { // Visual Editor
         //     appendModule(true);
         // });
-        if (mwc.wgAction === 'edit') {
-            mw.hook('wikipage.content').add(function () {
-                // Add small delay to ensure DOM is ready
-                setTimeout(init, 100);
-            });
-        }
+        mw.hook('wikipage.content').add(function () {
+            // Add small delay to ensure DOM is ready
+            setTimeout(init, 100);
+        });
     });
 })();

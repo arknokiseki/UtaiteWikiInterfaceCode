@@ -94,6 +94,15 @@ declare global {
             });
     }
 
+    // Every blog link on the page is about the same page, so ask once.
+    let blogExists: Promise<boolean> | null = null;
+    function userBlogExists(pageName: string): Promise<boolean> {
+        if (!blogExists) {
+            blogExists = new Promise((resolve) => { enhancedCheckPageExists(pageName, resolve); });
+        }
+        return blogExists;
+    }
+
     // Process username elements
     function processUsernameElements(): void {
         const username = getCurrentUser();
@@ -179,7 +188,7 @@ declare global {
         const blogElements = document.querySelectorAll('.username-blog');
         for (let i = 0; i < blogElements.length; i++) {
             (function (el: Element): void {
-                enhancedCheckPageExists(userBlogPage, function (exists: boolean): void {
+                userBlogExists(userBlogPage).then(function (exists: boolean): void {
                     if (exists) {
                         el.innerHTML = createWikiLink(userBlogPage, 'Blog');
                     } else {
@@ -192,7 +201,7 @@ declare global {
         const blogFullElements = document.querySelectorAll('.username-blog-full');
         for (let i = 0; i < blogFullElements.length; i++) {
             (function (el: Element): void {
-                enhancedCheckPageExists(userBlogPage, function (exists: boolean): void {
+                userBlogExists(userBlogPage).then(function (exists: boolean): void {
                     if (exists) {
                         el.innerHTML = createWikiLink(userBlogPage, username + ' Blog');
                     } else {
@@ -282,22 +291,10 @@ declare global {
             const observer = new MutationObserver(function (
                 mutations: MutationRecord[]
             ): void {
-                mutations.forEach(function (mutation: MutationRecord): void {
-                    if (mutation.type === 'childList') {
-                        for (let i = 0; i < mutation.addedNodes.length; i++) {
-                            const node = mutation.addedNodes[i];
-                            if (node.nodeType === 1) {
-                                // Element node
-                                const usernameElements = (node as Element).querySelectorAll(
-                                    '[class*="username-"]'
-                                );
-                                if (usernameElements.length > 0) {
-                                    processUsernameElements();
-                                }
-                            }
-                        }
-                    }
-                });
+                const added = mutations.some((mutation) => Array.from(mutation.addedNodes).some((node) =>
+                    node instanceof Element
+                    && (node.matches('[class*="username-"]') || !!node.querySelector('[class*="username-"]'))));
+                if (added) processUsernameElements();
             });
 
             observer.observe(document.body, {

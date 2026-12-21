@@ -4,12 +4,13 @@
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 class Mini {
-  constructor(public els: any[]) {}
+  [index: number]: any;
+  constructor(public els: any[]) { els.forEach((e, i) => { this[i] = e; }); }
   get length() { return this.els.length; }
   find(s: string) { return new Mini(this.els.flatMap((e) => [...e.querySelectorAll(s)])); }
   not(s: string) { return new Mini(this.els.filter((e) => !e.matches(s))); }
   first() { return new Mini(this.els.slice(0, 1)); }
-  each(fn: (this: Element) => void) { this.els.forEach((e) => fn.call(e)); return this; }
+  each(fn: (this: Element, i: number, e: Element) => void) { this.els.forEach((e, i) => fn.call(e, i, e)); return this; }
   addClass(c: string) { this.els.forEach((e) => e.classList.add(c)); return this; }
   removeClass(c: string) { this.els.forEach((e) => e.classList.remove(c)); return this; }
   attr(n: string, v?: string): any {
@@ -22,6 +23,8 @@ class Mini {
     return v !== undefined && v !== '' && String(+v) === v ? +v : v;
   }
   css(o: Record<string, string>) { this.els.forEach((e) => Object.assign(e.style, o)); return this; }
+  hide() { return this.css({ display: 'none' }); }
+  show() { return this.css({ display: '' }); }
   empty() { this.els.forEach((e) => { e.innerHTML = ''; }); return this; }
   append(m: Mini) { this.els[0]?.append(...m.els); return this; }
   on(type: string, selector: string, fn: (e: any) => void) {

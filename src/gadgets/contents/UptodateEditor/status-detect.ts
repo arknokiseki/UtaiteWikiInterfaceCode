@@ -74,8 +74,10 @@ export function extractStatusParam(wikitext: string): string | null {
 /** Removes refs, comments and citation noise before interpretation. */
 function clean(value: string): string {
     return value
-        .replace(/<ref[^>]*>[\s\S]*?<\/ref>/gi, '')
+        // Self-closing first: otherwise <ref name="a"/> pairs up with a later </ref>
+        // and takes the text between them with it.
         .replace(/<ref[^>]*\/>/gi, '')
+        .replace(/<ref[^>]*>[\s\S]*?<\/ref>/gi, '')
         .replace(/<!--[\s\S]*?-->/g, '')
         .replace(/\{\{\s*[Cc]ite[^}]*\}\}/g, '')
         .trim();

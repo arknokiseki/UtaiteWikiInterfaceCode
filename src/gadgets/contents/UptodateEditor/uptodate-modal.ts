@@ -8,7 +8,8 @@
  */
 
 import type { UptodateEdits, TemplateCall } from './uptodate-params.js';
-import { unsafeFields } from './uptodate-params.js';
+import { unsafeFields, dateParamIndex } from './uptodate-params.js';
+import { describeError } from './page-target.js';
 import type { StatusDetection } from './status-detect.js';
 import { classifyColor, describeColor } from './css-color.js';
 
@@ -50,24 +51,13 @@ function currentValue(call: TemplateCall, name: string): string {
 
 /** Reads the current date: the named updated-at alias, else positional 1. */
 function currentDate(call: TemplateCall): string {
-    const alias = call.params.filter(p => p.name === 'updated-at')[0];
-    if (alias) return alias.value;
-    const first = call.params.filter(p => p.index === 1)[0];
-    return first ? first.value : '';
+    const param = call.params[dateParamIndex(call.params)];
+    return param ? param.value : '';
 }
 
 function labelOf(key: string): string {
     const field = NAMED_FIELDS.filter(f => f.key === key)[0];
     return field ? field.label : 'Last updated';
-}
-
-function describeError(err: unknown): string {
-    const e = err as { error?: { code?: string; info?: string } };
-    if (e && e.error && e.error.code === 'editconflict') {
-        return 'someone else edited the page. Reload and try again.';
-    }
-    if (e && e.error && e.error.info) return e.error.info;
-    return 'unknown error.';
 }
 
 export function openUptodateModal(options: ModalOptions): void {
@@ -106,7 +96,10 @@ export function openUptodateModal(options: ModalOptions): void {
     const pinLabel = el('label', 'ute-check');
     const pinInput = el('input') as HTMLInputElement;
     pinInput.type = 'checkbox';
-    pinInput.checked = options.detection.suggestPin;
+    // What the page says wins; the status only suggests a pin where there is none.
+    // Module:Freshness pins on exactly "yes".
+    const pinned = currentValue(options.call, 'force-uptodate');
+    pinInput.checked = pinned ? pinned === 'yes' : options.detection.suggestPin;
     pinLabel.appendChild(pinInput);
     pinLabel.appendChild(el('span', undefined, 'Force up-to-date'));
     pinRow.appendChild(pinLabel);
@@ -190,7 +183,8 @@ export function openUptodateModal(options: ModalOptions): void {
             const value = inputs[field.key].value.trim();
             (edits as Record<string, string | null>)[field.key] = value === '' ? null : value;
         }
-        edits['force-uptodate'] = pinInput.checked ? 'yes' : null;
+        if (pinInput.checked) edits['force-uptodate'] = 'yes';
+        else if (!pinned || pinned === 'yes') edits['force-uptodate'] = null; // an explicit "no" stays
         return edits;
     }
 
@@ -227,8 +221,15 @@ export function openUptodateModal(options: ModalOptions): void {
         refreshColor();
     }
 
+    // Saving ends in a page reload, so the dialog stays until it is done.
+    let saving = false;
+
     function onKeydown(e: KeyboardEvent): void {
-        if (e.key === 'Escape') close();
+        if (e.key === 'Escape') dismiss();
+    }
+
+    function dismiss(): void {
+        if (!saving) close();
     }
 
     function close(): void {
@@ -242,14 +243,15 @@ export function openUptodateModal(options: ModalOptions): void {
         inputs[field.key].addEventListener('input', refresh);
     }
 
-    closeBtn.addEventListener('click', close);
-    cancelBtn.addEventListener('click', close);
+    closeBtn.addEventListener('click', dismiss);
+    cancelBtn.addEventListener('click', dismiss);
     overlay.addEventListener('click', (e: MouseEvent) => {
-        if (e.target === overlay) close();
+        if (e.target === overlay) dismiss();
     });
     document.addEventListener('keydown', onKeydown);
 
     saveBtn.addEventListener('click', () => {
+        saving = true;
         saveBtn.disabled = true;
         cancelBtn.disabled = true;
         status.className = 'ute-status';
@@ -257,6 +259,7 @@ export function openUptodateModal(options: ModalOptions): void {
         options.onSave(collect()).then(
             () => { close(); window.location.reload(); },
             (err: unknown) => {
+                saving = false;
                 saveBtn.disabled = false;
                 cancelBtn.disabled = false;
                 status.className = 'ute-status ute-status-error';

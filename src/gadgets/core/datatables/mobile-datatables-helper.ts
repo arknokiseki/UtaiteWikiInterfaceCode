@@ -124,11 +124,13 @@ interface MediaWiki {
 (($: JQueryStatic, mw: MediaWiki): void => {
   'use strict';
 
+  // Set by datatables-helper, which comes first in this gadget
+  const { trackNumber, once, initAlbumFilter } = window.uwTables!;
+
   // Same-origin, cacheable raw URL; bump v= when Gadget-Mobile-Datatables.js changes
   const DATATABLES_GADGET_URL = '/w/index.php?title=MediaWiki:Gadget-Mobile-Datatables.js&action=raw&ctype=text/javascript&maxage=2592000&smaxage=2592000&v=dt-mobile-1';
   
   let libLoaded = false;
-  let libLoading = false;
   const tablesInitialized = new WeakSet<HTMLElement>();
 
   // --------------------------------------------------
@@ -139,29 +141,7 @@ interface MediaWiki {
       return false;
     }
 
-    $.fn.dataTable.ext.type.order['track-number-pre'] = (data: string): number => {
-      // Remove HTML tags and trim
-      const text = data.replace ? data.replace(/<.*?>/g, '').trim() : String(data).trim();
-      
-      // Match number and optional suffix (e.g., "1", "12-a", "1b")
-      const match = text.match(/^(\d+)(?:-([a-z]+))?/i);
-
-      if (!match) {
-        return 0;
-      }
-
-      const number = parseInt(match[1], 10);
-      const suffix = match[2] ? match[2].toLowerCase() : '';
-
-      let suffixValue = 0;
-      if (suffix) {
-        for (let i = 0; i < suffix.length; i++) {
-          suffixValue = suffixValue * 26 + (suffix.charCodeAt(i) - 96);
-        }
-      }
-
-      return number * 1000 + suffixValue;
-    };
+    $.fn.dataTable.ext.type.order['track-number-pre'] = trackNumber;
 
     return true;
   };
@@ -169,46 +149,25 @@ interface MediaWiki {
   // --------------------------------------------------
   // Logic: Library Loading
   // --------------------------------------------------
-  const ensureDataTablesLib = (): Promise<void> => {
-    return new Promise((resolve, reject) => {
-      // Check if already loaded
-      if ($.fn && $.fn.DataTable && $.fn.dataTable && $.fn.dataTable.Responsive) {
-        libLoaded = true;
-        registerCustomSorting();
-        return resolve();
-      }
-
-      // Check if currently loading
-      if (libLoading) {
-        const wait = setInterval(() => {
-          if ($.fn && $.fn.DataTable && $.fn.dataTable && $.fn.dataTable.Responsive) {
-            clearInterval(wait);
-            libLoaded = true;
-            registerCustomSorting();
-            resolve();
-          }
-        }, 100);
-        return;
-      }
-
-      // Start loading
-      libLoading = true;
-      mw.loader.getScript(DATATABLES_GADGET_URL)
-        .then(() => {
-          setTimeout(() => {
-            libLoading = false;
-            libLoaded = true;
-            registerCustomSorting();
-            resolve();
-          }, 200);
-        })
-        .catch((err) => {
-          libLoading = false;
-          console.error('Failed to load DataTables gadget:', err);
-          reject(err);
-        });
+  const ensureDataTablesLib = once(() => {
+    const ready = (): void => {
+      libLoaded = true;
+      registerCustomSorting();
+    };
+    if ($.fn && $.fn.DataTable && $.fn.dataTable && $.fn.dataTable.Responsive) {
+      ready();
+      return Promise.resolve();
+    }
+    return mw.loader.getScript(DATATABLES_GADGET_URL).then(() => new Promise<void>((resolve) => {
+      setTimeout(() => {
+        ready();
+        resolve();
+      }, 200);
+    }), (err: unknown) => {
+      console.error('Failed to load DataTables gadget:', err);
+      throw err;
     });
-  };
+  });
 
   // --------------------------------------------------
   // Logic: UI Helpers (Overlay & Styles)
@@ -267,13 +226,13 @@ interface MediaWiki {
   // --------------------------------------------------
   // Logic: Viewport Check
   // --------------------------------------------------
-  const isMobileView = (): boolean => {
-    return (
-      document.body.classList.contains('mw-mf') ||
-      document.body.classList.contains('is-mobile-device') ||
-      window.innerWidth < 768
-    );
-  };
+  // Decided once, by the same rule and at the same moment as datatables-helper, so
+  // exactly one of the two handles the page. (That one later puts is-mobile-device on
+  // <body> when a window is made narrow, which used to bring this one in as well.)
+  const isMobileView =
+    document.body.classList.contains('mw-mf') ||
+    document.body.classList.contains('is-mobile-device') ||
+    window.innerWidth < 768;
 
   // --------------------------------------------------
   // Logic: Table Initialization
@@ -522,7 +481,7 @@ interface MediaWiki {
   };
 
   const init = (): void => {
-    if (!isMobileView()) {
+    if (!isMobileView) {
       return;
     }
     applySonglistMobileView(null);
@@ -541,13 +500,15 @@ interface MediaWiki {
   });
 
   mw.hook('wikipage.content').add(($content: JQuery) => {
-    if (!isMobileView()) {
+    if (!isMobileView) {
       return;
     }
 
     applySonglistMobileView($content);
     const contentEl = $content[0] as HTMLElement; // JQuery wrapper to Element
     if (!contentEl) return;
+
+    contentEl.querySelectorAll<HTMLElement>('.album-tracklist[data-sectioned="true"]').forEach(initAlbumFilter);
 
     const tables = (Array.from(
       contentEl.querySelectorAll('table.dataTable, table.datatable')
