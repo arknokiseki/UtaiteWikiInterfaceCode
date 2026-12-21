@@ -16,10 +16,12 @@
     const PLACEHOLDER_THUMB = 'https://static.wikitide.net/utaitewiki/thumb/e/e6/Site-logo.png/';
     const MAX_PARALLEL = 4;
     const CACHE_KEY = 'utaite-useravatar-v1';
+    // Usernames come from page content, so neither map may have a prototype: a user
+    // called "constructor" would otherwise find Object's.
     // username -> avatar URL, or '' when the user has none / doesn't exist here
-    const cache = loadCache();
+    const cache = Object.assign(Object.create(null), loadCache());
     // username -> elements still waiting for that avatar
-    const waiting = {};
+    const waiting = Object.create(null);
     const queue: any = [];
     let running = 0;
     function loadCache() {
@@ -47,6 +49,16 @@
         }
         return url;
     }
+    /** The fallback image if it is one of the wiki's own files, else ''. */
+    function ownFile(url: string) {
+        try {
+            const host = new URL(url, location.href).host;
+            return host === location.host || host === 'static.wikitide.net' ? url : '';
+        }
+        catch (e) {
+            return '';
+        }
+    }
     function apply(username: any) {
         const url = cache[username];
         const $els = (waiting as any)[username] || [];
@@ -56,7 +68,7 @@
                 const $img = $el.find('img').removeClass('useravatar-loading');
                 // data-fallback ({{GetUserAvatar|fallback=File.png}}) covers users with no
                 // account here, or only the extension's default avatar
-                const fallback = String($el.data('fallback') || '');
+                const fallback = ownFile(String($el.data('fallback') || ''));
                 const src = url && !/\/default\.png(\?|$)/.test(url) ? url : (fallback || url);
                 if (src) {
                     $img.attr('src', src); // otherwise the placeholder logo stays

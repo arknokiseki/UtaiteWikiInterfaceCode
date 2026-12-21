@@ -378,7 +378,7 @@
         if ((row.privated_sites && row.privated_sites.length > 0) || row.status === 'private') {
             parts.push(renderMediaBadge('privated', row.privated_sites));
         }
-        if (STATUS_TEXT[row.status]) parts.push(`<b>${STATUS_TEXT[row.status]}</b>`);
+        if (Object.prototype.hasOwnProperty.call(STATUS_TEXT, row.status)) parts.push(`<b>${STATUS_TEXT[row.status]}</b>`);
         if (parts.length) out.push(parts.join('<br/>'));
         return out.join('');
     }

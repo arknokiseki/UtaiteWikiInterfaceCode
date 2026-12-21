@@ -1,7 +1,8 @@
 import {
   normalizeTemplateName,
   findUptodateCall,
-  applyEdits
+  applyEdits,
+  unsafeFields
 } from './uptodate-params.js';
 
 // Real shapes surveyed from live /Songs pages (spec §4).
@@ -175,5 +176,24 @@ describe('applyEdits mutations', () => {
     const input = '{{Uptodate|Old}}\n== Songs ==\ntext';
     expect(applyEdits(input, { date: 'New' }))
       .toBe('{{Uptodate|New}}\n== Songs ==\ntext');
+  });
+});
+
+describe('unsafeFields', () => {
+  test.each(['a|b', 'a}}', '{{a', '[[a', '<!-- a', 'a}', '}} {{X|', '|'])('reports %j', value => {
+    expect(unsafeFields({ reason: value })).toEqual(['reason']);
+    expect(unsafeFields({ date: value })).toEqual(['date']);
+  });
+
+  test.each(['May 1, 2022', '2021年5月4日', '{{T|x}}', '[[a|b]]', 'var(--x)', '#A97A3F', '{a} b'])('accepts %j', value => {
+    expect(unsafeFields({ reason: value, date: value })).toEqual([]);
+  });
+
+  test('an equals sign is only a problem in the unnamed date', () => {
+    expect(unsafeFields({ reason: 'a=b', date: 'a=b' })).toEqual(['date']);
+  });
+
+  test('ignores fields being removed', () => {
+    expect(unsafeFields({ reason: null })).toEqual([]);
   });
 });

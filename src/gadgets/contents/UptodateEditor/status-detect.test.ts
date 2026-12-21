@@ -141,3 +141,7 @@ describe('detectStatus — the unreadable tail', () => {
     }
   });
 });
+
+test('a status named after an object property is unknown', () => {
+  expect(detectStatus(infobox('constructor')).activity).toBe('unknown');
+});

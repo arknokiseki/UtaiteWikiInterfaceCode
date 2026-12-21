@@ -15,10 +15,15 @@
     }
 
     // Extract data attributes (jQuery automatically parses numbers)
-    const id = $widgetElement.data("id") as string | number;
-    const theme = $widgetElement.data("theme") as string;
+    const id = String($widgetElement.data("id"));
+    const theme = $widgetElement.data("theme") === "light" ? "light" : "dark";
     const width = $widgetElement.data("width") as string | number;
     const height = $widgetElement.data("height") as string | number;
+
+    // Any editor can write these attributes, so only a Discord server ID gets into the URL
+    if (!/^\d{17,20}$/.test(id)) {
+        return;
+    }
 
     const src = `https://discord.com/widget?id=${id}&theme=${theme}`;
 

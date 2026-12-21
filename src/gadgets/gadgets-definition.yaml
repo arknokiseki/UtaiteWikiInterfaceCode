@@ -375,16 +375,15 @@ gadgets:
       description: "Documentation Browser Modal."
       authors:
         - ark
-      dependencies:
-        - mediawiki.api
-        - ext.gadget.ModalBuilder
-        - ext.gadget.ToolsMenu
       code:
         - DocsBrowser.ts
         - DocsBrowser.less
       resourceLoader:
         default: true
         hidden: true
+        dependencies:
+          - mediawiki.api
+          - ext.gadget.ModalBuilder
     LinkSuggest:
       description: "Link Suggestions on code editor."
       authors:
@@ -670,13 +669,14 @@ gadgets:
         default: true
         hidden: true
 
+  # `dependencies` below sits outside resourceLoader, so it is NOT emitted. Keep it
+  # there while ToolsMenu is commented out: MediaWiki refuses to load a gadget that
+  # depends on an unregistered one. Move it under resourceLoader when ToolsMenu is back.
   "moderation-housekeeping":
     massrename:
       description: "Mass Rename tool (admin-only)."
       code:
         - massrename.ts
-      rights:
-        - move
       dependencies:
         - mediawiki.api
         - ext.gadget.ModalBuilder
@@ -684,6 +684,7 @@ gadgets:
       resourceLoader:
         default: false
         hidden: false
+        rights: move
     massdelete:
       description: "Mass Delete tool (admin-only)."
       code:
@@ -692,11 +693,10 @@ gadgets:
         - mediawiki.api
         - ext.gadget.ModalBuilder
         - ext.gadget.ToolsMenu
-      rights:
-        - delete
       resourceLoader:
         default: false
         hidden: false
+        rights: delete
     massupload:
       description: "Mass Upload tool (admin-only)."
       code:

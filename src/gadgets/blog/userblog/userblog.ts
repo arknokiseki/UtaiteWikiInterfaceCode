@@ -127,16 +127,17 @@
         var userPageLink = mw.util.getUrl("User:" + username);
         var userBlogLink = mw.util.getUrl("User_blog:" + username);
         var usernameText = username.replace(/_/g, " ");
+        var escape = mw.html.escape;
         var blogHeaderHTML = '<div class="custom-blog-subtitle">' +
-          '<a href="' + userPageLink + '">' +
+          '<a href="' + escape(userPageLink) + '">' +
             '<div class="custom-blog-avatar">' + avatarSlot(usernameText, 30) + '</div>' +
           '</a>' +
           '<div class="custom-blog-details">' +
-            '<a href="' + userPageLink + '">' + usernameText + '</a>' +
+            '<a href="' + escape(userPageLink) + '">' + escape(usernameText) + '</a>' +
             '<span class="custom-blog-bullet">&bull;</span>' +
             '<span class="custom-blog-timestamp">' + Skeleton.line({ width: "6em" }) + '</span>' +
             '<span class="custom-blog-bullet">&bull;</span>' +
-            '<a href="' + userBlogLink + '">User blog:' + usernameText + '</a>' +
+            '<a href="' + escape(userBlogLink) + '">User blog:' + escape(usernameText) + '</a>' +
           '</div>' +
         '</div>';
         var targetElement = document.querySelector(".citizen-page-heading");
@@ -194,13 +195,14 @@
         var username = fullPageName.slice(fullPageName.indexOf(":") + 1);
         var usernameText = username.replace(/_/g, " ");
         var userPageLink = mw.util.getUrl("User:" + username);
+        var escape = mw.html.escape;
 
         contentArea.innerHTML = '<div class="blog-listing-container">' +
           '<div class="blog-listing-header">' +
-            '<a href="' + userPageLink + '">' +
+            '<a href="' + escape(userPageLink) + '">' +
               '<div class="custom-blog-avatar blog-listing-avatar">' + avatarSlot(usernameText, 44) + '</div>' +
             '</a>' +
-            '<h2>' + usernameText + '\'s Blog Posts</h2>' +
+            '<h2>' + escape(usernameText) + '\'s Blog Posts</h2>' +
           '</div>' +
         '</div>';
 
@@ -279,17 +281,18 @@
               editedText = "Last edited " + calculateTimeAgo((post as any).revisions[0].timestamp);
             }
 
-            // Excerpt from extracts prop
+            // Excerpt from extracts prop. Plain text, NOT safe HTML: explaintext turns
+            // an escaped &lt;img onerror=…&gt; in the post back into a literal tag.
             var excerpt = (post as any).extract || "";
 
             postsHTML += '<div class="blog-card">' +
               '<div class="blog-card-header">' +
                 '<div class="blog-card-meta">' + editedText + '</div>' +
               '</div>' +
-              '<h3 class="blog-card-title"><a href="' + postUrl + '">' + postTitle + '</a></h3>' +
-              (excerpt ? '<div class="blog-card-excerpt">' + excerpt + '</div>' : '') +
+              '<h3 class="blog-card-title"><a href="' + escape(postUrl) + '">' + escape(postTitle) + '</a></h3>' +
+              (excerpt ? '<div class="blog-card-excerpt">' + escape(excerpt) + '</div>' : '') +
               '<div class="blog-card-footer">' +
-                '<a href="' + postUrl + '" class="read-more-button">Read Full Post</a>' +
+                '<a href="' + escape(postUrl) + '" class="read-more-button">Read Full Post</a>' +
               '</div>' +
             '</div>';
           }

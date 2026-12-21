@@ -98,10 +98,12 @@ declare global {
             // Don't activate if already purging
             if (purging) return;
 
-            purging = true;
+            // currentTarget is the link; target can be an icon inside it
+            const link = new URL((e.currentTarget as HTMLAnchorElement).href);
 
-            const target = e.target as HTMLAnchorElement;
-            const link = new URL(target.href);
+            // Another site's purge link has nothing to do with this wiki
+            if (link.origin !== location.origin) return;
+
             let page: string | null = null;
 
             // Support all formats described at: https://www.mediawiki.org/wiki/Special:MyLanguage/Manual:Short_URL
@@ -129,13 +131,13 @@ declare global {
 
             if (typeof page !== 'string' || page === '') {
                 console.error('Failed to find page for "' + link.href + '"', link);
-                purging = false;
                 return;
             }
 
             e.preventDefault();
             e.stopImmediatePropagation();
 
+            purging = true;
             purgePage(page);
         }
     );

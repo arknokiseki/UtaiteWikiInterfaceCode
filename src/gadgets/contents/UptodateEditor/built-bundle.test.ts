@@ -144,4 +144,21 @@ test('E2E: ambiguous status leaves the pin unticked and shows raw text', async (
   expect(ev.textContent).toContain('{{Graduated}} as Utaite');
 });
 
+test('E2E: a value that would break the template cannot be saved', async () => {
+  install('Kogeinu', { Kogeinu: ARTICLE, 'Kogeinu/Songs': SONGS }, ['user', 'autoconfirmed'], 'Ed');
+  (document.querySelector('.ute-open') as HTMLButtonElement).click();
+  for (let i = 0; i < 12; i++) await flush();
+
+  const save = document.querySelector('.ute-btn-primary') as HTMLButtonElement;
+  const reason = document.querySelectorAll('.ute-input')[1] as HTMLInputElement;
+  const type = (value: string) => { reason.value = value; reason.dispatchEvent(new Event('input')); };
+  expect(save.disabled).toBe(false);
+  type('a|b');
+  expect(save.disabled).toBe(true);
+  expect(document.querySelector('.ute-status')!.textContent).toContain('Reason');
+  type('fine');
+  expect(save.disabled).toBe(false);
+  expect(document.querySelector('.ute-status')!.textContent).toBe('');
+});
+
 });

@@ -8,6 +8,7 @@
  */
 
 import type { UptodateEdits, TemplateCall } from './uptodate-params.js';
+import { unsafeFields } from './uptodate-params.js';
 import type { StatusDetection } from './status-detect.js';
 import { classifyColor, describeColor } from './css-color.js';
 
@@ -53,6 +54,11 @@ function currentDate(call: TemplateCall): string {
     if (alias) return alias.value;
     const first = call.params.filter(p => p.index === 1)[0];
     return first ? first.value : '';
+}
+
+function labelOf(key: string): string {
+    const field = NAMED_FIELDS.filter(f => f.key === key)[0];
+    return field ? field.label : 'Last updated';
 }
 
 function describeError(err: unknown): string {
@@ -206,9 +212,16 @@ export function openUptodateModal(options: ModalOptions): void {
     }
 
     function refresh(): void {
-        previewBox.textContent = options.preview(collect());
+        const edits = collect();
+        previewBox.textContent = options.preview(edits);
         const empty = dateInput.value.trim() === '';
-        saveBtn.disabled = empty;
+        const unsafe = unsafeFields(edits);
+        saveBtn.disabled = empty || unsafe.length > 0;
+        status.className = 'ute-status' + (unsafe.length ? ' ute-status-error' : '');
+        status.textContent = unsafe.length
+            ? 'These would break the template: ' + unsafe.map(labelOf).join(', ')
+                + '. Check for stray |, = or unclosed brackets.'
+            : '';
         dateError.style.display = empty ? '' : 'none';
         dateError.textContent = empty ? 'A date is required.' : '';
         refreshColor();

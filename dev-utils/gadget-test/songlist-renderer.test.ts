@@ -87,3 +87,10 @@ describe('SonglistRenderer options', () => {
 
 // Makes this file a module, so its top-level names stay out of the other tests.
 export {};
+
+describe('SonglistRenderer status', () => {
+  it('names a known status and ignores an object property name', () => {
+    expect(R().renderDetails({ status: 'unlisted' }, '')).toBe('<b>(Unlisted)</b>');
+    expect(R().renderDetails({ status: 'toString' }, '')).toBe('');
+  });
+});
