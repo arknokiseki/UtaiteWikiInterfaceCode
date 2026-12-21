@@ -84,9 +84,14 @@ describe('discord widget', () => {
 });
 
 describe('QuickPurge', () => {
-  const purged: string[] = [];
-  let fail: ((code: string, data: unknown) => void) | undefined;
-  beforeAll(() => {
+  let purged: string[];
+  let fail: (code: string, data: unknown) => void;
+
+  // A fresh page for every test: the gadget listens on <body> and loads once per window.
+  beforeEach(() => {
+    purged = [];
+    document.body.replaceWith(document.createElement('body'));
+    delete g.quickPurgeLoaded;
     const config: Record<string, unknown> = { wgScript: '/w/index.php', wgArticlePath: '/wiki/$1', wgAction: 'view', wgPageName: 'Main' };
     g.$ = $;
     g.mw = {
@@ -98,33 +103,40 @@ describe('QuickPurge', () => {
     };
     document.body.addEventListener('click', (e) => e.preventDefault());
     jest.spyOn(console, 'log').mockImplementation(() => { /* the gadget logs each click */ });
-    require('../../src/gadgets/core/QuickPurge/QuickPurge.ts');
+    jest.isolateModules(() => { require('../../src/gadgets/core/QuickPurge/QuickPurge.ts'); });
   });
+  afterEach(() => { jest.restoreAllMocks(); });
 
-  function click(html: string, selector: string) {
+  function click(html: string, selector = 'a') {
     const box = document.createElement('div');
     box.innerHTML = html;
     document.body.append(box);
     box.querySelector<HTMLElement>(selector)!.click();
   }
+  const link = (title: string) => `<a href="/w/index.php?title=${title}&action=purge"><i>x</i></a>`;
 
-  // One page load, in order: neither of the first two may block the third.
   it('leaves links to other sites alone', () => {
-    click('<a href="https://other.example/w/index.php?title=Foo&action=purge">x</a>', 'a');
+    click('<a href="https://other.example/w/index.php?title=Foo&action=purge">x</a>');
     expect(purged).toEqual([]);
   });
 
   it('is not blocked after a link it cannot read', () => {
-    const errors: unknown[] = [];
-    const onError = (e: ErrorEvent) => { errors.push(e.message); e.preventDefault(); };
+    const onError = (e: ErrorEvent) => e.preventDefault();
     window.addEventListener('error', onError);
-    click('<a href="/wiki/?action=purge">x</a>', 'a');
+    click('<a href="/wiki/?action=purge">x</a>');
     window.removeEventListener('error', onError);
-    expect(purged).toEqual([]);
+    click(link('Foo'));
+    expect(purged).toEqual(['Foo']);
   });
 
   it('purges when an icon inside the link is clicked', () => {
-    click('<a href="/w/index.php?title=Foo&action=purge"><i>x</i></a>', 'i');
+    click(link('Foo'), 'i');
+    expect(purged).toEqual(['Foo']);
+  });
+
+  it('ignores a second click while a purge is running', () => {
+    click(link('Foo'));
+    click(link('Bar'));
     expect(purged).toEqual(['Foo']);
   });
 
@@ -133,11 +145,10 @@ describe('QuickPurge', () => {
     ['a network error', { textStatus: 'error' }],
   ])('can purge again after %s', (_name, data) => {
     const warn = jest.spyOn(console, 'warn').mockImplementation(() => { /* expected */ });
-    const before = purged.length;
-    fail!('code', data);
+    click(link('Foo'));
+    fail('code', data);
     expect(warn).toHaveBeenCalledTimes(1);
-    warn.mockRestore();
-    click('<a href="/w/index.php?title=Bar&action=purge">x</a>', 'a');
-    expect(purged).toHaveLength(before + 1);
+    click(link('Bar'));
+    expect(purged).toEqual(['Foo', 'Bar']);
   });
 });
