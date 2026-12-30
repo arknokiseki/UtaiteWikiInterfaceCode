@@ -1,0 +1,167 @@
+// Special:Backstage. Codex and Citizen variables only, so every theme comes out right.
+
+// Light/Dark rules go through this helper so they also apply to Citizen's
+// Automatic theme. Copied per file: a cross-gadget @import breaks the build.
+.uw-dark(@rules; @el: ~'') {
+  @{el}.skin-theme-clientpref-night &, @{el}.skin-theme-clientpref-black &, @{el}.skin-theme-clientpref-ocean & { @rules(); }
+  @media (prefers-color-scheme: dark) {
+    @{el}.skin-theme-clientpref-os & { @rules(); }
+  }
+}
+
+.backstage {
+  // The dark palettes print black on filled buttons, which is hard to read on red
+  .cdx-button--weight-primary.cdx-button--action-destructive {
+    .uw-dark({ --color-inverted-fixed: #fff; });
+  }
+
+  // Same for the site's own rule that turns every dark-theme button white: too faint on light blue
+  .cdx-button--weight-primary.cdx-button--action-progressive:enabled {
+    .uw-dark({ color: var(--color-inverted-fixed) !important; });
+  }
+
+  h2:focus { outline: none; }
+
+  .bs-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .bs-quiet { color: var(--color-subtle); }
+
+  .bs-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    margin-bottom: 16px;
+
+    p { margin: 0; }
+    a[aria-current] { color: var(--color-base); font-weight: 600; }
+  }
+
+  .bs-form {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+    max-width: 800px;
+    margin-top: 16px;
+
+    .cdx-field { margin: 0; }
+    > .cdx-button { align-self: flex-start; }
+  }
+
+  .bs-change,
+  .bs-load,
+  .bs-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .bs-change,
+  .bs-load {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+
+    .cdx-select-vue { flex: 0 1 auto; }
+    .cdx-text-input { flex: 1 1 200px; min-width: 0; }
+  }
+
+  .bs-load legend { padding: 0 0 4px; font-weight: 600; }
+  .bs-plain { min-width: 0; margin: 0; padding: 0; border: 0; }
+  .bs-actions { margin: 16px 0; }
+  .bs-settings { margin: 0 0 0 1.25em; }
+  .bs-form .bs-actions { margin: 0; }
+  .cdx-message { margin-bottom: 16px; }
+  .bs-recent ul { margin: 8px 0 0; list-style: none; }
+  .bs-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    margin-bottom: 8px;
+
+    .cdx-checkbox { margin: 0; }
+  }
+
+  .bs-table {
+    max-height: 65vh;
+    margin-bottom: 8px;
+    overflow: auto;
+    border: 1px solid var(--border-color-base);
+    border-radius: var(--border-radius-medium, 8px);
+
+    &:focus-visible { outline: 2px solid var(--border-color-progressive); }
+
+    table { width: 100%; border-collapse: collapse; }
+
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background-color: var(--color-surface-1);
+      text-align: start;
+      white-space: nowrap;
+    }
+
+    th,
+    td { padding: 8px 12px; border-bottom: 1px solid var(--border-color-subtle); vertical-align: top; }
+
+    tr:last-child td { border-bottom: 0; }
+  }
+
+  .bs-pick { width: 1px; }
+  .bs-pick .cdx-checkbox { margin: 0; }
+  .bs-title { min-width: 160px; overflow-wrap: anywhere; }
+  .bs-state { white-space: nowrap; }
+  .bs-details { width: 60%; overflow-wrap: anywhere; }
+
+  .bs-chip {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background-color: var(--background-color-interactive-subtle);
+    font-size: var(--font-size-small, .875rem);
+
+    &--done { background-color: var(--background-color-success-subtle); color: var(--color-success); }
+    &--failed,
+    &--blocked { background-color: var(--background-color-error-subtle); color: var(--color-error); }
+    &--warning,
+    &--unknown { background-color: var(--background-color-warning-subtle); color: var(--color-base); }
+    &--running { background-color: var(--background-color-progressive-subtle); color: var(--color-progressive); }
+  }
+
+  .bs-diff { margin-top: 4px; font-family: var(--font-family-monospace, monospace); font-size: var(--font-size-small, .875rem); }
+  .bs-line { padding: 0 4px; white-space: pre-wrap; }
+  .bs-line--same,
+  .bs-line--gap { color: var(--color-subtle); }
+  .bs-line--removed { background-color: var(--background-color-error-subtle); }
+  .bs-line--added { background-color: var(--background-color-success-subtle); }
+
+  @media (max-width: 639px) {
+    .bs-table {
+      max-height: none;
+
+      // Each row becomes a card; the heading row stays for screen readers
+      table, tbody { display: block; }
+      thead { position: absolute; clip-path: inset(50%); }
+      tr { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 8px; padding: 12px; border-bottom: 1px solid var(--border-color-subtle); }
+      tr:last-child { border-bottom: 0; }
+      td { padding: 0; border: 0; }
+      .bs-pick { grid-column: 1; width: auto; }
+      .bs-title { grid-column: 2; min-width: 0; }
+      .bs-state { grid-column: 3; }
+      .bs-details { grid-column: 1 / -1; width: auto; }
+    }
+
+    .bs-change .cdx-text-input { flex-basis: 100%; }
+  }
+}

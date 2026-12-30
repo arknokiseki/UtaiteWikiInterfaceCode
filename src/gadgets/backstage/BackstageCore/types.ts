@@ -1,0 +1,79 @@
+/** What the Backstage core and its tools hand each other. Types only: nothing here is built. */
+
+export type RowState = 'ready' | 'warning' | 'blocked' | 'running' | 'done' | 'failed' | 'skipped' | 'not-started' | 'unknown';
+
+export interface RowResult {
+  message?: string;
+  /** Went through, but these parts did not */
+  partial?: string[];
+  /** What undo needs. Without it the row can't be undone. */
+  undo?: Record<string, unknown>;
+  /** Nothing had to be done */
+  skipped?: boolean;
+}
+
+export interface Row {
+  id: number;
+  /** What the user typed or loaded */
+  input: string;
+  /** The page's title as the wiki writes it */
+  title: string;
+  state: RowState;
+  notes: string[];
+  selected: boolean;
+  /** The page's latest revision when it was checked */
+  revid?: number;
+  /** The rest makes no sense if this row fails */
+  haltOnFail?: boolean;
+  data: Record<string, any>;
+  result?: RowResult;
+}
+
+export type Form = Record<string, any>;
+
+export interface Api {
+  user: string;
+  dryRun: boolean;
+  can(right: string): boolean;
+  get(params: Record<string, unknown>): Promise<any>;
+  /** Every item of a `list=` module, however many requests that takes */
+  getAll(params: Record<string, unknown>, list: string, onCount?: (n: number) => void): Promise<any[]>;
+  /** The only way to change the wiki. Does nothing in a dry run. */
+  write(params: Record<string, unknown>): Promise<any>;
+}
+
+export interface Titles {
+  parseLines(text: string): string[];
+  resolveTitles(inputs: string[], api: Api, action?: string): Promise<Row[]>;
+  loadCategory(name: string, api: Api, onCount?: (n: number) => void): Promise<string[]>;
+  loadPrefix(prefix: string, api: Api, onCount?: (n: number) => void): Promise<string[]>;
+  loadLinksHere(title: string, api: Api, onCount?: (n: number) => void): Promise<string[]>;
+}
+
+export interface Tool {
+  id: string;
+  label: string;
+  needsReason: boolean;
+  /** Whether rows with a warning start out ticked */
+  warningsSelected: boolean;
+  /** Above this many pages the user types the number to confirm */
+  typedConfirmAbove?: number;
+  /** Red confirm button */
+  destructive?: boolean;
+  /** Milliseconds between rows; 1000 when missing */
+  gap?(api: Api): number;
+  /** The tool's own fields: a Vue options object with the props `form` and `api` (null at first) */
+  fields: any;
+  newForm(): Form;
+  /** False when the tool finds its pages itself, so no list is needed */
+  needsList(form: Form): boolean;
+  /** Why Check can't start, or null */
+  problem(form: Form, api: Api): string | null;
+  /** The settings in words, shown next to the confirm button */
+  settings(form: Form): string[];
+  /** The confirm button: "Edit 37 pages" */
+  action(count: number): string;
+  check(inputs: string[], form: Form, api: Api): Promise<Row[]>;
+  run(row: Row, form: Form, api: Api): Promise<RowResult>;
+  undo?(row: Row, api: Api): Promise<RowResult>;
+}

@@ -24,7 +24,8 @@ export default {
   },
   globalSetup: "./setup-test-env.js",
   moduleNameMapper: {
-    '(.+)\\.js': '$1'
+    // Only our own files: packages have real .js files
+    '^(\\.{1,2}/.+)\\.js$': '$1'
   },
   extensionsToTreatAsEsm: ['.ts']
 };

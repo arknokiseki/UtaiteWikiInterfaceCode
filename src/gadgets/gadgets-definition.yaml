@@ -702,6 +702,51 @@ gadgets:
         default: true
         hidden: true
 
+  backstage:
+    BackstageCore:
+      description: "Shared part of Special:Backstage, the staff tools for many pages at once: page, queue, API access and history."
+      comment: |
+        Library gadget: hidden and NOT default. The Backstage tools load it, on
+        Special:Backstage only, and Vue and Codex come with it.
+      authors:
+        - Ark
+      code:
+        - BackstageCore.ts
+        - BackstageCore.less
+      resourceLoader:
+        hidden: true
+        dependencies:
+          - mediawiki.api
+          - mediawiki.util
+          - mediawiki.user
+          - vue
+          - "@wikimedia/codex"
+    BackstageCategories:
+      description: "Special:Backstage/categories: add, remove, replace and rename categories on many pages."
+      comment: "rights=delete is what content moderators and sysops have in common. The API checks every action itself."
+      authors:
+        - Ark
+      code:
+        - BackstageCategories.ts
+      resourceLoader:
+        default: true
+        hidden: true
+        rights: delete
+        dependencies:
+          - mediawiki.util
+    BackstageDelete:
+      description: "Special:Backstage/delete: delete many pages, with a check of what links to them, and undo."
+      authors:
+        - Ark
+      code:
+        - BackstageDelete.ts
+      resourceLoader:
+        default: true
+        hidden: true
+        rights: delete
+        dependencies:
+          - mediawiki.util
+
   # `dependencies` below sits outside resourceLoader, so it is NOT emitted. Keep it
   # there while ToolsMenu is commented out: MediaWiki refuses to load a gadget that
   # depends on an unregistered one. Move it under resourceLoader when ToolsMenu is back;
