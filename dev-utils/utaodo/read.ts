@@ -21,6 +21,13 @@ export function clean(text: string | number | undefined): string {
 
 const unlink = (name: string): string => name.replace(/^\[\[(.*)\]\]$/, '$1');
 
+/**
+ * The official site says "投稿者名取得をスキップしました" (skipped getting the name) for a few videos.
+ * Their names now, from the video's own page. Without an entry here the name counts as missing.
+ */
+const SKIPPED = '投稿者名取得をスキップしました';
+const NAMES: Record<string, string> = { sm42111488: 'ちょまいよ', sm42112643: 'KqI', sm44751681: '丙 / hinoe' };
+
 /** Only the fields that have a value. */
 function some<T extends object>(fields: T): Partial<T> {
   return Object.fromEntries(Object.entries(fields).filter(([, value]) => value !== '')) as Partial<T>;
@@ -57,7 +64,8 @@ export function winnersFromCsv(records: Fields[], rows: Row[]): Winner[] {
 
 /** Files until 2024 have no uploader_raw; there uploader_rom holds the Japanese name. */
 function people(record: Fields): Pick<Row, 'uploader' | 'title'> & Partial<Row> {
-  const raw = clean(record.uploader_raw);
+  const written = clean(record.uploader_raw);
+  const raw = written === SKIPPED ? NAMES[clean(record.video_id)] ?? '' : written;
   const rom = unlink(clean(record.uploader_rom));
   return {
     uploader: raw || rom, title: clean(record.title_raw),
@@ -66,7 +74,11 @@ function people(record: Fields): Pick<Row, 'uploader' | 'title'> & Partial<Row> 
 }
 
 export function rowsFromCsv(records: Fields[]): Row[] {
-  return records.map((record) => ({ rank: Number(record.rank), video: clean(record.video_id), ...people(record) }));
+  return records.map((record) => ({
+    rank: Number(record.rank), video: clean(record.video_id), ...people(record),
+    // Only the official site of Autumn 2024 tells it
+    ...some({ user: clean(record.account) }),
+  }));
 }
 
 const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };

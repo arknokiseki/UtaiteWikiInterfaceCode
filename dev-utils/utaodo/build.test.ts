@@ -51,7 +51,8 @@ describe('edits on the wiki', () => {
     const live = season({});
     live.awards.push({ award: 'M', tier: 'U', video: '', uploader: 'B', title: 'V' });
     expect(removed(season({}), live)).toEqual(['M, U: B – V']);
-    expect(removed(season({ title: 'New' }), season({}))).toEqual([]);
+    expect(removed(season({ title: 'New', uploader: 'Corrected' }), season({}))).toEqual([]);
+    expect(removed(season({ video: 'sm8' }), season({}))).toEqual(['X: sm1 A']);
   });
   it('first import', () => expect(keepEdits(season({}), null)).toEqual(season({})));
 });

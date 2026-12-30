@@ -82,12 +82,13 @@ export function keepEdits(fresh: SeasonData, live: SeasonData | null): SeasonDat
 
 /** What the wiki has and the new data doesn't, as text. */
 export function removed(fresh: SeasonData, live: SeasonData): string[] {
-  const keys = (data: SeasonData): string[] => [
-    ...data.rankings.flatMap((r) => [...r.rows.map((row) => `${r.label}: ${row.video} ${row.uploader}`), ...(r.winners ?? []).map((w) => `${r.label}, winner: ${w.video} ${w.uploader}`)]),
-    ...(data.awards ?? []).map((a) => `${a.award}, ${a.tier}: ${a.uploader} – ${a.title}`),
+  // In a ranking the video counts: a corrected name or title is a change, not a removal
+  const keys = (data: SeasonData): [key: string, shown: string][] => [
+    ...data.rankings.flatMap((r) => [...r.rows.map((row) => [`${r.label}: ${row.video}`, row.uploader]), ...(r.winners ?? []).map((w) => [`${r.label}, winner: ${w.video}`, w.uploader])] as [string, string][]),
+    ...(data.awards ?? []).map((a): [string, string] => [`${a.award}, ${a.tier}: ${a.uploader} – ${a.title}`, '']),
   ];
-  const now = new Set(keys(fresh));
-  return keys(live).filter((key) => !now.has(key));
+  const now = new Set(keys(fresh).map(([key]) => key));
+  return keys(live).filter(([key]) => !now.has(key)).map(([key, shown]) => `${key} ${shown}`.trim());
 }
 
 const lua = (text: string): string => `'${text.replace(/[\\']/g, '\\$&')}'`;

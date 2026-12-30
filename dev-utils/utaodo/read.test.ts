@@ -21,6 +21,11 @@ describe('CSV files of the earlier tool', () => {
   it('older files keep the Japanese name in uploader_rom', () => expect(csv({ rank: '2', video_id: 'sm40378252', uploader_rom: 'あらき' })).toEqual(
     { rank: 2, video: 'sm40378252', uploader: 'あらき', title: 'T' }));
   it('newer files have both', () => expect(csv({ uploader_raw: 'あ', uploader_rom: 'A', title_rom: 'R' })).toMatchObject({ uploader: 'あ', uploader_romaji: 'A', title_romaji: 'R' }));
+  it('an account if the source has one', () => expect(csv({ uploader_raw: 'A', account: '5' }).user).toBe('5'));
+  it('names that the site skipped', () => {
+    expect(csv({ video_id: 'sm42112643', uploader_raw: '投稿者名取得をスキップしました' }).uploader).toBe('KqI');
+    expect(csv({ uploader_raw: '投稿者名取得をスキップしました' }).uploader).toBe('');
+  });
   it('leftover brackets go', () => expect(csv({ uploader_rom: '[[NG。[ノイズガアル。]]]' }).uploader).toBe('NG。[ノイズガアル。]'));
   it('own brackets stay', () => expect(csv({ uploader_raw: '[X]' }).uploader).toBe('[X]'));
   it('quotes, commas, line breaks and a BOM', () => expect(parseCsv('\ufeffa,b\r\n"x, ""y""","1\n2"\r\n')).toEqual([{ a: 'x, "y"', b: '1\n2' }]));
