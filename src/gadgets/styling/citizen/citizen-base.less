@@ -19,17 +19,17 @@ Section 1: Layout Base Rules
 });
 
 #citizen-drawer__card.citizen-menu__card {
-    background: oklch(var(--color-surface-1-oklch__l) var(--color-surface-1-oklch__c) var(--color-progressive-oklch__h) / var(--opacity-glass)) !important;
+    background: color-mix(in oklch, var(--color-surface-1) calc(var(--opacity-glass) * 100%), transparent) !important;
     backdrop-filter: var(--backdrop-filter-frosted-glass) !important;
     -webkit-backdrop-filter: var(--backdrop-filter-frosted-glass) !important;
 }
 
 header.citizen-drawer__header{
-	background: oklch(var(--color-surface-1-oklch__l) var(--color-surface-1-oklch__c) var(--color-progressive-oklch__h) / var(--opacity-glass)) !important;
+	background: color-mix(in oklch, var(--color-surface-1) calc(var(--opacity-glass) * 100%), transparent) !important;
 }
 
 #citizen-main-menu.citizen-drawer__menu{
-	background: oklch(var(--color-surface-1-oklch__l) var(--color-surface-1-oklch__c) var(--color-progressive-oklch__h) / var(--opacity-glass)) !important;
+	background: color-mix(in oklch, var(--color-surface-1) calc(var(--opacity-glass) * 100%), transparent) !important;
 }
 
 /*=================================================================================
