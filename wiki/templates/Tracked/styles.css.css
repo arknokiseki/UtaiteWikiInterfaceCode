@@ -43,7 +43,9 @@
 }
 
 @media screen {
-	html.skin-theme-clientpref-night .tpl-tracked .status:not(.resolved) {
+	html.skin-theme-clientpref-night .tpl-tracked .status:not(.resolved),
+	html.skin-theme-clientpref-black .tpl-tracked .status:not(.resolved),
+	html.skin-theme-clientpref-ocean .tpl-tracked .status:not(.resolved) {
 		color: white;
 	}
 }

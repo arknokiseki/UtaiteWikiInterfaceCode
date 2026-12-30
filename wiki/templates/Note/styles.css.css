@@ -52,7 +52,9 @@
 }
 
 @media screen {
-	html.skin-theme-clientpref-night .note {
+	html.skin-theme-clientpref-night .note,
+	html.skin-theme-clientpref-black .note,
+	html.skin-theme-clientpref-ocean .note {
 		background-color: transparent;
 	    color: inherit;
 	}

@@ -111,7 +111,9 @@ html body.mediawiki .ombox.mbox-small {
 }
 
 @media screen {
-	html.skin-theme-clientpref-night table.ombox {
+	html.skin-theme-clientpref-night table.ombox,
+	html.skin-theme-clientpref-black table.ombox,
+	html.skin-theme-clientpref-ocean table.ombox {
 	    background-color: transparent;
 	    color: inherit;
 	}

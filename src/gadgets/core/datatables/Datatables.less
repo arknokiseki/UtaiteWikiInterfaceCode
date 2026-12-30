@@ -1,6 +1,6 @@
 // Copied per file: a cross-gadget @import breaks the build (commit e05de9f).
 .uw-dark(@rules; @el: ~'') {
-  @{el}.skin-theme-clientpref-night & { @rules(); }
+  @{el}.skin-theme-clientpref-night &, @{el}.skin-theme-clientpref-black &, @{el}.skin-theme-clientpref-ocean & { @rules(); }
   @media (prefers-color-scheme: dark) {
     @{el}.skin-theme-clientpref-os & { @rules(); }
   }

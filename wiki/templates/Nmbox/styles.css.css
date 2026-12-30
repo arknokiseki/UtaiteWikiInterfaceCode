@@ -39,7 +39,11 @@
 
 @media screen {
 	html.skin-theme-clientpref-night .nmbox-header,
-	html.skin-theme-clientpref-night  .nmbox {
+	html.skin-theme-clientpref-night  .nmbox,
+	html.skin-theme-clientpref-black .nmbox-header,
+	html.skin-theme-clientpref-black .nmbox,
+	html.skin-theme-clientpref-ocean .nmbox-header,
+	html.skin-theme-clientpref-ocean .nmbox {
 	    background: transparent;
 	    color: inherit;
 	}

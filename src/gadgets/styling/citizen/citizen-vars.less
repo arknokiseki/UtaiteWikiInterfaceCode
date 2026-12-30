@@ -336,6 +336,116 @@
   --tertiary-tabs-inactive-hover-color: #7c3aed;
 }
 /* ==========================================================================
+   BLACK THEME - Citizen 4's built-in Black
+   The Dark palette on pure black. Citizen supplies color-scheme and its own
+   surfaces; only the site's backgrounds, boxes and borders change here.
+   ========================================================================== */
+.uw-palette-black() {
+  .uw-palette-night();
+  /* Core Theme Colors */
+  --theme-page-background-color: #000000;
+  --theme-page-background-color--rgb: 0, 0, 0;
+  --theme-page-background-color-opacity: 0.8;
+  --theme-page-background-color--secondary: #1c1c1c;
+  --theme-page-background-color-secondary--rgb: 28, 28, 28;
+  --theme-page-background-color-quiet: #121212;
+  --theme-page-background-color-quiet--hover: #1f1f1f;
+  --theme-link-color: #6fa3ac;
+  --theme-link-color--rgb: 111, 163, 172;
+  --theme-border-color: #2e2e2e;
+  --theme-border-color--rgb: 46, 46, 46;
+  --background-color-slate: #0a0a0a;
+  --glass-background-rgb: 0, 0, 0;
+  --secondary-color: #161616;
+  /* MediaWiki navbox */
+  --navbox-border: #3a3a3a;
+  --navbox-bg: #0a0a0a;
+  --navbox-list-border: #0a0a0a;
+  --navbox-title-bg: #1c1c1c;
+  --navbox-group-bg: #242424;
+  --navbox-subgroup-bg: #2c2c2c;
+  --navbox-even-bg: #141414;
+  /* Inputs and buttons */
+  --background-color-base: #121212;
+  --background-color-base-rgb: 18, 18, 18;
+  --background-color-interactive-subtle: #1c1c1c;
+  --border-color-base: #3a3a3a;
+  /* Template Variables */
+  --template-bg-box: #141414;
+  --template-border-box: #2e2e2e;
+  --template-header-box: #4a4a4a;
+  --template-whitenavy-bg: #000000;
+  /* Forum specific variables */
+  --forum-bg: #0a0a0a;
+  --forum-header-bg: #161616;
+  --forum-border: #2e2e2e;
+  --forum-row-hover: #1c1c1c;
+  /* Empty page specific variables */
+  --empty-page-input-bg: #121212;
+  --empty-page-input-border: #3a3a3a;
+  /* Custom Tabs Variables */
+  --pi-header-bg-color: #1c1c1c;
+  --pi-tabber-bg-color: #121212;
+  --pi-rows-color: #0a0a0a;
+  --language-tabs-active-color: #2c2c2c;
+  --language-tabs-inactive-color: #141414;
+  --language-tabs-inactive-hover-color: #2c2c2c;
+}
+/* ==========================================================================
+   OCEAN THEME - a wiki-defined theme for the Citizen 4 preview
+   Starts from the Dark palette; only what differs is listed. The option itself
+   is registered in MediaWiki:Citizen-preferences.json. The `.uw-dark` helpers
+   carry the same class, so every dark rule applies to it too.
+   ========================================================================== */
+.uw-palette-ocean() {
+  .uw-palette-night();
+  /* Dark baseline Citizen only gives its own themes */
+  color-scheme: dark;
+  --opacity-glass: 0.8;
+  --shadow-opacity: 0.44;
+  --filter-invert: invert(1) hue-rotate(180deg);
+  /* Citizen's accent and surface hue */
+  --color-primary-oklch__h: 220;
+  --color-neutral-oklch__h: 220;
+  /* Dark end of Citizen's neutral ramp: menus, boxes and buttons are built from
+     it, and by default it is almost black. Same blues as the page below. */
+  --color-neutral-600: #28506a;
+  --color-neutral-700: #1f4156;
+  --color-neutral-800: #173447;
+  --color-neutral-900: #10293a;
+  --color-neutral-1000: #0c2130;
+  /* Core Theme Colors */
+  --theme-page-background-color: #10293a;
+  --theme-page-background-color--rgb: 16, 41, 58;
+  --theme-page-background-color--secondary: #1d4157;
+  --theme-page-background-color-secondary--rgb: 29, 65, 87;
+  --theme-page-background-color-quiet: #173447;
+  --theme-page-background-color-quiet--hover: #1f4156;
+  --theme-link-color: #5cc3e6;
+  --theme-link-color--rgb: 92, 195, 230;
+  --theme-link-color-hover: #9adcf2;
+  --theme-link-color--hover--rgb: 154, 220, 242;
+  --theme-accent-color: #4fa9c9;
+  --theme-accent-color--rgb: 79, 169, 201;
+  --theme-accent-color--hover: #7cc6df;
+  --theme-accent-color--hover--rgb: 124, 198, 223;
+  --theme-border-color: #28506a;
+  --theme-border-color--rgb: 40, 80, 106;
+  --glass-background-rgb: 14, 36, 52;
+  /* Inputs and boxes */
+  --background-color-base: #173447;
+  --background-color-base-rgb: 23, 52, 71;
+  --background-color-interactive-subtle: #1f4156;
+  --border-color-base: #35607b;
+  /* Buttons */
+  --background-color-progressive: #3fb8e0;
+  --background-color-progressive--hover: #2aa3cc;
+  --border-color-progressive: #3fb8e0;
+  --border-color-progressive--hover: #2aa3cc;
+  --color-progressive: #5cc3e6;
+  --color-progressive--hover: #9adcf2;
+}
+/* ==========================================================================
    THEME SELECTORS
    Light and Automatic-on-a-light-OS share one palette; Dark and
    Automatic-on-a-dark-OS share the other. Edit the palettes above, not here.
@@ -345,6 +455,66 @@
 }
 .skin-theme-clientpref-night {
   .uw-palette-night();
+}
+.skin-theme-clientpref-black {
+  .uw-palette-black();
+}
+.skin-theme-clientpref-ocean {
+  .uw-palette-ocean();
+}
+:root:not(.citizen-v4).skin-theme-clientpref-ocean {
+  /* Citizen 3 has no wiki-defined themes: without its dark values here, Ocean is
+     unreadable on pages cached before the preview, or if the preview goes off.
+     Delete once the wiki is on Citizen 4. */
+  --color-progressive-oklch__l: 60%;
+  --color-progressive-oklch__h: 220;
+  --color-emphasized-oklch__l: 93%;
+  --color-emphasized-oklch__c: 0.03;
+  --color-subtle-oklch__l: 70%;
+  --color-subtle-oklch__c: 0.07;
+  --color-placeholder-oklch__l: 60%;
+  --color-placeholder-oklch__c: 0.03;
+  --color-disabled-oklch__l: 50%;
+  --color-disabled-oklch__c: 0.01;
+  --color-destructive__l: 50%;
+  --color-success__l: 35%;
+  --color-warning__l: 60%;
+  --background-color-subtle__s: 85%;
+  --background-color-subtle__l: 5%;
+  --shadow-color-oklch__l: 6%;
+  --color-surface-0: #0c2130;
+  --color-surface-1: #10293a;
+  --color-surface-1--hover: #173447;
+  --color-surface-1--active: #1f4156;
+  --color-surface-2: #173447;
+  --color-surface-2--hover: #1f4156;
+  --color-surface-2--active: #28506a;
+  --color-surface-3: #1f4156;
+  --color-surface-4: #28506a;
+  --background-color-button-quiet--hover: rgba(255, 255, 255, 0.04);
+  --background-color-button-quiet--active: rgba(255, 255, 255, 0.08);
+  --background-color-icon: rgba(255, 255, 255, var(--opacity-icon-base));
+  --background-color-icon--hover: rgba(255, 255, 255, var(--opacity-icon-base--hover));
+  --background-color-icon--active: rgba(255, 255, 255, var(--opacity-icon-base--active));
+  --border-color-subtle: rgba(255, 255, 255, 0.05);
+  --border-color-muted: rgba(255, 255, 255, 0.03);
+  --border-color-interactive: rgba(255, 255, 255, 0.1);
+  --border-color-interactive--hover: rgba(255, 255, 255, 0.2);
+  --border-color-interactive--active: rgba(255, 255, 255, 0.3);
+  --color-disabled-emphasized: var(--color-placeholder);
+  --mix-blend-mode-blend: screen;
+  --color-syntax-red: #fe95b2;
+  --color-syntax-orange: #fab387;
+  --color-syntax-yellow: #f9e2af;
+  --color-syntax-green: #a6e3a1;
+  --color-syntax-cyan: #94e2d5;
+  --color-syntax-blue: #8bb6fc;
+  --color-syntax-paleblue: #a3d7e1;
+  --color-syntax-purple: #cba6f7;
+  --color-syntax-brown: #ebc9b3;
+  --color-syntax-pink: #f5c2e7;
+  --color-syntax-violet: #b4befe;
+  --color-syntax-gray: #c0c2ce;
 }
 @media (prefers-color-scheme: light) {
   .skin-theme-clientpref-os {
