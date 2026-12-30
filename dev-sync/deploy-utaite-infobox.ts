@@ -2,7 +2,7 @@
  * Saves the pages of the {{Utaite}} infobox from wiki/ (sync.ts only handles gadgets).
  * Dry run by default: prints which pages differ from the wiki. --write saves them.
  *
- *   node dev-sync/deploy-utaite-infobox.ts --env=.env [--step=icons|modules|switch|docs] [--write] [--force]
+ *   node dev-sync/deploy-utaite-infobox.ts --env=.env [--step=icons|modules|switch|docs] [--write] [--force] [--skip=PAGE]
  *
  * It stops at a page that is neither the new version nor the one from before this work
  * (BASE): then somebody has edited it on the wiki. --force saves it anyway.
@@ -82,6 +82,8 @@ for (const [page, file] of step ? STEPS[step] : Object.values(STEPS).flat()) {
   const same = live !== null && clean(live) === clean(text);
   const edited = live !== null && !same && (expected === null || clean(live) !== clean(expected));
   const state = same ? 'same' : live === null ? 'new' : edited ? 'EDITED ON THE WIKI' : 'changes';
+  // Bots can't edit the Bucket namespace of the live wiki: an admin has to save that page
+  if (WRITE && !same && page === option('skip')) { console.log(`skipped  ${page}`); continue; }
   if (!WRITE || same) { console.log(`${state.padEnd(8)} ${page}`); continue; }
   if (edited && !FORCE) {
     console.log(`STOPPED: ${page} was edited on the wiki. Nothing after it was saved.`);
