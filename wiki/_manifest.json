@@ -912,23 +912,6 @@
       }
     },
     {
-      "title": "Module:Group",
-      "path": "wiki/modules/Group.lua",
-      "ns": 828,
-      "model": "Scribunto",
-      "length": 3260,
-      "sha1": "7755ed9cbdfdcd35840b32113b3f5c8c196ef68f",
-      "revid": 25577,
-      "timestamp": "2025-07-16T16:09:18Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "Ark",
-        "timestamp": "2024-11-08T15:53:14Z",
-        "comment": "Created page with \"local p = {}  -- Helper function to trim whitespace local function trim(s)     return s:match(\"^%s*(.-)%s*$\") end  -- Helper function to extract first image from gallery local function getFirstGalleryImage(galleryContent)     if not galleryContent then return nil end          -- Remove gallery attributes     local cleanGallery = galleryContent:gsub(\"<gallery[^>]*>\", \"\"):gsub(\"</gallery>\", \"\")          -- Look for first valid image line     for line in cleanGallery:gmatch...\"",
-        "sourceWiki": ""
-      }
-    },
-    {
       "title": "Module:Hatnote",
       "path": "wiki/modules/Hatnote.lua",
       "ns": 828,
@@ -2072,51 +2055,6 @@
       "redirect": false
     },
     {
-      "title": "Module:UtaiteParameter",
-      "path": "wiki/modules/UtaiteParameter.lua",
-      "ns": 828,
-      "model": "Scribunto",
-      "length": 1431,
-      "sha1": "6efe3d6e072555e05bd91078c109f7bb048fc90b",
-      "revid": 24442,
-      "timestamp": "2025-07-16T11:29:03Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "Ark",
-        "timestamp": "2024-09-02T20:35:49Z",
-        "comment": "Created page with \"local p = {}  function p.getParameter(frame)     local pageName = frame.args[1]     local paramName = frame.args[2]          local content = mw.title.new(pageName):getContent()     local pattern = '|%s*' .. paramName .. '%s*=%s*([^|}\\n]+)'          return mw.ustring.match(content, pattern) end  return p\"",
-        "sourceWiki": ""
-      }
-    },
-    {
-      "title": "Module:UtaiteGroups",
-      "path": "wiki/modules/UtaiteGroups.lua",
-      "ns": 828,
-      "model": "Scribunto",
-      "length": 2307,
-      "sha1": "16ad2b49357cc8b6f520969b666418851ed95eff",
-      "revid": 282044,
-      "timestamp": "2026-07-15T22:45:28Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "Ark",
-        "timestamp": "2024-09-16T14:38:00Z",
-        "comment": "Created page with \"local p = {}  function p.getParameter(frame)     local pageName = frame.args[1]     local paramName = frame.args[2]     pageName = mw.text.trim(pageName:gsub(\"%%\", \"\"))     mw.log(\"Debugging: pageName =\", pageName, \", paramName =\", paramName)          if not pageName then         return \"Error: No page name provided\"     end          local title = mw.title.new(pageName)     if not title then         return \"Error: Unable to create title object for '\" .. tostring(pageName...\"",
-        "sourceWiki": ""
-      }
-    },
-    {
-      "title": "Module:UtaiteGroups/sandbox",
-      "path": "wiki/modules/UtaiteGroups/sandbox.lua",
-      "ns": 828,
-      "model": "Scribunto",
-      "length": 2307,
-      "sha1": "16ad2b49357cc8b6f520969b666418851ed95eff",
-      "revid": 282043,
-      "timestamp": "2026-07-15T22:44:44Z",
-      "redirect": false
-    },
-    {
       "title": "Module:UtaiteMemberStatus",
       "path": "wiki/modules/UtaiteMemberStatus.lua",
       "ns": 828,
@@ -2130,23 +2068,6 @@
         "user": "Ark",
         "timestamp": "2025-01-27T16:21:05Z",
         "comment": "Created page with \"local p = {}  local statusColors = {     active = 'status-active',     graduated = 'status-graduated',     inactive = 'status-inactive',     hiatus = 'status-hiatus',     terminated = 'status-terminated' }  function p.getStatusClass(frame)     local status = frame.args[1] or ''     status = string.lower(status)     return statusColors[status] or '' end  return p\"",
-        "sourceWiki": ""
-      }
-    },
-    {
-      "title": "Module:UtaiteUnit",
-      "path": "wiki/modules/UtaiteUnit.lua",
-      "ns": 828,
-      "model": "Scribunto",
-      "length": 2723,
-      "sha1": "dd2a9616a0f498237f0c6187b226134d93d7df4d",
-      "revid": 23604,
-      "timestamp": "2025-07-15T17:58:44Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "Ark",
-        "timestamp": "2024-12-09T11:00:11Z",
-        "comment": "Created page with \"local p = {}  function p.getParameter(frame)     local pageName = frame.args[1]     local paramName = frame.args[2]          mw.log(\"Debugging: pageName =\", pageName, \", paramName =\", paramName)          if not pageName then         return \"Error: No page name provided\"     end          local title = mw.title.new(pageName)     if not title then         return \"Error: Unable to create title object for '\" .. tostring(pageName) .. \"'\"     end          mw.log(\"Title object c...\"",
         "sourceWiki": ""
       }
     },
@@ -7882,34 +7803,6 @@
       }
     },
     {
-      "title": "Template:GroupBox",
-      "path": "wiki/templates/GroupBox.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 584,
-      "sha1": "2c9d4e832df94784525a1b0f999e4f592ffe6839",
-      "revid": 282295,
-      "timestamp": "2026-07-21T10:54:14Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "Ark",
-        "timestamp": "2024-11-08T15:25:12Z",
-        "comment": "Created page with \"<includeonly> <div class=\"singer-box\" style=\"width:300px; border:1px solid #ccc; padding:5px; margin:5px; float:left; text-align:center;\">   <div class=\"singer-image\" style=\"width:275px; height:200px; overflow:hidden; display:inline-block;\">     {{#ifeq:{{{image|}}}|Unknown|       [[File:404simple.png|275px|link={{{name|}}}|center]]     |{{#if:{{{image|}}}|       [[File:{{{image}}}|275px|link={{{name|}}}|center]]     |<div style=\"width:100px; height:100px; background-col...\"",
-        "sourceWiki": ""
-      }
-    },
-    {
-      "title": "Template:GroupBox/doc",
-      "path": "wiki/templates/GroupBox/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 1454,
-      "sha1": "d403e8b64a5565c0123b67fa0b09ae848e226d9f",
-      "revid": 282296,
-      "timestamp": "2026-07-21T10:54:40Z",
-      "redirect": false
-    },
-    {
       "title": "Template:Guides and Tutorials Images",
       "path": "wiki/templates/Guides and Tutorials Images.wikitext",
       "ns": 10,
@@ -12501,23 +12394,6 @@
       "redirect": false
     },
     {
-      "title": "Template:ProcessSingerPage",
-      "path": "wiki/templates/ProcessSingerPage.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 3641,
-      "sha1": "abbb37f647a3b274636d0c72ada01858b3babc0b",
-      "revid": 24444,
-      "timestamp": "2025-07-16T11:31:59Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "Ark",
-        "timestamp": "2024-10-07T08:06:08Z",
-        "comment": "Makudoumee moved page [[Template:ProcessSingerPage]] to [[Template:ProcessSingerPage/Birthday]]:  The Singer Module is not just for birthdays but also for other specific data.",
-        "sourceWiki": ""
-      }
-    },
-    {
       "title": "Template:ProcessSingerPage/Birthday",
       "path": "wiki/templates/ProcessSingerPage/Birthday.wikitext",
       "ns": 10,
@@ -12537,28 +12413,6 @@
       "sha1": "8617ab036f942a5ae5a631e3c835fce1b8403fc2",
       "revid": 282210,
       "timestamp": "2026-07-21T08:57:40Z",
-      "redirect": false
-    },
-    {
-      "title": "Template:ProcessSingerPage/GroupProfile",
-      "path": "wiki/templates/ProcessSingerPage/GroupProfile.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 541,
-      "sha1": "45fc02800f490b98430588d500e35862fe5aff00",
-      "revid": 1553,
-      "timestamp": "2025-04-15T04:40:22Z",
-      "redirect": false
-    },
-    {
-      "title": "Template:ProcessSingerPage/GroupProfile/noCat",
-      "path": "wiki/templates/ProcessSingerPage/GroupProfile/noCat.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 523,
-      "sha1": "1515ef04ee448eb8b5bfa71ed0b0b95754e8d8f8",
-      "revid": 1560,
-      "timestamp": "2025-04-15T04:40:23Z",
       "redirect": false
     },
     {

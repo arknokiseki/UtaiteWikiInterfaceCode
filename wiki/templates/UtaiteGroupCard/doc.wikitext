@@ -20,5 +20,4 @@ The card of one group, as in {{T|UtaiteGroupGallery}}. Everything on it comes fr
 
 ==See also==
 * {{T|UtaiteGroupGallery}}: all groups
-* {{T|GroupBox}}: a simpler card with a picture and a name
 <includeonly>[[Category:Templates Used in Main Content]]</includeonly>__NOTOC__

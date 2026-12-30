@@ -19,6 +19,6 @@ Uses [[Module:SNS]] for the social accounts, [[Module:Utaite/fields]] for the ot
 <code><nowiki>{{#invoke:Utaite|docs|accounts}}</nowiki></code> and <code><nowiki>{{#invoke:Utaite|docs}}</nowiki></code>: the tables of fields in the documentation. The second one also has the TemplateData for VisualEditor.
 
 == Good to know ==
-* The names of the fields in [[Module:Utaite/fields]] have to stay: [[Module:UtaiteParameter]] looks for them in the text of articles.
+* The names of the fields in [[Module:Utaite/fields]] have to stay: the articles use them.
 * Values go to PortableInfobox as parameters of the frame, never inside the markup. There, an <code>&amp;</code> or a reference could break it.
 * Tests and a tool that compares two versions on all articles are in the interface code repository (<code>dev-utils/lua-test</code>, <code>dev-utils/utaite-parity</code>).
