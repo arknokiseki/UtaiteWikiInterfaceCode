@@ -2,22 +2,25 @@
  * Saves the pages of the {{Utaite}} infobox from wiki/ (sync.ts only handles gadgets).
  * Dry run by default: prints which pages differ from the wiki. --write saves them.
  *
- *   node dev-sync/deploy-utaite-infobox.ts --env=.env [--step=icons|modules|switch|docs] [--write] [--force] [--skip=PAGE]
+ *   node dev-sync/deploy-utaite-infobox.ts --env=.env [--step=icons|modules|switch|docs|birthdays|birthday-switch] [--write] [--force] [--skip=PAGE]
  *
  * It stops at a page that is neither the new version nor the one from before this work
  * (BASE): then somebody has edited it on the wiki. --force saves it anyway.
- * The steps have to go out in this order: icons, modules, switch, docs.
+ * The steps have to go out in this order: icons, modules, switch, docs. Later: birthdays,
+ * then, when every page has refreshed, birthday-switch.
  */
 import { Mwn } from 'mwn';
 import { execFileSync } from 'node:child_process';
 import dns from 'node:dns';
 import { readFileSync } from 'node:fs';
 
-const BASE = 'ba7f617';
 const option = (name: string) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
+const step = option('step');
+const BASE = step?.startsWith('birthday') ? 'e3afbbb' : 'ba7f617';
 const WRITE = process.argv.includes('--write');
 const FORCE = process.argv.includes('--force');
-const SUMMARY = 'Infobox in Lua: any number of accounts per site, short field names';
+const SUMMARY = step?.startsWith('birthday') ? 'Birthdays from Bucket'
+  : 'Infobox in Lua: any number of accounts per site, short field names';
 
 const icons = ['Litlink', 'Ameba', 'TuneCore', 'Apple Music', 'Chzzk', 'Piapro'];
 const STEPS: Record<string, [page: string, file: string][]> = {
@@ -48,6 +51,18 @@ const STEPS: Record<string, [page: string, file: string][]> = {
     ['Module:Utaite/doc', 'wiki/modules/Utaite/doc.wikitext'],
     ['Module:Utaite/fields/doc', 'wiki/modules/Utaite/fields/doc.wikitext'],
   ],
+  // The Bucket pages first: only administrators can save them
+  birthdays: [
+    ['Bucket:Utaite', 'wiki/buckets/Utaite.json'],
+    ['Bucket:Youtaite', 'wiki/buckets/Youtaite.json'],
+    ['Module:Utaite', 'wiki/modules/Utaite.lua'],
+    ['Module:Utaite/doc', 'wiki/modules/Utaite/doc.wikitext'],
+    ['Template:Youtaite', 'wiki/templates/Youtaite.wikitext'],
+  ],
+  'birthday-switch': [
+    ['Template:ProcessSingerPage/Birthday', 'wiki/templates/ProcessSingerPage/Birthday.wikitext'],
+    ['Template:ProcessSingerPage/Birthday/doc', 'wiki/templates/ProcessSingerPage/Birthday/doc.wikitext'],
+  ],
 };
 
 /** Without differences in line endings; JSON pages without differences in layout. */
@@ -71,14 +86,13 @@ const bot = await Mwn.init({
 });
 console.log(`${WRITE ? 'Saving to' : 'Dry run on'} ${new URL(process.env.WIKI_API_URL!).host}`);
 
-const step = option('step');
 if (step && !STEPS[step]) throw new Error(`Unknown step ${step}`);
-for (const [page, file] of step ? STEPS[step] : Object.values(STEPS).flat()) {
+for (const [page, file] of step ? STEPS[step] : ['icons', 'modules', 'switch', 'docs'].flatMap((k) => STEPS[k])) {
   const text = readFileSync(file, 'utf8');
   const live: string | null = await bot.read(page, { redirects: false }).then((r) => (r.missing ? null : r.revisions?.[0]?.content ?? null));
   const old = base(file);
   // Module:Utaite was a redirect to Module:UtaiteParameter
-  const expected = page === 'Module:Utaite' ? 'return require [[Module:UtaiteParameter]]' : old;
+  const expected = page === 'Module:Utaite' && BASE === 'ba7f617' ? 'return require [[Module:UtaiteParameter]]' : old;
   const same = live !== null && clean(live) === clean(text);
   const edited = live !== null && !same && (expected === null || clean(live) !== clean(expected));
   const state = same ? 'same' : live === null ? 'new' : edited ? 'EDITED ON THE WIKI' : 'changes';
