@@ -71,7 +71,8 @@ function look(row: Row, page: Read | undefined, changes: CategoryChange[]): void
     row.notes = why.length ? why : ['Nothing to change'];
     return;
   }
-  row.data.diff = diffLines(page.text, text);
+  // The wiki drops line ends at the end of a page, so they are no change
+  row.data.diff = diffLines(page.text, text.replace(/\s+$/, ''));
   why.forEach((note) => warn(row, note));
   if (row.data.redirect) warn(row, 'This page is a redirect');
   if (row.data.ns === NS_MEDIAWIKI) warn(row, 'This is a message of the wiki’s interface');

@@ -63,15 +63,14 @@ const Rows = {
     said: (kind: string): string => (kind === 'removed' ? 'Removed: ' : kind === 'added' ? 'Added: ' : ''),
   },
   template: `
-    <div class="bs-filter" v-if="filters.length > 2">
-      <cdx-select :selected="current" @update:selected="show = $event" :menu-items="filters" aria-label="Show rows"></cdx-select>
+    <div class="bs-filter">
+      <cdx-checkbox v-if="pick && pickable.length" inline :model-value="allPicked" @update:model-value="pickAll">Select all shown</cdx-checkbox>
+      <cdx-select v-if="filters.length > 2" :selected="current" @update:selected="show = $event" :menu-items="filters" aria-label="Show rows"></cdx-select>
     </div>
     <div class="bs-table" tabindex="0" role="region" aria-label="Pages">
       <table>
         <thead><tr>
-          <th v-if="pick" scope="col" class="bs-pick">
-            <cdx-checkbox :model-value="allPicked" @update:model-value="pickAll" hide-label>Select all shown</cdx-checkbox>
-          </th>
+          <th v-if="pick" scope="col" class="bs-pick"><span class="bs-hidden">Selected</span></th>
           <th scope="col">Page</th><th scope="col">State</th><th scope="col">Details</th>
         </tr></thead>
         <tbody>
@@ -227,6 +226,7 @@ export function createPage(o: PageOptions): any {
           rows.forEach((row) => { if (row.state === 'warning') row.selected = this.tool.warningsSelected; });
           this.rows = rows;
           this.typed = '';
+          this.spoken = '';
           this.undoing = false;
           this.step = 'check';
         } catch (e) {
@@ -238,15 +238,23 @@ export function createPage(o: PageOptions): any {
       confirm(this: any) {
         if (this.confirmProblem) { this.error = this.confirmProblem; return undefined; }
         // Copies, so that a dry run leaves the checked list as it was
-        return this.start(this.picked.map((row: Row) => Object.assign({}, row)), this.dry, (row: Row, api: Api) => this.tool.run(row, this.form, api));
+        return this.start(this.picked.map((row: Row) => Object.assign({}, row, { notes: [] })), this.dry, (row: Row, api: Api) => this.tool.run(row, this.form, api));
       },
 
-      undo(this: any) {
+      async undo(this: any) {
         // Backwards: what came last is undone first
         const rows = this.undoable.slice().reverse().map((row: Row) => Object.assign({}, row, { state: 'ready', selected: true, notes: [], haltOnFail: false }));
         const before = new Map<number, Row>(rows.map((row: Row) => [row.id, Object.assign({}, row)]));
+        const undoneRun = this.ran.id;
         this.undoing = true;
-        return this.start(rows, false, (row: Row, api: Api) => this.tool.undo(before.get(row.id), api));
+        await this.start(rows, false, (row: Row, api: Api) => this.tool.undo(before.get(row.id), api));
+        // So that the history doesn't offer to undo the same pages again
+        const saved = o.history.all().filter((r) => r.id === undoneRun)[0];
+        if (!saved) return;
+        const done = this.job.filter((row: Row) => row.state === 'done').map((row: Row) => row.id);
+        saved.rows.forEach((row) => { if (done.indexOf(row.id) !== -1) row.result = { message: 'Undone' }; });
+        o.history.save(saved);
+        this.past = o.history.all();
       },
 
       async start(this: any, rows: Row[], dryRun: boolean, work: (row: Row, api: Api) => Promise<any>) {
@@ -336,11 +344,11 @@ export function createPage(o: PageOptions): any {
           <cdx-message v-if="error" type="error" role="alert">{{ error }}</cdx-message>
 
           <form v-if="step === 'choose'" class="bs-form" @submit.prevent="check">
-            <component :is="tool.fields" :form="form"></component>
+            <component :is="tool.fields" :form="form" :api="api"></component>
             <template v-if="tool.needsList(form)">
               <cdx-field>
                 <template #label>Pages, one per line</template>
-                <template #description>A list copied from a wiki page works too.</template>
+                <template #description>For example: Ado. Lines pasted from wikitext, like * [[Ado]], work too.</template>
                 <cdx-text-area v-model="list" rows="10" @keydown.ctrl.enter.prevent="check" @keydown.meta.enter.prevent="check"></cdx-text-area>
               </cdx-field>
               <fieldset class="bs-load">
@@ -369,7 +377,7 @@ export function createPage(o: PageOptions): any {
             <form class="bs-form" @submit.prevent="confirm">
               <cdx-field :optional="!tool.needsReason" optional-flag="(optional)">
                 <template #label>{{ tool.needsReason ? 'Reason' : 'Note for the edit summary' }}</template>
-                <cdx-text-input v-model="form.note" maxlength="300"></cdx-text-input>
+                <cdx-text-input v-model="form.note" maxlength="300" @keydown.enter.prevent></cdx-text-input>
               </cdx-field>
               <cdx-toggle-switch v-model="dry">Dry run: go through it without changing anything</cdx-toggle-switch>
               <cdx-field v-if="mustType">

@@ -15,6 +15,11 @@
     .uw-dark({ --color-inverted-fixed: #fff; });
   }
 
+  // Same for the site's own rule that turns every dark-theme button white: too faint on light blue
+  .cdx-button--weight-primary.cdx-button--action-progressive:enabled {
+    .uw-dark({ color: var(--color-inverted-fixed) !important; });
+  }
+
   h2:focus { outline: none; }
 
   .bs-hidden {
@@ -75,7 +80,15 @@
   .bs-form .bs-actions { margin: 0; }
   .cdx-message { margin-bottom: 16px; }
   .bs-recent ul { margin: 8px 0 0; list-style: none; }
-  .bs-filter { margin-bottom: 8px; }
+  .bs-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    margin-bottom: 8px;
+
+    .cdx-checkbox { margin: 0; }
+  }
 
   .bs-table {
     max-height: 65vh;
@@ -104,6 +117,7 @@
   }
 
   .bs-pick { width: 1px; }
+  .bs-pick .cdx-checkbox { margin: 0; }
   .bs-title { min-width: 160px; overflow-wrap: anywhere; }
   .bs-state { white-space: nowrap; }
   .bs-details { width: 60%; overflow-wrap: anywhere; }
@@ -118,7 +132,7 @@
     &--failed,
     &--blocked { background-color: var(--background-color-error-subtle); color: var(--color-error); }
     &--warning,
-    &--unknown { background-color: var(--background-color-warning-subtle); color: var(--color-warning); }
+    &--unknown { background-color: var(--background-color-warning-subtle); color: var(--color-base); }
     &--running { background-color: var(--background-color-progressive-subtle); color: var(--color-progressive); }
   }
 
@@ -139,7 +153,7 @@
       tr { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 8px; padding: 12px; border-bottom: 1px solid var(--border-color-subtle); }
       tr:last-child { border-bottom: 0; }
       td { padding: 0; border: 0; }
-      .bs-pick { grid-column: 1; }
+      .bs-pick { grid-column: 1; width: auto; }
       .bs-title { grid-column: 2; min-width: 0; }
       .bs-state { grid-column: 3; }
       .bs-details { grid-column: 1 / -1; width: auto; }

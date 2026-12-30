@@ -1,6 +1,6 @@
 /** The tool's own part of the Choose step. The page registers the Codex components. */
 export const fields = {
-  props: { form: { type: Object, required: true } },
+  props: { form: { type: Object, required: true }, api: { type: Object, default: null } },
   data: () => ({
     whats: [
       { value: 'change', label: 'Change categories on a list of pages' },
@@ -41,5 +41,6 @@ export const fields = {
         <template #label>New name</template>
         <cdx-text-input v-model="form.to"></cdx-text-input>
       </cdx-field>
+      <cdx-checkbox v-if="api && api.can('suppressredirect')" v-model="form.redirect">Leave a redirect at the old name</cdx-checkbox>
     </template>`,
 };

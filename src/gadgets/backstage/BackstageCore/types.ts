@@ -62,7 +62,7 @@ export interface Tool {
   destructive?: boolean;
   /** Milliseconds between rows; 1000 when missing */
   gap?(api: Api): number;
-  /** The tool's own fields: a Vue options object with the prop `form` */
+  /** The tool's own fields: a Vue options object with the props `form` and `api` (null at first) */
   fields: any;
   newForm(): Form;
   /** False when the tool finds its pages itself, so no list is needed */

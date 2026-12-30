@@ -43,7 +43,7 @@ describe('the page', () => {
 
   const tool = (more: Partial<Tool> = {}): Tool => ({
     id: 't', label: 'Test tool', needsReason: false, warningsSelected: true, gap: () => 0,
-    fields: { props: ['form'], template: '<p>fields</p>' }, newForm: () => ({}), needsList: () => true, problem: () => null,
+    fields: { props: ['form', 'api'], template: '<p>fields</p>' }, newForm: () => ({}), needsList: () => true, problem: () => null,
     action: (n) => `Edit ${n} pages`,
     check: async (inputs) => inputs.map((title, id) => ({
       id, input: title, title, notes: /^Bad/.test(title) ? ['No good'] : [], data: {}, selected: !/^Bad/.test(title),
@@ -101,6 +101,10 @@ describe('the page', () => {
     const fields = () => Array.from(document.querySelectorAll('.bs-form input:not([type])')) as HTMLInputElement[];
     const put = async (i: number, v: string) => { fields()[i].value = v; fields()[i].dispatchEvent(new Event('input')); await settle(); };
     await put(0, 'why');
+    // Enter in the reason must not start anything
+    const enter = new KeyboardEvent('keydown', { key: 'Enter', cancelable: true });
+    fields()[0].dispatchEvent(enter);
+    expect(enter.defaultPrevented).toBe(true);
     expect(button(/^Edit 2/).disabled).toBe(true);
     await put(1, '3'); await submit();
     expect(ran).toEqual([]);
@@ -138,6 +142,9 @@ describe('the page', () => {
     await click(/^Undo 2 pages$/);
     expect(undone).toEqual(['B1', 'A1']);
     expect(text()).toContain('Undo: results');
+    expect(button(/^Undo/)).toBeUndefined();
+    await click(/^Start over$/);
+    await click(/2 done/);
     expect(button(/^Undo/)).toBeUndefined();
   });
 

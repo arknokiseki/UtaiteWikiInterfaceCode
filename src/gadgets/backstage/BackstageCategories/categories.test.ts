@@ -107,6 +107,7 @@ describe('Edit categories', () => {
     pages = { A: { text: 'x' } };
     const f = form([add('B')], { note: 'cleanup' });
     const [row] = await tool.check(['A'], f, api);
+    expect(row.data.diff).toEqual([{ kind: 'same', text: 'x' }, { kind: 'added', text: '[[Category:B]]' }]);
     expect(await tool.run(row, f, api)).toEqual({ undo: { kind: 'edit', revid: 11 } });
     expect(writes[0]).toMatchObject({ action: 'edit', title: 'A', text: 'x\n[[Category:B]]\n', baserevid: 10, nocreate: true, minor: true,
       summary: 'Backstage: added [[:Category:B]] (cleanup)' });
