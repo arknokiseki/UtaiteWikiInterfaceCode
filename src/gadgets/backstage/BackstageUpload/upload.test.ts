@@ -67,6 +67,9 @@ describe('check and upload', () => {
   let files: Record<string, { sha1: string; timestamp: string; repo?: string }>;
   let more: Record<string, any>;
   let deleted: string[];
+  let archived: string[];
+  let pauses: number[];
+  let during: () => void;
   let sent: any[];
   let written: any[];
   let answer: any;
@@ -74,12 +77,13 @@ describe('check and upload', () => {
   const tool = () => createTool(store, async () => { throw new Error('unused'); });
 
   const api = (): Api => ({
-    user: 'Ed', dryRun, can: (r) => rights.indexOf(r) !== -1, getAll: async () => [], pause: async () => true,
+    user: 'Ed', dryRun, can: (r) => rights.indexOf(r) !== -1, getAll: async () => [], pause: async (s) => { pauses.push(s); return true; },
     get: async (p: any) => {
       if (p.meta) return { query: { fileextensions: [{ ext: 'png' }, { ext: 'webp' }], allmessages: [{ name: 'licenses', content: LICENSES }] } };
       if (p.list) {
         return { query: {
           allimages: p.aisha1 ? Object.keys(files).filter((t) => files[t].sha1 === p.aisha1).map((title) => ({ title })) : undefined,
+          filearchive: p.fasha1 && archived.indexOf(p.fasha1) !== -1 ? [{ name: 'Gone.webp' }] : undefined,
           logevents: deleted.indexOf(p.letitle) !== -1 ? [{ timestamp: 'x' }] : [],
         } };
       }
@@ -94,7 +98,7 @@ describe('check and upload', () => {
       return { query: { normalized, pages } };
     },
     write: async (p) => { written.push(p); return { upload: { result: 'Success' } }; },
-    upload: async (blob, p) => { if (dryRun) throw new Error('sent in a dry run'); sent.push([blob, p]); return { upload: answer }; },
+    upload: async (blob, p) => { if (dryRun) throw new Error('sent in a dry run'); sent.push([blob, p]); during(); return { upload: answer }; },
   });
   const form = (cards: Card[], o: any = {}) => ({ files: cards, license: '', source: '', description: '', note: '', ...o });
   const check = (cards: Card[], o: any = {}) => {
@@ -103,7 +107,7 @@ describe('check and upload', () => {
   };
   const run = (row: Row, cards: Card[], o: any = {}) => tool().run(row, form(cards, o), api());
 
-  beforeEach(() => { store = {}; rights = ['upload', 'reupload']; files = {}; more = {}; deleted = []; sent = []; written = []; answer = { result: 'Success' }; dryRun = false; });
+  beforeEach(() => { store = {}; rights = ['upload', 'reupload']; files = {}; more = {}; deleted = []; archived = []; pauses = []; during = () => undefined; sent = []; written = []; answer = { result: 'Success' }; dryRun = false; });
 
   it('uploads with the card’s own words before those for all files', async () => {
     const cards = [card({ name: 'one', key: 'a', sha1: '1' }), card({ name: 'two', key: 'b', sha1: '2', source: '', license: '', description: 'D' })];
@@ -221,6 +225,76 @@ describe('check and upload', () => {
     await expect(run(rows[1], cards)).rejects.toThrow(/B\.webp/);
   });
 
+  it('never takes a name that forwards for the file it leads to', async () => {
+    files['File:Cover.webp'] = { sha1: 'other', timestamp: 't1' };
+    const cards = [card()];
+    const [row] = await check(cards);
+    more['File:Cover.webp'] = { redirect: true };
+    expect((await check(cards))[0]).toMatchObject({ state: 'blocked', notes: [expect.stringMatching(/forwards/)] });
+    await expect(run(row, cards)).rejects.toThrow(/forwards/);
+    expect(sent).toEqual([]);
+    // And when only the wiki notices that there is no file to replace
+    more = {};
+    answer = { result: 'Warning', filekey: 'f', warnings: { 'page-exists': 'Cover.webp' } };
+    await expect(run(row, cards)).rejects.toThrow(/no longer finds the file/);
+    expect(written).toEqual([]);
+  });
+
+  it('can go back to an older version of a file, and says so', async () => {
+    files['File:Cover.webp'] = { sha1: 'old', timestamp: 't1' };
+    const cards = [card()];
+    const [row] = await check(cards);
+    answer = { result: 'Warning', filekey: 'f', warnings: { exists: 'Cover.webp', duplicateversions: ['2024'] } };
+    expect((await run(row, cards)).message).toBe('Replaced. The file had this content before');
+  });
+
+  it('asks before a deleted file comes back', async () => {
+    archived = ['aa'];
+    const cards = [card()];
+    rights.push('deletedhistory');
+    const [seen] = await check(cards);
+    expect([seen.state, (tool().warningsSelected as any)(seen)]).toEqual(['warning', false]);
+    answer = { result: 'Warning', filekey: 'f', warnings: { 'duplicate-archive': 'Gone.webp' } };
+    expect((await run(seen, cards)).message).toBe('Uploaded. The same file was deleted before');
+  });
+
+  it('asks at the next check about what only the wiki could know', async () => {
+    const t = tool();
+    const cards = [card()];
+    store.k1 = { blob: new Blob(['x']), picture: '' };
+    const again = async () => (await t.check([], form(cards), api()))[0];
+    const first = await again();
+    expect(first.state).toBe('ready');
+    answer = { result: 'Warning', filekey: 'f', warnings: { duplicate: ['On_Commons.webp'], 'duplicate-archive': '' } };
+    await expect(t.run(first, form(cards), api())).rejects.toThrow(/On Commons\.webp\. Check again/);
+    const second = await again();
+    expect(second.notes.join()).toMatch(/File:On Commons\.webp.*deleted before/);
+    expect((await t.run(second, form(cards), api())).message).toBe('Uploaded. The same file was deleted before');
+  });
+
+  it('looks again before the wiki stops objecting, and keeps to its pace', async () => {
+    files['File:Cover.webp'] = { sha1: 'old', timestamp: 't1' };
+    const cards = [card()];
+    const [row] = await check(cards);
+    answer = { result: 'Warning', filekey: 'f', warnings: { exists: 'Cover.webp' } };
+    during = () => { files['File:Cover.webp'] = { sha1: 'somebody', timestamp: 't2' }; };
+    await expect(run(row, cards)).rejects.toThrow(/changed since the check/);
+    expect(written).toEqual([]);
+    expect(pauses).toEqual([4, 4]);
+  });
+
+  it('knows when there is something to lose, and lets go of it', () => {
+    (URL as any).revokeObjectURL = jest.fn();
+    const t = tool();
+    expect(t.holds!(form([card()]))).toBe(false);
+    expect(t.holds!(form([], { reading: true }))).toBe(true);
+    store.k1 = { blob: new Blob(['x']), picture: 'blob:p' };
+    expect(t.holds!(form([card()]))).toBe(true);
+    t.clear!();
+    expect(store).toEqual({});
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:p');
+  });
+
   it('sends nothing in a dry run', async () => {
     dryRun = true;
     const cards = [card()];
@@ -327,6 +401,51 @@ describe('the cards', () => {
     view.rename();
     await settle();
     expect(document.body.textContent).toContain('not a valid regular expression');
+  });
+
+  it('leaves text dragged into a field to the browser', async () => {
+    await open(good);
+    for (const name of ['dragenter', 'dragover', 'drop']) {
+      const e: any = new Event(name, { bubbles: true, cancelable: true });
+      e.dataTransfer = { files: [], items: [], types: ['text/plain'] };
+      document.querySelector('.bs-drop')!.dispatchEvent(e);
+      expect(e.defaultPrevented).toBe(false);
+    }
+    expect(view.over).toBe(0);
+  });
+
+  it('forgets a file that was removed while it was prepared', async () => {
+    let finish: any;
+    await open((f) => new Promise((resolve) => { finish = async () => resolve(await good(f)); }));
+    view.add([file('a.jpg')]);
+    await settle();
+    view.remove(form.files[0]);
+    await finish();
+    await settle();
+    expect(store).toEqual({});
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:x');
+  });
+
+  it('takes no drops while the page is busy', async () => {
+    await open(good);
+    const drop = async () => {
+      const e: any = new Event('drop', { bubbles: true, cancelable: true });
+      e.dataTransfer = { files: [file('a.jpg')], items: [], types: ['Files'] };
+      document.querySelector('.bs-drop')!.dispatchEvent(e);
+      await settle();
+      return e.defaultPrevented;
+    };
+    const set = document.createElement('fieldset');
+    const root = document.getElementById('r')!;
+    root.parentNode!.insertBefore(set, root);
+    set.appendChild(root);
+    set.disabled = true;
+    // Still kept from the browser, which would open the file instead of the page
+    expect(await drop()).toBe(true);
+    expect(form.files).toHaveLength(0);
+    set.disabled = false;
+    await drop();
+    expect(form.files).toHaveLength(1);
   });
 
   it('lets go of a removed file', async () => {

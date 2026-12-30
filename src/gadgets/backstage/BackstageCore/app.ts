@@ -108,6 +108,8 @@ const Rows = {
 export function createPage(o: PageOptions): any {
   let run: Run | null = null;
   const leave = (e: BeforeUnloadEvent): void => { e.preventDefault(); e.returnValue = ''; };
+  // Two, so that the end of a run doesn't take away the one for unsent work
+  const leaveWork = (e: BeforeUnloadEvent): void => leave(e);
 
   return {
     components: { BsRows: Rows },
@@ -168,6 +170,11 @@ export function createPage(o: PageOptions): any {
         if (this.mustType && this.typed.trim() !== String(this.picked.length)) return `Type ${this.picked.length} to confirm`;
         return '';
       },
+      /** Leaving now would lose work: chosen files that are not on the wiki yet */
+      holding(this: any): boolean {
+        if (!this.tool || !this.form || !this.tool.holds || !this.tool.holds(this.form)) return false;
+        return this.step !== 'results' || this.left.length > 0 || !!(this.ran && this.ran.dryRun);
+      },
       over(this: any): number { return this.job.filter((r: Row) => ['done', 'failed', 'skipped', 'unknown'].indexOf(r.state) !== -1).length; },
       current(this: any): Row | undefined { return this.job.filter((r: Row) => r.state === 'running')[0]; },
       left(this: any): Row[] { return this.job.filter((r: Row) => ['failed', 'unknown', 'not-started'].indexOf(r.state) !== -1); },
@@ -186,6 +193,7 @@ export function createPage(o: PageOptions): any {
     },
 
     watch: {
+      holding(this: any, on: boolean) { window[on ? 'addEventListener' : 'removeEventListener']('beforeunload', leaveWork as EventListener); },
       // The number confirms these pages, not any other ones
       pickedIds(this: any) { this.typed = ''; },
       tool: { immediate: true, handler(this: any, tool: Tool | null) { if (tool && !this.form) this.begin(); } },
@@ -383,6 +391,7 @@ export function createPage(o: PageOptions): any {
 
       fresh(this: any) {
         if (this.starting || run) return;
+        if (this.tool.clear) this.tool.clear();
         this.list = ''; this.rows = []; this.job = []; this.undoing = false; this.form = null; this.begin(); this.step = 'choose';
       },
 
@@ -429,7 +438,7 @@ export function createPage(o: PageOptions): any {
               <span v-if="busy" role="status">{{ busy }}</span>
               <span v-else class="bs-quiet">Nothing changes on the wiki yet.</span>
             </div>
-            <details v-if="recent.length && !busy" class="bs-recent">
+            <details v-if="recent.length && !busy && !holding" class="bs-recent">
               <summary>Recent runs</summary>
               <ul><li v-for="r in recent" :key="r.id">
                 <cdx-button type="button" weight="quiet" @click="open(r)">{{ when(r.started) }}: {{ count(r.rows) }}</cdx-button>

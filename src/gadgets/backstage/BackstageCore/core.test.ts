@@ -103,6 +103,11 @@ describe('api', () => {
     expect(w.posts).toHaveLength(1);
   });
 
+  it('knows a file the server found too big from a lost connection', async () => {
+    const w = wiki({ fail: ['http', { xhr: { status: 413 }, textStatus: 'error' }] });
+    await expect((await createApi(w.mw, { dryRun: false })).upload(new Blob(['x']), {})).rejects.toMatchObject({ kind: 'row', unsure: false, message: expect.stringMatching(/too big/) });
+  });
+
   it('never writes in a dry run', async () => {
     const w = wiki();
     await (await createApi(w.mw, { dryRun: true })).write({ action: 'delete', title: 'A' });
@@ -274,6 +279,17 @@ describe('history', () => {
     const h = createHistory(localStorage, 'Mod');
     h.save(run(1, [row(1, { state: 'done' }), row(2, { state: 'running' }), row(3, { state: 'not-started' })]));
     expect(h.all()[0].rows.map((r) => r.state)).toEqual(['done', 'unknown', 'not-started']);
+  });
+
+  it('makes room with old runs of the same tool only', () => {
+    let kept = '[]';
+    const small = { getItem: () => kept, setItem: (_k: string, v: string) => { if (JSON.parse(v).length > 3) throw new Error('QuotaExceededError'); kept = v; } } as unknown as Storage;
+    const h = createHistory(small, 'Mod');
+    [run(1), { ...run(2), tool: 'delete' }, run(3)].forEach((r) => h.save(r));
+    expect(h.save(run(4))).toBe(true);
+    expect(h.all().map((r) => r.id)).toEqual(['4', '3', '2']);
+    expect(h.save({ ...run(5), tool: 'move' })).toBe(false);
+    expect(h.all().map((r) => r.id)).toEqual(['4', '3', '2']);
   });
 
   it('survives full, blocked and damaged storage', () => {

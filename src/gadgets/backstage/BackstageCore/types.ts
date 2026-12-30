@@ -79,6 +79,10 @@ export interface Tool {
   needsList(form: Form): boolean;
   /** Why Check can't start, or null */
   problem(form: Form, api: Api): string | null;
+  /** The form holds work that is gone when the page is left or another run is opened */
+  holds?(form: Form): boolean;
+  /** Start over: let go of everything kept outside the form */
+  clear?(): void;
   /** The settings in words, shown next to the confirm button */
   settings(form: Form): string[];
   /** The confirm button: "Edit 37 pages" */

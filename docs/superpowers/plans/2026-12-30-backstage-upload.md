@@ -37,4 +37,4 @@
 - [x] `tool.ts`, with tests against a small fake wiki
 - [x] `fields.ts`, entry, definition, styles
 - [x] Local trial: as a sysop and an ordinary user (as cm: tests only), in every theme and at phone size
-- [ ] Fresh review, then the publishing guide and checklist
+- [x] Fresh review (two rounds), publishing guide and checklist

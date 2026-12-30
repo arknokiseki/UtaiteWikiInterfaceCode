@@ -17,11 +17,13 @@ export function typeOf(bytes: Uint8Array): string {
   return '';
 }
 
-function draw(from: ImageBitmap, most: number): HTMLCanvasElement {
-  const scale = Math.min(1, most / Math.max(from.width, from.height));
+type Size = { width: number; height: number };
+
+function draw(from: ImageBitmap | HTMLImageElement, size: Size, most: number): HTMLCanvasElement {
+  const scale = Math.min(1, most / Math.max(size.width, size.height));
   const canvas = document.createElement('canvas');
-  canvas.width = Math.max(1, Math.round(from.width * scale));
-  canvas.height = Math.max(1, Math.round(from.height * scale));
+  canvas.width = Math.max(1, Math.round(size.width * scale));
+  canvas.height = Math.max(1, Math.round(size.height * scale));
   const pen = canvas.getContext('2d');
   if (!pen) throw new Error('This browser can’t convert pictures');
   pen.drawImage(from, 0, 0, canvas.width, canvas.height);
@@ -29,6 +31,25 @@ function draw(from: ImageBitmap, most: number): HTMLCanvasElement {
 }
 
 const toBlob = (canvas: HTMLCanvasElement): Promise<Blob | null> => new Promise((resolve) => { canvas.toBlob(resolve, 'image/webp', QUALITY); });
+
+/**
+ * A drawing of an SVG, never the SVG itself: opened in a tab of its own, its address would
+ * belong to the wiki, and so would the scripts inside. Inside an <img> they never run.
+ */
+async function svgPicture(file: File): Promise<string> {
+  const address = URL.createObjectURL(new Blob([file], { type: 'image/svg+xml' }));
+  try {
+    const image = new Image();
+    await new Promise((resolve, reject) => { image.onload = resolve; image.onerror = reject; image.src = address; });
+    const small = await toBlob(draw(image, { width: image.naturalWidth || PICTURE, height: image.naturalHeight || PICTURE }, PICTURE));
+    return small ? URL.createObjectURL(small) : '';
+  } catch (_e) {
+    // The wiki decides whether the file is good; only the picture is missing
+    return '';
+  } finally {
+    URL.revokeObjectURL(address);
+  }
+}
 
 async function sha1Of(blob: Blob): Promise<string> {
   if (blob.size > HASH_UP_TO || !window.crypto || !crypto.subtle) return '';
@@ -60,22 +81,21 @@ export async function prepare(file: File): Promise<Prepared> {
     if (bitmap) {
       try {
         if (type === 'jpg') {
-          const made = await toBlob(draw(bitmap, Infinity));
+          const made = await toBlob(draw(bitmap, bitmap, Infinity));
           if (!made || !made.size) throw new Error('This picture is too big to convert');
           blob = made;
           // Browsers that can't write WebP make a PNG without saying so
           ext = made.type === 'image/webp' ? 'webp' : 'png';
           note = `JPG, ${sizeOf(file.size)} → ${ext === 'webp' ? 'WebP' : 'PNG'}, ${sizeOf(made.size)}`;
         }
-        const small = await toBlob(draw(bitmap, PICTURE));
+        const small = await toBlob(draw(bitmap, bitmap, PICTURE));
         if (small) picture = URL.createObjectURL(small);
       } finally {
         bitmap.close();
       }
     }
   } else if (ext === 'svg') {
-    // An <img> never runs what is inside an SVG
-    picture = URL.createObjectURL(new Blob([file], { type: 'image/svg+xml' }));
+    picture = await svgPicture(file);
   }
   return { blob, ext, sha1: await sha1Of(blob), picture, note };
 }

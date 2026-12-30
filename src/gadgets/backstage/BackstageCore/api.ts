@@ -30,6 +30,8 @@ export class ApiError extends Error {
 function toError(code: any, result: any): ApiError {
   const first = result && result.errors && result.errors[0];
   const text = first ? first.text : result && result.error && result.error.info;
+  // The server turns big files away before MediaWiki sees them, so nothing was saved
+  if (code === 'http' && result && result.xhr && result.xhr.status === 413) return new ApiError('too-big', 'This file is too big for the wiki');
   if (code === 'http') return new ApiError('http', 'No answer from the wiki. Check your connection.');
   return new ApiError(String(code), text ? String(text) : `The wiki answered “${code}”`);
 }
@@ -75,7 +77,9 @@ export async function createApi(mw: any, options: { dryRun: boolean }): Promise<
     pause: () => Promise.resolve(false),
     write(params) {
       if (options.dryRun) return Promise.resolve({ dryRun: true });
-      return settle(mwApi.postWithToken('csrf', Object.assign({}, params, { assertuser: user }, tagged ? { tags: TAG } : {})));
+      return settle(mwApi.postWithToken('csrf', Object.assign({}, params, { assertuser: user }, tagged ? { tags: TAG } : {}),
+        // Publishing a big file that was already sent can take longer than the usual 30 seconds
+        params.action === 'upload' ? { timeout: 600000 } : {}));
     },
     // Not mw.Api's own upload(): that one silently drops assertuser
     upload(file, params) {

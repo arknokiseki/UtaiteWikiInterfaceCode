@@ -11,6 +11,9 @@ let count = 0;
 
 const lost = (store: Store, card: Card): boolean => !store[card.key] && !card.preparing && !card.problem;
 
+/** Text dragged into a field is none of our business */
+const hasFiles = (e: DragEvent): boolean => !!e.dataTransfer && Array.from(e.dataTransfer.types).indexOf('Files') !== -1;
+
 /** One card. A component of its own, so that typing in one of fifty doesn't draw them all again. */
 const createCard = (store: Store): any => ({
   props: {
@@ -48,7 +51,7 @@ export const createFields = (store: Store, prepare: Prepare): any => ({
   props: { form: { type: Object, required: true }, api: { type: Object, default: null } },
   data: () => ({
     about: null as Known | null, over: 0, limit: SHOW, spoken: '', problem: '',
-    find: '', put: '', regex: false, renameProblem: '', reading: false,
+    find: '', put: '', regex: false, renameProblem: '',
   }),
   computed: {
     limited(this: any): boolean { return !!this.api && !this.api.can('delete'); },
@@ -101,6 +104,8 @@ export const createFields = (store: Store, prepare: Prepare): any => ({
       if (this.form.files.indexOf(card) === -1) return;
       try {
         const made = await prepare(file);
+        // Removed meanwhile
+        if (this.form.files.indexOf(card) === -1) { if (made.picture) URL.revokeObjectURL(made.picture); return; }
         store[card.key] = { blob: made.blob, picture: made.picture };
         Object.assign(card, { ext: made.ext, sha1: made.sha1, note: made.note, size: made.blob.size, problem: '' });
       } catch (e) {
@@ -115,10 +120,18 @@ export const createFields = (store: Store, prepare: Prepare): any => ({
       input.value = '';
       return this.add(files);
     },
+    hover(this: any, e: DragEvent, step: number) {
+      if (!hasFiles(e)) return;
+      if (step >= 0) e.preventDefault();
+      this.over += step;
+    },
     async drop(this: any, e: DragEvent) {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
       this.over = 0;
-      if (!e.dataTransfer || this.reading) return;
-      this.reading = true;
+      // A switched off form stops clicks, but not drops
+      if (!e.dataTransfer || this.form.reading || this.$el.closest('fieldset:disabled')) return;
+      this.form.reading = true;
       try {
         const files = await dropped(e.dataTransfer);
         this.add(files);
@@ -126,7 +139,7 @@ export const createFields = (store: Store, prepare: Prepare): any => ({
       } catch (_e) {
         this.problem = 'What you dropped can’t be read';
       }
-      this.reading = false;
+      this.form.reading = false;
     },
     remove(this: any, card: Card) {
       const at = this.form.files.indexOf(card);
@@ -159,10 +172,10 @@ export const createFields = (store: Store, prepare: Prepare): any => ({
     },
   },
   template: `
-    <div class="bs-upload">
+    <div class="bs-upload" @dragenter="hover($event, 1)" @dragleave="hover($event, -1)" @dragover="hover($event, 0)" @drop="drop">
       <p class="bs-hidden" role="status">{{ spoken }}</p>
-      <div :class="['bs-drop', { 'bs-drop--over': over > 0 }]" @dragenter.prevent="over++" @dragleave="over--" @dragover.prevent @drop.prevent="drop">
-        <p><strong>{{ reading ? 'Reading…' : 'Drop files or folders here' }}</strong></p>
+      <div :class="['bs-drop', { 'bs-drop--over': over > 0 }]">
+        <p><strong>{{ form.reading ? 'Reading…' : 'Drop files or folders here' }}</strong></p>
         <div class="bs-actions">
           <label class="bs-file">Choose files<input ref="files" type="file" multiple :accept="accept" @change="pick"></label>
           <label class="bs-file">Choose a folder<input type="file" webkitdirectory @change="pick"></label>
