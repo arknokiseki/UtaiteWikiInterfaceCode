@@ -60,6 +60,16 @@ describe('CustomIconGlobal', () => {
     expect(css()).toContain('.uw-c {');
   });
 
+  it('gives TmBox its second color, by the theme', async () => {
+    await load({ 'uw-tmbox': 'Tmbox.svg' });
+    const sheet = document.querySelector<HTMLStyleElement>('#uw-custom-icon-styles')!.sheet!;
+    const rule = (part: string) => [...sheet.cssRules].map((r) => r.cssText).filter((t) => t.includes(part) && t.includes('data:image/svg+xml'));
+    expect(rule('.skin-theme-clientpref-ocean .uw-icon.uw-tmbox').join()).toContain('%231944ff');
+    expect(rule('prefers-color-scheme: dark').join()).toContain('%231944ff');
+    expect(rule('uw-tmbox').filter((t) => t.startsWith('.uw-icon.uw-tmbox')).join()).toContain('%23c9a100');
+    expect(css()).toContain('.uw-tmbox { -webkit-mask-image: url("https://static.wikitide.net/Tmbox.svg")');
+  });
+
   it('asks for more than 50 icons in parts', async () => {
     const asked = await load(Object.fromEntries(Array.from({ length: 120 }, (_, i) => ['uw-i' + i, `F${i}.svg`])));
     expect(asked.filter((p) => p.prop === 'imageinfo')).toHaveLength(3);
