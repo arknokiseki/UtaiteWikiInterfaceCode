@@ -13,10 +13,17 @@ const { lua, lauxlib, lualib, to_luastring, to_jsstring } = require('fengari');
 
 /** Stub of the `mw` globals the module is allowed to touch. */
 const MW_STUB = `
+_WARNINGS = {}
+_MODULES = {}
 mw = {
   text = {
     trim = function(s) return (tostring(s or ''):gsub('^%s*(.-)%s*$', '%1')) end,
+    killMarkers = function(s) return (s:gsub('\\127\\'"\`UNIQ%-%-.-%-QINU\`"\\'\\127', '')) end,
+    encode = function(s)
+      return (s:gsub('[<>&"]', { ['<'] = '&lt;', ['>'] = '&gt;', ['&'] = '&amp;', ['"'] = '&quot;' }))
+    end,
   },
+  addWarning = function(s) _WARNINGS[#_WARNINGS + 1] = s end,
   -- Byte-based stand-ins: enough for the ASCII used in tests. On the wiki these
   -- are the real UTF-8 aware mw.ustring functions.
   ustring = {
@@ -32,18 +39,58 @@ mw = {
     end,
   },
 }
+-- Modules handed to loadLuaModule, for code that needs require at run time
+local realRequire = require
+function require(name)
+  if _MODULES[name] == nil then return realRequire(name) end
+  return _MODULES[name]
+end
+mw.loadData = require
+-- A Lua value as JSON. Tables with keys 1..n are arrays, and so is an empty one.
+function _JSON(v)
+  if type(v) == 'table' then
+    local n, out = 0, {}
+    for _ in pairs(v) do n = n + 1 end
+    if n == #v then
+      for i = 1, n do out[i] = _JSON(v[i]) end
+      return '[' .. table.concat(out, ',') .. ']'
+    end
+    for k, x in pairs(v) do out[#out + 1] = _JSON(tostring(k)) .. ':' .. _JSON(x) end
+    return '{' .. table.concat(out, ',') .. '}'
+  elseif type(v) == 'string' then
+    return '"' .. v:gsub('[%c"\\\\]', function(c) return string.format('\\\\u%04x', c:byte()) end) .. '"'
+  elseif v == nil then return 'null' end
+  return tostring(v)
+end
 `;
 
 export interface LuaModule {
   /** Evaluates a Lua expression against the loaded module, returning a string. */
   eval(expr: string): string;
+  /** Evaluates a Lua expression and returns its value, through JSON. */
+  json(expr: string): unknown;
   /** Sets the value ROOTPAGENAME resolves to. */
   setRoot(name: string): void;
   /** Sets the namespace getCurrentTitle() reports. Mainspace is 0. */
   setNamespace(ns: number): void;
 }
 
-export function loadLuaModule(path: string, globalName = 'M'): LuaModule {
+export interface LuaOptions {
+  /** Wiki title → file, for the modules the code loads with require or mw.loadData. */
+  modules?: Record<string, string>;
+}
+
+/** JS value → Lua literal: strings, numbers, booleans, arrays and plain objects. */
+export function toLua(v: unknown): string {
+  if (v === null || v === undefined) return 'nil';
+  if (Array.isArray(v)) return `{${v.map(toLua).join(',')}}`;
+  if (typeof v === 'object') {
+    return `{${Object.entries(v as Record<string, unknown>).map(([k, x]) => `[${JSON.stringify(k)}]=${toLua(x)}`).join(',')}}`;
+  }
+  return typeof v === 'string' ? JSON.stringify(v) : String(v);
+}
+
+export function loadLuaModule(path: string, globalName = 'M', options: LuaOptions = {}): LuaModule {
   const L = lauxlib.luaL_newstate();
   lualib.luaL_openlibs(L);
 
@@ -57,16 +104,24 @@ export function loadLuaModule(path: string, globalName = 'M'): LuaModule {
   };
 
   exec(MW_STUB, 'mw-stub', false);
+  for (const [title, file] of Object.entries(options.modules ?? {})) {
+    exec(readFileSync(file, 'utf8'), file, true);
+    lua.lua_setglobal(L, to_luastring('_LOADING'));
+    exec(`_MODULES[${JSON.stringify(title)}] = _LOADING`, 'modules', false);
+  }
   exec(readFileSync(path, 'utf8'), path, true);
   lua.lua_setglobal(L, to_luastring(globalName));
 
+  const evaluate = (expr: string): string => {
+    exec(`return tostring(${expr})`, 'expr', true);
+    const out = to_jsstring(lua.lua_tostring(L, -1));
+    lua.lua_pop(L, 1);
+    return out;
+  };
+
   return {
-    eval(expr: string): string {
-      exec(`return tostring(${expr})`, 'expr', true);
-      const out = to_jsstring(lua.lua_tostring(L, -1));
-      lua.lua_pop(L, 1);
-      return out;
-    },
+    eval: evaluate,
+    json: (expr: string): unknown => JSON.parse(evaluate(`_JSON(${expr})`)),
     setRoot(name: string): void {
       exec(`_TEST_ROOT = ${JSON.stringify(name)}`, 'set-root', false);
     },
