@@ -344,10 +344,10 @@ async function main() {
   try {
     resolveEnv();
     
-    // npm run sync -- --update-all                      every page
-    // npm run sync -- --gadget "Skeleton, userblog"     only these gadgets
-    // npm run sync -- --siteinterface "Common, Citizen" only these MediaWiki: pages
-    // npm run sync -- --summary "..."                  edit summary for this run's saves
+    // pnpm run sync --update-all                      every page
+    // pnpm run sync --gadget "Skeleton, userblog"     only these gadgets
+    // pnpm run sync --siteinterface "Common, Citizen" only these MediaWiki: pages
+    // pnpm run sync --summary "..."                  edit summary for this run's saves
     const { values: args } = parseArgs({
       options: {
         'update-all': { type: 'boolean' },

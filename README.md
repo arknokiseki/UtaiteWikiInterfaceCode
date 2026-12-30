@@ -16,7 +16,9 @@ Code listed in the `src/` directory consists of userscripts and stylesheets that
 
 Use Node.js 20.19+ or 22.12+ (Node.js v24 is recommended).
 
-Run `npm install` in the directory to install the npm packages. 
+This repository uses [pnpm](https://pnpm.io/installation), not npm. Install it once with `npm install -g pnpm@11.11.0`, then run `pnpm install` in the directory to install the packages.
+
+> **Note**: Pass options straight after the script name, as in `pnpm run sync --gadget "Skeleton"`. npm's extra `--` in front of them stops the sync with an error.
 
 ### Basic Configuration 
 
@@ -64,9 +66,9 @@ Note that only one `.env` file will be loaded at a time. To control which `.env`
 
 This repository allows you to write your MediaWiki userscripts in TypeScript and LESS, in addition to standard JS and CSS.
 
-Running `npm run watch` will start up Vite in Build Mode. Vite will not terminate after the build process is finished. Instead, Vite will watch for any changes made to the code, rebuilding each time it detects such changes.
+Running `pnpm run watch` will start up Vite in Build Mode. Vite will not terminate after the build process is finished. Instead, Vite will watch for any changes made to the code, rebuilding each time it detects such changes.
 
-While `npm run watch` is running, run `npm run preview` on another process to get Vite to serve your userscripts on localhost. When your scripts are ready, Vite will automatically open the page `http://localhost:4173/load.js` on your web browser. This is the entrypoint from which you can run your userscripts on your MediaWiki instance. To use this `load.js` file, add the following line of code in your User:&lt;Username&gt;/common.js on your local (non-prod) MediaWiki instance:
+While `pnpm run watch` is running, run `pnpm run preview` on another process to get Vite to serve your userscripts on localhost. When your scripts are ready, Vite will automatically open the page `http://localhost:4173/load.js` on your web browser. This is the entrypoint from which you can run your userscripts on your MediaWiki instance. To use this `load.js` file, add the following line of code in your User:&lt;Username&gt;/common.js on your local (non-prod) MediaWiki instance:
 
 ```js
 mw.loader.load('http://localhost:4173/load.js');
@@ -80,16 +82,16 @@ Once set up, you will only need to reload the webpage on your MediaWiki instance
 
 To run unit tests (Jest), execute:
 ```sh
-npm run tests
+pnpm run tests
 ```
 
-To type-check the whole repository (gadgets, tooling and tests), execute `npm run typecheck`.
+To type-check the whole repository (gadgets, tooling and tests), execute `pnpm run typecheck`.
 
 ### Build & deploy
 
-Running `npm run build` will start up Vite in Build mode and terminate after build is finished. Files are saved onto the `dist/` folder after the build process is finished. 
+Running `pnpm run build` will start up Vite in Build mode and terminate after build is finished. Files are saved onto the `dist/` folder after the build process is finished. 
 
-To sync the latest state of the project with the code running on the wiki, run `npm run sync`. This will start a bot run (powered by [Mwn](https://github.com/siddharthvp/mwn)), with edit logs saved onto the folder `logs/` on the project directory. 
+To sync the latest state of the project with the code running on the wiki, run `pnpm run sync`. This will start a bot run (powered by [Mwn](https://github.com/siddharthvp/mwn)), with edit logs saved onto the folder `logs/` on the project directory. 
 
 > **Note**: Make sure that the account whose credentials you're using has either been assigned the `interface-admin` user group, or the user rights `editsitecss` and `editsitejs`. When first creating your bot password/OAuth token, make sure that the options "*Edit the MediaWiki namespace and sitewide/user JSON*" and "*Edit sitewide and user CSS/JS*" were checked.
 
@@ -132,7 +134,7 @@ gadgets:
       code:
         # The filename of each code file corresponds to the page title of the MediaWiki interface code
         # For example, the contents of hello-world.js will be synced with the page 
-        # MediaWiki:Gadget-hello-world.js when npm run sync is run
+        # MediaWiki:Gadget-hello-world.js when pnpm run sync is run
         - hello-world.js    # .ts files are also supported
         - hello-world.css   # LESS files are also supported
   
@@ -259,7 +261,7 @@ SERVER_PREVIEW_ORIGIN=http://localhost:4173
 </thead>
 <tbody>
 <tr>
-<td><code>npm run build</code></td>
+<td><code>pnpm run build</code></td>
 <td>
 Builds a code bundle from source code written in the src/ directory.
 
@@ -268,48 +270,48 @@ Builds a code bundle from source code written in the src/ directory.
 </td>
 </tr>
 <tr>
-<td><code>npm run watch</code></td>
+<td><code>pnpm run watch</code></td>
 <td>
-Like <code>npm run build</code>, but a rebuild is initiated when a change to the source code is detected.
+Like <code>pnpm run build</code>, but a rebuild is initiated when a change to the source code is detected.
 </td>
 </tr>
 <tr>
-<td><code>npm run rollup</code></td>
+<td><code>pnpm run rollup</code></td>
 <td>
 Builds a minified code bundle from source code written in the src/ directory and creates a <code>gadget-impl.js</code> file for each gadget. This <code>gadget-impl.js</code> comprises the rolled-up gadget implementation that can be run on any live wiki either by loading the code through a CDN or by running the code on your browser. 
 
- - Unlike `npm run build`, the build output is minified.
+ - Unlike `pnpm run build`, the build output is minified.
  - Disabled gadgets are skipped.
 </td>
 </tr>
 <tr>
-<td><code>npm run preview</code></td>
+<td><code>pnpm run preview</code></td>
 <td>
 Starts up a server to serve the built code bundles over localhost (and/or a local network).
 </td>
 </tr>
 <tr>
-<td><code>npm run build-show</code></td>
+<td><code>pnpm run build-show</code></td>
 <td>
-Builds the code bundle and immediately starts up a server. Synonymous to running <code>npm run build</code> and then <code>npm run preview</code>.
+Builds the code bundle and immediately starts up a server. Synonymous to running <code>pnpm run build</code> and then <code>pnpm run preview</code>.
 </td>
 </tr>
 <tr>
-<td><code>npm run tests</code></td>
+<td><code>pnpm run tests</code></td>
 <td>
 Execute Jest unit tests.
 </td>
 </tr>
 <tr>
-<td><code>npm run typecheck</code></td>
+<td><code>pnpm run typecheck</code></td>
 <td>
 Type-check the whole repository with <code>tsc</code> (no output files).
 </td>
 </tr>
 <tr>
-<td><code>npm run sync</code></td>
+<td><code>pnpm run sync</code></td>
 <td>
-Syncs the interface code written in the wiki with the latest built bundle.<br /><br />Run <code>npm run sync -- --update-all</code> to force the script to update all pages.<br /><br />Run <code>npm run sync -- --gadget "Skeleton, userblog"</code> and/or <code>--siteinterface "Common, Citizen"</code> to update only those gadgets / <code>MediaWiki:</code> pages, changed or not. Names are case-insensitive; a gadget can also be given as <code>section/Name</code>. A targeted run does not move the last-synced marker, so other pending changes still go out on the next full sync. 
+Syncs the interface code written in the wiki with the latest built bundle.<br /><br />Run <code>pnpm run sync --update-all</code> to force the script to update all pages.<br /><br />Run <code>pnpm run sync --gadget "Skeleton, userblog"</code> and/or <code>--siteinterface "Common, Citizen"</code> to update only those gadgets / <code>MediaWiki:</code> pages, changed or not. Names are case-insensitive; a gadget can also be given as <code>section/Name</code>. A targeted run does not move the last-synced marker, so other pending changes still go out on the next full sync. 
 </td>
 </tr>
 </tbody>

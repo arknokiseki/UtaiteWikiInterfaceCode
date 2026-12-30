@@ -1,6 +1,9 @@
 /** @type {import("jest").Config} **/
 export default {
   testEnvironment: "jsdom",
+  // Old copies of the repository under .claude/worktrees have their own tests
+  testPathIgnorePatterns: ["/node_modules/", "<rootDir>/.claude/"],
+  modulePathIgnorePatterns: ["<rootDir>/.claude/"],
   transform: {
     // Deliberately a single ts-jest entry. ts-jest memoises its ConfigSet in a
     // static map keyed by the Jest *project* config object, which every transform

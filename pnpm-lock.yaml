@@ -27,6 +27,9 @@ importers:
       handsontable:
         specifier: ^16.1.1
         version: 16.2.0
+      jest:
+        specifier: ^30.2.0
+        version: 30.2.0(@types/node@24.10.2)
       jest-environment-jsdom:
         specifier: ^30.2.0
         version: 30.2.0
@@ -1361,6 +1364,7 @@ packages:
   image-size@0.5.5:
     resolution: {integrity: sha512-6TDAlDPZxUFCv+fuOkIoXT/V/f3Qbq8e37p+YOiYrUv3v9cc3/6x78VdfPgFVaB9dZYeLUfKgHRebpkm/oP2VQ==}
     engines: {node: '>=0.10.0'}
+    deprecated: Please migrate to image-size@2.x
     hasBin: true
 
   import-local@3.2.0:

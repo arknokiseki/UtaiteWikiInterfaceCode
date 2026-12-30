@@ -32,5 +32,4 @@ load.js
 
 # local analysis scratch (worktree only)
 .scratch/
-pnpm-workspace.yaml
 .superpowers/

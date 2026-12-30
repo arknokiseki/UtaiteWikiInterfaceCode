@@ -3,20 +3,21 @@
   "private": true,
   "version": "0.0.1",
   "type": "module",
+  "packageManager": "pnpm@11.11.0",
   "scripts": {
     "build": "vite build",
     "rollup": "vite build -- --cmd=rollup",
     "watch": "vite build --mode development -- --cmd=watch-build",
     "preview": "vite preview",
-    "build-show": "npm run build && npm run preview",
+    "build-show": "pnpm run build && pnpm run preview",
     "tests": "jest",
     "typecheck": "tsc -p tsconfig.jest.json",
-    "presync": "npm run build",
+    "presync": "pnpm run build",
     "sync": "node dev-sync/sync.ts",
     "wiki:fetch": "node --env-file=.env dev-utils/wiki-audit/fetch-cli.ts",
     "wiki:analyze": "node --env-file=.env dev-utils/wiki-audit/analyze-cli.ts",
     "wiki:report": "node dev-utils/wiki-audit/report-cli.ts",
-    "wiki:audit": "npm run wiki:fetch && npm run wiki:analyze && npm run wiki:report"
+    "wiki:audit": "pnpm run wiki:fetch && pnpm run wiki:analyze && pnpm run wiki:report"
   },
   "devDependencies": {
     "@types/jest": "^30.0.0",
@@ -24,6 +25,7 @@
     "@types/node": "^24.3.0",
     "fengari": "^0.1.5",
     "handsontable": "^16.1.1",
+    "jest": "^30.2.0",
     "jest-environment-jsdom": "^30.2.0",
     "less": "^4.4.1",
     "mwn": "^3.0.1",

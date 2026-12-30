@@ -1,0 +1,6 @@
+# pnpm asks which packages may run install scripts. None of these need theirs here:
+# the build and the tests work without them.
+allowBuilds:
+  core-js: false
+  esbuild: false
+  unrs-resolver: false
