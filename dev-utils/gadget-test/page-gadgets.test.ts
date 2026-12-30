@@ -147,4 +147,7 @@ describe('OnDemand', () => {
   it('loads the song list code when the content has a song list', () => {
     expect(run('Ado/Songs', {}, '<div class="songlist-views"></div>')).toEqual(['SonglistCRUD']);
   });
+  it('loads the birthday calendar where there is a link to open it', () => {
+    expect(run('Utaite_Wiki', {}, '<div class="js-birthday-calendar"><a href="/wiki/Birthday_Calendar">x</a></div>')).toEqual(['BirthdayCalendar']);
+  });
 });

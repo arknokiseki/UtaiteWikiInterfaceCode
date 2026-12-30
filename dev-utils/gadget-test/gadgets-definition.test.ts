@@ -29,7 +29,7 @@ describe('gadgets-definition.yaml', () => {
 describe('what every page has to load', () => {
   const rl = (name: string) => byName.get(name)?.resourceLoader ?? {};
 
-  it.each(['SonglistCRUD', 'sandbox', 'docsbrowser', 'ModalBuilder'])('%s waits until something asks for it', (name) => {
+  it.each(['SonglistCRUD', 'sandbox', 'docsbrowser', 'ModalBuilder', 'BirthdayCalendar'])('%s waits until something asks for it', (name) => {
     expect(byName.has(name)).toBe(true);
     expect(rl(name).default).toBeFalsy();
   });
@@ -37,7 +37,7 @@ describe('what every page has to load', () => {
   it('OnDemand asks only for gadgets that exist', () => {
     const source = readFileSync('src/gadgets/core/OnDemand/OnDemand.ts', 'utf8');
     const asked = [...source.matchAll(/load\('(\w+)'\)/g)].map((m) => m[1]);
-    expect(asked.sort()).toEqual(['SonglistCRUD', 'docsbrowser', 'sandbox']);
+    expect(asked.sort()).toEqual(['BirthdayCalendar', 'SonglistCRUD', 'docsbrowser', 'sandbox']);
     expect(asked.filter((n) => !byName.has(n))).toEqual([]);
   });
 

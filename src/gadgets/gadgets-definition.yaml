@@ -348,6 +348,18 @@ gadgets:
         default: true
         hidden: true
         type: styles
+    BirthdayCalendar:
+      description: "Opens the birthday calendar in a dialog, one month at a time, from the link in {{MP-Birthdays}}."
+      comment: "Loaded by OnDemand, on pages with a .js-birthday-calendar link."
+      authors:
+        - Ark
+      code:
+        - BirthdayCalendar.ts
+        - BirthdayCalendar.less
+      resourceLoader:
+        hidden: true
+        dependencies:
+          - mediawiki.api
     ColorCodedLyrics:
       description: "Tooltip showing who sings a color-coded lyric part (Template:ColorCodedLyrics)."
       authors:

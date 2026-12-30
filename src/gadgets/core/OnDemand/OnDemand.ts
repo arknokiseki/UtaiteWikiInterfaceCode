@@ -29,6 +29,11 @@
         songlists = true;
         load('SonglistCRUD');
     });
+
+    // The birthday calendar link in {{MP-Birthdays}}
+    mw.hook('wikipage.content').add(function ($content: any) {
+        if ($content.find('.js-birthday-calendar').length) load('BirthdayCalendar');
+    });
 })(mediaWiki);
 
 export {};

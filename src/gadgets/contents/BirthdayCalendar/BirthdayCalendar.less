@@ -1,0 +1,162 @@
+// Citizen's own variables, so the dialog follows the light, dark and automatic themes.
+html:has(.bday-dialog[open]) {
+  overflow: hidden;
+}
+
+@top: clamp(12px, 8vh, 80px);
+
+.bday-dialog {
+  width: min(960px, calc(100vw - 24px));
+  max-width: none;
+  max-height: calc(100vh - @top - 12px);
+  max-height: calc(100dvh - @top - 12px);
+  // Held at the top, so the arrows stay put when the next month is taller or shorter
+  margin: @top auto auto;
+  padding: 0;
+  border: 1px solid var(--border-color-base, #c8ccd1);
+  border-radius: 12px;
+  overflow: hidden;
+  color: var(--color-base, #202122);
+  background: var(--color-surface-1, #fff);
+
+  &::backdrop {
+    background: rgba(0, 0, 0, 0.6);
+  }
+}
+
+.bday-dialog-box {
+  display: flex;
+  flex-direction: column;
+  max-height: inherit;
+}
+
+.bday-dialog-head {
+  display: flex;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border-color-base, #c8ccd1);
+}
+
+.bday-dialog .bday-dialog-title {
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.bday-dialog-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.bday-dialog-button,
+.bday-dialog-month,
+.bday-dialog-note button {
+  height: 40px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--color-surface-2, #f1f2f4);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-progressive, #36c);
+    outline-offset: 1px;
+  }
+}
+
+.bday-dialog-button {
+  width: 40px;
+  padding: 0;
+}
+
+.bday-dialog-month,
+.bday-dialog-note button {
+  padding: 0 10px;
+  border-color: var(--border-color-base, #c8ccd1);
+}
+
+// The list of options is drawn by the browser and doesn't inherit the dialog's background
+.bday-dialog-month option {
+  color: var(--color-base, #202122);
+  background: var(--color-surface-1, #fff);
+}
+
+.bday-dialog-body {
+  flex: 1;
+  min-height: 220px;
+  padding: 16px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  transition: opacity 0.15s;
+
+  &[aria-busy='true'] {
+    opacity: 0.5;
+  }
+
+  table.bc-table {
+    margin: 0;
+    table-layout: fixed;
+    overflow-wrap: anywhere;
+
+    // Site styles make tables blocks, which leaves the days on half the width.
+    // Below this, Template:Birthday Calendar/styles.css lays them out as cards.
+    @media (min-width: 768px) {
+      display: table;
+    }
+
+    @media (max-width: 767px) {
+      // The cards have their own borders
+      box-shadow: none;
+
+      > tbody {
+        border: 0 !important; // the site styles are more specific
+      }
+    }
+  }
+
+  // The month is already in the header. Important, to win over the same stylesheet.
+  table.bc-table > caption {
+    display: none !important;
+  }
+}
+
+.bday-dialog-note {
+  margin: 0;
+  padding: 72px 0;
+  text-align: center;
+}
+
+.bday-dialog-foot {
+  padding: 10px 16px;
+  border-top: 1px solid var(--border-color-base, #c8ccd1);
+  font-size: 0.9rem;
+  text-align: right;
+}
+
+@media (max-width: 479px) {
+  .bday-dialog-head {
+    flex-wrap: wrap;
+  }
+
+  // Title and close button on the first row, the months below them
+  .bday-dialog-nav {
+    order: 1;
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .bday-dialog-month {
+    flex: 1;
+  }
+}
