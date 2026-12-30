@@ -10,6 +10,15 @@
 }
 
 .backstage {
+  // Citizen's own border is so faint that a switch, checkbox or text box that can be
+  // used looks switched off
+  --border-color-interactive: var(--color-subtle);
+  --border-color-interactive--hover: var(--color-base);
+
+  .cdx-toggle-switch__input:enabled:not(:checked) ~ .cdx-toggle-switch__switch .cdx-toggle-switch__switch__grip {
+    background-color: var(--color-subtle);
+  }
+
   // The dark palettes print black on filled buttons, which is hard to read on red
   .cdx-button--weight-primary.cdx-button--action-destructive {
     .uw-dark({ --color-inverted-fixed: #fff; });
