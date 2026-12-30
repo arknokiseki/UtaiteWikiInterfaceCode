@@ -48,6 +48,12 @@ Nothing in MediaWiki:Gadgets-definition, Common.js or Citizen.js mentions them.
 | [MediaWiki:Gadget-Mobile-Datatables.js](https://utaite.wiki/wiki/MediaWiki:Gadget-Mobile-Datatables.js) | 271,053 | 2025-11-07 | 2025-11-07 (Ark) | DataTables library bundle for phones (2.3.4 with Buttons, ColumnControl and more), loaded by the mobile helper |
 | [MediaWiki:Gadget-mobile-datatables-helper.js](https://utaite.wiki/wiki/MediaWiki:Gadget-mobile-datatables-helper.js) | 10,891 | 2025-11-07 | 2026-12-21 (Arknomahounorobotto) | Table setup for phones; the last build of `src/gadgets/core/datatables/mobile-datatables-helper.ts` |
 
+### ToolsMenu
+
+[`ToolsMenu/`](ToolsMenu) is the menu the old "mass" tools added themselves to. It had been switched off in the
+gadget list for a while, and nothing uses it since those tools are gone. The Backstage tools add their links with
+`mw.util.addPortletLink`. Its last build is still on the wiki as `MediaWiki:Gadget-ToolsMenu.js`; it can be deleted.
+
 ### The old "mass" tools
 
 [`moderation-housekeeping/`](moderation-housekeeping) holds the source of `massdelete`, `massrename`,

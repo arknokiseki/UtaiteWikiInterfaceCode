@@ -6,16 +6,10 @@
 // SpeciallyCursed reports the name in lowercase
 if (String(mw.config.get('wgCanonicalSpecialPageName')).toLowerCase() === 'customicon') mw.loader.using(['mediawiki.api', 'ext.gadget.ModalBuilder']).then(function () {
     const editBtn = document.querySelector('.id-edit-icons-btn');
+    // Everybody who gets this gadget may save (rights: editsitejson). For the others, OnDemand hides the button.
     if (!editBtn) return;
 
     editBtn.addEventListener('click', function () {
-        // Only a hint: the wiki itself refuses the save for everybody else
-        const groups: string[] = mw.config.get('wgUserGroups') || [];
-        if (!['bureaucrat', 'content-moderator', 'sysop', 'interface-admin'].some(g => groups.includes(g))) {
-            mw.notify('Only wiki staff can edit the icons.', { type: 'error' });
-            return;
-        }
-
         const api = new mw.Api();
 
         api.get({
@@ -41,7 +35,7 @@ if (String(mw.config.get('wgCanonicalSpecialPageName')).toLowerCase() === 'custo
             `;
 
             const footerHtml = `
-                <button id="uw-icon-save" class="mw-ui-button mw-ui-progressive" style="background: var(--tm-accent);">Save Changes</button>
+                <button id="uw-icon-save" class="mw-ui-button mw-ui-progressive">Save Changes</button>
                 <span id="uw-icon-status" style="margin-left: 15px; color: #666; font-size: 0.9em; font-weight: bold;"></span>
             `;
 

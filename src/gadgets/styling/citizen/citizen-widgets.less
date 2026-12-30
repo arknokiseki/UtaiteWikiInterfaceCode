@@ -396,14 +396,24 @@ form.createbox:invalid .cdx-button {
   transition-property: background-color, color, border-color, box-shadow;
   transition-duration: 0.1s;
 }
+// Not the filled blue button: the dark palettes make it light blue, where white is hard to
+// read (2.5:1). It keeps --color-inverted-fixed, which is black there. :where() adds no weight.
 .uw-dark({
-  .cdx-button:enabled,
-  .cdx-button:enabled:hover,
-  .cdx-button:enabled:active,
-  .cdx-button:enabled:focus {
+  .cdx-button:enabled:not(:where(.cdx-button--weight-primary.cdx-button--action-progressive)) {
     color: #fff !important;
   }
 });
+/* The old kind of blue button looks like the Codex one: white on the accent color was too faint in every theme */
+.mw-ui-button.mw-ui-progressive:not(:disabled) {
+  border-color: var(--border-color-progressive, #36c);
+  background-color: var(--background-color-progressive, #36c);
+  color: var(--color-inverted-fixed, #fff);
+  &:hover, &:focus, &:active {
+    border-color: var(--border-color-progressive--hover, #4b77d6);
+    background-color: var(--background-color-progressive--hover, #4b77d6);
+    color: var(--color-inverted-fixed, #fff);
+  }
+}
 /*Datatables*/
 .dt-scroll-body > table > thead,
 .dt-scroll-body > table > tfoot {

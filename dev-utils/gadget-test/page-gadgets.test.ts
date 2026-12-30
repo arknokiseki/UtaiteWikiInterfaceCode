@@ -199,6 +199,14 @@ describe('OnDemand', () => {
     it('asks about the one tool of Special:BatchUpload', async () => { expect(await state(['ext.gadget.BackstageDelete'], ' data-tool="upload"')).toBe('bs-is-denied'); });
     it('says when the tools failed to load', async () => { expect(await state(['ext.gadget.BackstageMove'], '', false)).toBe('bs-is-failed'); });
   });
+  it.each([['registered', 'none'], [null, 'none'], ['loading', '']])('Special:CustomIcon, with its editor %s: the button is "%s"', async (state, display) => {
+    g.mw.loader.getState = () => state;
+    document.body.innerHTML = '<button class="id-edit-icons-btn"></button>';
+    config = { wgPageName: 'Special:Customicon', wgUserName: null };
+    load('core/OnDemand/OnDemand.ts');
+    await new Promise((r) => setTimeout(r, 0));
+    expect(document.querySelector<HTMLElement>('.id-edit-icons-btn')!.style.display).toBe(display);
+  });
   it('loads the song list code when the content has a song list', () => {
     expect(run('Ado/Songs', {}, '<div class="songlist-views"></div>')).toEqual(['SonglistCRUD']);
   });

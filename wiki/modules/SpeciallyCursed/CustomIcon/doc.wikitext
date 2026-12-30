@@ -24,7 +24,7 @@ If that page is missing or is not valid JSON, the table is empty.
 # Add a line with a class name that starts with <code>uw-</code>, and the file name without <code>File:</code>. Use only letters, numbers, <code>-</code> and <code>_</code> in the class name.
 # Save. The person who saved sees the icon at once. Others can get it up to 15 minutes later, because browsers keep the list that long.
 
-Saving needs a sysop or an interface administrator. The editor also opens for content moderators and bureaucrats, but the wiki refuses their save unless they are in one of those groups too.
+Only sysops and interface administrators can change the icons, so only they see the button.
 
 == When editing ==
 * Keep the class <code>id-edit-icons-btn</code> on the button. The editor looks for it.
