@@ -1,10 +1,10 @@
 --------------------------------------------------------------------------------
 -- Module:GroupGallery
 --
--- The gallery of utaite groups, and what it is made of:
+-- The galleries of utaite groups, duets and collaborations, and what they are made of:
 --   {{UtaiteUnit}}         saves the group in Bucket:Utaite groups    (p.saveGroup)
 --   {{UtaiteUnitMember}}   saves its members in Bucket:Group members  (p.saveMembers)
---   {{UtaiteGroupGallery}} shows every group in Category:Utaite Groups (p.gallery)
+--   {{UtaiteGroupGallery}} shows every page in a category             (p.gallery)
 --   {{UtaiteGroupCard|X}}  shows one group                             (p.card)
 --
 -- The search, the filters and the faces/names switch come from the gadget
@@ -13,7 +13,7 @@
 
 local p = {}
 
-local CATEGORY = 'Category:Utaite Groups'
+local WORDS = { ['Duet Units'] = 'duet' } -- what to call them; otherwise "group"
 local MOST_MEMBERS = 8 -- on a card; a link says how many more there are
 local MOST_ROWS = 5000 -- the most Bucket gives at once
 -- Statuses by the word to look for. "inactive" has to come before "active".
@@ -35,7 +35,7 @@ end
 --- "2016 - 2019</br>2021" gives "2016–2019, 2021".
 function p._years(raw)
 	local s = plain(((raw or ''):gsub('%s*</?[bB][rR]%s*/?>%s*', ', ')))
-	s = s:gsub('%s*%-+%s*', '–'):gsub('%s*–%s*', '–')
+	s = s:gsub('%s*%-+%s*', '–'):gsub('%s*–%s*', '–'):gsub('Present', 'present')
 	return s == '–' and '' or s
 end
 
@@ -190,6 +190,35 @@ function p._cards(groups, members)
 	return out
 end
 
+--- A group whose page has no {{UtaiteUnit}}: what its text tells.
+function p._fromText(page, name, text)
+	local function field(pattern) return text:match('|%s*' .. pattern .. '%s*=%s*([^\n]*)') end
+	return {
+		page_name = page, name = name,
+		image = orNil(p._file(field('[Ii]mage') or text:match('<gallery[^>]*>%s*([^\n<]+)'))),
+		years = orNil(p._years(((field('[Yy]ears') or ''):gsub('|.*$', '')))),
+		status = orNil(p._status(field('[Ss]tatus'))),
+	}
+end
+
+--- The groups to show: those on the list, with their row if they have one.
+--- @param list string page names with ¤ between them, from DynamicPageList
+function p._listed(rows, list, readPage)
+	local byPage, out = {}, {}
+	for _, row in ipairs(rows) do byPage[row.page_name] = byPage[row.page_name] or row end
+	for name in mw.text.gsplit(mw.text.decode(list), '¤', true) do
+		local page = mw.text.trim(name)
+		if page ~= '' then out[#out + 1] = byPage[page] or readPage(page) end
+	end
+	return out
+end
+
+local function readPage(page)
+	local title = mw.title.new(page)
+	local text = title and title:getContent()
+	return text and p._fromText(title.prefixedText, title.text, text)
+end
+
 local function query(where)
 	local function rows(bucket, ...)
 		local q = mw.bucket(bucket).select('page_name', ...)
@@ -199,12 +228,16 @@ local function query(where)
 		rows('group_members', 'member', 'image', 'color', 'status')
 end
 
-function p.gallery()
+--- {{#invoke:GroupGallery|gallery|name of the category|its pages with ¤ between them}}
+function p.gallery(frame)
 	-- Bucket doesn't refresh the pages that read it. Asking for the hour makes this page
 	-- rebuild after an hour at most.
 	os.date('!%H')
-	local cards = p._cards(query(function(q) return q.where(CATEGORY) end))
-	return '<div class="ugg js-group-gallery"><div class="ugg-bar"></div><div class="ugg-grid">' .. table.concat(cards) .. '</div></div>'
+	local category = mw.text.trim(frame.args[1] or '')
+	local rows, members = query(function(q) return q.where('Category:' .. category) end)
+	local cards = p._cards(p._listed(rows, frame.args[2] or '', readPage), members)
+	if #cards == 0 then return '<strong class="error">There are no groups in [[:Category:' .. mw.text.nowiki(category) .. ']]</strong>' end
+	return '<div class="ugg js-group-gallery" data-word="' .. (WORDS[category] or 'group') .. '"><div class="ugg-bar"></div><div class="ugg-grid">' .. table.concat(cards) .. '</div></div>'
 end
 
 function p.card(frame)

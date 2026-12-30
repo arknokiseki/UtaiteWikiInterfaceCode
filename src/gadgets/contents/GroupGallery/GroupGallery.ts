@@ -46,12 +46,13 @@
         root.dataset.ready = 'yes';
 
         const texts = cards.map((card) => fold(card.dataset.search ?? ''));
+        const word = root.dataset.word || 'group';
         let status = '';
 
         const input = document.createElement('input');
         input.type = 'search';
         input.className = 'group-gallery-search';
-        input.placeholder = 'Find a group, member or agency';
+        input.placeholder = `Find a ${word}, member or agency`;
         input.setAttribute('aria-label', input.placeholder);
         input.autocomplete = 'off';
         input.spellcheck = false;
@@ -68,8 +69,8 @@
                 card.hidden = !fits;
                 if (fits) shown++;
             });
-            summary.textContent = shown ? `${shown} ${shown === 1 ? 'group' : 'groups'}`
-                : status ? `No ${status.toLowerCase()} group matches.` : 'No group matches.';
+            summary.textContent = shown ? `${shown} ${word}${shown === 1 ? '' : 's'}`
+                : status ? `No ${status.toLowerCase()} ${word} matches.` : `No ${word} matches.`;
         };
 
         const count = (value: string): number => cards.filter((card) => card.dataset.status === value).length;

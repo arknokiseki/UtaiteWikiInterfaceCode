@@ -1,2 +1,11 @@
-<includeonly><templatestyles src="UtaiteGroupGallery/styles.css" />{{#invoke:GroupGallery|gallery}}</includeonly><noinclude>{{documentation}}
+<includeonly><templatestyles src="UtaiteGroupGallery/styles.css" />{{#invoke:GroupGallery|gallery|{{{1|Utaite Groups}}}|{{#dpl:
+  |category={{{1|Utaite Groups}}}
+  |notnamespace=Template
+  |nottitlematch=Sandbox/%¦Agency:%
+  |mode=userformat
+  |format=,%PAGE%¤,
+  |count=500
+  |noresultsheader=¤
+  |allowcachedresults=true
+}}}}</includeonly><noinclude>{{documentation}}
 [[Category:Templates Used in Main Content]]</noinclude>

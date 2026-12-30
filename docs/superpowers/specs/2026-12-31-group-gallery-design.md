@@ -32,10 +32,17 @@ category page (Kihenzu), and would have stopped at 99 groups (limit of expensive
 
 ## Not part of it
 
-- The look of `{{UtaiteUnit}}`, and the pages of duets and collaborations: only one duet has member cards.
+- The look of `{{UtaiteUnit}}`.
 - `Description` and `Image2`: no group used them.
 - Removing `Module:UtaiteUnit` and `{{ProcessSingerPage}}`: ask first. `Module:UtaiteParameter` goes
   when nothing uses it.
+
+## Duets and collaborations
+
+Added at the user's request on the same day: `{{UtaiteGroupGallery|Duet Units}}` and
+`{{UtaiteGroupGallery|Collaborative Groups}}` on their two pages and categories. DynamicPageList hands the
+module the pages of the category, so that pages without `{{UtaiteUnit}}` get a card too, with the picture,
+years and status found in their text. Only a few have member cards, so most cards have no members.
 
 ## My calls
 

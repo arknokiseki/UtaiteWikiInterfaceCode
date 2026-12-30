@@ -2,7 +2,7 @@
  * Saves the pages of the {{Utaite}} infobox from wiki/ (sync.ts only handles gadgets).
  * Dry run by default: prints which pages differ from the wiki. --write saves them.
  *
- *   node dev-sync/deploy-utaite-infobox.ts --env=.env [--step=icons|modules|switch|docs|birthdays|birthday-switch|lookup|cards|names|ages|group-rows|group-gallery] [--write] [--force] [--skip=PAGE]
+ *   node dev-sync/deploy-utaite-infobox.ts --env=.env [--step=icons|modules|switch|docs|birthdays|birthday-switch|lookup|cards|names|ages|group-rows|group-gallery|group-categories] [--write] [--force] [--skip=PAGE]
  *
  * It stops at a page that is neither the new version nor the one from before this work
  * (BASE): then somebody has edited it on the wiki. --force saves it anyway.
@@ -18,7 +18,7 @@ const option = (name: string) => process.argv.find((a) => a.startsWith(`--${name
 const step = option('step');
 const PART_2 = step === 'lookup' || step === 'cards';
 const GROUPS = step?.startsWith('group-');
-const BASE = GROUPS || step === 'ages' ? '293b575' : step === 'names' ? 'f142df9' : PART_2 ? '4468cb2' : step?.startsWith('birthday') ? 'e3afbbb' : 'ba7f617';
+const BASE = step === 'group-categories' ? '55154bf' : GROUPS || step === 'ages' ? '293b575' : step === 'names' ? 'f142df9' : PART_2 ? '4468cb2' : step?.startsWith('birthday') ? 'e3afbbb' : 'ba7f617';
 const WRITE = process.argv.includes('--write');
 const FORCE = process.argv.includes('--force');
 const SUMMARY = GROUPS ? 'Group gallery from Bucket, with search and filters'
@@ -93,6 +93,13 @@ const STEPS: Record<string, [page: string, file: string][]> = {
     ['Module:GroupGallery/doc', 'wiki/modules/GroupGallery/doc.wikitext'],
     ['Module:UtaiteUnitMember', 'wiki/modules/UtaiteUnitMember.lua'],
     ['Template:UtaiteUnit', 'wiki/templates/UtaiteUnit.wikitext'],
+  ],
+  // The template before the module: the module needs the name of the category from it
+  'group-categories': [
+    ['Template:UtaiteGroupGallery', 'wiki/templates/UtaiteGroupGallery.wikitext'],
+    ['Module:GroupGallery', 'wiki/modules/GroupGallery.lua'],
+    ['Module:GroupGallery/doc', 'wiki/modules/GroupGallery/doc.wikitext'],
+    ['Template:UtaiteGroupGallery/doc', 'wiki/templates/UtaiteGroupGallery/doc.wikitext'],
   ],
   'group-gallery': [
     ['Template:UtaiteGroupGallery/styles.css', 'wiki/templates/UtaiteGroupGallery/styles.css.css'],
