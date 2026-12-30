@@ -20,16 +20,35 @@ export function addHeader(table: HTMLTableElement): boolean {
   return true;
 }
 
-/** For the cards on phones: the name of its column on each cell, or a mark that there is nothing in it. */
+type Kind = 'text' | 'art' | 'video' | 'icons' | 'blank';
+
+function kindOf(cell: HTMLTableCellElement): Kind {
+  if (cell.querySelector('.embedvideo, iframe, video')) return 'video';
+  const text = (cell.textContent ?? '').trim();
+  if (/^[-–—]$/.test(text)) return 'blank';
+  if (text) return 'text';
+  if ([...cell.querySelectorAll('img')].some((img) => Number(img.getAttribute('width')) >= 48)) return 'art';
+  return cell.querySelector('a, img, svg, [class*="icon"]') ? 'icons' : 'blank';
+}
+
+/**
+ * What the styles need to know about each cell: the name of its column, whether there is
+ * nothing in it, and whether its column is one of pictures, videos or icons (dt-col-…).
+ */
 export function labelCells(table: HTMLTableElement): void {
-  const names = [...(table.tHead?.rows[0]?.cells ?? [])].map((cell) => (cell.textContent ?? '').trim());
-  bodyRows(table).forEach((row) => {
-    if (row.cells.length !== names.length) return;
-    names.forEach((name, i) => {
-      const cell = row.cells[i];
+  const heads = [...(table.tHead?.rows[0]?.cells ?? [])];
+  const rows = bodyRows(table).filter((row) => row.cells.length === heads.length);
+  heads.forEach((head, i) => {
+    const name = (head.textContent ?? '').trim();
+    const cells = rows.map((row) => row.cells[i]);
+    const kinds = cells.map(kindOf);
+    const filled = kinds.filter((kind) => kind !== 'blank');
+    const kind = (['art', 'video', 'icons'] as const)
+      .find((k) => filled.filter((x) => x === k).length > filled.length / 2);
+    if (kind) [head, ...cells].forEach((cell) => cell.classList.add(`dt-col-${kind}`));
+    cells.forEach((cell, r) => {
       if (name) cell.dataset.label = name;
-      const isBlank = !cell.textContent?.trim() && !cell.querySelector('a, img, svg, iframe, video, [class*="icon"]');
-      cell.classList.toggle('dt-blank', isBlank);
+      cell.classList.toggle('dt-blank', kinds[r] === 'blank');
     });
   });
 }

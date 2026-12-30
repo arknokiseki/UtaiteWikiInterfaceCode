@@ -208,8 +208,8 @@ Template:AlbumType2
 table.album-track-table {
     display: table;
     width: 100%;
-    table-layout: fixed;
-    border: 1px solid var(--secondary-text-color);
+    table-layout: auto;
+    border: 1px solid var(--border-color-base);
     border-radius: 8px;
     border-collapse: separate;
     border-spacing: 0;
@@ -217,11 +217,18 @@ table.album-track-table {
     background-color: transparent;
 }
 
+/* The skin's scrolling box shrinks to a table with little in it, and draws a
+   second outline around it. */
+.album-tracklist .citizen-overflow-wrapper {
+    max-width: none !important;
+    box-shadow: none !important;
+}
+
 .album-track-table th,
 .album-track-table td {
     padding: 8px 12px;
     border: 0;
-    border-bottom: 1px solid var(--secondary-text-color);
+    border-bottom: 1px solid color-mix(in srgb, var(--color-base) 14%, transparent);
     text-align: left;
     vertical-align: baseline;
 }
@@ -243,12 +250,17 @@ table.album-track-table {
     background-color: var(--background-color-quiet--hover, rgba(127, 127, 127, .08));
 }
 
-/* With table-layout: fixed and no widths every column is equal, which starves
-   the title. The spine guarantees column 2 is always Title, so it can be sized
-   here without the module needing to emit per-column widths. */
+/* The columns share the width by how much is in them, so a long list of
+   arrangers gets more than the number. The spine guarantees column 2 is always
+   Title, so it can be sized here without the module needing to emit per-column
+   widths. */
+.album-track-table th:first-child {
+    width: 3.5em;
+}
+
 .album-track-table th:nth-child(2),
 .album-track-table td:nth-child(2) {
-    width: 38%;
+    width: 30%;
 }
 
 .album-track-n {
@@ -469,7 +481,7 @@ table.album-track-table {
     }
     
     .album-cover {
-        max-width: 100%;
+        max-width: 340px;
         width: 100%;
         margin-right: 0;
         margin-bottom: 20px;
@@ -479,6 +491,11 @@ table.album-track-table {
         overflow: visible;
     }
     
+    /* Module:Album's cover comes in a span, which is only as wide as the file asks for. */
+    .album-cover > span {
+        width: 100%;
+    }
+
     .album-cover figure {
         margin: 0 auto !important;
         display: flex;
@@ -524,6 +541,7 @@ table.album-track-table {
         display: none;
     }
 
+    .album-tracklist table.album-track-table,
     table.album-track-table,
     .album-track-table tbody,
     .album-track-table tr,
@@ -536,10 +554,11 @@ table.album-track-table {
         display: grid;
         grid-template-columns: 2.2em 1fr;
         padding: 9px 4px;
-        border-bottom: 1px solid var(--secondary-text-color);
+        border-bottom: 1px solid color-mix(in srgb, var(--color-base) 14%, transparent);
     }
 
-    .album-track-table td {
+    .album-track-table td,
+    table.album-track-table.dataTable tbody td {
         padding: 0;
         border: 0;
     }
@@ -552,7 +571,7 @@ table.album-track-table {
     .album-track-table td:nth-child(2) {
         grid-row: 1;
         grid-column: 2;
-        width: auto;   /* not the 38% it has among the desktop columns */
+        width: auto;   /* not the 30% it has among the desktop columns */
     }
 
     /* Utaite stays visible; the separate credit columns collapse into the

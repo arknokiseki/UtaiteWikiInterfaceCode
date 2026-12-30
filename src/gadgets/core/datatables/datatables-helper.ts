@@ -57,6 +57,7 @@ declare global {
 
     const $table = $(table);
     const isSonglist = /\bdt-songlist-/.test(table.className);
+    const isAlbum = table.matches('.album-track-table');
     const cards = window.innerWidth < 768;
     const key = searchKey(table);
     if (cards) table.classList.add('dt-cards');
@@ -66,15 +67,22 @@ declare global {
     const options: Record<string, unknown> = {
       // Songlist tables have set widths; cards have no columns to fit.
       responsive: isSonglist || cards ? false : { details: { type: 'inline' } },
-      autoWidth: !isSonglist && !cards,
+      // Albums have theirs in citizen-templates.less.
+      autoWidth: !isSonglist && !isAlbum && !cards,
       deferRender: isSonglist,
       lengthChange: !cards,
       pageLength: cards ? 10 : window.innerWidth > 1600 ? 100 : 50,
       columnDefs: columnDefs(table),
       search: { search: readSearch(key) },
+      // The same places as in the song lists; the Columns button joins the search box.
+      layout: { topStart: 'search', topEnd: null, bottomStart: ['info', 'pageLength'], bottomEnd: 'paging' },
       language: {
-        info: 'Showing _START_ to _END_ of _TOTAL_ entries',
+        search: '',
+        searchPlaceholder: 'Search table',
+        info: '_START_–_END_ of _TOTAL_',
         infoEmpty: 'No entries',
+        infoFiltered: '(filtered from _MAX_)',
+        lengthMenu: 'Show _MENU_',
         zeroRecords: 'No matching entries <button type="button" class="dt-clear">Clear search</button>',
         paginate: { first: 'First', last: 'Last', next: 'Next', previous: 'Previous' },
       },
@@ -96,10 +104,8 @@ declare global {
     });
 
     if (!isSonglist) {
-      const menu = columnsMenu(dt, `dt-columns-${++count}`);
-      const length = container.querySelector('.dt-length');
-      if (length) length.after(menu);
-      else container.querySelector('.dt-layout-row')?.prepend(menu);
+      container.querySelector('.dt-search input')?.setAttribute('aria-label', 'Search table');
+      container.querySelector('.dt-layout-row')?.append(columnsMenu(dt, `dt-columns-${++count}`));
     }
   };
 

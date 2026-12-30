@@ -1,8 +1,16 @@
+// Copied per file: a cross-gadget @import breaks the build (commit e05de9f).
+.uw-dark(@rules; @el: ~'') {
+  @{el}.skin-theme-clientpref-night & { @rules(); }
+  @media (prefers-color-scheme: dark) {
+    @{el}.skin-theme-clientpref-os & { @rules(); }
+  }
+}
+
 /* ===== Design tokens ===================================================== */
 /*
  * --dt-bg          Page/surface background.
  * --dt-accent      Progressive action colour (Codex: --color-progressive).
- * --dt-radius      2px — Codex baseline corner radius.
+ * --dt-radius      Controls. The box around a table has 8px, like the album cards.
  * --dt-border-color Codex: --border-color-base.
  * --dt-muted       Subdued text/icon colour.
  * --dt-subtle-bg   Codex: --background-color-interactive-subtle.
@@ -12,11 +20,11 @@
     --dt-colvis-bg:    var(--background-color-slate, var(--background-color-base, #fff));
     --dt-accent:       var(--datatable-accent-color, var(--color-progressive, #36c));
     --dt-accent-hover: var(--color-progressive--hover, #4b77d6);
-    --dt-radius:       2px;
+    --dt-radius:       4px;
     --dt-gap:          0.75rem;
     --dt-font-size:    14.5px;
     --dt-border-color: var(--border-color-base, #a2a9b1);
-    --dt-muted:        color-mix(in srgb, var(--color-base, #202122) 55%, transparent);
+    --dt-muted:        color-mix(in srgb, var(--color-base, #202122) 70%, transparent);
     --dt-subtle-bg:    var(--background-color-interactive-subtle, #f8f9fa);
     color-scheme: light dark;
 }
@@ -25,7 +33,7 @@
 .dt-container {
     background: var(--dt-bg);
     border: 1px solid var(--dt-border-color);
-    border-radius: var(--dt-radius);
+    border-radius: 8px;
     padding: calc(var(--dt-gap) - 0.25rem) var(--dt-gap);
     font-size: var(--dt-font-size);
     width: 100%;
@@ -48,21 +56,12 @@
     align-items: center;
 }
 
-/* Bottom row: info left | paging centre | (empty right) */
-.dt-container > .dt-layout-row:last-child {
+/* Bottom row: info left | paging centre | (empty right). Not :last-child, DataTables
+   puts a hidden element after it. */
+.dt-layout-row:has(> .dt-layout-cell > .dt-paging) {
     display: grid;
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
-}
-
-.dt-container > .dt-layout-row:last-child .dt-layout-cell.dt-layout-start {
-    grid-column: 1;
-    justify-self: start;
-}
-
-.dt-container > .dt-layout-row:last-child .dt-layout-cell.dt-layout-end {
-    grid-column: 2;
-    justify-self: center;
 }
 
 .dt-layout-row.dt-layout-table .dt-layout-cell,
@@ -89,22 +88,21 @@
 }
 
 /* ===== Controls: length + search ========================================= */
-.dt-length > label,
-.dt-search > label {
-    font-size: 0.875rem;
+/* The same small controls as the song lists have (.sltb in SonglistCRUD.less). */
+.dt-length,
+.dt-search {
+    font-size: 0.8125rem;
     color: var(--dt-muted);
-    margin-right: 0.35rem;
 }
 
-/* Codex input: 2px radius, inset focus ring */
 .dt-input {
+    height: 1.9em;
     background: var(--dt-bg);
     color: var(--color-base, #202122);
     border: 1px solid var(--dt-border-color);
     border-radius: var(--dt-radius);
-    padding: 0.45rem 0.6rem;
-    line-height: 1.4;
-    font-size: inherit;
+    padding: 0 0.5em;
+    font: inherit;
     transition: border-color 160ms ease, box-shadow 160ms ease;
 }
 
@@ -115,7 +113,7 @@
 }
 
 .dt-search .dt-input {
-    min-width: 16ch;
+    width: 14em;
 }
 
 /* ===== Table sizing & spacing ============================================= */
@@ -135,22 +133,52 @@ table.dataTable {
     overflow: visible;
 }
 
-/* The lines between the rows of a .wikitable only show with collapsed borders. */
-table.dataTable.wikitable:not(.album-track-table) {
-    border-collapse: collapse;
-}
-
 /* Short tables: the same box, without the controls. */
 table.dataTable.dt-short,
 table.datatable.dt-short {
     border: 1px solid var(--border-color-base, #a2a9b1);
-    border-radius: 2px;
+    border-collapse: separate;
+    border-spacing: 0;
+    border-radius: 8px;
     font-size: 14.5px;
 
-    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr:last-child td { border-bottom: 0 !important; }
     /* Nothing hides a column here when it gets narrow, so let them all shrink. */
     td { min-width: 0 !important; }
 }
+
+/* One look for every table: a faint line under each row, and no others. !important
+   because some pages write a border into every cell. Albums have the same lines, and a
+   phone layout to go with them, in citizen-templates.less. */
+table.dataTable:not(.album-track-table),
+table.datatable:not(.album-track-table) {
+    > thead > tr > th,
+    > tbody > tr > td {
+        border: 0 !important;
+        border-bottom: 1px solid color-mix(in srgb, var(--color-base, #202122) 14%, transparent) !important;
+        text-align: left;
+    }
+
+    /* Columns of pictures, videos or icons (marked by table-prep.ts) */
+    > * > tr > .dt-col-art,
+    > * > tr > .dt-col-video,
+    > * > tr > .dt-col-icons { text-align: center; }
+}
+
+/* The skin's red is about 3:1 on the dark page. */
+table.dataTable a.new,
+table.datatable a.new,
+table.album-track-table a.new {
+    .uw-dark({ color: #ff8fab; });
+}
+
+/* The box around the table is enough: no second one for albums and wikitables. */
+.dt-container table.dataTable {
+    border: 0 !important;
+    border-radius: 0;
+    box-shadow: none;
+}
+.dt-container table.album-track-table { overflow: visible; }
 
 table.dataTable thead th,
 table.dataTable tbody td {
@@ -326,7 +354,8 @@ table.dataTable tbody td.dt-empty {
 /* Relative container so the panel can be absolute-positioned */
 .dt-colvis-wrapper {
     position: relative;
-    display: inline-block;
+    margin-left: auto;
+    font-size: 0.8125rem;
 }
 
 /* ── "Columns" trigger button ───────────────────────────── */
@@ -334,18 +363,16 @@ table.dataTable tbody td.dt-empty {
     appearance: none;
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
-    padding: 0.35rem 0.65rem;
-    border: 1px solid var(--dt-border-color);
+    height: 1.9em;
+    padding: 0 0.5em;
+    border: 0;
     border-radius: var(--dt-radius);
-    background: var(--dt-bg);
+    background: transparent;
     color: var(--color-base, #202122);
-    font-size: 0.875rem;
-    line-height: 1.4;
+    font: inherit;
     cursor: pointer;
-    transition: border-color 160ms ease, background-color 160ms ease;
+    transition: color 160ms ease, background-color 160ms ease;
     white-space: nowrap;
-    /* Chevron-down indicator */
 }
 
 .dt-colvis-btn::after {
@@ -363,7 +390,6 @@ table.dataTable tbody td.dt-empty {
 
 .dt-colvis-btn:hover,
 .dt-colvis-btn:focus-visible {
-    border-color: var(--dt-accent);
     background: var(--dt-subtle-bg);
     color: var(--dt-accent);
     outline: none;
@@ -383,7 +409,7 @@ table.dataTable tbody td.dt-empty {
 .dt-colvis-panel {
     position: absolute;
     top: calc(100% + 4px);
-    left: 0;
+    right: 0;
     z-index: 1100;
     min-width: 160px;
     padding: 0.5rem;
@@ -511,37 +537,80 @@ table.dataTable tbody td.dt-empty {
 }
 
 /* ===== Cards on phones ==================================================== */
-/* One card per row, each value after the name of its column (data-label, set by
-   datatables-helper). Albums have their own layout in citizen-templates.less. */
+/* One card per row: the picture on the left, the first text as the title, then a line
+   per value after the name of its column (data-label, set by table-prep.ts). Albums
+   have their own layout, much like it, in citizen-templates.less. */
+@card-title: ~':nth-child(1 of :not(.dt-blank, .dt-empty, .dt-col-art, .dt-col-video, .dt-col-icons))';
 @media screen and (max-width: 767.98px) {
     table.dataTable.dt-cards:not(.album-track-table),
     table.datatable.dt-cards:not(.album-track-table) {
-        &, > tbody, > tbody > tr, > tbody > tr > td { display: block; width: auto !important; min-width: 0 !important; height: auto !important; }
+        display: block;
+        width: 100% !important;
+        min-width: 0 !important;
+        height: auto !important;
+        > thead, > tbody, > tbody > tr, > tbody > tr > td { display: block; width: auto !important; min-width: 0 !important; height: auto !important; }
         > colgroup { display: none; }
 
-        /* The headers become a row of sort buttons; short tables don't sort. */
-        > thead > tr { display: flex; flex-wrap: wrap; }
-        > thead > tr > th { width: auto !important; padding: 0.4rem 0.6rem; border: 0; }
+        /* The headers become a line of sort buttons; short tables don't sort. */
+        > thead > tr { display: flex; overflow-x: auto; scrollbar-width: none; }
+        > thead > tr > th {
+            width: auto !important;
+            padding: 0.4rem 0.6rem;
+            border: 0 !important;
+            font-size: 0.8125rem;
+        }
+        > thead > tr > .dt-col-art,
+        > thead > tr > .dt-col-video,
+        > thead > tr > .dt-col-icons,
         &.dt-short > thead { display: none; }
 
         > tbody > tr {
             padding: 0.6rem 0.25rem;
-            border-bottom: 1px solid var(--border-color-base, #a2a9b1);
+            border-bottom: 1px solid color-mix(in srgb, var(--color-base, #202122) 14%, transparent);
         }
         > tbody > tr:last-child { border-bottom: 0; }
 
         > tbody > tr > td {
-            padding: 0.2rem 0.5rem;
+            padding: 0.1rem 0.25rem;
             border: 0 !important;
+            font-size: 0.8125rem;
             text-align: left !important;
             overflow-wrap: anywhere;
         }
         > tbody > tr > td[data-label]::before {
-            content: attr(data-label);
-            display: block;
+            content: attr(data-label) ':';
+            margin-right: 0.3em;
             color: var(--color-subtle, #54595d);
-            font-size: 0.75rem;
         }
+        /* Templates wrap values in blocks, which would start below the name. */
+        > tbody > tr > td > div:not(.mw-collapsible),
+        > tbody > tr > td > div:not(.mw-collapsible) > p { display: inline; }
+
+        > tbody > tr > td@{card-title} {
+            font-size: 0.9375rem;
+            font-weight: 600;
+            &::before { content: none; }
+        }
+
+        > tbody > tr > td.dt-col-art[data-label]::before,
+        > tbody > tr > td.dt-col-video[data-label]::before { content: none; }
+        > tbody > tr:has(> .dt-col-art:not(.dt-blank)) {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            /* The last row takes the height that the picture has left over. */
+            grid-template-rows: repeat(19, auto) 1fr;
+            column-gap: 0.5rem;
+
+            > td { grid-column: 2; }
+            > .dt-col-art { grid-area: 1 / 1 / span 20; }
+        }
+        > tbody > tr > .dt-col-art img {
+            width: 80px !important;
+            max-width: 80px;
+            height: auto !important;
+        }
+        > tbody > tr > .dt-col-art figure { margin: 0 !important; }
+
         > tbody > tr > td.dt-blank { display: none; }
         > tbody > tr > td.dt-empty { text-align: center !important; }
     }
@@ -549,23 +618,21 @@ table.dataTable tbody td.dt-empty {
 
 /* ===== Responsive niceties ================================================ */
 @media (max-width: 720px) {
-    .dt-layout-row {
-        flex-direction: column;
-        align-items: stretch;
-    }
-
-    .dt-container > .dt-layout-row:first-child {
-        justify-content: initial;
-    }
-
-    .dt-container > .dt-layout-row:last-child {
+    .dt-layout-row:has(> .dt-layout-cell > .dt-paging) {
         display: flex;
         flex-direction: column;
         gap: 0.5rem;
     }
 
-    .dt-paging {
-        justify-content: center;
+    /* Search takes what the Columns button leaves, and both get big enough to tap. */
+    .dt-container > .dt-layout-row:first-child {
+        flex-wrap: nowrap;
+
+        > .dt-layout-cell,
+        .dt-search,
+        .dt-search .dt-input { flex: 1; width: 100%; }
+        .dt-input,
+        .dt-colvis-btn { height: 2.75em; }
     }
 }
 

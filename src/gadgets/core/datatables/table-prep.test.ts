@@ -88,6 +88,25 @@ test('a cell with nothing to show is marked blank, one with only an icon is not'
   expect([...t.tBodies[0].rows[0].cells].map((c) => c.classList.contains('dt-blank'))).toEqual([true, false]);
 });
 
+test('a lone dash counts as nothing', () => {
+  const t = table('', [['-', '\u2014'], ['a - b', '-1']]);
+  labelCells(t);
+  expect([...t.querySelectorAll('td')].map((c) => c.classList.contains('dt-blank'))).toEqual([true, true, false, false]);
+});
+
+test('columns of pictures, videos and icons are marked, header included; text ones are not', () => {
+  const art = '<img width="80">';
+  const t = table('', [
+    [art, '<div class="embedvideo"><button>Load video</button></div>', '<img width="20">', 'Kano'],
+    [art, '', '<a href="#"></a>', `${art} Nayuta`],
+    ['no picture', '', '', ''],
+  ], ['Art', 'Video', 'Links', 'Singer']);
+  labelCells(t);
+  const kinds = (row: HTMLTableRowElement) => [...row.cells].map((c) => /dt-col-(\w+)/.exec(c.className)?.[1]);
+  expect(kinds(t.tHead!.rows[0])).toEqual(['art', 'video', 'icons', undefined]);
+  expect(kinds(t.tBodies[0].rows[2])).toEqual(['art', 'video', 'icons', undefined]);
+});
+
 test('cells get the name of their column', () => {
   const t = table('', [['x', 'y'], ['odd']]);
   labelCells(t);
