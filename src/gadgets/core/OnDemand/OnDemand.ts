@@ -78,6 +78,11 @@
     mw.hook('wikipage.content').add(function ($content: any) {
         if ($content.find('.js-account-finder').length) load('AccountFinder');
     });
+
+    // Search and filters of {{UtaiteGroupGallery}}
+    mw.hook('wikipage.content').add(function ($content: any) {
+        if ($content.find('.js-group-gallery').length) load('GroupGallery');
+    });
 })(mediaWiki);
 
 export {};

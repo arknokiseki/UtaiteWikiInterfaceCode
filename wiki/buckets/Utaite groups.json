@@ -1,0 +1,10 @@
+{
+	"name": { "type": "TEXT" },
+	"kanji": { "type": "TEXT" },
+	"image": { "type": "TEXT", "index": false },
+	"type": { "type": "TEXT" },
+	"years": { "type": "TEXT", "index": false },
+	"status": { "type": "TEXT" },
+	"agency": { "type": "TEXT" },
+	"agency_page": { "type": "TEXT", "index": false }
+}

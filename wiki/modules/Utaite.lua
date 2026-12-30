@@ -87,6 +87,16 @@ function p._caption(args, page)
 	return out
 end
 
+--- The age on a day in the year somebody turns `age`: "30", or "29 or 30" when the
+--- month or day isn't known and it makes a difference.
+local function agedAt(birthmonth, birthday, age, month, day)
+	local before = month and (month < birthmonth or (month == birthmonth and day and day < birthday))
+	local after = month and (month > birthmonth or (month == birthmonth and day and day >= birthday))
+	if before then return string.format('%d', age - 1) end
+	if after then return string.format('%d', age) end
+	return string.format('%d or %d', age - 1, age)
+end
+
 --- Birthday with the age, and its source.
 --- @param today table { year, month, day } in Japan
 --- @param cite string what to show if there is no source
@@ -100,9 +110,13 @@ function p._birth(args, today, cite)
 		local m, d, y = tonumber(month), tonumber(day), tonumber(year)
 		if m and d and y then
 			local died = get(args, 'status'):lower():find('deceased', 1, true) and tonumber(get(args, 'deathyear'))
-			local age = (died or today.year) - y
-			if today.month < m or (today.month == m and today.day < d) then age = age - 1 end
-			out = out .. '&nbsp;(' .. (died and 'aged' or 'age') .. ' ' .. string.format('%d', age) .. ')'
+			local text
+			if died then
+				text = 'aged ' .. agedAt(m, d, died - y, tonumber(get(args, 'deathmonth')), tonumber(get(args, 'deathday')))
+			else
+				text = 'age ' .. agedAt(m, d, today.year - y, today.month, today.day)
+			end
+			out = out .. '&nbsp;(' .. text .. ')'
 		end
 	end
 	return out .. (has(args.birthref) and get(args, 'birthref') or cite)

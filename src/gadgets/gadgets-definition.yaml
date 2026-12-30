@@ -355,6 +355,18 @@ gadgets:
         hidden: true
         dependencies:
           - mediawiki.api
+    GroupGallery:
+      description: "Search, filters and a faces/names switch for the gallery of {{UtaiteGroupGallery}}."
+      comment: "Loaded by OnDemand, on pages with a .js-group-gallery box."
+      authors:
+        - Ark
+      code:
+        - GroupGallery.ts
+        - GroupGallery.less
+      resourceLoader:
+        hidden: true
+        dependencies:
+          - mediawiki.storage
     BirthdayCalendar:
       description: "Opens the birthday calendar in a dialog, one month at a time, from the link in {{MP-Birthdays}}."
       comment: "Loaded by OnDemand, on pages with a .js-birthday-calendar link."
