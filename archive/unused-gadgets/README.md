@@ -37,3 +37,13 @@ pasting the file back into its page (or moving it into `src/` and the gadget def
 | [MediaWiki:Gadget-poll-correction.js](https://utaite.wiki/wiki/MediaWiki:Gadget-poll-correction.js) | 10,533 | 2025-06-24 | 2025-06-24 (Ark) | Workaround for an Extension:Poll comment deletion bug |
 | [MediaWiki:Gadget-recent-blogs.css](https://utaite.wiki/wiki/MediaWiki:Gadget-recent-blogs.css) | 1,423 | 2025-04-16 | 2025-04-16 (Ark) | Styles for #recent-blogs (old blog listing) |
 | [MediaWiki:Gadget-suggestions.js](https://utaite.wiki/wiki/MediaWiki:Gadget-suggestions.js) | 8,050 | 2025-07-27 | 2025-09-03 (Ark) | Template name autocomplete for the CodeMirror source editor (v1.0.10) |
+
+## Added 2026-12-30
+
+Replaced by one helper for all screen widths, `src/gadgets/core/datatables/` (commit d612d80).
+Nothing in MediaWiki:Gadgets-definition, Common.js or Citizen.js mentions them.
+
+| Page | Bytes | Created | Last edit | What it is |
+|---|---:|---|---|---|
+| [MediaWiki:Gadget-Mobile-Datatables.js](https://utaite.wiki/wiki/MediaWiki:Gadget-Mobile-Datatables.js) | 271,053 | 2025-11-07 | 2025-11-07 (Ark) | DataTables library bundle for phones (2.3.4 with Buttons, ColumnControl and more), loaded by the mobile helper |
+| [MediaWiki:Gadget-mobile-datatables-helper.js](https://utaite.wiki/wiki/MediaWiki:Gadget-mobile-datatables-helper.js) | 10,891 | 2025-11-07 | 2026-12-21 (Arknomahounorobotto) | Table setup for phones; the last build of `src/gadgets/core/datatables/mobile-datatables-helper.ts` |
