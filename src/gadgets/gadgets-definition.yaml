@@ -706,6 +706,18 @@ gadgets:
         hidden: true
 
   backstage:
+    BackstageStates:
+      description: "How Special:Backstage and Special:BatchUpload look while loading, without access, or when loading failed. Styles only."
+      comment: "Styles only, and on special pages only (namespace -1). Do not add a .js file: the styles would come too late."
+      authors:
+        - Ark
+      code:
+        - BackstageStates.less
+      resourceLoader:
+        default: true
+        hidden: true
+        type: styles
+        namespaces: "-1"
     BackstageCore:
       description: "Shared part of Special:Backstage, the staff tools for many pages at once: page, queue, API access and history."
       comment: |

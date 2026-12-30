@@ -27,7 +27,7 @@ The old `mass*` gadgets were taken out of the gadget list on 2026-12-30.
 5. **Publish the gadgets**, then their definition. Targeted syncs skip the definition page.
 
    ```powershell
-   pnpm run sync --gadget "BackstageCore, BackstageCategories, BackstageDelete, BackstageMove, BackstageUpload"
+   pnpm run sync --gadget "BackstageStates, OnDemand, BackstageCore, BackstageCategories, BackstageDelete, BackstageMove, BackstageUpload"
    ```
 
    ```powershell
@@ -70,7 +70,8 @@ Use a dry run on live first, then one or two pages in your own user space.
 **As cm, sysop, ordinary user and logged out**
 
 - [ ] cm and sysop: "Delete pages", "Edit categories" and "Move pages" are in the page's More menu. The others don't have them. Everybody signed in has "Upload files".
-- [ ] Ordinary user and logged out: `Special:Backstage` shows one sentence and nothing else.
+- [ ] Logged out: `Special:Backstage` and `Special:BatchUpload` show a pass and "Log in". An ordinary user gets Upload files only.
+- [ ] While loading there is a moving sound meter; with animations turned off in the system it stands still.
 - [ ] Sysop only: a rename offers "Leave a redirect at the old name".
 
 **In Automatic, Light, Dark, Black and Ocean, on a computer and a phone**

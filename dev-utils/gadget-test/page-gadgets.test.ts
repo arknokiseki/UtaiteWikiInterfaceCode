@@ -183,6 +183,22 @@ describe('OnDemand', () => {
       expect(opened).toBe(1);
     });
   });
+  describe('the container of Special:Backstage', () => {
+    const settle = () => new Promise((r) => setTimeout(r, 0));
+    const state = async (having: string[], attr = '', works = true) => {
+      g.mw.loader.getState = (m: string) => (having.indexOf(m) !== -1 ? 'loading' : 'registered');
+      g.mw.loader.using = () => (works ? Promise.resolve() : Promise.reject(new Error('x')));
+      document.body.innerHTML = `<div id="backstage-root"${attr}></div>`;
+      config = { wgPageName: 'Special:Backstage', wgUserName: null };
+      load('core/OnDemand/OnDemand.ts');
+      await settle();
+      return document.getElementById('backstage-root')!.className;
+    };
+    it('goes on saying loading when a tool is coming', async () => { expect(await state(['ext.gadget.BackstageUpload'])).toBe(''); });
+    it('says no access when none is', async () => { expect(await state([])).toBe('bs-is-denied'); });
+    it('asks about the one tool of Special:BatchUpload', async () => { expect(await state(['ext.gadget.BackstageDelete'], ' data-tool="upload"')).toBe('bs-is-denied'); });
+    it('says when the tools failed to load', async () => { expect(await state(['ext.gadget.BackstageMove'], '', false)).toBe('bs-is-failed'); });
+  });
   it('loads the song list code when the content has a song list', () => {
     expect(run('Ado/Songs', {}, '<div class="songlist-views"></div>')).toEqual(['SonglistCRUD']);
   });

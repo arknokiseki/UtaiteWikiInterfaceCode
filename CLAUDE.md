@@ -50,6 +50,7 @@ Citizen puts the reader's theme on `<html>` as `skin-theme-clientpref-<value>`:
 
 - **Core** (`src/gadgets/backstage/BackstageCore/`): `titles.ts`, `api.ts`, `queue.ts`, `history.ts` and the page in `app.ts`. All writes and uploads go through `api.ts`; all runs go through `queue.ts`.
 - **A tool** is its own gadget with `rights: delete` (Upload files has `rights: upload`: it is for everybody, at `Special:BatchUpload`) that calls `window.Backstage.register(tool)`. The `Tool` interface is in `types.ts`; `BackstageCategories` is the example. Import only types from the core: a shared import breaks the build.
+- **Loading, no access, failed:** the markup is in `Module:SpeciallyCursed/Backstage` and `/BatchUpload` (sysops edit those by hand), the look in the `BackstageStates` gadget (special pages only), and `OnDemand` picks the state.
 - **No HTML from strings** in this folder (`safety.test.ts` checks). Never test bulk actions on the live wiki, except as a dry run.
 - **`Module:SpeciallyCursed/*` prints raw HTML.** Keep those modules protected and never put input in their output.
 - The old `mass*` gadgets are in `archive/unused-gadgets/moderation-housekeeping`. Don't bring them, or `ToolsMenu`, back: they can delete the wrong pages.

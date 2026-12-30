@@ -34,17 +34,26 @@ declare const mw: any;
     const tools: Tool[] = Vue.shallowReactive(waiting.slice());
     add = (tool) => { tools.push(tool); };
 
+    // Special:BatchUpload is one tool's own page, so its container says which
+    const start = root.getAttribute('data-tool') || String(mw.config.get('wgPageName')).split('/').slice(1).join('/').toLowerCase();
+    const sleep = (ms: number): Promise<void> => new Promise((resolve) => { setTimeout(resolve, ms); });
+    // People only get the gadgets they may use: the others stay "registered". Asking the loader
+    // for one of those would fetch it anyway, so its state is looked at first.
+    const gadget = 'ext.gadget.Backstage' + start.charAt(0).toUpperCase() + start.slice(1);
+    const coming = !!start && ['loading', 'loaded', 'executing', 'ready'].indexOf(mw.loader.getState(gadget)) !== -1;
+
     mountPage(Vue, load('@wikimedia/codex'), root, {
       tools,
-      // Special:BatchUpload is one tool's own page, so its container says which
-      start: root.getAttribute('data-tool') || String(mw.config.get('wgPageName')).split('/').slice(1).join('/').toLowerCase(),
+      start,
       titles,
       makeApi: (dryRun) => createApi(mw, { dryRun }),
       history: createHistory(storage(), mw.config.get('wgUserName')),
       locks: (navigator as any).locks,
       pageUrl: (title) => mw.util.getUrl(title),
       copy: (text) => navigator.clipboard.writeText(text),
-      sleep: (ms) => new Promise((resolve) => { setTimeout(resolve, ms); }),
+      sleep,
+      // Ready is not registered yet, so a little longer
+      coming: coming ? new Promise((resolve) => { mw.loader.using(gadget).then(() => sleep(3000).then(resolve), resolve); }) : undefined,
     });
   });
 })();

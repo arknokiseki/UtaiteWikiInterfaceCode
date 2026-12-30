@@ -21,6 +21,8 @@ export interface PageOptions {
   pageUrl(title: string): string;
   copy(text: string): Promise<void>;
   sleep(ms: number): Promise<void>;
+  /** The tool of this address is on its way; settles when it should have arrived */
+  coming?: Promise<unknown>;
 }
 
 const SHOW = 200;
@@ -115,6 +117,8 @@ export function createPage(o: PageOptions): any {
     components: { BsRows: Rows },
     data: () => ({
       tools: o.tools,
+      wanted: o.start,
+      waiting: !!o.coming,
       step: 'choose' as 'choose' | 'check' | 'run' | 'results',
       api: null as Api | null,
       form: null as any,
@@ -150,6 +154,8 @@ export function createPage(o: PageOptions): any {
       broken: false,
       past: [] as SavedRun[],
     }),
+
+    created(this: any) { if (o.coming) o.coming.then(() => { this.waiting = false; }); },
 
     computed: {
       noun(this: any): string { return (this.tool && this.tool.noun) || 'page'; },
@@ -406,8 +412,9 @@ export function createPage(o: PageOptions): any {
 
     template: `
       <div class="backstage">
-        <nav v-if="tools.length > 1 || !tool" aria-label="Backstage tools" class="bs-tools">
-          <p v-if="!tool">Choose a tool:</p>
+        <div v-if="!tool && waiting" class="bs-state" role="status"><div class="bs-meter" aria-hidden="true"><i v-for="n in 5" :key="n"></i></div><p>Setting the stage…</p></div>
+        <nav v-else-if="tools.length > 1 || !tool" aria-label="Backstage tools" class="bs-tools">
+          <p v-if="!tool">{{ wanted ? 'You can’t use this tool, or there is none at this address. ' : '' }}Choose a tool:</p>
           <a v-for="t in sorted" :key="t.id" :href="pageUrl('Special:Backstage/' + t.id)" :aria-current="t === tool ? 'page' : undefined">{{ t.label }}</a>
         </nav>
         <cdx-message v-if="broken" type="error">This tool ran into a problem and was closed: {{ error }}</cdx-message>
@@ -435,7 +442,7 @@ export function createPage(o: PageOptions): any {
             </fieldset>
             <div class="bs-actions">
               <cdx-button type="submit" action="progressive" weight="primary" :disabled="!!busy || !api">Check</cdx-button>
-              <span v-if="busy" role="status">{{ busy }}</span>
+              <span v-if="busy" role="status"><span class="bs-meter bs-meter--small" aria-hidden="true"><i v-for="n in 5" :key="n"></i></span>{{ busy }}</span>
               <span v-else class="bs-quiet">Nothing changes on the wiki yet.</span>
             </div>
             <details v-if="recent.length && !busy && !holding" class="bs-recent">

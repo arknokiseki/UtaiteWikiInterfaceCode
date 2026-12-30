@@ -1,0 +1,165 @@
+// What Special:Backstage and Special:BatchUpload show before their tools are there:
+// loading, no access, or failed. Loads on special pages only. Styles only, so that they
+// are there before the page is drawn and on phones; do not add a .js file.
+//
+// The markup is in Module:SpeciallyCursed/Backstage and /BatchUpload. The OnDemand gadget
+// puts bs-is-denied or bs-is-failed on the container; without JavaScript it is "denied".
+
+@keyframes bs-meter {
+  0% { transform: scaleY(.18); }
+  25% { transform: scaleY(.85); }
+  45% { transform: scaleY(.35); }
+  70% { transform: scaleY(1); }
+  100% { transform: scaleY(.28); }
+}
+
+@keyframes bs-swing {
+  from { transform: rotate(-4deg); }
+  to { transform: rotate(4deg); }
+}
+
+@keyframes bs-flicker {
+  0%, 86%, 92%, 100% { transform: scaleY(.16); }
+  89% { transform: scaleY(.6); }
+  95% { transform: scaleY(.25); }
+}
+
+@keyframes bs-enter {
+  from { opacity: 0; }
+}
+
+.bs-meter {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 6px;
+  height: 56px;
+
+  i {
+    width: 8px;
+    height: 100%;
+    border-radius: 4px;
+    background-color: var(--color-progressive);
+    transform: scaleY(.4);
+    transform-origin: bottom;
+    animation: bs-meter 1.1s ease-in-out infinite alternate;
+  }
+
+  i:nth-child(2) { animation-duration: .8s; animation-delay: -.5s; }
+  i:nth-child(3) { animation-duration: 1.3s; animation-delay: -.9s; }
+  i:nth-child(4) { animation-duration: .9s; animation-delay: -.2s; }
+  i:nth-child(5) { animation-duration: 1.2s; animation-delay: -.7s; }
+
+  // The line has gone quiet, with one loose contact
+  &--off { height: 36px; }
+  &--off i { background-color: var(--color-error); transform: scaleY(.16); animation: none; }
+  &--off i:nth-child(3) { animation: bs-flicker 3s linear infinite; }
+
+  // Next to a line of text
+  &--small { display: inline-flex; gap: 2px; height: 16px; margin-inline-end: 8px; vertical-align: -2px; }
+  &--small i { width: 3px; border-radius: 2px; }
+}
+
+.bs-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  max-width: 800px;
+  padding: 40px 24px;
+  border: 1px solid var(--border-color-base);
+  border-radius: var(--border-radius-medium, 8px);
+  background-color: var(--color-surface-1);
+  color: var(--color-base);
+  text-align: center;
+
+  // Not on a quick visit: the tools are often there before it is seen
+  animation: bs-enter .3s .15s ease-out both;
+
+  h2, p { max-width: 520px; margin: 0; padding: 0; border: 0; }
+  h2 { font-size: 1.5rem; }
+
+  .bs-button {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 6px 16px;
+    border-radius: var(--border-radius-base, 4px);
+    background-color: var(--background-color-progressive);
+    color: var(--color-inverted-fixed);
+    font-weight: 600;
+    text-decoration: none;
+
+    &:hover { background-color: var(--background-color-progressive--hover); }
+    &:focus-visible { outline: 2px solid var(--color-base); outline-offset: 2px; }
+  }
+}
+
+// A pass on its strap
+.bs-pass {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  width: 104px;
+  margin-top: 28px;
+  padding: 18px 10px 12px;
+  border-radius: 8px;
+  background-color: var(--background-color-progressive);
+  color: var(--color-inverted-fixed);
+  font-size: .6875rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  transform-origin: 50% -110px;
+  animation: bs-swing 2.4s ease-in-out infinite alternate;
+
+  // The strap, and the slot it goes through
+  &::before {
+    position: absolute;
+    bottom: calc(100% - 10px);
+    left: 50%;
+    width: 10px;
+    height: 120px;
+    margin-left: -5px;
+    background-color: var(--color-subtle);
+    content: '';
+  }
+
+  &::after {
+    position: absolute;
+    top: 7px;
+    left: 50%;
+    width: 24px;
+    height: 5px;
+    margin-left: -12px;
+    border-radius: 3px;
+    background-color: var(--color-surface-1);
+    content: '';
+  }
+
+  // Nobody on the picture
+  b { width: 36px; height: 36px; border: 2px dashed currentcolor; border-radius: 50%; }
+}
+
+// The card cuts the strap off at its edge, as if it came from above
+.bs-state--denied { overflow: hidden; }
+
+#backstage-root {
+  > .bs-state--denied, > .bs-state--failed, .bs-nojs { display: none; }
+  &.bs-is-denied > .bs-state--loading, &.bs-is-failed > .bs-state--loading { display: none; }
+  &.bs-is-denied > .bs-state--denied, &.bs-is-failed > .bs-state--failed { display: flex; }
+}
+
+.client-nojs #backstage-root {
+  > .bs-state--loading { display: none; }
+  > .bs-state--denied { display: flex; }
+  .bs-nojs { display: block; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bs-meter i, .bs-meter--off i:nth-child(3), .bs-pass, .bs-state { animation: none; }
+  .bs-meter i:nth-child(2), .bs-meter i:nth-child(4) { transform: scaleY(.75); }
+  .bs-meter i:nth-child(3) { transform: scaleY(1); }
+  .bs-meter--off i:nth-child(n) { transform: scaleY(.16); }
+}
