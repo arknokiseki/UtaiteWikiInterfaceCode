@@ -168,6 +168,8 @@ export function createTool(titles: Titles): Tool {
 
     async undo(row: Row, api) {
       const { query } = await api.get({ action: 'query', prop: 'info', titles: [row.title] });
+      const waiting = 'The wiki is still deleting this page in the background. Try again in a few minutes';
+      if (query.pages[0].lastrevid === row.revid) throw new Error(waiting);
       if (!query.pages[0].missing) throw new Error('There is a page at this title again, so it has to be restored by hand');
       if (await newestDeleted(row.title, api) !== row.revid) {
         throw new Error('This title was used and deleted again since, so it has to be restored by hand');
@@ -176,6 +178,7 @@ export function createTool(titles: Titles): Tool {
       let withTalk = false;
       if (talk) {
         const there = await api.get({ action: 'query', prop: 'info', titles: [talk.title] });
+        if (there.query.pages[0].lastrevid === talk.revid) throw new Error(waiting);
         withTalk = !!there.query.pages[0].missing && await newestDeleted(talk.title, api) === talk.revid;
       }
       await api.write({ action: 'undelete', title: row.title, undeletetalk: withTalk, reason: 'Undid a deletion (Backstage)' });

@@ -145,8 +145,13 @@ describe('Delete pages', () => {
     history = { A: [10, 4], 'Talk:A': [21] };
     await tool.undo!(gone, api);
     expect(writes).toEqual([{ action: 'undelete', title: 'A', undeletetalk: true, reason: 'Undid a deletion (Backstage)' }]);
-    pages = { A: {} };
+    pages = { A: { rev: 50 } };
     await expect(tool.undo!(gone, api)).rejects.toThrow('by hand');
+    // The very same version: a big page is deleted in the background
+    pages = { A: { rev: 10 } };
+    await expect(tool.undo!(gone, api)).rejects.toThrow('still deleting');
+    pages = { 'Talk:A': { rev: 21 } };
+    await expect(tool.undo!(gone, api)).rejects.toThrow('still deleting');
     expect(writes).toHaveLength(1);
   });
 
