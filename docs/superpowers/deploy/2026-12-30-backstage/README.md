@@ -1,6 +1,6 @@
 # Backstage: publishing and checking
 
-What goes live: `Special:Backstage`, `BackstageCore` and `BackstageCategories`.
+What goes live: `Special:Backstage`, `BackstageCore`, `BackstageCategories` and `BackstageDelete`.
 The old `mass*` gadgets stay as they are (switched off) until all four tools exist.
 
 ## Publish, in this order
@@ -26,7 +26,7 @@ The old `mass*` gadgets stay as they are (switched off) until all four tools exi
 5. **Publish the gadgets**, then their definition. Targeted syncs skip the definition page.
 
    ```powershell
-   pnpm run sync --gadget "BackstageCore, BackstageCategories"
+   pnpm run sync --gadget "BackstageCore, BackstageCategories, BackstageDelete"
    ```
 
    ```powershell
@@ -41,9 +41,9 @@ The old `mass*` gadgets stay as they are (switched off) until all four tools exi
 
 ## Roll back
 
-Set `commentedOut: true` on `BackstageCategories` in `gadgets-definition.yaml`, build, and
-save the definition again. The link and the tool are gone within about five minutes.
-Edits made with it can be found by the tag, or by "Backstage:" in the summary.
+Set `commentedOut: true` on the tool in `gadgets-definition.yaml`, build, and save the
+definition again. The link and the tool are gone within about five minutes. What was done
+with it can be found by the tag, or by "Backstage" in the summary.
 
 ## Checklist
 
@@ -51,7 +51,7 @@ Use a dry run on live first, then one or two pages in your own user space.
 
 **As cm, sysop, ordinary user and logged out**
 
-- [ ] cm and sysop: "Edit categories" is in the page's More menu. The others don't have it.
+- [ ] cm and sysop: "Edit categories" and "Delete pages" are in the page's More menu. The others don't have them.
 - [ ] Ordinary user and logged out: `Special:Backstage` shows one sentence and nothing else.
 - [ ] Sysop only: a rename offers "Leave a redirect at the old name".
 
@@ -62,7 +62,7 @@ Use a dry run on live first, then one or two pages in your own user space.
 - [ ] Run: progress bar, Stop and the current page are visible without scrolling.
 - [ ] Results: message, buttons and table are readable.
 
-**What it does**
+**Edit categories**
 
 - [ ] Dry run: ends with "nothing was changed", and the page histories agree.
 - [ ] Add, remove and replace on two pages; the diffs match what was saved.
@@ -70,3 +70,12 @@ Use a dry run on live first, then one or two pages in your own user space.
 - [ ] Undo, then look at the page histories.
 - [ ] Rename a throwaway category with two members, then undo.
 - [ ] Reload during a run: the browser warns, and the run is under Recent runs afterwards.
+
+**Delete pages** (dry run first, then only pages you made for this)
+
+- [ ] A page that something links to has a warning and is not ticked.
+- [ ] "Select all without a warning" leaves the warnings alone.
+- [ ] The button stays off without a reason, and above 10 pages until the number is typed.
+- [ ] Delete two pages, one with its talk page, and undo. Both are back, with their history.
+- [ ] Prevent re-creation: an ordinary user can't make the page again; undo still works.
+- [ ] Make a page again after deleting it: undo leaves the new page alone and says so.

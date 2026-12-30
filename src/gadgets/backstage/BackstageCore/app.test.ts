@@ -221,6 +221,10 @@ describe('the page', () => {
   it('leaves warnings unticked when the tool says so', async () => {
     await checked('Odd\nA', tool({ warningsSelected: false }));
     expect(app.picked.map((r: Row) => r.title)).toEqual(['A']);
+    // Ticking all does not tick them either
+    const all = Array.from(document.querySelectorAll('label')).filter((l) => /^Select all/.test(l.textContent!))[0].querySelector('input')!;
+    for (const on of [false, true]) { all.checked = on; all.dispatchEvent(new Event('change')); await settle(); }
+    expect(app.picked.map((r: Row) => r.title)).toEqual(['A']);
   });
 
   it('shows HTML from a list or an error as text', async () => {

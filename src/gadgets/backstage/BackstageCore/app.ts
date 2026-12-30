@@ -36,11 +36,11 @@ const plural = (n: number, one: string): string => `${n} ${one}${n === 1 ? '' : 
 function count(rows: Row[]): string {
   return ORDER.map((state) => [state, rows.filter((row) => row.state === state).length] as [RowState, number])
     .filter(([, n]) => n > 0)
-    .map(([state, n]) => `${n} ${STATES[state].toLowerCase()}`).join(', ');
+    .map(([state, n]) => `${n} ${state === 'warning' ? 'with a warning' : STATES[state].toLowerCase()}`).join(', ');
 }
 
 const Rows = {
-  props: { rows: { type: Array, required: true }, pick: Boolean, pageUrl: { type: Function, required: true } },
+  props: { rows: { type: Array, required: true }, pick: Boolean, careful: Boolean, pageUrl: { type: Function, required: true } },
   data: () => ({ show: 'all', limit: SHOW, states: STATES }),
   computed: {
     filters(this: any) {
@@ -52,7 +52,11 @@ const Rows = {
     // The chosen state can empty out while a run goes on
     current(this: any): string { return this.filters.some((f: any) => f.value === this.show) ? this.show : 'all'; },
     matching(this: any): Row[] { return this.current === 'all' ? this.rows : this.rows.filter((row: Row) => row.state === this.current); },
-    pickable(this: any): Row[] { return this.matching.filter((row: Row) => row.state === 'ready' || row.state === 'warning'); },
+    // Where warnings need a tick by hand, they are only ticked together when nothing else is shown
+    pickable(this: any): Row[] {
+      const warnings = !this.careful || this.current === 'warning';
+      return this.matching.filter((row: Row) => row.state === 'ready' || (warnings && row.state === 'warning'));
+    },
     allPicked(this: any): boolean { return this.pickable.length > 0 && this.pickable.every((row: Row) => row.selected); },
   },
   methods: {
@@ -64,7 +68,7 @@ const Rows = {
   },
   template: `
     <div class="bs-filter">
-      <cdx-checkbox v-if="pick && pickable.length" inline :model-value="allPicked" @update:model-value="pickAll">Select all shown</cdx-checkbox>
+      <cdx-checkbox v-if="pick && pickable.length" inline :model-value="allPicked" @update:model-value="pickAll">{{ careful && current !== 'warning' ? 'Select all without a warning' : 'Select all shown' }}</cdx-checkbox>
       <cdx-select v-if="filters.length > 2" :selected="current" @update:selected="show = $event" :menu-items="filters" aria-label="Show rows"></cdx-select>
     </div>
     <div class="bs-table" tabindex="0" role="region" aria-label="Pages">
@@ -139,6 +143,8 @@ export function createPage(o: PageOptions): any {
     }),
 
     computed: {
+      // They arrive in any order
+      sorted(this: any): Tool[] { return this.tools.slice().sort((a: Tool, b: Tool) => (a.label < b.label ? -1 : 1)); },
       tool(this: any): Tool | null { return this.tools.filter((t: Tool) => t.id === o.start)[0] || null; },
       picked(this: any): Row[] { return this.rows.filter((r: Row) => r.selected && (r.state === 'ready' || r.state === 'warning')); },
       mustType(this: any): boolean {
@@ -355,7 +361,7 @@ export function createPage(o: PageOptions): any {
       <div class="backstage">
         <nav v-if="tools.length > 1 || !tool" aria-label="Backstage tools" class="bs-tools">
           <p v-if="!tool">Choose a tool:</p>
-          <a v-for="t in tools" :key="t.id" :href="pageUrl('Special:Backstage/' + t.id)" :aria-current="t === tool ? 'page' : undefined">{{ t.label }}</a>
+          <a v-for="t in sorted" :key="t.id" :href="pageUrl('Special:Backstage/' + t.id)" :aria-current="t === tool ? 'page' : undefined">{{ t.label }}</a>
         </nav>
         <cdx-message v-if="broken" type="error">This tool ran into a problem and was closed: {{ error }}</cdx-message>
         <template v-else-if="tool && form">
@@ -395,9 +401,9 @@ export function createPage(o: PageOptions): any {
 
           <template v-else-if="step === 'check'">
             <p><strong>{{ plural(picked.length, 'page') }} selected.</strong> {{ count(rows) }}.</p>
-            <bs-rows :rows="rows" :page-url="pageUrl" pick></bs-rows>
+            <bs-rows :rows="rows" :page-url="pageUrl" pick :careful="!tool.warningsSelected"></bs-rows>
             <form class="bs-form" @submit.prevent="confirm">
-              <cdx-field :optional="!tool.needsReason" optional-flag="(optional)">
+              <cdx-field :optional="!tool.needsReason" :optional-flag="tool.needsReason ? '' : '(optional)'">
                 <template #label>{{ tool.needsReason ? 'Reason' : 'Note for the edit summary' }}</template>
                 <cdx-text-input v-model="form.note" maxlength="300" @keydown.enter.prevent></cdx-text-input>
               </cdx-field>

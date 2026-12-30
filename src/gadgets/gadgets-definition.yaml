@@ -733,6 +733,18 @@ gadgets:
         rights: delete
         dependencies:
           - mediawiki.util
+    BackstageDelete:
+      description: "Special:Backstage/delete: delete many pages, with a check of what links to them, and undo."
+      authors:
+        - Ark
+      code:
+        - BackstageDelete.ts
+      resourceLoader:
+        default: true
+        hidden: true
+        rights: delete
+        dependencies:
+          - mediawiki.util
 
   # `dependencies` below sits outside resourceLoader, so it is NOT emitted. Keep it
   # there while ToolsMenu is commented out: MediaWiki refuses to load a gadget that
