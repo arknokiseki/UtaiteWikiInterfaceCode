@@ -53,4 +53,4 @@ Citizen puts the reader's theme on `<html>` as `skin-theme-clientpref-<value>`:
 - **Loading, no access, failed:** the markup is in `Module:SpeciallyCursed/Backstage` and `/BatchUpload` (sysops edit those by hand), the look in the `BackstageStates` gadget (special pages only), and `OnDemand` picks the state.
 - **No HTML from strings** in this folder (`safety.test.ts` checks). Never test bulk actions on the live wiki, except as a dry run.
 - **`Module:SpeciallyCursed/*` prints raw HTML.** Keep those modules protected and never put input in their output.
-- The old `mass*` gadgets are in `archive/unused-gadgets/moderation-housekeeping`. Don't bring them, or `ToolsMenu`, back: they can delete the wrong pages.
+- The old `mass*` gadgets and `ToolsMenu` are in `archive/unused-gadgets`. Don't bring them back: they can delete the wrong pages.

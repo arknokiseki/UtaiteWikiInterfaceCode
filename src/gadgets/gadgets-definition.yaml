@@ -134,16 +134,6 @@ gadgets:
           - oojs-ui
           - mediawiki.page.watch.ajax
           - mediawiki.watchstar.widgets
-    ToolsMenu:
-      commentedOut: true
-      description: "Tools Menu Gateway."
-      authors:
-        - ark
-      code:
-        - ToolsMenu.ts
-      resourceLoader:
-        default: true
-        hidden: true
     ModalBuilder:
       description: "Modal Builder utility."
       comment: |

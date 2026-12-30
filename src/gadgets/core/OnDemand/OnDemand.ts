@@ -43,14 +43,21 @@
         }
     }
 
-    // Special:Backstage and Special:BatchUpload: say when no tool is coming. The wiki only
-    // sends people the tools they may use, so the tools themselves can't say it.
+    // The wiki only sends people the gadgets they may use; the others stay "registered"
+    const isComing = (name: string): boolean => ['loading', 'loaded', 'executing', 'ready'].indexOf(mw.loader.getState('ext.gadget.' + name)) !== -1;
+
+    // Special:CustomIcon: no button for people who don't get its editor
+    $(() => {
+        const button = document.querySelector<HTMLElement>('.id-edit-icons-btn');
+        if (button && !isComing('CustomIconManager')) button.style.display = 'none';
+    });
+
+    // Special:Backstage and Special:BatchUpload: say when no tool is coming
     $(() => {
         const root = document.getElementById('backstage-root');
         if (!root) return;
         const names = root.getAttribute('data-tool') === 'upload' ? ['Upload'] : ['Categories', 'Delete', 'Move', 'Upload'];
-        const coming = names.some((name) => ['loading', 'loaded', 'executing', 'ready'].indexOf(mw.loader.getState('ext.gadget.Backstage' + name)) !== -1);
-        if (!coming) root.className = 'bs-is-denied';
+        if (!names.some((name) => isComing('Backstage' + name))) root.className = 'bs-is-denied';
         else mw.loader.using('ext.gadget.BackstageCore').then(undefined, () => { root.className = 'bs-is-failed'; });
     });
 
