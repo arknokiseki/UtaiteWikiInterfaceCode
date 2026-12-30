@@ -52,4 +52,4 @@ Citizen puts the reader's theme on `<html>` as `skin-theme-clientpref-<value>`:
 - **A tool** is its own gadget with `rights: delete` that calls `window.Backstage.register(tool)`. The `Tool` interface is in `types.ts`; `BackstageCategories` is the example. Import only types from the core: a shared import breaks the build.
 - **No HTML from strings** in this folder (`safety.test.ts` checks). Never test bulk actions on the live wiki, except as a dry run.
 - **`Module:SpeciallyCursed/*` prints raw HTML.** Keep those modules protected and never put input in their output.
-- The old `mass*` gadgets are off on purpose: they can delete the wrong pages. Don't switch them, or `ToolsMenu`, back on.
+- The old `mass*` gadgets are in `archive/unused-gadgets/moderation-housekeeping`. Don't bring them, or `ToolsMenu`, back: they can delete the wrong pages.

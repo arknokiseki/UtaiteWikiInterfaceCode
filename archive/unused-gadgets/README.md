@@ -47,3 +47,10 @@ Nothing in MediaWiki:Gadgets-definition, Common.js or Citizen.js mentions them.
 |---|---:|---|---|---|
 | [MediaWiki:Gadget-Mobile-Datatables.js](https://utaite.wiki/wiki/MediaWiki:Gadget-Mobile-Datatables.js) | 271,053 | 2025-11-07 | 2025-11-07 (Ark) | DataTables library bundle for phones (2.3.4 with Buttons, ColumnControl and more), loaded by the mobile helper |
 | [MediaWiki:Gadget-mobile-datatables-helper.js](https://utaite.wiki/wiki/MediaWiki:Gadget-mobile-datatables-helper.js) | 10,891 | 2025-11-07 | 2026-12-21 (Arknomahounorobotto) | Table setup for phones; the last build of `src/gadgets/core/datatables/mobile-datatables-helper.ts` |
+
+### The old "mass" tools
+
+[`moderation-housekeeping/`](moderation-housekeeping) holds the source of `massdelete`, `massrename`,
+`massupload` and `masscategorization`, taken out of the gadget list on 2026-12-30. `Special:Backstage`
+replaces them. **Don't bring them back as they are:** they can run twice, act on the wrong pages and
+run code from page titles.

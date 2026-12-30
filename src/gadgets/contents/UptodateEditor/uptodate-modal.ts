@@ -1,10 +1,9 @@
 /**
  * Standalone modal for editing {{Uptodate}} parameters.
  *
- * Deliberately NOT built on the shared ModalBuilder gadget: that one hard-gates
- * on admin groups and returns early for everyone else, which would lock out the
- * autoconfirmed editors this tool is for. Visual tokens are mirrored in
- * UptodateEditor.less so it still looks native.
+ * Not built on the shared ModalBuilder gadget, which drew only for staff when this
+ * was written. Visual tokens are mirrored in UptodateEditor.less so it still looks
+ * native.
  */
 
 import type { UptodateEdits, TemplateCall } from './uptodate-params.js';

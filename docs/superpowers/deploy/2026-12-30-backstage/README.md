@@ -2,7 +2,7 @@
 
 What goes live: `Special:Backstage`, `BackstageCore`, `BackstageCategories`,
 `BackstageDelete` and `BackstageMove`.
-The old `mass*` gadgets stay as they are (switched off) until all four tools exist.
+The old `mass*` gadgets were taken out of the gadget list on 2026-12-30.
 
 ## Publish, in this order
 

@@ -8,6 +8,24 @@
   list-style: none;
 }
 
+/* Citizen puts a "·" between the roles; as icons or pills they don't need one */
+#citizen-userMenu__card .citizen-userInfo-usergroups > li + li::before {
+  content: none;
+}
+
+/* citizen-navigation.less gives every role a wide column, for its full name.
+   Two classes, so that it doesn't matter which file loads last. */
+#citizen-userMenu__card .citizen-userInfo-usergroup.uw-role-icon-item {
+  flex: 0 0 auto;
+  min-inline-size: 0;
+}
+
+/* Keeps the name of the hovered role above the icons after it */
+#citizen-userMenu__card .uw-role-icon-item:hover {
+  position: relative;
+  z-index: 1;
+}
+
 #citizen-userMenu__card .uw-role-icon-item,
 #citizen-userMenu__card .uw-role-icon-item a {
   display: block !important;
@@ -19,16 +37,25 @@
   text-decoration: none !important;
 }
 
-#citizen-userMenu__card .uw-role-icon {
+#citizen-userMenu__card .uw-role-icon-item .uw-role-icon {
   position: relative;
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 4px;
+  inline-size: 26px;
+  block-size: 26px;
+  border-radius: 50%;
   color: #fff;
   cursor: pointer;
+}
+
+/* As wide as each icon really is: some are wider than they are high */
+#citizen-userMenu__card .uw-role-icon-item .uw-role-icon i,
+#citizen-userMenu__card .uw-role-icon-item .uw-role-icon svg {
+  width: auto;
+  height: auto;
+  font-size: 12px;
+  line-height: 1;
 }
 
 #citizen-userMenu__card .uw-tooltip-trigger::after {
@@ -78,8 +105,4 @@
 #citizen-userMenu__card .uw-tooltip-trigger:hover::before {
   opacity: 1;
   visibility: visible;
-}
-
-#citizen-userMenu__card #p-docs-browser {
-  display: none !important;
 }

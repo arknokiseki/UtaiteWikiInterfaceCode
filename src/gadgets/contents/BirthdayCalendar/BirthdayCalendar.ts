@@ -8,8 +8,7 @@
  * gadget, or on ctrl/middle click, the link simply opens the full page.
  *
  * Only the month on screen is fetched: the full page runs a query for each day of the
- * year and can take seconds. Loaded by OnDemand. Not built on ModalBuilder, which
- * draws for staff only.
+ * year and can take seconds. Loaded by OnDemand.
  */
 (function (mw: any): void {
     'use strict';

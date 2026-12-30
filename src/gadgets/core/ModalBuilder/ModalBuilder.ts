@@ -44,9 +44,6 @@ interface ModalBuilderInterface {
 }
 
 declare const mw: {
-    config: {
-        get: (key: string) => string[] | null;
-    };
     html: {
         escape: (text: string) => string;
     };
@@ -63,12 +60,6 @@ declare global {
     'use strict';
 
     if (window.ModalBuilder) return;
-
-    const allowedGroups: string[] = ['bureaucrat', 'content-moderator', 'sysop', 'interface-admin'];
-    const userGroups: string[] = mw.config.get('wgUserGroups') || [];
-    const hasPermission: boolean = allowedGroups.some(group => userGroups.includes(group));
-
-    if (!hasPermission) return;
 
     // Per tool: undoes what an open modal did to the page around it
     const discard: Record<string, () => void> = Object.create(null);

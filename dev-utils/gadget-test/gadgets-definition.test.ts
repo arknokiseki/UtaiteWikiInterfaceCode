@@ -12,7 +12,7 @@ describe('gadgets-definition.yaml', () => {
   });
 
   it('declares what docsbrowser needs', () => {
-    expect(byName.get('docsbrowser').resourceLoader.dependencies).toEqual(['mediawiki.api', 'ext.gadget.ModalBuilder']);
+    expect(byName.get('docsbrowser').resourceLoader.dependencies).toEqual(['mediawiki.api', 'mediawiki.util', 'ext.gadget.ModalBuilder']);
   });
 
   // A dependency MediaWiki does not know stops the whole gadget from loading.
@@ -34,9 +34,13 @@ describe('what every page has to load', () => {
     expect(rl(name).default).toBeFalsy();
   });
 
+  it('no longer offers the old mass tools', () => {
+    expect([...byName.keys()].filter((name) => /^mass/.test(name))).toEqual([]);
+  });
+
   it('OnDemand asks only for gadgets that exist', () => {
     const source = readFileSync('src/gadgets/core/OnDemand/OnDemand.ts', 'utf8');
-    const asked = [...source.matchAll(/load\('(\w+)'\)/g)].map((m) => m[1]);
+    const asked = [...source.matchAll(/load\('(\w+)'\)|using\('ext\.gadget\.(\w+)'\)/g)].map((m) => m[1] || m[2]);
     expect(asked.sort()).toEqual(['BirthdayCalendar', 'SonglistCRUD', 'docsbrowser', 'sandbox']);
     expect(asked.filter((n) => !byName.has(n))).toEqual([]);
   });

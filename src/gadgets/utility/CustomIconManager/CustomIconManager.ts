@@ -9,8 +9,9 @@ if (String(mw.config.get('wgCanonicalSpecialPageName')).toLowerCase() === 'custo
     if (!editBtn) return;
 
     editBtn.addEventListener('click', function () {
-        // ModalBuilder draws only for staff
-        if (!(window as any).createToolModal) {
+        // Only a hint: the wiki itself refuses the save for everybody else
+        const groups: string[] = mw.config.get('wgUserGroups') || [];
+        if (!['bureaucrat', 'content-moderator', 'sysop', 'interface-admin'].some(g => groups.includes(g))) {
             mw.notify('Only wiki staff can edit the icons.', { type: 'error' });
             return;
         }

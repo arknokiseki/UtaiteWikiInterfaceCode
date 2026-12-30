@@ -86,9 +86,10 @@ describe('CustomIconGlobal', () => {
 });
 
 describe('CustomIconManager', () => {
-  async function open(answer: (p: any) => any = () => ({})) {
+  async function open(answer: (p: any) => any = () => ({}), groups = ['user', 'sysop']) {
     document.body.innerHTML = '<button class="id-edit-icons-btn"></button>';
     const asked = api((p) => (p.action === 'query' ? page('MediaWiki:CustomIcon.json', '{"uw-a":"A.svg"}') : answer(p)));
+    g.mw.config.get = (k: string) => (k === 'wgUserGroups' ? groups : 'CustomIcon');
     g.createToolModal = (o: any) => {
       const m = document.createElement('div');
       m.innerHTML = o.contentHtml + o.footerHtml;
@@ -101,6 +102,13 @@ describe('CustomIconManager', () => {
     await wait();
     return asked;
   }
+  it('stays closed for people who are not staff', async () => {
+    const asked = await open(undefined, ['user', 'autoconfirmed']);
+    expect(asked).toEqual([]);
+    expect(document.querySelector('#uw-icon-json-editor')).toBeNull();
+    expect(g.mw.notify).toHaveBeenCalledTimes(1);
+  });
+
   const save = async (text: string) => {
     document.querySelector<HTMLTextAreaElement>('#uw-icon-json-editor')!.value = text;
     document.querySelector<HTMLElement>('#uw-icon-save')!.click();

@@ -143,7 +143,7 @@ gadgets:
     ModalBuilder:
       description: "Modal Builder utility."
       comment: |
-        Library gadget for staff tools: hidden and NOT default. A gadget that draws a
+        Library gadget: hidden and NOT default. A gadget that draws a
         modal lists it as a dependency or loads it with mw.loader.using.
       authors:
         - ark
@@ -269,6 +269,8 @@ gadgets:
       resourceLoader:
         default: true
         hidden: true
+        dependencies:
+          - mediawiki.util
 
   contents:
     spoiler:
@@ -403,7 +405,7 @@ gadgets:
         hidden: true
     docsbrowser:
       description: "Documentation Browser Modal."
-      comment: "Loaded by OnDemand, for staff."
+      comment: "Loaded by OnDemand, when somebody opens it."
       authors:
         - ark
       code:
@@ -413,6 +415,7 @@ gadgets:
         hidden: true
         dependencies:
           - mediawiki.api
+          - mediawiki.util
           - ext.gadget.ModalBuilder
     LinkSuggest:
       description: "Link Suggestions on code editor."
@@ -758,55 +761,3 @@ gadgets:
         rights: delete
         dependencies:
           - mediawiki.util
-
-  # `dependencies` below sits outside resourceLoader, so it is NOT emitted. Keep it
-  # there while ToolsMenu is commented out: MediaWiki refuses to load a gadget that
-  # depends on an unregistered one. Move it under resourceLoader when ToolsMenu is back;
-  # these gadgets need it, since ModalBuilder no longer loads by itself.
-  "moderation-housekeeping":
-    massrename:
-      description: "Mass Rename tool (admin-only)."
-      code:
-        - massrename.ts
-      dependencies:
-        - mediawiki.api
-        - ext.gadget.ModalBuilder
-        - ext.gadget.ToolsMenu
-      resourceLoader:
-        default: false
-        hidden: false
-        rights: move
-    massdelete:
-      description: "Mass Delete tool (admin-only)."
-      code:
-        - massdelete.ts
-      dependencies:
-        - mediawiki.api
-        - ext.gadget.ModalBuilder
-        - ext.gadget.ToolsMenu
-      resourceLoader:
-        default: false
-        hidden: false
-        rights: delete
-    massupload:
-      description: "Mass Upload tool (admin-only)."
-      code:
-        - massupload.ts
-      dependencies:
-        - mediawiki.api
-        - ext.gadget.ModalBuilder
-        - ext.gadget.ToolsMenu
-      resourceLoader:
-        default: false
-        hidden: false
-    masscategorization:
-      description: "Mass Categorization tool (admin-only)."
-      code:
-        - masscategorization.ts
-      dependencies:
-        - mediawiki.api
-        - ext.gadget.ModalBuilder
-        - ext.gadget.ToolsMenu
-      resourceLoader:
-        default: false
-        hidden: false

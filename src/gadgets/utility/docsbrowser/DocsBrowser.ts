@@ -58,9 +58,6 @@ declare const mw: {
         escape: (text: string) => string;
     };
     Api: new () => MwApi;
-    loader: {
-        using: (modules: string[], callback: () => void) => void;
-    };
 };
 
 declare const mediaWiki: typeof mw;
@@ -449,45 +446,6 @@ declare global {
         return modal;
     }
 
-    // Expose as gadget button
-    function addToolbarEntry(): void {
-        const entryId = 'p-docs-browser';
-        if (document.getElementById(entryId)) return;
-
-        $(function (): void {
-            const $li = $(
-                '<li id="' + entryId + '"><a href="#" id="mw-docs-browser-launch">Docs</a></li>'
-            );
-            $('#p-personal ul, #p-views > .body > ul').first().append($li);
-            $('#mw-docs-browser-launch').on('click', function (e: JQuery.ClickEvent): void {
-                e.preventDefault();
-                if (isMobileViewport()) {
-                    showMobileDisabledModal();
-                    return;
-                }
-                openDocsModal();
-            });
-        });
-    }
-
-    // Add a global shortcut (Ctrl+Shift+D)
-    function addShortcut(): void {
-        document.addEventListener('keydown', function (e: KeyboardEvent): void {
-            if (e.ctrlKey && e.shiftKey && e.code === 'KeyD') {
-                e.preventDefault();
-                if (isMobileViewport()) {
-                    showMobileDisabledModal();
-                    return;
-                }
-                openDocsModal();
-            }
-        });
-    }
-
-    // Initialize gadget
-    mw.loader.using(['mediawiki.api', 'mediawiki.util'], function (): void {
-        addToolbarEntry();
-        addShortcut();
-        window.openDocsBrowser = openDocsModal;
-    });
+    // OnDemand adds the link that opens it
+    window.openDocsBrowser = openDocsModal;
 })(mw, document);

@@ -133,6 +133,14 @@ describe('UserLinks', () => {
 });
 
 describe('OnDemand', () => {
+  let wide: boolean, link: HTMLElement | null;
+  beforeEach(() => {
+    wide = true;
+    link = null;
+    g.matchMedia = () => ({ matches: wide });
+    g.mw.util = { addPortletLink: () => (link = document.createElement('li')) };
+  });
+  afterEach(() => { delete g.matchMedia; });
   const run = (page: string, over: Record<string, unknown> = {}, html = '') => {
     config = { wgPageName: page, wgAction: 'view', wgUserName: 'Bob', wgUserGroups: ['user'], ...over };
     load('core/OnDemand/OnDemand.ts');
@@ -143,7 +151,38 @@ describe('OnDemand', () => {
   it('loads nothing on an ordinary page', () => { expect(run('Ado')).toEqual([]); });
   it.each(['Sandbox', 'Utaite_Wiki:Tutorial', 'Utaite_Wiki:Tutorial/Links'])('loads the sandbox on %s', (page) => { expect(run(page)).toEqual(['sandbox']); });
   it.each([['Sandbox', { wgUserName: null }], ['Sandbox', { wgAction: 'edit' }], ['Sandbox/Other', {}]])('no sandbox on %s with %j', (page, over) => { expect(run(page, over)).toEqual([]); });
-  it.each(['sysop', 'bureaucrat', 'interface-admin', 'content-moderator'])('loads the docs browser for a %s', (group) => { expect(run('Ado', { wgUserGroups: ['user', group] })).toEqual(['docsbrowser']); });
+
+  describe('template docs', () => {
+    let opened: number, used: string[];
+    beforeEach(() => {
+      opened = 0;
+      used = [];
+      g.mw.loader.using = (m: string) => { used.push(m); g.openDocsBrowser = () => { opened++; }; return Promise.resolve(); };
+    });
+    afterEach(() => { delete g.openDocsBrowser; });
+    const shortcut = () => document.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyD', ctrlKey: true, shiftKey: true, cancelable: true }));
+    const settle = () => new Promise((r) => setTimeout(r, 0));
+
+    it('has a link for everybody signed in, and fetches the code on the first click', async () => {
+      expect(run('Ado')).toEqual([]);
+      await settle();
+      expect(used).toEqual([]);
+      link!.click();
+      await settle();
+      expect(used).toEqual(['ext.gadget.docsbrowser']);
+      expect(opened).toBe(1);
+    });
+    it('has no link for readers who are not signed in', async () => { run('Ado', { wgUserName: null, wgUserGroups: [] }); await settle(); expect(link).toBeNull(); });
+    it('has no link on small screens', async () => { wide = false; run('Ado'); await settle(); expect(link).toBeNull(); });
+    it('leaves Ctrl+Shift+D to the browser unless the user is staff', async () => {
+      run('Ado');
+      expect(shortcut()).toBe(true);
+      run('Ado', { wgUserGroups: ['user', 'content-moderator'] });
+      expect(shortcut()).toBe(false);
+      await settle();
+      expect(opened).toBe(1);
+    });
+  });
   it('loads the song list code when the content has a song list', () => {
     expect(run('Ado/Songs', {}, '<div class="songlist-views"></div>')).toEqual(['SonglistCRUD']);
   });
