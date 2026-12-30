@@ -15,13 +15,16 @@ export interface Changed {
   done: CategoryChange[];
   /** Remove or replace: the category is not written on the page */
   missing: CategoryChange[];
+  /** An unclosed comment or tag runs to the end of the page: nothing can be added after it */
+  open: boolean;
 }
 
 const LITERAL = new RegExp('<!--[\\s\\S]*?(?:-->|$)'
   + '|<(nowiki|pre|syntaxhighlight|source|templatedata|math|score|mermaid|css)\\b(?:[^>"\']|"[^"]*"|\'[^\']*\')*?'
   + '(?:/>|>[\\s\\S]*?(?:</\\1\\s*>|$))', 'gi');
-// [1] blanks before it, [2] name, [3] sort key with its |, [4] the rest of a line it ends
-const CATEGORY = /([ \t]*)\[\[[\s_]*category[\s_]*:([^\]|[\n]+)(\|[^\]]*)?\]\]([ \t]*\n)?/gi;
+// [1] blanks before it, [2] name, [3] sort key with its |, [4] the rest of a line it ends.
+// A key never spans lines or other links: a link that was never closed is no category.
+const CATEGORY = /([ \t]*)\[\[[\s_]*category[\s_]*:([^\]|[\n]+)(\|[^[\]\n]*)?\]\]([ \t]*\n)?/gi;
 
 /** 'category:foo_bar ' -> 'Foo bar', as MediaWiki writes it: only the first letter ignores case. */
 export function cleanName(input: string): string {
@@ -44,24 +47,33 @@ function withoutLiterals(text: string, work: (rest: string) => string): string {
   return work(rest).replace(new RegExp(m + '(\\d+)' + m, 'g'), (_all, i) => kept[Number(i)]);
 }
 
+/** Stands where a line lost its beginning */
+const DROP = '\uFFFF';
+
 function has(text: string, name: string): boolean {
   let found = false;
   text.replace(CATEGORY, (all, _before, written) => { if (cleanName(written) === name) found = true; return all; });
   return found;
 }
 
-/** Turns the first [[Category:name]] into `to`, or drops it, and drops any further ones. */
-function swap(text: string, name: string, to: string | null): string {
+/**
+ * Turns [[Category:name]] into `to`, or drops it. On a page, further ones are dropped as
+ * duplicates; on a template they are usually other branches of an #if, so `every` keeps them.
+ */
+function swap(text: string, name: string, to: string | null, every: boolean): string {
   let first = true;
   return text.replace(CATEGORY, (all, before, written, key, after, at) => {
     if (cleanName(written) !== name) return all;
-    if (first && to !== null) {
+    if ((first || every) && to !== null) {
       first = false;
       return `${before}[[Category:${to}${key || ''}]]${after || ''}`;
     }
     // Alone on its line: the line goes too
-    return after && (at === 0 || text[at - 1] === '\n') ? '' : before + (after || '');
-  });
+    const starts = at === 0 || text[at - 1] === '\n';
+    if (starts && after) return '';
+    // A line that now starts with a blank would be drawn as preformatted text
+    return starts ? DROP : before + (after || '');
+  }).replace(new RegExp(DROP + '[ \\t]*', 'g'), '');
 }
 
 function append(text: string, names: string[], template: boolean): string {
@@ -77,23 +89,29 @@ function append(text: string, names: string[], template: boolean): string {
 export function applyChanges(text: string, changes: CategoryChange[], o: { template: boolean }): Changed {
   const done: CategoryChange[] = [];
   const missing: CategoryChange[] = [];
+  let open = false;
+  text.replace(LITERAL, (part, tag, at) => {
+    const closed = tag ? new RegExp('(?:/>|</' + tag + '\\s*>)$', 'i').test(part) : /-->$/.test(part);
+    if (!closed && at + part.length === text.length) open = true;
+    return part;
+  });
   const out = withoutLiterals(text, (rest) => {
     let now = rest;
     changes.forEach((change) => {
       if (change.mode === 'add') return;
       if (!has(now, change.name)) { missing.push(change); return; }
-      const to = change.mode === 'replace' && change.to && !has(now, change.to) ? change.to : null;
-      now = swap(now, change.name, to);
+      const to = change.mode === 'replace' && change.to && (o.template || !has(now, change.to)) ? change.to : null;
+      now = swap(now, change.name, to, o.template);
       done.push(change);
     });
-    const adds = changes.filter((change) => change.mode === 'add' && !has(now, change.name));
+    const adds = open ? [] : changes.filter((change) => change.mode === 'add' && !has(now, change.name));
     if (adds.length) {
       now = append(now, adds.map((change) => change.name), o.template);
       adds.forEach((change) => done.push(change));
     }
     return now;
   });
-  return { text: out, done, missing };
+  return { text: out, done, missing, open };
 }
 
 export interface DiffLine { kind: 'same' | 'removed' | 'added' | 'gap'; text: string }

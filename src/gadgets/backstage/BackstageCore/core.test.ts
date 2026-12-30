@@ -10,7 +10,9 @@ const row = (id: number, more: Partial<Row> = {}): Row =>
 describe('titles', () => {
   it('reads a list copied from a wiki page', () => {
     expect(parseLines('\uFEFF* [[Page A]]\r\n#\t[[:File:B.png|b]]\r\n\r\n  C  ')).toEqual(['Page A', 'File:B.png', 'C']);
-    expect(parseLines('*Luna\n歌い手')).toEqual(['*Luna', '歌い手']);
+    expect(parseLines('*[[Ado]]\n#[[B]]')).toEqual(['Ado', 'B']);
+    // A loaded title that starts like a list must not turn into another page
+    expect(parseLines('*Luna\n* Luna\n歌い手')).toEqual(['*Luna', '* Luna', '歌い手']);
   });
 
   const pages: Record<string, any> = {
@@ -116,6 +118,22 @@ describe('api', () => {
     const counts: number[] = [];
     expect(await loadCategory('category: X', await createApi(w.mw, { dryRun: false }), (n) => counts.push(n))).toHaveLength(1200);
     expect(counts).toEqual([500, 1000, 1200]);
+  });
+
+  it('asks for many long titles in the body, and still changes nothing', async () => {
+    const w: any = wiki();
+    const asked: string[] = [];
+    const Api = w.mw.Api;
+    w.mw.Api = function (this: any) {
+      Api.call(this);
+      this.get = () => { asked.push('get'); return thenable({}); };
+      this.post = () => { asked.push('post'); return thenable({}); };
+    };
+    const api = await createApi(w.mw, { dryRun: true });
+    await api.get({ titles: ['Ado'] });
+    await api.get({ titles: Array.from({ length: 50 }, (_, i) => '千本桜を歌ってみた' + i) });
+    expect(asked).toEqual(['get', 'post']);
+    expect(w.posts).toEqual([]);
   });
 
   it('looks for a prefix inside its namespace', async () => {

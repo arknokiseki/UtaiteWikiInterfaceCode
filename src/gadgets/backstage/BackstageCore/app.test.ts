@@ -40,6 +40,7 @@ describe('the page', () => {
   let dryRuns: boolean[];
   let work: (row: Row) => Promise<any>;
   let copied: string;
+  let makeApi: (dryRun: boolean) => Promise<any>;
 
   const tool = (more: Partial<Tool> = {}): Tool => ({
     id: 't', label: 'Test tool', needsReason: false, warningsSelected: true, gap: () => 0,
@@ -58,14 +59,14 @@ describe('the page', () => {
     document.body.innerHTML = '<div id="r"></div>';
     app = mountPage(Vue, Codex, document.getElementById('r')!, {
       tools: Vue.shallowReactive([t].flat()) as Tool[], start: 't', titles, history: createHistory(localStorage, 'Mod'),
-      makeApi: async (dryRun) => { dryRuns.push(dryRun); return { dryRun, user: 'Mod' } as any; },
+      makeApi: (dryRun) => makeApi(dryRun),
       pageUrl: (x) => '/wiki/' + x, copy: async (x) => { copied = x; }, sleep: async () => undefined, ...more,
     });
     return settle();
   }
   const checked = async (list: string, t = tool(), more = {}) => { await open(t, more); await type('textarea', list); await submit(); };
 
-  beforeEach(() => { localStorage.clear(); ran = []; undone = []; dryRuns = []; copied = ''; work = async () => ({ undo: { n: 1 } }); });
+  beforeEach(() => { localStorage.clear(); ran = []; undone = []; dryRuns = []; copied = ''; makeApi = async (dryRun) => { dryRuns.push(dryRun); return { dryRun, user: 'Mod' }; }; work = async () => ({ undo: { n: 1 } }); });
 
   it('goes from choosing to results, and moves the focus along', async () => {
     await checked('* [[A]]\nBad\nB');
@@ -120,6 +121,8 @@ describe('the page', () => {
     expect(dryRuns).toEqual([false, true]);
     expect(text()).toContain('Test tool: Dry run: results');
     expect(button(/^Undo/)).toBeUndefined();
+    await click(/^Copy report$/);
+    expect(copied.split('\n')[0]).toBe('Dry run: nothing was changed');
     await click(/^Back to do it for real$/);
     await submit();
     expect(dryRuns).toEqual([false, true, false]);
@@ -146,6 +149,73 @@ describe('the page', () => {
     await click(/^Start over$/);
     await click(/2 done/);
     expect(button(/^Undo/)).toBeUndefined();
+  });
+
+  it('never says undone when the undo could not start', async () => {
+    let free = true;
+    const locks = { request: async (_n: string, _o: object, f: any) => f(free ? {} : null) };
+    await checked('A\nB', tool(), { locks });
+    await submit();
+    free = false;
+    await click(/^Undo 2 pages$/);
+    expect(undone).toEqual([]);
+    expect(text()).toContain('Another tab is running a job');
+    expect(text()).not.toContain('Undo: results');
+    free = true;
+    await click(/^Undo 2 pages$/);
+    expect(undone).toEqual(['B1', 'A1']);
+  });
+
+  it('runs what was checked, not what the fields say by then', async () => {
+    const used: any[] = [];
+    let answer: any;
+    const t = tool({ newForm: () => ({ what: 'Old' }), run: async (_r, f) => { used.push(f.what); return {}; } });
+    const quick = t.check;
+    t.check = (i, f, a) => new Promise((resolve) => { answer = () => resolve(quick(i, f, a)); });
+    await checked('A', t);
+    app.form.what = 'Good';
+    answer(); await settle();
+    await submit();
+    expect(used).toEqual(['Old']);
+  });
+
+  it('can’t be started twice by a double click', async () => {
+    let ready: any;
+    await checked('A\nB', tool());
+    const api = { dryRun: false, user: 'Mod' };
+    const slow = new Promise((resolve) => { ready = () => resolve(api); });
+    makeApi = () => slow as any;
+    document.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
+    document.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
+    await settle();
+    expect(button(/^Edit 2/).disabled).toBe(true);
+    ready(); await settle();
+    expect(ran).toEqual(['A', 'B']);
+    expect(text()).not.toContain('Another tab');
+  });
+
+  it('does not load a list while it checks, so no second check can start', async () => {
+    let answer: any;
+    const loads: string[] = [];
+    const t = tool({ check: () => new Promise((resolve) => { answer = () => resolve([]); }) });
+    await checked('A', t, { titles: Object.assign({}, titles, { loadCategory: async (n: string) => { loads.push(n); return []; } }) });
+    app.sourceText = 'X';
+    await app.load();
+    expect(loads).toEqual([]);
+    expect(app.busy).toBe('Checking…');
+    answer(); await settle();
+  });
+
+  it('does not tick pages again that were left out on purpose', async () => {
+    // A tool that finds its pages itself, as a rename does
+    const t = tool({ needsList: () => false, check: async () => ['A', 'X', 'F'].map((title, id) => ({ id, input: title, title, state: 'ready', notes: [], data: {}, selected: true }) as Row) });
+    work = async (row) => { if (row.title === 'F') throw new Error('No'); return {}; };
+    await open(t);
+    await submit();
+    app.rows[1].selected = false; await settle();
+    await submit();
+    await click(/^Check 1 unfinished page again$/);
+    expect(app.picked.map((r: Row) => r.title)).toEqual(['F']);
   });
 
   it('leaves warnings unticked when the tool says so', async () => {

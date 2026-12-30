@@ -62,7 +62,13 @@ function look(row: Row, page: Read | undefined, changes: CategoryChange[]): void
     return;
   }
   row.revid = page.revid;
-  const { text, done, missing } = applyChanges(page.text, changes, { template: row.data.ns === NS_TEMPLATE });
+  const { text, done, missing, open } = applyChanges(page.text, changes, { template: row.data.ns === NS_TEMPLATE });
+  if (open && changes.some((c) => c.mode === 'add')) {
+    row.state = 'blocked';
+    row.selected = false;
+    row.notes = ['A comment or tag on this page is never closed, so a category added at the end may not work'];
+    return;
+  }
   const fromTemplate = missing.filter((c) => page.categories.indexOf(c.name) !== -1);
   const why = fromTemplate.map((c) => `${c.name} comes from a template, so it can’t be changed on this page`);
   if (!done.length || text === page.text) {
@@ -74,6 +80,7 @@ function look(row: Row, page: Read | undefined, changes: CategoryChange[]): void
   // The wiki drops line ends at the end of a page, so they are no change
   row.data.diff = diffLines(page.text, text.replace(/\s+$/, ''));
   why.forEach((note) => warn(row, note));
+  if (row.data.ns === NS_TEMPLATE && done.some((c) => c.mode !== 'add')) warn(row, 'A template: this can change the categories of every page that uses it');
   if (row.data.redirect) warn(row, 'This page is a redirect');
   if (row.data.ns === NS_MEDIAWIKI) warn(row, 'This is a message of the wiki’s interface');
   if (row.data.ns === NS_BLOG) warn(row, 'A blog: a filter may refuse edits to other people’s blogs');

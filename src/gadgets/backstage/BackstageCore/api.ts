@@ -43,7 +43,9 @@ export async function createApi(mw: any, options: { dryRun: boolean }): Promise<
   const rights: string[] = await mw.user.getRights();
   const can = (right: string): boolean => rights.indexOf(right) !== -1;
 
-  const get = (params: Record<string, unknown>): Promise<any> => settle(mwApi.get(params));
+  // Fifty long Japanese titles don't fit in an address, so long questions go in the body
+  const get = (params: Record<string, unknown>): Promise<any> => settle(encodeURIComponent(JSON.stringify(params)).length < 1500
+    ? mwApi.get(params) : mwApi.post(params, { headers: { 'Promise-Non-Write-API-Action': 'true' } }));
 
   async function getAll(params: Record<string, unknown>, list: string, onCount?: (n: number) => void): Promise<any[]> {
     let items: any[] = [];

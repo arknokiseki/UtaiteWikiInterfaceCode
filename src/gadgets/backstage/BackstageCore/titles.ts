@@ -2,10 +2,13 @@
 import type { Api, Row } from './types.js';
 
 const BATCH = 50;
-const LIST_MARK = /^[*#:;]+\s+/;
+const LIST_MARK = /^[*#:;]+\s*(?=\[\[)/;
 const LINK = /^\[\[\s*:?([^\]|]+)(?:\|[^\]]*)?\]\]$/;
 
-/** One title per line, also when the list was copied from a wiki page. */
+/**
+ * One title per line, also when the list was copied from a wiki page. List marks are only
+ * dropped before a [[link]]: "* Luna" is a possible title, and must not become "Luna".
+ */
 export function parseLines(text: string): string[] {
   return text.replace(/^\uFEFF/, '').split(/\r\n|\r|\n/)
     .map((line) => line.trim().replace(LIST_MARK, '').trim())

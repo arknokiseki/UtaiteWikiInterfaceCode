@@ -52,6 +52,26 @@ describe('category text', () => {
     expect(text('[[Category:A]][[Category:Old]] [[Category:B]]\n', [remove('Old')])).toBe('[[Category:A]] [[Category:B]]\n');
   });
 
+  it('keeps every branch of a template', () => {
+    const tpl = { template: true };
+    expect(text('{{#if:x|[[Category:Old]]||[[Category:Old]]}}', [replace('Old', 'New')], tpl)).toBe('{{#if:x|[[Category:New]]||[[Category:New]]}}');
+    expect(text('{{#if:x|[[Category:Old]]|[[Category:New]]}}', [replace('Old', 'New')], tpl)).toBe('{{#if:x|[[Category:New]]|[[Category:New]]}}');
+  });
+
+  it('leaves a category link that was never closed, and what follows it, alone', () => {
+    const open = 'x\n[[Category:Old|Ado\n[[Category:Singers]]\n\nText. See [[Link]] now';
+    expect(applyChanges(open, [remove('Old')], page)).toMatchObject({ text: open, done: [] });
+  });
+
+  it('adds nothing behind a comment that never ends', () => {
+    expect(applyChanges('Text\n<!-- todo', [add('A')], page)).toMatchObject({ text: 'Text\n<!-- todo', done: [], open: true });
+    expect(applyChanges('Text <!-- a --> <nowiki/>', [add('A')], page).open).toBe(false);
+  });
+
+  it('leaves no line that starts with a blank', () => {
+    expect(text('a\n[[Category:Old]] Some text', [remove('Old')])).toBe('a\nSome text');
+  });
+
   it('shows only the changed lines with one around', () => {
     expect(diffLines('1\n2\n3\n4\n5\n6\n7', '1\nB\n3\n4\n5\n6\nZ').map((l) => l.kind[0] + l.text)).toEqual(['s1', 'r2', 'aB', 's3', 'g…', 's6', 'r7', 'aZ']);
   });
@@ -101,6 +121,13 @@ describe('Edit categories', () => {
     ]);
     expect(rows[0].data.diff).toContainEqual({ kind: 'removed', text: '[[Category:Old]]' });
     expect(writes).toEqual([]);
+  });
+
+  it('warns about templates, and blocks pages where an addition could not work', async () => {
+    pages = { 'Template:T': { ns: 10, text: '[[Category:Old]]' }, Open: { text: 'x <!-- y' } };
+    const [t] = await tool.check(['Template:T'], form([remove('Old')]), api);
+    expect(t.notes[0]).toContain('every page that uses it');
+    expect((await tool.check(['Open'], form([add('B')]), api))[0].state).toBe('blocked');
   });
 
   it('saves against the checked revision, with a clear summary', async () => {

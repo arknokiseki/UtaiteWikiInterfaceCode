@@ -107,6 +107,9 @@ export function createPage(o: PageOptions): any {
       step: 'choose' as 'choose' | 'check' | 'run' | 'results',
       api: null as Api | null,
       form: null as any,
+      /** The settings that were checked: the run uses these, whatever the fields say by then */
+      checked: null as any,
+      starting: false,
       list: '',
       source: 'category',
       sourceText: '',
@@ -196,7 +199,7 @@ export function createPage(o: PageOptions): any {
 
       async load(this: any) {
         const what = this.sourceText.trim();
-        if (!what || !this.api) return;
+        if (!what || !this.api || this.busy) return;
         const load = { category: o.titles.loadCategory, prefix: o.titles.loadPrefix, links: o.titles.loadLinksHere }[this.source as 'links'];
         this.error = '';
         this.busy = 'Loading…';
@@ -221,8 +224,10 @@ export function createPage(o: PageOptions): any {
           || (this.tool.needsList(this.form) && !inputs.length ? 'Add at least one page' : '');
         if (this.error) return;
         this.busy = 'Checking…';
+        const form = JSON.parse(JSON.stringify(this.form));
         try {
-          const rows: Row[] = await this.tool.check(inputs, this.form, this.api);
+          const rows: Row[] = await this.tool.check(inputs, form, this.api);
+          this.checked = form;
           rows.forEach((row) => { if (row.state === 'warning') row.selected = this.tool.warningsSelected; });
           this.rows = rows;
           this.typed = '';
@@ -237,8 +242,11 @@ export function createPage(o: PageOptions): any {
 
       confirm(this: any) {
         if (this.confirmProblem) { this.error = this.confirmProblem; return undefined; }
+        // The note is written after the check
+        const form = Object.assign({}, this.checked, { note: this.form.note });
         // Copies, so that a dry run leaves the checked list as it was
-        return this.start(this.picked.map((row: Row) => Object.assign({}, row, { notes: [] })), this.dry, (row: Row, api: Api) => this.tool.run(row, this.form, api));
+        return this.start(this.picked.map((row: Row) => Object.assign({}, row, { notes: [] })), this.dry, form,
+          (row: Row, api: Api) => this.tool.run(row, form, api));
       },
 
       async undo(this: any) {
@@ -247,7 +255,9 @@ export function createPage(o: PageOptions): any {
         const before = new Map<number, Row>(rows.map((row: Row) => [row.id, Object.assign({}, row)]));
         const undoneRun = this.ran.id;
         this.undoing = true;
-        await this.start(rows, false, (row: Row, api: Api) => this.tool.undo(before.get(row.id), api));
+        const began = await this.start(rows, false, this.ran.form, (row: Row, api: Api) => this.tool.undo(before.get(row.id), api));
+        // Nothing was undone, so nothing may say so
+        if (!began) { this.undoing = false; return; }
         // So that the history doesn't offer to undo the same pages again
         const saved = o.history.all().filter((r) => r.id === undoneRun)[0];
         if (!saved) return;
@@ -257,17 +267,21 @@ export function createPage(o: PageOptions): any {
         this.past = o.history.all();
       },
 
-      async start(this: any, rows: Row[], dryRun: boolean, work: (row: Row, api: Api) => Promise<any>) {
+      async start(this: any, rows: Row[], dryRun: boolean, form: any, work: (row: Row, api: Api) => Promise<any>): Promise<boolean> {
+        if (this.starting || run) return false;
+        this.starting = true;
         this.error = '';
         let had = false;
+        let began = false;
         const go = async (): Promise<void> => {
           had = true;
           // Rights and login may have changed since the page was opened
           const api = await o.makeApi(dryRun);
+          began = true;
           this.job = rows;
           Object.assign(this, { stopping: false, asked: '', ended: '', wait: 0, spoken: '', copied: false, unsaved: false });
           this.ran = { id: new Date().toISOString(), tool: this.tool.id, started: new Date().toISOString(), dryRun, rows: [],
-            form: JSON.parse(JSON.stringify(this.form)) };
+            form: JSON.parse(JSON.stringify(form || {})) };
           this.step = 'run';
           window.addEventListener('beforeunload', leave);
           try {
@@ -301,15 +315,20 @@ export function createPage(o: PageOptions): any {
         } catch (e) {
           this.error = (e as Error).message;
         }
+        this.starting = false;
+        return began;
       },
 
       stop(this: any) { this.stopping = true; this.asked = ''; if (run) run.stop(); },
       carryOn(this: any) { this.asked = ''; if (run) run.resume(); },
 
-      again(this: any) {
-        this.list = this.left.map((row: Row) => row.title).join('\n') + '\n';
+      async again(this: any) {
+        const left: string[] = this.left.map((row: Row) => row.title);
+        this.list = left.join('\n') + '\n';
         this.step = 'choose';
-        return this.check();
+        await this.check();
+        // A rename finds its pages itself, among them those that were left out on purpose
+        if (this.step === 'check') this.rows.forEach((row: Row) => { if (left.indexOf(row.title) === -1) row.selected = false; });
       },
 
       open(this: any, saved: SavedRun) {
@@ -326,6 +345,7 @@ export function createPage(o: PageOptions): any {
 
       async report(this: any) {
         const lines = this.job.map((row: Row) => [STATES[row.state], row.title, (row.result && row.result.message) || ''].join('\t').trim());
+        if (this.ran && this.ran.dryRun) lines.unshift('Dry run: nothing was changed');
         await o.copy(lines.join('\n'));
         this.copied = true;
       },
@@ -344,11 +364,12 @@ export function createPage(o: PageOptions): any {
           <cdx-message v-if="error" type="error" role="alert">{{ error }}</cdx-message>
 
           <form v-if="step === 'choose'" class="bs-form" @submit.prevent="check">
+            <fieldset class="bs-form bs-plain" :disabled="!!busy">
             <component :is="tool.fields" :form="form" :api="api"></component>
             <template v-if="tool.needsList(form)">
               <cdx-field>
                 <template #label>Pages, one per line</template>
-                <template #description>For example: Ado. Lines pasted from wikitext, like * [[Ado]], work too.</template>
+                <template #description>For example: Ado. Links pasted from wikitext, like * [[Ado]], work too.</template>
                 <cdx-text-area v-model="list" rows="10" @keydown.ctrl.enter.prevent="check" @keydown.meta.enter.prevent="check"></cdx-text-area>
               </cdx-field>
               <fieldset class="bs-load">
@@ -358,12 +379,13 @@ export function createPage(o: PageOptions): any {
                 <cdx-button type="button" :disabled="!!busy || !sourceText.trim()" @click="load">Add to the list</cdx-button>
               </fieldset>
             </template>
+            </fieldset>
             <div class="bs-actions">
               <cdx-button type="submit" action="progressive" weight="primary" :disabled="!!busy || !api">Check</cdx-button>
               <span v-if="busy" role="status">{{ busy }}</span>
               <span v-else class="bs-quiet">Nothing changes on the wiki yet.</span>
             </div>
-            <details v-if="recent.length" class="bs-recent">
+            <details v-if="recent.length && !busy" class="bs-recent">
               <summary>Recent runs</summary>
               <ul><li v-for="r in recent" :key="r.id">
                 <cdx-button type="button" weight="quiet" @click="open(r)">{{ when(r.started) }}: {{ count(r.rows) }}</cdx-button>
@@ -385,7 +407,7 @@ export function createPage(o: PageOptions): any {
                 <cdx-text-input v-model="typed" inputmode="numeric" autocomplete="off"></cdx-text-input>
               </cdx-field>
               <div class="bs-actions">
-                <cdx-button type="submit" :action="tool.destructive && !dry ? 'destructive' : 'progressive'" weight="primary" :disabled="!!confirmProblem"
+                <cdx-button type="submit" :action="tool.destructive && !dry ? 'destructive' : 'progressive'" weight="primary" :disabled="!!confirmProblem || starting"
                   >{{ dry ? 'Dry run: ' : '' }}{{ tool.action(picked.length) }}</cdx-button>
                 <cdx-button type="button" @click="error = ''; step = 'choose'">Back to the list</cdx-button>
                 <span v-if="confirmProblem" class="bs-quiet">{{ confirmProblem }}</span>
@@ -413,7 +435,7 @@ export function createPage(o: PageOptions): any {
             <div class="bs-actions">
               <cdx-button v-if="ran && ran.dryRun" action="progressive" weight="primary" @click="dry = false; step = 'check'">Back to do it for real</cdx-button>
               <cdx-button v-if="left.length && !undoing" @click="again">Check {{ plural(left.length, 'unfinished page') }} again</cdx-button>
-              <cdx-button v-if="undoable.length" action="destructive" @click="undo">Undo {{ plural(undoable.length, 'page') }}</cdx-button>
+              <cdx-button v-if="undoable.length" action="destructive" :disabled="starting" @click="undo">Undo {{ plural(undoable.length, 'page') }}</cdx-button>
               <cdx-button @click="report">{{ copied ? 'Copied' : 'Copy report' }}</cdx-button>
               <cdx-button @click="fresh">Start over</cdx-button>
             </div>
