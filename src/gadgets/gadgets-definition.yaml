@@ -746,6 +746,18 @@ gadgets:
         rights: delete
         dependencies:
           - mediawiki.util
+    BackstageMove:
+      description: "Special:Backstage/move: move many pages, with their talk pages, subpages and redirects, and undo."
+      authors:
+        - Ark
+      code:
+        - BackstageMove.ts
+      resourceLoader:
+        default: true
+        hidden: true
+        rights: delete
+        dependencies:
+          - mediawiki.util
 
   # `dependencies` below sits outside resourceLoader, so it is NOT emitted. Keep it
   # there while ToolsMenu is commented out: MediaWiki refuses to load a gadget that

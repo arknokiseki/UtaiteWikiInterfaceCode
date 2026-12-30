@@ -276,6 +276,37 @@ describe('the page', () => {
     expect(app.picked.map((r: Row) => r.title)).toEqual(['F']);
   });
 
+  it('keeps what an undo could not finish, so that it can be tried again', async () => {
+    let first = true;
+    const t = tool({ undo: async (row) => {
+      undone.push(row.title + row.result!.undo!.n);
+      if (first) { first = false; return { partial: ['one subpage'], undo: { n: 2 } }; }
+      return {};
+    } });
+    await checked('A', t);
+    await submit();
+    await click(/^Undo 1 page$/);
+    await click(/^Start over$/);
+    await click(/1 done/);
+    expect(text()).toContain('Undone only partly');
+    await click(/^Undo 1 page$/);
+    expect(undone).toEqual(['A1', 'A2']);
+    await click(/^Start over$/);
+    await click(/1 done/);
+    expect(button(/^Undo/)).toBeUndefined();
+  });
+
+  it('counts down for a wait inside a row, and Stop ends it', async () => {
+    const seen: number[] = [];
+    let answer: any;
+    const t = tool({ run: async (_row, _form, api) => { answer = await api.pause(60); return {}; } });
+    await checked('A', t, { sleep: async () => { seen.push(app.wait); if (app.wait === 58) app.stop(); } });
+    await submit();
+    expect(seen).toEqual([60, 59, 58]);
+    expect(answer).toBe(false);
+    expect(app.wait).toBe(0);
+  });
+
   it('leaves warnings unticked when the tool says so', async () => {
     await checked('Odd\nA', tool({ warningsSelected: false }));
     expect(app.picked.map((r: Row) => r.title)).toEqual(['A']);

@@ -60,7 +60,7 @@ export async function resolveTitles(inputs: string[], api: Api, action = 'edit')
       row.title = page.title;
       if (page.missing) return block(row, 'This page does not exist');
       row.revid = page.lastrevid;
-      row.data = { ns: page.ns, model: page.contentmodel, redirect: !!page.redirect, length: page.length };
+      row.data = { pageid: page.pageid, ns: page.ns, model: page.contentmodel, redirect: !!page.redirect, length: page.length };
       if (page.actions && page.actions[action] === false) block(row, CANNOT[action] || 'You can’t do this here');
     });
   }

@@ -14,7 +14,7 @@ describe('Delete pages', () => {
   let files: number | null;
   const named = (list?: string[]) => (list || []).map((title) => ({ title }));
   const api: Api = {
-    user: 'Mod', dryRun: false, can: () => true,
+    user: 'Mod', dryRun: false, pause: async () => false, can: () => true,
     getAll: async () => { if (files === null) throw new Error('No'); return Array.from({ length: files }, () => ({})); },
     get: async (p) => {
       if (p.meta === 'siteinfo') return { query: { general: { mainpage: 'Utaite Wiki' } } };
