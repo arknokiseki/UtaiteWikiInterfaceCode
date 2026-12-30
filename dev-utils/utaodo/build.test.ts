@@ -1,4 +1,4 @@
-import { findVideos, keepEdits, problems, seasonsLua } from './build.ts';
+import { findVideos, keepEdits, problems, problemsOfOthers, removed, seasonsLua } from './build.ts';
 import { readFileSync } from 'node:fs';
 import { parseCsv, type Row } from './read.ts';
 import { SEASONS } from './seasons.ts';
@@ -11,6 +11,13 @@ it.each([
   ['a video twice', [r(1), r(2, 'sm1')], ['sm1 is there twice']], ['no name', [r(1), r(2, 'sm2', '')], ['rank 2 has no name']],
   ['no video', [r(1), r(2, '')], ['rank 2 has no video']], ['too few', [r(1)], ['1 row instead of 2']], ['nothing', [], ['0 rows instead of 2']],
 ])('%s', (_name, rows, out) => expect(problems({ id: 'x', label: 'X', rows }, 2)).toEqual(out));
+
+it('winners and awards need a name, a title and a video; an award may have no video', () => {
+  const x = { video: 'sm9', uploader: 'A', title: 'T' };
+  expect(problemsOfOthers([x, { ...x, award: 'N', tier: '', video: '' }])).toEqual([]);
+  expect(problemsOfOthers([{ ...x, uploader: '', title: '' }, { ...x, video: 'sm' }, { ...x, award: 'N', tier: '', video: 'http' }])).toEqual(
+    ['winner sm9 has no name', 'winner sm9 has no title', 'winner sm has no video', 'award "N" http has no video']);
+});
 
 describe('awards without a video', () => {
   const rows: Row[] = [{ rank: 1, video: 'sm1', uploader: '黒兎 ウル', title: '「アルカリレットウセイ / かいりきベア」歌ってみた' }, { rank: 2, video: 'sm2', uploader: 'えぬ（歌い手）', title: '千本桜' },
@@ -36,6 +43,16 @@ describe('edits on the wiki', () => {
     expect((keepEdits(won, season({ article: 'Sou' })).rankings[0] as any).winners[0].article).toBe('Sou');
   });
   it('a value from the import stays if the wiki has none', () => expect(keepEdits(season({ title_romaji: 'R' }), season({})).rankings[0].rows[0].title_romaji).toBe('R'));
+  it('the account of a deleted video stays, a new one wins', () => {
+    expect(keepEdits(season({}), season({ user: '5' })).rankings[0].rows[0].user).toBe('5');
+    expect(keepEdits(season({ user: '6' }), season({ user: '5' })).rankings[0].rows[0].user).toBe('6');
+  });
+  it('names what would be removed', () => {
+    const live = season({});
+    live.awards.push({ award: 'M', tier: 'U', video: '', uploader: 'B', title: 'V' });
+    expect(removed(season({}), live)).toEqual(['M, U: B – V']);
+    expect(removed(season({ title: 'New' }), season({}))).toEqual([]);
+  });
   it('first import', () => expect(keepEdits(season({}), null)).toEqual(season({})));
 });
 

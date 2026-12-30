@@ -53,6 +53,12 @@ mw = {
     lower = string.lower,
   },
   title = {
+    -- Every page exists, unless _PAGES says otherwise: { [name] = title table or false }
+    new = function(name)
+      local known = _PAGES and _PAGES[name]
+      if known == false then return { exists = false, isRedirect = false, prefixedText = name } end
+      return known or { exists = true, isRedirect = false, prefixedText = name }
+    end,
     getCurrentTitle = function()
       return {
         rootText = _TEST_ROOT or 'Test Singer',

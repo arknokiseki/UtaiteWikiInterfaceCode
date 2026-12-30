@@ -11,37 +11,16 @@
 import { Mwn } from 'mwn';
 import dns from 'node:dns';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { inMenu, withResults, type Change } from '../dev-utils/utaodo/pages.ts';
 import { SEASONS } from '../dev-utils/utaodo/seasons.ts';
 
 const option = (name: string) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
 const step = option('step') ?? '';
 const WRITE = process.argv.includes('--write');
 const MAIN = 'Utaodo Collection';
-const RESULTS = '{{Utaodo Collection results}}';
 
-/** The new text of a page, from its text now (null: it doesn't exist). */
-type Change = (now: string | null) => string;
 const file = (path: string): Change => () => readFileSync(path, 'utf8');
 const redirect = (target: string): Change => () => `#REDIRECT [[${target}]]`;
-
-/** Puts the results at the end of the section about collaborations, or before the gallery or trivia. */
-const withResults: Change = (now) => {
-  if (now === null) throw new Error('the article does not exist');
-  if (/\{\{\s*Utaodo Collection results/i.test(now)) return now;
-  const headings = [...now.matchAll(/^==([^=].*?)==[ \t]*$/gm)];
-  const collabs = headings.findIndex((h) => /^\s*Affiliations and Collaboration Projects\s*$/.test(h[1]));
-  const next = collabs >= 0 ? headings[collabs + 1] : headings.find((h) => /Gallery|Trivia|External Links|References/.test(h[1]));
-  if (!next) throw new Error('no place found for the results');
-  return `${now.slice(0, next.index).trimEnd()}\n\n${RESULTS}\n\n${now.slice(next.index)}`;
-};
-const inMenu: Change = (now) => {
-  if (now === null) throw new Error('the menu does not exist');
-  const entry = `** ${MAIN}|${MAIN}`;
-  if (now.includes(entry)) return now;
-  const events = now.match(/^\* ?Events\n(?:\*\*.*\n)+/m);
-  if (!events) throw new Error('no Events column');
-  return now.replace(events[0], `${events[0]}${entry}\n`);
-};
 
 const template = (name: string): [string, Change][] => [
   [`Template:${name}/doc`, file(`wiki/templates/${name}/doc.wikitext`)], [`Template:${name}`, file(`wiki/templates/${name}.wikitext`)]];

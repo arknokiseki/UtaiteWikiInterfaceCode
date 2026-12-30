@@ -5,13 +5,14 @@
  *
  * It reads the sources (seasons.ts), looks up who uploaded each video, keeps what editors filled in
  * on the wiki, and writes utaodo.local/<season>.json and Module:Utaodo Collection/seasons. Then it
- * shows what differs from the wiki. Only --write saves the data pages.
+ * shows what differs from the wiki. Only --write saves the data pages. If the wiki has rows that the
+ * import doesn't, it stops; --remove takes them out.
  */
 import { Mwn } from 'mwn';
 import dns from 'node:dns';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { lookUp } from './accounts.ts';
-import { findVideos, keepEdits, problems, seasonsLua, type SeasonData } from './build.ts';
+import { findVideos, keepEdits, problems, problemsOfOthers, removed, seasonsLua, type SeasonData } from './build.ts';
 import { awardsFromCsv, clean, parseCsv, rowsFromCsv, rowsFromSite, winnersFromCsv, type Award, type Row, type Winner } from './read.ts';
 import { SEASONS, type RankingInfo, type SeasonInfo } from './seasons.ts';
 
@@ -89,7 +90,9 @@ for (const season of wanted) {
     wrong.push(...problems(ranking, info.expected).map((p) => `${slug} ${info.id}: ${p}`));
     rankings.push(ranking);
   }
-  all.push({ season: slug, name, label, start, end, url, rankings, awards: findVideos(readAwards(season), rankings) });
+  const awards = findVideos(readAwards(season), rankings);
+  wrong.push(...problemsOfOthers([...rankings.flatMap((r) => r.winners ?? []), ...awards]).map((p) => `${slug}: ${p}`));
+  all.push({ season: slug, name, label, start, end, url, rankings, awards });
 }
 if (wrong.length) throw new Error(`Nothing was imported:\n${wrong.join('\n')}`);
 
@@ -103,12 +106,18 @@ const bot = await Mwn.init({
   userAgent: process.env.BOT_USERAGENT, silent: true,
 });
 console.log(`${WRITE ? 'Saving to' : 'Dry run on'} ${new URL(process.env.WIKI_API_URL!).host}`);
-const pages: [string, SeasonData, SeasonData | null][] = [];
+const pages: [string, SeasonData, SeasonData | null, number?][] = [];
 for (const data of all) {
   const page = `${SEASONS.find((s) => s.slug === data.season)!.page}/data.json`;
-  const text: string | null = await bot.read(page).then((r) => (r.missing ? null : r.revisions?.[0]?.content ?? null));
-  const live: SeasonData | null = text === null ? null : JSON.parse(text);
-  pages.push([page, keepEdits(data, live), live]);
+  const revision = await bot.read(page, { rvprop: ['ids', 'content'] }).then((r) => (r.missing ? undefined : r.revisions?.[0]));
+  const live: SeasonData | null = revision ? JSON.parse(revision.content!) : null;
+  pages.push([page, keepEdits(data, live), live, revision?.revid]);
+}
+
+const gone = pages.flatMap(([page, data, live]) => (live ? removed(data, live).map((row) => `${page}: ${row}`) : []));
+if (gone.length) {
+  console.log(`The wiki has ${gone.length} rows that the import doesn't:\n  ${gone.slice(0, 30).join('\n  ')}`);
+  if (WRITE && !process.argv.includes('--remove')) throw new Error('Nothing was saved. Add them to the sources, or use --remove');
 }
 
 // A typed article has to exist, or there would be a red link
@@ -119,7 +128,7 @@ for (let i = 0; i < typed.length; i += 50) {
   if (missing.length) throw new Error(`"article" names pages that don't exist: ${missing.join(', ')}`);
 }
 
-for (const [page, data, live] of pages) {
+for (const [page, data, live, revid] of pages) {
   writeFileSync(`${OUT}/${data.season}.json`, JSON.stringify(data, null, 1));
   const before = new Map((live ? everyRow(live) : []).map((row) => [JSON.stringify(row), row]));
   const changed = everyRow(data).filter((row) => !before.has(JSON.stringify(row)));
@@ -131,6 +140,8 @@ for (const [page, data, live] of pages) {
     const r = await bot.request({
       action: 'edit', title: page, text: JSON.stringify(data, null, 1), contentmodel: 'json',
       summary: `Rankings of ${data.name} ${data.label}`, bot: true, token: bot.csrfToken,
+      // Refused if somebody saved the page in the meantime
+      ...(revid ? { baserevid: revid } : { createonly: true }),
     });
     console.log(`saved   ${page} → ${r.edit.newrevid}`);
   }

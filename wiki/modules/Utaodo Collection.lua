@@ -51,9 +51,23 @@ function p._accounts(rows)
 	return out
 end
 
+--- The page that somebody typed, under its real name: "glutamine" or a redirect gives
+--- Glutamine. Nothing if it doesn't exist, so that there is never a red link.
+local pages = {}
+function p._page(name)
+	if not filled(name) then return nil end
+	if pages[name] == nil then
+		local title = mw.title.new(name)
+		if title and title.isRedirect then title = title.redirectTarget end
+		pages[name] = title and title.exists and title.prefixedText or false
+	end
+	return pages[name] or nil
+end
+
 --- The article of a singer; also true if two articles have the account.
 function p._article(row, accounts)
-	if filled(row.article) then return row.article end
+	local typed = p._page(row.article)
+	if typed then return typed end
 	local page = row.user and accounts[row.user]
 	if page == false then return nil, true end
 	return page
@@ -130,14 +144,15 @@ end
 function p._winners(data, accounts)
 	local out = {}
 	for _, ranking in ipairs(data.rankings) do
-		local winners = ranking.winners
-		if not winners then
-			winners = {}
-			for _, row in ipairs(ranking.rows) do
-				if row.rank == 1 then winners[#winners + 1] = row end
-			end
+		local first, ranked = {}, {}
+		for _, row in ipairs(ranking.rows) do
+			ranked[row.video or ''] = row
+			if row.rank == 1 then first[#first + 1] = row end
 		end
-		for i, row in ipairs(winners) do
+		local winners = ranking.winners or first
+		for i, winner in ipairs(winners) do
+			-- What editors add to the row in the ranking counts here too
+			local row = ranked[winner.video] or winner
 			local label = i > 1 and '' or string.format('! scope="row"%s | %s%s\n', #winners > 1 and ' rowspan="' .. #winners .. '"' or '',
 				ranking.label, ranking.winners and sub('chosen by the producer') or '')
 			out[#out + 1] = string.format('|-\n%s| %s\n| %s', label, p._singer(row, accounts), p._video(row))
@@ -151,7 +166,7 @@ function p._bucketRows(data)
 	local out = {}
 	local function add(row, more)
 		more.season, more.singer, more.title = data.season, row.uploader, row.title
-		more.video, more.account, more.article = filled(row.video), filled(row.user), filled(row.article)
+		more.video, more.account, more.article = filled(row.video), filled(row.user), p._page(row.article)
 		out[#out + 1] = more
 	end
 	for _, ranking in ipairs(data.rankings) do
@@ -223,15 +238,11 @@ local function header(data)
 	return '<div class="udc-head"><div>' .. table.concat(parts, ' · ') .. '</div><div class="udc-near">' .. table.concat(near, ' ') .. '</div></div>'
 end
 
-function p.season(frame)
-	rebuildHourly()
-	local page = mw.title.getCurrentTitle().prefixedText .. '/data.json'
-	local content = mw.title.new(page):getContent()
-	local ok, data = pcall(mw.text.jsonDecode, content or '')
-	if not content or not ok or type(data) ~= 'table' or type(data.rankings) ~= 'table' then
-		return '<strong class="error">The data of this season is missing or broken: ' .. link(page) .. '</strong>'
-	end
+local function broken(page)
+	return '<strong class="error">The data of this season is missing or broken: ' .. link(page) .. '</strong>'
+end
 
+local function draw(frame, data)
 	local accounts = allAccounts()
 	local tabs = {}
 	for i, ranking in ipairs(data.rankings) do
@@ -240,12 +251,23 @@ function p.season(frame)
 	if data.awards and #data.awards > 0 then tabs[#tabs + 1] = '|-|Awards=\n' .. p._awards(data.awards, accounts) .. '\n' end
 
 	return table.concat{
-		frame:callParserFunction('DISPLAYTITLE', { (data.name or 'Utaodo Collection') .. ' ' .. (data.label or '') }),
 		-- No headings: on phones the skin folds every section, and the page would look empty
 		header(data), '\n', p._winners(data, accounts), '\n', frame:extensionTag('tabber', table.concat(tabs)),
-		save(p._bucketRows(data)),
 		hasShared(data, accounts) and '[[Category:Utaodo Collection pages with accounts to check]]' or '',
 	}
+end
+
+function p.season(frame)
+	rebuildHourly()
+	local page = mw.title.getCurrentTitle().prefixedText .. '/data.json'
+	local content = mw.title.new(page):getContent()
+	local ok, data = pcall(mw.text.jsonDecode, content or '')
+	if not content or not ok or type(data) ~= 'table' or type(data.rankings) ~= 'table' then return broken(page) end
+	-- Editors may change the data by hand: a row without a rank must not take the page down
+	local drawn, text = pcall(draw, frame, data)
+	if not drawn then return broken(page) end
+	frame:callParserFunction('DISPLAYTITLE', { (data.name or 'Utaodo Collection') .. ' ' .. (data.label or '') })
+	return text .. save(p._bucketRows(data))
 end
 
 --------------------------------------------------------------------------------
@@ -391,7 +413,7 @@ function p.missing()
 	for page in pairs(count) do
 		local title = mw.title.new(page)
 		local content = title and title:getContent()
-		if content and not content:find('{{%s*[Uu]taodo[ _]Collection[ _]results') then pages[#pages + 1] = page end
+		if content and not content:gsub('<!%-%-.-%-%->', ''):find('{{%s*[Uu]taodo[ _]Collection[ _]results') then pages[#pages + 1] = page end
 	end
 	if #pages == 0 then return 'None.' end
 	table.sort(pages, function(a, b)

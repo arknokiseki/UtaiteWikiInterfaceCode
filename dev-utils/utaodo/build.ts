@@ -46,13 +46,24 @@ export function findVideos(awards: Award[], rankings: Ranking[]): Award[] {
   });
 }
 
+/** The same for the winners and awards; an award may have no video. */
+export function problemsOfOthers(rows: (Winner | Award)[]): string[] {
+  return rows.flatMap((row) => {
+    const what = 'award' in row ? `award "${row.award}"` : 'winner';
+    const bad = [!row.uploader && 'name', !row.title && 'title', !/^[sn][mo]\d+$/.test(row.video) && !('award' in row && row.video === '') && 'video'].filter(Boolean);
+    return bad.map((field) => `${what} ${row.video || row.uploader} has no ${field}`);
+  });
+}
+
 const EDITS = ['uploader_romaji', 'title_romaji', 'article'] as const;
 
 /** What editors filled in on the wiki wins over the import. */
 export function keepEdits(fresh: SeasonData, live: SeasonData | null): SeasonData {
   if (!live) return fresh;
   const merge = <T extends Winner>(row: T, old: T | undefined): T => ({
-    ...row, ...Object.fromEntries(EDITS.filter((field) => old?.[field]).map((field) => [field, old![field]])),
+    // Once a video is deleted, only the wiki still knows its account
+    ...row, ...(!row.user && old?.user ? { user: old.user } : {}),
+    ...Object.fromEntries(EDITS.filter((field) => old?.[field]).map((field) => [field, old![field]])),
   });
   const same = (a: Award) => (b: Award): boolean => a.award === b.award && a.tier === b.tier && a.uploader === b.uploader && a.title === b.title;
   return {
@@ -67,6 +78,16 @@ export function keepEdits(fresh: SeasonData, live: SeasonData | null): SeasonDat
     }),
     awards: fresh.awards.map((award) => merge(award, live.awards?.find(same(award)))),
   };
+}
+
+/** What the wiki has and the new data doesn't, as text. */
+export function removed(fresh: SeasonData, live: SeasonData): string[] {
+  const keys = (data: SeasonData): string[] => [
+    ...data.rankings.flatMap((r) => [...r.rows.map((row) => `${r.label}: ${row.video} ${row.uploader}`), ...(r.winners ?? []).map((w) => `${r.label}, winner: ${w.video} ${w.uploader}`)]),
+    ...(data.awards ?? []).map((a) => `${a.award}, ${a.tier}: ${a.uploader} – ${a.title}`),
+  ];
+  const now = new Set(keys(fresh));
+  return keys(live).filter((key) => !now.has(key));
 }
 
 const lua = (text: string): string => `'${text.replace(/[\\']/g, '\\$&')}'`;

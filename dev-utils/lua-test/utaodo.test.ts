@@ -3,6 +3,7 @@ import { loadLuaModule, toLua } from './lua-harness.ts';
 const m = loadLuaModule('wiki/modules/Utaodo Collection.lua');
 const acc = `M._accounts({ {page_name='Glutamine',account_key='5390149'}, {page_name='A',account_key='7'}, {page_name='B',account_key='7'},
   {page_name='Tsukimi',account_key='1'}, {page_name='Tsukimi',account_key='2'}, {page_name='Tsukimi',account_key='2'} })`;
+m.eval(`(function() _PAGES = { ['No such page'] = false, glutamine = { exists = true, prefixedText = 'Glutamine' }, Old = { isRedirect = true, redirectTarget = { exists = true, prefixedText = 'New' } } } return true end)()`);
 const HOSTILE = ['[[File:x.png]]', '{{Delete}}', 'a|b', '<script>alert(1)</script>', '=x=', 'https://evil.example'];
 
 describe('Module:Utaodo Collection rows', () => {
@@ -20,6 +21,12 @@ describe('Module:Utaodo Collection rows', () => {
   });
   it('both accounts of one utaite', () => expect(singer({ uploader: 'つき', user: '2' })).toContain('[[Tsukimi]]'));
   it('a typed article wins', () => expect(singer({ uploader: 'x', user: '5390149', article: 'Sou' })).toContain('[[Sou]]'));
+  it('a typed article under its real name, and never a red link', () => {
+    expect(singer({ uploader: 'x', article: 'glutamine' })).toContain('[[Glutamine]]');
+    expect(singer({ uploader: 'x', article: 'Old' })).toContain('[[New]]');
+    expect(singer({ uploader: 'x', article: 'No such page' })).toBe('x');
+    expect(singer({ uploader: 'x', article: 'No such page', user: '5390149' })).toContain('[[Glutamine]]');
+  });
   it('the name only once', () => expect(m.eval(`(M._singer({uploader='Sou',article='Sou'}, {}))`)).toBe('[[Sou]]'));
 
   it.each(HOSTILE)('%j is only text', (text) => {
@@ -27,7 +34,10 @@ describe('Module:Utaodo Collection rows', () => {
     expect(video.startsWith('[https://www.nicovideo.jp/watch/sm9 ')).toBe(true);
     for (const out of [video, singer({ uploader: text, uploader_romaji: text })]) {
       for (const c of ['[[', '{{', '|', '<script', '://evil']) expect(out).not.toContain(c);
+      expect(out).not.toMatch(/=x=/);
     }
+    const awards = m.eval(`M._awards({${toLua({ award: text, tier: text, uploader: 'A', title: 'T' })}}, {})`);
+    expect(awards).not.toContain(text);
   });
   it('odd or missing videos are not linked', () => {
     expect(m.eval(`M._video({video='sm9]x',title='T'})`)).toBe('T');
@@ -56,10 +66,10 @@ describe('Module:Utaodo Collection season', () => {
   ])('dates %j %j', (a, b, out) => expect(m.eval(`M._dates(${toLua(a)}, ${toLua(b)})`)).toBe(out));
 
   it('rows for Bucket', () => expect(m.json(`M._bucketRows(${toLua({ season: '2026-autumn',
-    rankings: [{ id: 'top100', label: 'Top 100', rows: [{ rank: 2, video: 'sm1', uploader: 'あ', user: '5', title: 'T' }, { rank: 3, video: 'sm2', uploader: 'え', article: 'E', title: 'V' }] }],
+    rankings: [{ id: 'top100', label: 'Top 100', rows: [{ rank: 2, video: 'sm1', uploader: 'あ', user: '5', title: 'T' }, { rank: 3, video: 'sm2', uploader: 'え', article: 'glutamine', title: 'V' }] }],
     awards: [{ award: 'NRC賞', tier: '優秀賞', video: '', uploader: 'い', title: 'U' }] })})`)).toEqual([
     { season: '2026-autumn', ranking: 'Top 100', place: 2, video: 'sm1', singer: 'あ', account: '5', title: 'T' },
-    { season: '2026-autumn', ranking: 'Top 100', place: 3, video: 'sm2', singer: 'え', article: 'E', title: 'V' },
+    { season: '2026-autumn', ranking: 'Top 100', place: 3, video: 'sm2', singer: 'え', article: 'Glutamine', title: 'V' },
     { season: '2026-autumn', award: 'NRC賞', tier: '優秀賞', singer: 'い', title: 'U' }]));
 
   it('one winner per ranking', () => expect(m.eval(`M._winners(${toLua({ rankings: [
@@ -73,6 +83,10 @@ describe('Module:Utaodo Collection season', () => {
     expect(out).toMatch(/Ine[^|]*chosen by the producer/);
     expect(out).toMatch(/W[\s\S]*X/);
     expect(out).not.toContain('First');
+  });
+  it('an article typed in the ranking counts for the winner too', () => {
+    const rows = chosen.rows.map((row) => (row.video === 'sm5' ? { ...row, article: 'Sou' } : row));
+    expect(m.eval(`M._winners(${toLua({ rankings: [{ ...chosen, rows }] })}, {})`)).toContain('[[Sou]]');
   });
   it('winners in Bucket, with their place if they have one', () => expect(m.json(`M._bucketRows(${toLua({ season: 's', rankings: [chosen] })})`)).toEqual([
     { season: 's', ranking: 'Ine', place: 1, video: 'sm4', singer: 'First', title: 'F' },
