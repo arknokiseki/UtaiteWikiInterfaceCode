@@ -1,24 +1,24 @@
 {{Documentation/Header}}
 This template shows the TmBox logo, with the ID on hover. TmBox is closed, so there is no link.
 
-For the box on talk pages, use {{tl|Tmbox}}.
+For the message box on talk pages, use {{tl|Tmbox}}, with a small b.
 
 == Syntax ==
 {| class="wikitable"
 ! !! Write !! Result
 |-
-| A recording || <code><nowiki>{{TmBox icon|16835}}</nowiki></code> || {{TmBox icon|16835}}
+| A recording || <code><nowiki>{{TmBox|16835}}</nowiki></code> || {{TmBox|16835}}
 |-
-| Only the logo || <code><nowiki>{{TmBox icon}}</nowiki></code> || {{TmBox icon}}
+| Only the logo || <code><nowiki>{{TmBox}}</nowiki></code> || {{TmBox}}
 |-
-| Bigger || <code><nowiki>{{TmBox icon|16835|size=32px}}</nowiki></code> || {{TmBox icon|16835|size=32px}}
+| Bigger || <code><nowiki>{{TmBox|16835|size=32px}}</nowiki></code> || {{TmBox|16835|size=32px}}
 |-
-| Another color || <code><nowiki>{{TmBox icon|16835|color=#db1c86}}</nowiki></code> || {{TmBox icon|16835|color=#db1c86}}
+| Another color || <code><nowiki>{{TmBox|16835|color=#db1c86}}</nowiki></code> || {{TmBox|16835|color=#db1c86}}
 |}
 
 The ID is the last part of the old link: <code><nowiki>http://tmbox.net/pl/</nowiki>'''16835'''</code>
 
-In an infobox: <code><nowiki>|othersns = {{TmBox icon|16835}}</nowiki></code>
+In an infobox: <code><nowiki>|othersns = {{TmBox|16835}}</nowiki></code>
 
 == TemplateData ==
 {{TemplateData header}}

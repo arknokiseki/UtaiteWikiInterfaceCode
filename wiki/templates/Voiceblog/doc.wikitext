@@ -52,7 +52,7 @@ In an infobox: <code><nowiki>|othersns = {{Voiceblog|soraruru}}</nowiki></code>
 </templatedata>
 
 == See also ==
-* {{tl|TmBox icon}}
+* {{tl|TmBox}}
 * {{tl|Nana}}
 * {{tl|Twitcast}}
 * {{tl|UWIcon}}: every icon of the wiki
