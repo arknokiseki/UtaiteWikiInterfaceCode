@@ -82,7 +82,7 @@ describe('Module:SNS _clean', () => {
     ['twitcast', 'boost_solt/', 'twitcast', 'boost_solt'],
     ['marshmallow', 'https://marshmallow-qa.com/robo_frostor', 'marshmallow', 'robo_frostor'],
     ['line-qr', '@soraru', 'line-qr', '@soraru'], ['line-qr', '%40xin3297h', 'line-qr', '%40xin3297h'],
-    ['line-page', 'https://lin.ee/abC', 'line', 'abC'],
+    ['line-page', 'https://lin.ee/abC', 'line', 'abC'], ['line', '@oikasano', 'line-qr', '@oikasano'],
     ['youtube-channel', '@koolizm_', 'youtube-handle', 'koolizm_'],
     ['youtube-user', '@UTOCHAMA', 'youtube-handle', 'UTOCHAMA'],
     ['youtube-handle', 'https://m.youtube.com/channel/UCODkGvSCCPw19ibnqP1qn4w', 'youtube-channel', 'UCODkGvSCCPw19ibnqP1qn4w'],
@@ -118,6 +118,10 @@ describe('Module:SNS _clean', () => {
   it('drops references and comments from an account', () => {
     expect(clean('twitter', 'foo<!-- old: bar -->')).toEqual({ site: 'twitter', id: 'foo' });
     expect(clean('twitter', 'foo\x7f\'"`UNIQ--ref-00000002-QINU`"\'\x7f')).toEqual({ site: 'twitter', id: 'foo' });
+  });
+  it('drops wide and invisible spaces', () => {
+    expect(clean('mylist', '34746813\u3000')).toEqual({ site: 'mylist', id: '34746813' });
+    expect(clean('twitter', '\u200bfoo\u200e')).toEqual({ site: 'twitter', id: 'foo' });
   });
   it.each(['', '  ', '<!-- x -->', '@', '/'])('"%s" is nothing', (raw) => expect(clean('twitter', raw)).toBeNull());
 });

@@ -57,7 +57,7 @@ return {
 			hosts = { ['instagram.com'] = '^/([%w_.]+)' }, id = '^[%w_.]+$', at = true },
 		{ key = 'tiktok', name = 'TikTok', group = 'sns', fields = { 'Tiktok', 'tt' },
 			template = 'Tiktok', args = { size = '16px' }, url = 'https://www.tiktok.com/@%s',
-			hosts = { ['tiktok.com'] = '^/@([%w_.]+)' }, id = '^[%w_.]+$', at = true },
+			hosts = { ['tiktok.com'] = '^/@([%w_.-]+)' }, id = '^[%w_.-]+$', at = true },
 		{ key = 'line', name = 'LINE', group = 'sns', fields = { 'Line' },
 			template = 'Line', url = 'https://lin.ee/%s',
 			hosts = { ['lin.ee'] = '^/([%w_-]+)' }, id = '^[%w_-]+$', family = 'line', code = true, case = true },
@@ -142,7 +142,7 @@ return {
 
 		{ key = 'nicommu', name = 'Niconico community', group = 'community', fields = { 'nicommu' },
 			template = 'Nicovideo', args = { [3] = 'community' },
-			hosts = { ['com.nicovideo.jp'] = '^/community/(co%d+)' }, id = '^co%d+$', code = true, closed = true },
+			hosts = { ['com.nicovideo.jp'] = '^/community/(co%d+)' }, id = '^c?o?%d+$', code = true, closed = true },
 		{ key = 'niconico-channel', name = 'Niconico channel', group = 'community', fields = { 'NNDchannel', 'nndch' },
 			template = 'Nicovideo', args = { [3] = 'channel' }, url = 'https://ch.nicovideo.jp/%s',
 			hosts = { ['ch.nicovideo.jp'] = '^/([%w_-]+)' }, id = '^[%w_-]+$' },

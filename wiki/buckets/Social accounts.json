@@ -1,0 +1,11 @@
+{
+	"name": { "type": "TEXT" },
+	"profile": { "type": "TEXT" },
+	"site": { "type": "TEXT" },
+	"account": { "type": "TEXT" },
+	"account_key": { "type": "TEXT" },
+	"url": { "type": "TEXT", "index": false },
+	"info": { "type": "TEXT", "index": false },
+	"deleted": { "type": "BOOLEAN" },
+	"position": { "type": "INTEGER" }
+}

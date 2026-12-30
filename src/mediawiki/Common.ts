@@ -114,8 +114,10 @@ if ( mw.config.get( 'wgNamespaceNumber' ) === 0 ) {
         if (attr('altname')) person.alternateName = attr('altname');
         if (attr('memberof')) person.memberOf = { "@type": "MusicGroup", "name": attr('memberof') };
 
-        var sameAs: string[] = [];
-        [['https://www.youtube.com/@', 'ythandle'], ['https://x.com/', 'twitter'],
+        // Module:Utaite lists the addresses of all accounts. The attributes per site are
+        // for pages still cached with the old template
+        var sameAs: string[] = attr('sameas').split(/\s+/).filter(Boolean);
+        if (!sameAs.length) [['https://www.youtube.com/@', 'ythandle'], ['https://x.com/', 'twitter'],
          ['https://www.instagram.com/', 'instagram'], ['https://bsky.app/profile/', 'bluesky'],
          ['https://www.tiktok.com/@', 'tiktok'], ['https://www.twitch.tv/', 'twitch'],
          ['https://soundcloud.com/', 'soundcloud']].forEach(function (s) {

@@ -19,6 +19,18 @@ mw = {
   text = {
     trim = function(s) return (tostring(s or ''):gsub('^%s*(.-)%s*$', '%1')) end,
     killMarkers = function(s) return (s:gsub('\\127\\'"\`UNIQ%-%-.-%-QINU\`"\\'\\127', '')) end,
+    split = function(s, pattern)
+      local out, from = {}, 1
+      while true do
+        local a, b = s:find(pattern, from)
+        if not a then break end
+        out[#out + 1] = s:sub(from, a - 1)
+        from = b + 1
+      end
+      out[#out + 1] = s:sub(from)
+      return out
+    end,
+    unstripNoWiki = function(s) return s end,
     encode = function(s)
       return (s:gsub('[<>&"]', { ['<'] = '&lt;', ['>'] = '&gt;', ['&'] = '&amp;', ['"'] = '&quot;' }))
     end,

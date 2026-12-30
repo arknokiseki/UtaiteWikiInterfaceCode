@@ -19,9 +19,12 @@ local function trim(s)
 	return mw.text.trim(s or '')
 end
 
---- Without strip markers and comments: safe to use as an ID.
+--- Without strip markers and comments: safe to use as an ID. The text inside
+--- <nowiki> stays, because names like *Nano need it.
 local function bare(s)
-	s = mw.text.killMarkers(tostring(s or '')):gsub('<!%-%-.-%-%->', '')
+	s = mw.text.killMarkers(mw.text.unstripNoWiki(tostring(s or ''))):gsub('<!%-%-.-%-%->', '')
+	-- Wide spaces, and characters nobody can see, come along when copying
+	s = s:gsub('\227\128\128', ' '):gsub('\194\160', ' '):gsub('\226\128[\139\142\143]', ''):gsub('\239\187\191', '')
 	return trim(s)
 end
 
@@ -29,7 +32,7 @@ end
 function p._plain(text)
 	local s = bare(text)
 	s = s:gsub('<[rR][eE][fF][^>]*/>', ''):gsub('<[rR][eE][fF][^>]*>.-</[rR][eE][fF]%s*>', '')
-	s = s:gsub('<[bB][rR]%s*/?>', ' '):gsub('<[^>]+>', '')
+	s = s:gsub('<[bB][rR]%s*/?>', ' '):gsub('</?[dD][iI][vV][^>]*>', ' '):gsub('</?[lL][iI][^>]*>', ' '):gsub('<[^>]+>', '')
 	s = s:gsub('%[%[[^%[%]|]*|([^%[%]]*)%]%]', '%1'):gsub('%[%[([^%[%]]*)%]%]', '%1')
 	s = s:gsub('%[https?://[^%s%]]+%s+([^%]]+)%]', '%1'):gsub('%[https?://[^%s%]]+%]', '')
 	s = s:gsub("''+", '')
@@ -99,16 +102,18 @@ function p._numberLess(a, b)
 end
 
 --- The warning for a field nobody knows, with the right name if it is near one.
-function p.unknownMessage(name, index)
-	name = tostring(name)
+--- @param known function|nil name → is it another field of the infobox?
+function p.unknownMessage(name, index, known)
+	name = tostring(name):gsub('%s+', ' ')
 	local tries = {
 		(name:gsub('%s+', '')),
+		name:lower(),
 		(name:gsub('^(%D+)0+(%d)', '%1%2')),
 		(name:gsub('^(%a+)([iI][nN][fF][oO])(%d+)$', '%1%3%2')),
 		(name:gsub('^(%a+)([dD][eE][lL][eE][tT][eE][dD])(%d+)$', '%1%3%2')),
 	}
 	for _, try in ipairs(tries) do
-		if try ~= name and p._parseField(try, index) then
+		if try ~= name and (p._parseField(try, index) or (known and known(try))) then
 			return string.format('"%s" isn\'t a field of this infobox. Write it as "%s".', name, try)
 		end
 	end
@@ -207,6 +212,10 @@ function p._clean(siteKey, raw, index)
 	end
 	if site.family == 'youtube' and text:match('^@') then
 		site = index.bySite['youtube-handle']
+	end
+	-- lin.ee has only codes: an ID with @ goes to the other kind of LINE link
+	if siteKey == 'line' and text:match('^@') then
+		site = index.bySite['line-qr']
 	end
 	if not site.keepAt then text = text:gsub('^@+', '') end
 	-- "15383688/video", "boost_solt/"
