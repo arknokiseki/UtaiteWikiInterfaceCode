@@ -22,7 +22,7 @@ const SHARDS = 6;
 
 /** Wiki title → file. */
 const PAGES: Record<string, string> = {
-  'Module:SNS/sites': 'wiki/modules/SNS/sites.lua', 'Module:SNS': 'wiki/modules/SNS.lua', 'Module:Utaite': 'wiki/modules/Utaite.lua',
+  'Module:SNS/sites': 'wiki/modules/SNS/sites.lua', 'Module:Utaite/fields': 'wiki/modules/Utaite/fields.lua', 'Module:SNS': 'wiki/modules/SNS.lua', 'Module:Utaite': 'wiki/modules/Utaite.lua',
   'Module:TextCleaner': 'wiki/modules/TextCleaner.lua', 'Module:AffiliationParser': 'wiki/modules/AffiliationParser.lua',
   'Template:Utaite': 'wiki/templates/Utaite.wikitext', 'Template:TmBox': 'wiki/templates/TmBox icon.wikitext',
 };

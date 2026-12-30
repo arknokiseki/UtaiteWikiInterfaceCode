@@ -1,0 +1,9 @@
+The social sites of the infobox, for [[Module:SNS]]. The icons show in the order of this list.
+
+== Add a site ==
+# Make a template that draws the icon, like {{tl|Litlink}}: <code><nowiki>{{Name|ID|text on hover|deleted=yes}}</nowiki></code>.
+# Add an entry to the list. The comment at the top of the module explains every line.
+
+The new field works at once, with numbers, notes and deleted marks. The documentation and VisualEditor get it too.
+
+Don't change the <code>key</code> of a site later: it is saved in [[Bucket:Social accounts]].

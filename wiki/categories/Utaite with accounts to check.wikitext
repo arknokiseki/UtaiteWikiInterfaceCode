@@ -1,0 +1,5 @@
+Articles whose {{tl|Utaite}} infobox has the same account twice, or a value that doesn't look like an account of that site.
+
+To see which one, edit the article and press "Show preview": the warnings are above the page.
+
+__HIDDENCAT__

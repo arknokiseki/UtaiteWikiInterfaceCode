@@ -1,0 +1,5 @@
+Articles whose {{tl|Utaite}} infobox has a field that it doesn't know, or a note or deleted mark without an account. What is in there doesn't show.
+
+To fix one, edit the article and press "Show preview": the warnings above the page name the fields. The [[Template:Utaite/doc|documentation]] has all names.
+
+__HIDDENCAT__

@@ -2,6 +2,7 @@ import { loadLuaModule, toLua } from './lua-harness.ts';
 
 const m = loadLuaModule('wiki/modules/Utaite.lua', 'M', { modules: {
   'Module:SNS/sites': 'wiki/modules/SNS/sites.lua',
+  'Module:Utaite/fields': 'wiki/modules/Utaite/fields.lua',
   'Module:SNS': 'wiki/modules/SNS.lua',
   'Module:TextCleaner': 'wiki/modules/TextCleaner.lua',
 } });
@@ -110,5 +111,30 @@ describe('Module:Utaite data', () => {
     expect(s.image).toBe('a.png');
     expect(seo({}).title).toBe('Ado (Ado) — Utaite Wiki');
     expect(seo({}).description).toBe('Ado is an utaite. See profile, covers and discography on Utaite Wiki.');
+  });
+});
+
+describe('Module:Utaite TemplateData', () => {
+  interface Param { label: string; description: string; aliases?: string[] }
+  const data = m.json('M._templateData()') as { params: Record<string, Param>; paramOrder: string[] };
+  it('has each site once, under its shortest name', () => {
+    expect(data.params.x).toMatchObject({ label: 'Twitter', aliases: ['Twitter'] });
+    expect(data.params.Twitter).toBeUndefined();
+    expect(data.params.yth.aliases).toEqual(['YThandle']);
+    expect(data.params.Twitch.aliases).toBeUndefined();
+    expect(data.paramOrder.filter((n) => /\d/.test(n))).toEqual([]);
+  });
+  it('explains numbers, notes and deleted marks', () => expect(data.params.x.description).toBe(
+    'The part after x.com/ in the address, or the whole address. For more accounts, add a number right after the name, like x2. '
+    + 'Add i for a note (xi, x2i), and d if it is deleted (xd, x2d).'));
+  it('knows addresses with the name in front, and closed sites', () => {
+    expect(data.params.Booth.description).toMatch(/^The part before \.booth\.pm in the address/);
+    expect(data.params.Tmbox.description).toMatch(/closed/);
+  });
+  it('has the other fields, but not the ones that do nothing', () => {
+    expect(data.params.image.label).toBe('Image');
+    expect(data.params.cat).toBeUndefined();
+    expect(new Set(data.paramOrder).size).toBe(data.paramOrder.length);
+    expect(data.paramOrder.length).toBe(Object.keys(data.params).length);
   });
 });

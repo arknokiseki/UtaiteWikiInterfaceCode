@@ -1,0 +1,27 @@
+Lists the utaite who are on a social site, from the accounts in their infoboxes.
+
+== Usage ==
+<pre>
+{{SNS users|bsky}}
+</pre>
+Use any field name of [[Template:Utaite]] for the site: <code>x</code>, <code>ig</code>, <code>Twitch</code>...
+
+Without a site, it shows how many utaite are on each one:
+<pre>
+{{SNS users}}
+</pre>
+{{SNS users}}
+
+The accounts come from [[Bucket:Social accounts]]. A page with this template is not updated when an article changes, only some time later. To see changes at once, purge it.
+
+== Parameters ==
+<templatedata>
+{
+	"description": "Lists the utaite who are on a social site.",
+	"format": "inline",
+	"params": {
+		"1": { "label": "Site", "description": "A field name of the infobox, such as x, ig or bsky. Without it, the totals of all sites show.", "type": "string", "suggested": true, "example": "bsky" }
+	}
+}
+</templatedata>
+<includeonly>[[Category:SNS Template]]</includeonly><noinclude>[[Category:Template documentation|{{PAGENAME}}]]</noinclude>

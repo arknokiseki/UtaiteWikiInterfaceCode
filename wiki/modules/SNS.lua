@@ -420,6 +420,122 @@ function p.warn(messages)
 end
 
 --------------------------------------------------------------------------------
+-- Documentation
+--------------------------------------------------------------------------------
+
+--- What the documentation says about each site: { name, others, label, help, more }.
+--- `name` is the shortest field name.
+function p._fields(list)
+	local out = {}
+	for _, site in ipairs(list.sites) do
+		local name = site.fields[1]
+		for _, field in ipairs(site.fields) do
+			if #field < #name then name = field end
+		end
+		local others = {}
+		for _, field in ipairs(site.fields) do
+			if field ~= name then others[#others + 1] = field end
+		end
+		local help
+		if site.key == 'other' then
+			help = 'Any other site: paste the address, or make an icon with [[File:…|20px|link=…]].'
+		elseif not site.url then
+			help = 'The old ID. The site is closed, so the icon has no link.'
+		else
+			local before, after = site.url:match('^https?://(.-)%%s(.-)/?$')
+			before = before:gsub('^www%.', '')
+			help = (before == '' and 'The part before ' .. after or 'The part after ' .. before) .. ' in the address, or the whole address.'
+		end
+		out[#out + 1] = { name = name, others = others, label = site.name, help = help, more = string.format(
+			'For more accounts, add a number right after the name, like %s2. Add i for a note (%si, %s2i), and d if it is deleted (%sd, %s2d).',
+			name, name, name, name, name) }
+	end
+	return out
+end
+
+--------------------------------------------------------------------------------
+-- Who is on a site: {{SNS users}}
+--------------------------------------------------------------------------------
+
+--- Rows of Bucket:Social accounts as a table of utaite.
+function p._usersTable(rows, siteName)
+	local pages, byName = {}, {}
+	table.sort(rows, function(a, b)
+		if a.page_name ~= b.page_name then return a.page_name < b.page_name end
+		return (a.position or 0) < (b.position or 0)
+	end)
+	for _, row in ipairs(rows) do
+		if not byName[row.page_name] then
+			byName[row.page_name] = { page = row.page_name, name = row.name or row.page_name, accounts = {} }
+			pages[#pages + 1] = byName[row.page_name]
+		end
+		local text = row.url and '[' .. row.url .. ' ' .. mw.text.nowiki(row.account) .. ']' or mw.text.nowiki(row.account)
+		if row.deleted then text = '<s>' .. text .. '</s>' end
+		if row.info then text = text .. ' (' .. mw.text.nowiki(row.info) .. ')' end
+		local accounts = byName[row.page_name].accounts
+		accounts[#accounts + 1] = text
+	end
+	table.sort(pages, function(a, b) return a.page:lower() < b.page:lower() end)
+	local out = { string.format('%d on %s, with %d accounts.\n{| class="wikitable sortable"\n! Name !! Accounts', #pages, siteName, #rows) }
+	for _, entry in ipairs(pages) do
+		out[#out + 1] = '|-\n| [[' .. entry.page .. '|' .. entry.name .. ']] || ' .. table.concat(entry.accounts, '<br>')
+	end
+	return table.concat(out, '\n') .. '\n|}'
+end
+
+--- How many are on each site, most used first.
+function p._totalsTable(rows, list)
+	local count = {}
+	for _, row in ipairs(rows) do
+		local site = count[row.site] or { accounts = 0, pages = 0, seen = {} }
+		count[row.site] = site
+		site.accounts = site.accounts + 1
+		if not site.seen[row.page_name] then
+			site.seen[row.page_name] = true
+			site.pages = site.pages + 1
+		end
+	end
+	local sites = {}
+	for i, site in ipairs(list.sites) do
+		if count[site.key] then sites[#sites + 1] = { name = site.name, order = i, count = count[site.key] } end
+	end
+	table.sort(sites, function(a, b)
+		if a.count.pages ~= b.count.pages then return a.count.pages > b.count.pages end
+		return a.order < b.order
+	end)
+	local out = { '{| class="wikitable sortable"\n! Site !! On it !! Accounts' }
+	for _, site in ipairs(sites) do
+		out[#out + 1] = string.format('|-\n| %s || %d || %d', site.name, site.count.pages, site.count.accounts)
+	end
+	return table.concat(out, '\n') .. '\n|}'
+end
+
+--- All rows: Bucket gives at most 5000 at a time.
+local function allRows(fields, site)
+	local rows, step = {}, 5000
+	while true do
+		local query = mw.bucket('social_accounts').select(unpack(fields))
+		if site then query = query.where('site', site) end
+		local part = query.limit(step).offset(#rows).run()
+		for _, row in ipairs(part) do rows[#rows + 1] = row end
+		if #part < step then return rows end
+	end
+end
+
+--- {{SNS users|bsky}}: everybody on a site. {{SNS users}}: how many on each.
+function p.users(frame)
+	local wanted = trim(frame:getParent().args[1])
+	local list = mw.loadData('Module:SNS/sites')
+	if wanted == '' then return p._totalsTable(allRows({ 'site', 'page_name' }), list) end
+	local field = p._parseField(wanted, p._index(list))
+	if not field or field.part ~= 'account' or field.number ~= '' or field.site == 'other' then
+		return '<strong class="error">No site has the field name "' .. mw.text.nowiki(wanted) .. '".</strong>'
+	end
+	return p._usersTable(allRows({ 'page_name', 'name', 'account', 'url', 'info', 'deleted', 'position' }, field.site),
+		p._index(list).bySite[field.site].name)
+end
+
+--------------------------------------------------------------------------------
 -- Icons
 --------------------------------------------------------------------------------
 
@@ -436,8 +552,9 @@ function p.icon(frame, account, index)
 	local args = {}
 	for k, v in pairs(site.args or {}) do args[k] = v end
 	args[1] = (site.prefix or '') .. account.id
-	args[2] = account.hover
-	if site.idAsHover and account.note then args[1] = account.id .. ', ' .. account.note end
+	-- (the templates put it in title="…")
+	args[2] = account.hover and account.hover:gsub('"', '&quot;') or nil
+	if site.idAsHover and account.note then args[1] = account.id .. ', ' .. (account.note:gsub('"', '&quot;')) end
 	if account.deleted and not site.closed then
 		for k, v in pairs(site.deletedArg or { deleted = 'yes' }) do args[k] = v end
 	end

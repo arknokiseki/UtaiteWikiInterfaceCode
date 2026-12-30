@@ -1,0 +1,20 @@
+This module reads the social accounts of an infobox: it understands the names of the fields, cleans the values, sorts the accounts, shows each once and draws the icons. The sites are in [[Module:SNS/sites]].
+
+It knows nothing about utaite, so that other infoboxes can use it too.
+
+== Functions ==
+=== users ===
+<code><nowiki>{{#invoke:SNS|users}}</nowiki></code>: used by {{tl|SNS users}}.
+
+=== For other modules ===
+* <code>_index(list)</code>: look-up tables for the list of sites. Other functions need it.
+* <code>_collect(args, list)</code>: all accounts of an infobox, the warnings, and the names of fields that aren't accounts (<code>rest</code>).
+* <code>box(accounts, group, draw)</code>: one heading of the infobox with its icons, for PortableInfobox.
+* <code>icon(frame, account, index)</code>: one icon, drawn by the template of the site.
+* <code>warn(messages)</code>: shows warnings above the preview.
+* <code>_repeated(text, templates)</code>: the fields that a page fills in twice.
+* <code>_plain(text)</code>: wikitext as plain text.
+
+== Used by ==
+* [[Module:Utaite]]
+* [[Template:SNS users]]

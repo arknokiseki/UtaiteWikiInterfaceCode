@@ -246,6 +246,7 @@ describe('Module:SNS icon', () => {
     [{ yth: 'a', ythd: 'yes', ythi: 'old' }, 'YtC', { _1: '@a', _2: 'old', _4: 'true' }],
     [{ ytu: 'a' }, 'YtC', { _1: 'a', _2: 'a', _3: 'username' }],
     [{ x: 'a', xd: 'yes' }, 'Twitter', { _1: 'a', _deleted: 'yes' }],
+    [{ x: 'a', xi: 'the "b" one' }, 'Twitter', { _1: 'a', _2: '@a, the &quot;b&quot; one' }],
     [{ tt: 'a' }, 'Tiktok', { _1: 'a', _2: '@a', _size: '16px' }],
     [{ nicommu1: 'co1' }, 'Nicovideo', { _1: 'co1', _3: 'community' }],
     [{ tmbox: 'abc', tmboxi: 'old' }, 'TmBox', { _1: 'abc, old', _2: 'old' }],
@@ -253,5 +254,21 @@ describe('Module:SNS icon', () => {
   it('othersns: by hand, or only an address', () => {
     expect(icon({ othersns: '[[File:A.png]]' })).toEqual({ text: '[[File:A.png]]' });
     expect(icon({ othersns: 'https://glumusic.net/a' })).toEqual({ text: expect.stringContaining('[https://glumusic.net/a <i class="fa-solid fa-globe"></i>]') });
+  });
+});
+
+describe('Module:SNS users', () => {
+  it('one line per utaite', () => {
+    const rows = [
+      { page_name: 'eve', name: 'Eve', account: 'b', url: 'https://x.com/b', position: 2, info: 'sub' },
+      { page_name: 'Ado', name: 'Ado', account: 'z', position: 1, deleted: true },
+      { page_name: 'eve', name: 'Eve', account: 'a', url: 'https://x.com/a', position: 1 }];
+    expect(M4.eval(`M._usersTable(${toLua(rows)}, 'Twitter')`)).toBe(['2 on Twitter, with 3 accounts.', '{| class="wikitable sortable"',
+      '! Name !! Accounts', '|-', '| [[Ado|Ado]] || <s>z</s>', '|-',
+      '| [[eve|Eve]] || [https://x.com/a a]<br>[https://x.com/b b] (sub)', '|}'].join('\n'));
+  });
+  it('totals, most used first', () => {
+    const rows = [{ site: 'line', page_name: 'A' }, { site: 'twitter', page_name: 'A' }, { site: 'twitter', page_name: 'A' }, { site: 'twitter', page_name: 'B' }];
+    expect(M4.eval(`M._totalsTable(${toLua(rows)}, SITES)`)).toContain('| Twitter || 2 || 3\n|-\n| LINE || 1 || 1');
   });
 });

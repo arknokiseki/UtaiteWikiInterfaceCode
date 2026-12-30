@@ -14,32 +14,22 @@ local p = {}
 local MONTHS = { 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September',
 	'October', 'November', 'December' }
 
--- Fields that are not accounts. They have to be written exactly like this:
--- Module:UtaiteParameter looks for these names in the text of articles.
-local FIELDS = {
-	'pagename', 'name', 'uaca', 'utca',
-	'image', 'imagedescr', 'imagesong', 'songfeat', 'imagegroup', 'otherillustrator', 'officialillustrator',
-	'officialjapname', 'officialromajiname', 'officialchinname', 'officialpinyinname', 'officialengname', 'officialnameinfo',
-	'aka', 'fanmark', 'fanname', 'gender',
-	'birthmonth', 'birthday', 'birthyear', 'birthref', 'deathyear',
-	'status', 'years', 'affiliation', 'country', 'partner', 'otheractivity',
-	'signature', 'signsize', 'sign-invert',
-	-- These do nothing, but many articles have them
-	'age', 'site', 'cat',
-}
--- These work in any case
-local SAMPLES = {
-	'ytsample', 'ytsamplesong', 'ytsamplesinger', 'ytsampleproducer',
-	'nndsample', 'nndsamplesong', 'nndsamplesinger', 'nndsampleproducer',
-}
 -- References get their numbers in the order in which the fields are read: these
 -- first, then the others as the article has them
 local READ_FIRST = { 'affiliation', 'officialjapname', 'gender', 'country', 'years', 'image' }
 
-local KNOWN = {}
-for _, field in ipairs(FIELDS) do KNOWN[field] = true end
-local SAMPLE = {}
-for _, field in ipairs(SAMPLES) do SAMPLE[field] = true end
+-- Field names → their entry in Module:Utaite/fields; the ones in any case also in lower case
+local known
+local function knownFields()
+	if not known then
+		known = { exact = {}, anyCase = {} }
+		for _, entry in ipairs(mw.loadData('Module:Utaite/fields')) do
+			known.exact[entry.field] = true
+			if entry.anyCase then known.anyCase[entry.field] = true end
+		end
+	end
+	return known
+end
 
 local function sns() return require('Module:SNS') end
 
@@ -56,7 +46,8 @@ end
 --- Is this a field of the infobox, apart from the accounts? The value is only for
 --- text without a name: many articles have |thumb after the picture.
 function p._known(name, value)
-	return KNOWN[name] == true or SAMPLE[name:lower()] == true
+	local fields = knownFields()
+	return fields.exact[name] == true or fields.anyCase[name:lower()] == true
 		or (name:match('^%d+$') ~= nil and value ~= nil and mw.text.trim(value) == 'thumb')
 end
 
@@ -361,12 +352,64 @@ local function box(frame, args, accounts, index, page, cite)
 	})
 end
 
+--------------------------------------------------------------------------------
+-- Documentation
+--------------------------------------------------------------------------------
+
+--- TemplateData, for VisualEditor.
+function p._templateData()
+	local params, order = {}, {}
+	local function add(name, entry)
+		params[name] = entry
+		order[#order + 1] = name
+	end
+	for _, entry in ipairs(mw.loadData('Module:Utaite/fields')) do
+		if not entry.hidden then
+			add(entry.field, { label = entry.label, description = entry.description, type = entry.type, default = entry.default })
+		end
+	end
+	for _, field in ipairs(sns()._fields(mw.loadData('Module:SNS/sites'))) do
+		add(field.name, { label = field.label, type = 'string', aliases = #field.others > 0 and field.others or nil,
+			description = field.help .. ' ' .. field.more })
+	end
+	return {
+		description = 'The infobox of utaite articles: profile, birthday, social accounts and samples.',
+		format = 'block', params = params, paramOrder = order,
+	}
+end
+
+--- The tables of fields for Template:Utaite/doc. {{#invoke:Utaite|docs|accounts}} has
+--- the social accounts, {{#invoke:Utaite|docs}} the other fields and the TemplateData.
+function p.docs(frame)
+	local nowiki = mw.text.nowiki
+	local out = { '{| class="wikitable"' }
+	if mw.text.trim(frame.args[1] or '') == 'accounts' then
+		out[#out + 1] = '! Field !! Also works !! Site !! What to write'
+		for _, field in ipairs(sns()._fields(mw.loadData('Module:SNS/sites'))) do
+			local others = {}
+			for i, other in ipairs(field.others) do others[i] = '<code>' .. other .. '</code>' end
+			out[#out + 1] = '|-\n| <code>' .. field.name .. '</code> || ' .. table.concat(others, ', ') .. ' || ' .. field.label
+				.. ' || ' .. nowiki(field.help)
+		end
+		return table.concat(out, '\n') .. '\n|}'
+	end
+	out[#out + 1] = '! Field !! Name !! What to write !! Without it'
+	for _, entry in ipairs(mw.loadData('Module:Utaite/fields')) do
+		if not entry.hidden then
+			out[#out + 1] = '|-\n| <code>' .. entry.field .. '</code> || ' .. entry.label .. ' || ' .. nowiki(entry.description)
+				.. ' || ' .. nowiki(entry.default or '')
+		end
+	end
+	return table.concat(out, '\n') .. '\n|}\n<div style="display:none">'
+		.. frame:extensionTag('templatedata', mw.text.jsonEncode(p._templateData())) .. '</div>'
+end
+
 --- {{Utaite}}
 function p.main(frame)
 	local args, given = {}, frame:getParent().args
 	for _, name in ipairs(READ_FIRST) do args[name] = given[name] end
 	for name, value in pairs(given) do
-		if type(name) == 'string' and SAMPLE[name:lower()] then name = name:lower() end
+		if type(name) == 'string' and knownFields().anyCase[name:lower()] then name = name:lower() end
 		if has(value) or args[name] == nil then args[name] = value end
 	end
 

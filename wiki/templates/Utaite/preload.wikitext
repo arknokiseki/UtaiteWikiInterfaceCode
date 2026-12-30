@@ -31,111 +31,45 @@
 |birthyear           = 
 |birthref            = 
 
-<!--Social Media Section-->
-|Instagram           = 
-|Instagraminfo       = 
-|Instagram2          = 
-|Instagram2info      = 
-|Twitter             = 
-|Twitterinfo         = main
-|Twitter2            = 
-|Twitter2info        = sub
-|Twitter3            = 
-|Twitter3info        = <!--? example:secret base-->
+<!--Social Media Section
+!Write the name of the account, or paste the whole address. Delete the lines you don't need: the icons sort themselves.
+!More accounts: a number right after the name, like x2, x3. Notes: add i, like xi, x2i. Deleted: add d, like xd = yes.
+!All sites: Template:Utaite/doc-->
+|yth                 = <!--?YouTube handle. Channel ID: ytc, old username: ytu-->
+|ythi                = <!--?note, for example main-->
+|yth2                = 
+|yth2i               = 
+|nnd                 = <!--?Niconico user-->
+|bili                = <!--?Bilibili-->
+|x                   = <!--?Twitter-->
+|xi                  = <!--?note, for example main-->
+|x2                  = 
+|x2i                 = <!--?for example sub-->
+|ig                  = <!--?Instagram-->
+|tt                  = <!--?TikTok-->
+|Threads             = 
+|bsky                = <!--?Bluesky-->
+|Line                = <!--?lin.ee link. Others: LinePage, lineqr-->
 |Twitcast            = 
-|Twitcastinfo        = 
-|Twitcast2           = 
-|Twitcast2info       = 
-|Marshmallow         = 
-|Marshmallowinfo     = 
-|Soundcloud          = 
-|Soundcloudinfo      = 
-|Soundcloud2         = 
-|Soundcloud2info     = 
+|Twitch              = 
 |Spotify             = 
-|Spotifyinfo         = 
+|sc                  = <!--?SoundCloud-->
+|applemusic          = 
+|tunecore            = 
 |Booth               = 
-|Boothinfo           = 
+|Marshmallow         = 
+|fanbox              = 
+|pxv                 = <!--?Pixiv-->
+|litlink             = 
+|othersns            = <!--?any other site: the address-->
 
-<!--Line Section-->
-|Line                = 
-|Lineinfo            = 
-|Line2               = 
-|Line2info           = 
-|LinePage            = 
-|LinePageinfo        = 
-|Lineqrpage          = 
-|Lineqrpageinfo      = 
-
-<!--Other Social Platform Section-->
-|Tiktok              = 
-|Tiktokinfo          = 
-|Tiktok2             = 
-|Tiktok2info         = 
-|BBuserspace         = 
-|BBuserspaceinfo     = 
-|BBuserspace2        = 
-|BBuserspace2info    = 
-|Weibo               =
-|Weiboinfo           =
-|Weibo2              =
-|Weibo2info          =
-
-<!--YouTube Section-->
-|YThandle            = <!--!insert youtube handle without "@" symbol here-->
-|YTHinfo             = <!--!insert information of youtube channel 1-->
-|YThandledeleted     = <!--!true/false-->
-|YThandle2           = 
-|YTH2info            = 
-|YThandle2deleted    = 
-|YTchannel           = 
-|YTchannelinfo       = 
-|YTchanneldeleted    = 
-|YTchannel2          = 
-|YTchannel2info      = 
-|YTchannel2deleted   = 
-
-<!--Delete this section if not needed
-|YTusername          = 
-|YTinfo              = 
-|YTusernamedeleted   = 
-|YTusername2         = 
-|YT2info             = 
-|YTusername2deleted  = 
--->
-
-<!--NicoNico Section-->
-|NNDuserpage         = 
-|NNDuserpageinfo     = 
-|NNDuserpage2        = 
-|NNDuserpage2info    = 
-
-<!--Mylist Section-->
+<!--Niconico mylists and channel-->
 |mylist1             = 
-|mylist1info         = 
+|mylist1i            = 
 |mylist2             = 
-|mylist2info         = 
-|mylist3             = 
-|mylist3info         = 
-|mylist4             = 
-|mylist4info         = 
-|mylist5             = 
-|mylist5info         = 
-
-<!--NicoNico Community Section-->
-|nicommu1            = 
-|nicommu1info        = 
-|nicommu2            = 
-|nicommu2info        =
-|NNDchannel1         = 
-|NNDchannel1info     = 
-
-<!--Website, other SNS-->
-|othersns            = <!--for example: [[File:Sou-website-Icon.png|20px|link=https://sou-official.jp/]]-->
-|othersns2           = 
-|othersns3           = 
-|othersns4           = 
-|othersns5           = 
+|mylist2i            = 
+|nicommu1            = <!--?the old community, for example co12345-->
+|nndch               = 
 
 <!--Additional Information Section-->
 |partner             = 

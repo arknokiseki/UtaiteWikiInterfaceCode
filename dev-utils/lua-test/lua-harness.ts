@@ -31,6 +31,7 @@ mw = {
       return out
     end,
     unstripNoWiki = function(s) return s end,
+    nowiki = function(s) return s end,
     encode = function(s)
       return (s:gsub('[<>&"]', { ['<'] = '&lt;', ['>'] = '&gt;', ['&'] = '&amp;', ['"'] = '&quot;' }))
     end,
