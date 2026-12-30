@@ -1,42 +1,214 @@
-{{Notice/maintenance}}
-{{WIP|template}}
-<!-- <pre>
-{{SonglistTable
-|entry=
-{{SonglistEntry|1
-|title=アンチクロックワイズ (anti-clockwise)
-|yt=gOLN_d7YW94
-|nnd=sm30958220
-|feat={{feat|[[Mafumafu]]}}
-|info={{Orikyoku|with=[[After the Rain]]}}<br/>(Clockwork Planet ED)
-|date=2017.04.03
-}}
-{{SonglistEntry|2
-|title=人生ムリゲーム (Jinsei Muri Game)
-|yt=maNJAxLsshw
-|nnd=
-|feat={{feat|[[Mafumafu]]}}{{feat|[[Uratanuki|Urata]]}}{{feat|[[Tonari no Sakata|Sakata]]}}
-|info={{Orikyoku|with=[[SoraMafuUraSaka]]}}
-|date=2023.12.18
-}}
+Renders an utaite's song list from a JSON data page.
+
+The template itself holds no song data. It emits two views of the same list — a
+server-rendered list and an empty table shell — and the songs come from
+<code><nowiki>[[</nowiki>''Artist''/Songs/songs.json]]</code> in both cases. Readers switch between
+'''List''' and '''Table''' in the section heading. Signed-in users who may edit the
+data page also get '''Edit''', so nobody has to change this template or the JSON by hand.
+
+== Usage ==
+
+On <code>''Artist''/Songs</code>, the bare call is enough — the data page is
+inferred from the page title:
+
+<pre>{{SonglistTable}}</pre>
+
+To read a different data page:
+
+<pre>{{SonglistTable
+|json=Mafumafu/Songs/songs.json
 }}</pre>
-{{SonglistTable
-|entry=
-{{SonglistEntry|1
-|title=アンチクロックワイズ (anti-clockwise)
-|yt=gOLN_d7YW94
-|nnd=sm30958220
-|feat={{feat|[[Mafumafu]]}}
-|info={{Orikyoku|with=[[After the Rain]]}}<br/>(Clockwork Planet ED)
-|date=2017.04.03
-}}
-{{SonglistEntry|2
-|title=人生ムリゲーム (Jinsei Muri Game)
-|yt=maNJAxLsshw
-|nnd=
-|feat={{feat|[[Mafumafu]]}}{{feat|[[Uratanuki|Urata]]}}{{feat|[[Tonari no Sakata|Sakata]]}}
-|info={{Orikyoku|with=[[SoraMafuUraSaka]]}}
-|date=2023.12.18
-}}
-}}
- -->
+
+== Parameters ==
+
+There is one parameter, and it is optional.
+
+{| class="wikitable"
+! Parameter !! Default !! Description
+|-
+| <code>json</code> || ''(inferred)'' || Full title of the data page. When empty, the first part of the page title is taken as the artist: <code>''Artist''/Songs/songs.json</code>.
+|}
+
+<code>listview</code> and the column width parameters (<code>titlecolwidth</code> and so on)
+no longer do anything and can be removed from pages.
+
+== How it renders ==
+
+There are two independent render paths over the same JSON file. They are not
+fallbacks for one another — both are in every page, and the switcher decides
+which one is visible.
+
+<pre>
+                   Artist/Songs/songs.json   (contentmodel: json)
+                                |
+        +-----------------------+------------------------+
+        |                                                |
+  SERVER-SIDE                                      CLIENT-SIDE
+  List (the default)                               Table
+        |                                                |
+  {{#invoke:SonglistFromJson|renderMobile}}        empty <table> shell with
+  Lua reads the page, mw.text.jsonDecode,          class="songlist-dt" and
+  expands {{yt}} {{feat}} {{Deleted media}}        data-json="..."
+        |                                                |
+  div.songlist-view-list                           the first click on Table lets
+                                                   datatables-helper.js set it up
+                                                   with SonglistRenderer.getOptions()
+                                                         |
+                                                   DataTables fetches the JSON
+                                                   with action=raw and renders
+                                                   every cell in JavaScript
+                                                         |
+                                                   div.songlist-view-table
+</pre>
+
+{| class="wikitable"
+! View !! Who gets it
+|-
+| List || Everyone. It is the default, and the only view on phones (the mobile site, or a window narrower than 768px).
+|-
+| Table || Tablets and desktops. The choice is remembered in the browser.
+|-
+| Edit || Tablets and desktops, for signed-in users who may edit the data page. Loaded on the first click.
+|}
+
+The practical consequence: '''the table is empty in the page HTML.'''
+Readers with JavaScript disabled, and anything that scrapes the rendered page,
+see only the list. Changes to how a song looks must usually be made
+twice — once in [[Module:SonglistFromJson]] and once in
+[[MediaWiki:Gadget-SonglistRenderer.js]] — or the two views drift apart.
+
+== Dependencies ==
+
+=== Data ===
+
+{| class="wikitable"
+! Page !! Role
+|-
+| <code>''Artist''/Songs/songs.json</code> || The song list. Content model <code>json</code>; a flat array of song objects. Read server-side by the module and client-side over <code>action=raw</code>.
+|}
+
+=== Modules ===
+
+{| class="wikitable"
+! Module !! Role
+|-
+| [[Module:SonglistFromJson]] || Reads and decodes the JSON, builds the list, groups it by year and expands the badge templates below. Only its <code>renderMobile</code> entry point is called from here.
+|}
+
+The module also exports a <code>render</code> entry point that produces table
+rows for the old server-rendered table. Nothing on the wiki calls it any more.
+
+=== Templates ===
+
+Called directly by this template:
+
+{| class="wikitable"
+! Template !! Role
+|-
+| [[Template:Main other]] || Applies the tracking category in the main namespace only.
+|-
+| [[Template:Documentation]] || Transcludes this page onto the template.
+|}
+
+Expanded by [[Module:SonglistFromJson]] while building each row:
+
+{| class="wikitable"
+! Template !! Used for
+|-
+| [[Template:Yt]] || YouTube link icon, and the greyed placeholder when there is no video.
+|-
+| [[Template:Nnd]] || NicoNico link icon.
+|-
+| [[Template:Bb]] || Bilibili link icon.
+|-
+| [[Template:UWI]] || The wiki icon set; used for the NicoNico placeholder.
+|-
+| [[Template:Feat]] || Featured-artist chips.
+|-
+| [[Template:Orikyoku]] || "Original" badge.
+|-
+| [[Template:Self cover]] || "Self-cover" badge.
+|-
+| [[Template:Deleted media]] || "Deleted" badge. Takes a comma-separated <code>site=</code> list.
+|-
+| [[Template:Privated media]] || "Privated" badge. Same <code>site=</code> convention.
+|}
+
+=== Gadgets — scripts ===
+
+{| class="wikitable"
+! Gadget !! Files !! Loading
+|-
+| <code>OnDemand</code> || <code>OnDemand.js</code> || Default, hidden. Loads <code>SonglistCRUD</code> on pages that have a song list.
+|-
+| <code>datatables</code> || <code>datatables-helper.js</code> || Default, <code>actions=view</code>. Sets up the table, and is what detects the <code>dt-songlist-</code> class. The same script serves every screen width.
+|-
+| <code>SonglistCRUD</code> || <code>SonglistSchema.js</code>, <code>SonglistRenderer.js</code>, <code>SonglistViewSwitch.js</code>, <code>SonglistToolbar.js</code>, <code>SonglistCRUD.js</code> || Hidden and '''not''' <code>default</code>; see <code>OnDemand</code>. Depends on <code>mediawiki.api</code>, <code>mediawiki.util</code>, <code>mediawiki.user</code>, <code>jquery</code>. Supplies the column renderers, the view switcher, the search and filters above the table, and the code that reads and saves the JSON. '''File order matters''' — the schema and renderer must define their globals first.
+|-
+| <code>SonglistEdit</code> || <code>SonglistEdit.js</code> and its parts (<code>SonglistEditModel.js</code>, <code>SonglistEditDraft.js</code>, <code>SonglistPaste.js</code>, <code>SonglistEditDialog.js</code>, <code>SonglistEditCommit.js</code>, <code>SonglistEditPanel.js</code>, <code>SonglistEditGrid.js</code>) || Hidden and '''not''' <code>default</code>. Depends on <code>ext.gadget.SonglistCRUD</code>, <code>mediawiki.api</code>, <code>mediawiki.util</code>, <code>jquery</code>. Edit mode: a grid for the whole list. <code>SonglistViewSwitch.js</code> pulls it on the first click of Edit, so readers never fetch it.
+|}
+
+Phones are read-only by design: there is no switcher, table or Edit mode there.
+
+=== Gadgets — styles ===
+
+{| class="wikitable"
+! Gadget !! Files !! Provides
+|-
+| <code>SonglistMobile</code> || <code>SonglistMobile.css</code> || The list (<code>.songlist-ml-*</code>, the year nav, back-to-top) and which view shows (<code>.songlist-views</code>). Registered <code>type=styles</code> deliberately: a gadget that carries JavaScript does not deliver its stylesheet to mobile view, so these rules cannot live in <code>SonglistCRUD</code>.
+|-
+| <code>datatables</code> || <code>Datatables.css</code> || The box around the table, row lines, page buttons, sort arrows.
+|-
+| <code>SonglistCRUD</code> || <code>SonglistCRUD.css</code> || The view switcher, the search and filters above the table, toasts.
+|-
+| <code>SonglistEdit</code> || <code>SonglistEdit.css</code> || Edit mode, loaded on demand with its scripts.
+|-
+| <code>badge</code> || <code>badge.css</code> || The Original / Self-cover / Deleted / Privated badges.
+|-
+| <code>citizen</code> || <code>citizen-vars.css</code> and siblings || Skin variables the rules above are written against.
+|}
+
+=== Categories ===
+
+{| class="wikitable"
+! Category !! When
+|-
+| [[:Category:Pages using SonglistTable Template]] || Main namespace only, via <code>{{tl|main other}}</code>.
+|}
+
+== Markup contract ==
+
+The gadgets key off this markup. Changing any of it silently breaks the
+table or the switcher, usually without an error.
+
+{| class="wikitable"
+! Emitted !! Read by
+|-
+| <code>div.songlist-views</code>, around <code>div.songlist-view-list</code> and <code>div.songlist-view-table</code> || <code>OnDemand.js</code>, to load the gadget; <code>SonglistViewSwitch.js</code>, to draw the switcher; <code>SonglistMobile.css</code>, to show one view.
+|-
+| <code>table.songlist-dt</code> || <code>SonglistViewSwitch.js</code>, which adds the <code>datatable</code> class when a reader first opens Table. Until then <code>datatables-helper.js</code> leaves it alone.
+|-
+| <code>dt-songlist-{{BASEPAGENAMEE}}</code> || <code>datatables-helper.js</code>, to recognise a song list. Only the <code>dt-songlist-</code> part matters.
+|-
+| <code>data-json</code> || <code>SonglistRenderer.getOptions()</code>, as the DataTables ajax source, and Edit mode, as the page to save.
+|-
+| <code>data-page-length</code>, <code>data-order</code> || DataTables, for page size and initial sort.
+|-
+| <code>dt-type-num</code> on No., <code>dt-type-date</code> on Date || DataTables, for numeric and date sorting rather than lexical.
+|}
+
+== Notes ==
+
+* [[Template:SonglistEntry]] is the previous, hand-written row format. This template no longer accepts an <code>entry=</code> parameter and nothing in the main namespace transcludes it. It is kept for reference only.
+* The No. column is a display counter, not the <code>sort_index</code> field in the JSON. Do not rely on the two agreeing.
+
+== See also ==
+
+* [[Module:SonglistFromJson]]
+* [[MediaWiki:Gadget-SonglistRenderer.js]]
+* [[MediaWiki:Gadget-SonglistCRUD.js]]
+* [[MediaWiki:Gadget-SonglistViewSwitch.js]]
+* [[MediaWiki:Gadget-SonglistEdit.js]]
+* [[MediaWiki:Gadgets-definition]]
+
+<includeonly>[[Category:Template documentation]]</includeonly>

@@ -1,0 +1,29 @@
+<noinclude></noinclude>{{#invoke:Message box|mbox
+| name  = Optimize
+| type  = style
+| class = mbox-Optimize
+| small = {{#switch: {{lc:{{{small|}}}}}
+   | yes
+   | left
+   | 1
+   | true    = {{#ifeq:{{NAMESPACE}}|{{ns:0}}|left|yes}}
+   | #default =
+  }}
+| text  = '''This {{#switch: {{NAMESPACE}}
+   | {{ns:0}} = page
+   | Template = template
+   | Module   = module
+   | Category = category
+   | #default = page
+  }} is resource-heavy and needs optimization.'''<div class="hide-when-compact" style="display:inline;"> {{#if:{{{reason|{{{1|}}}}}}
+   | {{{reason|{{{1|}}}}}}
+   | It is slow to render, and may be approaching MediaWiki's {{Mw|Manual:$wgMaxArticleSize|page size}} and template expansion limits.
+  }} Please help by simplifying its markup, reducing the number of template calls, or splitting the content into sub-pages.{{#if:{{{cause|}}}
+   |<br /><small>Most of the cost appears to come from [[:{{{cause}}}]].</small>
+  }}{{#if:{{{date|}}}
+   |&#32;<small>''(tagged {{{date}}})''</small>
+  }}</div>
+}}<includeonly>{{#if:{{{nocat|}}}||[[Category:Pages needing optimization]]}}</includeonly><noinclude>
+{{Documentation}}
+[[Category:Article management templates|{{PAGENAME}}]]
+</noinclude>
