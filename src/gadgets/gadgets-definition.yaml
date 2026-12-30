@@ -762,8 +762,8 @@ gadgets:
         dependencies:
           - mediawiki.util
     BackstageUpload:
-      description: "Special:Backstage/upload: upload many files, each with its own name, source and license. JPG becomes WebP."
-      comment: "Staff only while it is tried out. rights becomes upload when it opens to everybody at Special:BatchUpload."
+      description: "Special:BatchUpload: upload many files, each with its own name, source and license. JPG becomes WebP."
+      comment: "For everybody who may upload, at Special:BatchUpload. The API checks every upload itself."
       authors:
         - Ark
       code:
@@ -771,6 +771,6 @@ gadgets:
       resourceLoader:
         default: true
         hidden: true
-        rights: delete
+        rights: upload
         dependencies:
           - mediawiki.util

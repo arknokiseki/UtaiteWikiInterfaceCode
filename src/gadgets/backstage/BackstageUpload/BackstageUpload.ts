@@ -10,7 +10,7 @@ declare const mw: any;
 
   $(() => {
     mw.util.addPortletLink('p-tb', {
-      href: mw.util.getUrl('Special:Backstage/upload'),
+      href: mw.util.getUrl('Special:BatchUpload'),
       text: 'Upload files',
       id: 't-backstage-upload',
       tooltip: 'Upload many files, each with its own name, source and license',
