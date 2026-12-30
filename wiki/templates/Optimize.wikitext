@@ -1,29 +1,18 @@
-<noinclude></noinclude>{{#invoke:Message box|mbox
-| name  = Optimize
-| type  = style
-| class = mbox-Optimize
-| small = {{#switch: {{lc:{{{small|}}}}}
-   | yes
-   | left
-   | 1
-   | true    = {{#ifeq:{{NAMESPACE}}|{{ns:0}}|left|yes}}
-   | #default =
-  }}
-| text  = '''This {{#switch: {{NAMESPACE}}
-   | {{ns:0}} = page
-   | Template = template
-   | Module   = module
-   | Category = category
-   | #default = page
-  }} is resource-heavy and needs optimization.'''<div class="hide-when-compact" style="display:inline;"> {{#if:{{{reason|{{{1|}}}}}}
-   | {{{reason|{{{1|}}}}}}
-   | It is slow to render, and may be approaching MediaWiki's {{Mw|Manual:$wgMaxArticleSize|page size}} and template expansion limits.
-  }} Please help by simplifying its markup, reducing the number of template calls, or splitting the content into sub-pages.{{#if:{{{cause|}}}
-   |<br /><small>Most of the cost appears to come from [[:{{{cause}}}]].</small>
-  }}{{#if:{{{date|}}}
-   |&#32;<small>''(tagged {{{date}}})''</small>
-  }}</div>
-}}<includeonly>{{#if:{{{nocat|}}}||[[Category:Pages needing optimization]]}}</includeonly><noinclude>
+<includeonly>{{#switch:{{lc:{{{small|}}}}}|yes|left|1|true=<div style="float: right; clear: right; width: max(300px, (500px - 100%) * 999); max-width: 100%; padding-left: clamp(0px, (100% - 500px) * 999, 1em); box-sizing: border-box;">}}{{Notice
+|tone=#e8590c
+|icon=<i class="fa-solid fa-gauge-high"></i>
+|header=<span style="color: var(--color-base);">This {{#switch:{{NAMESPACE}}
+ |{{ns:0}} = page
+ |{{ns:Template}} = template
+ |{{ns:Module}} = module
+ |{{ns:Category}} = category
+ |#default = page
+}} needs optimization</span>
+|info=<div style="--theme-link-color: var(--color-progressive);">{{#switch:{{lc:{{{small|}}}}}|yes|left|1|true=It is slow to load.|#default={{#if:{{{reason|{{{1|}}}}}}
+ |{{{reason|{{{1|}}}}}}
+ |It is slow to load, and may be close to MediaWiki's {{Mw|Manual:$wgMaxArticleSize|page size}} and template limits.
+}} You can help by simplifying its markup, using fewer templates, or splitting it into sub-pages.}}{{#if:{{{cause|}}}{{{date|}}}|<div style="margin-top: 6px; color: var(--color-subtle); font-size: 0.875em;">{{#if:{{{cause|}}}|Main cause: [[:{{{cause}}}]]}}{{#if:{{{cause|}}}|{{#if:{{{date|}}}|&#32;·&#32;}}}}{{#if:{{{date|}}}|Tagged {{{date}}}}}</div>}}</div>
+}}{{#switch:{{lc:{{{small|}}}}}|yes|left|1|true=</div>}}{{#if:{{{nocat|}}}||[[Category:Pages needing optimization]]}}</includeonly><noinclude>
 {{Documentation}}
 [[Category:Article management templates|{{PAGENAME}}]]
 </noinclude>

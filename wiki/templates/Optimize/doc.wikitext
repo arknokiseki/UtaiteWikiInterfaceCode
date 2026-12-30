@@ -1,6 +1,6 @@
 : This is a maintenance template. It flags a page as too heavy — slow to render, or close to MediaWiki's page size and template expansion limits — and asks editors to optimize it.
 
-It is built on {{tl|mbox}}-style auto-detection, so it renders as an ''ambox'' in articles, a ''tmbox'' on talk pages, a ''cmbox'' in categories, and an ''ombox'' in {{ns:Template}} and {{ns:Module}} space. Place it at the top of the affected page.
+It is built on {{tl|Notice}} and looks the same in every namespace; only the wording changes (''page'', ''template'', ''module'' or ''category''). Place it at the top of the affected page.
 
 Aliases of this template:
 
@@ -28,7 +28,7 @@ With a reason and the culprit named:
 <pre>{{Optimize|reason=The cover list transcludes over 400 rows through {{tl|Coverlist}}, pushing the page past the post-expand include limit.|cause=Template:Coverlist|date=August 2026}}</pre>
 {{Optimize|reason=The cover list transcludes over 400 rows through {{tl|Coverlist}}, pushing the page past the post-expand include limit.|cause=Template:Coverlist|date=August 2026|nocat=yes}}
 
-Compact, for pages that already carry several banners:
+Compact, for pages that already carry several banners. The reason is left out:
 
 <pre>{{Optimize|small=yes}}</pre>
 {{Optimize|small=yes|nocat=yes}}
@@ -46,7 +46,7 @@ Transclusion adds the page to [[:Category:Pages needing optimization]] in every 
 
 <templatedata>
 {
-	"description": "Flags a page as resource-heavy and in need of optimization. Renders as an ambox, tmbox, cmbox or ombox depending on the namespace.",
+	"description": "Flags a page as resource-heavy and in need of optimization.",
 	"params": {
 		"reason": {
 			"aliases": [
@@ -72,7 +72,7 @@ Transclusion adds the page to [[:Category:Pages needing optimization]] in every 
 		},
 		"small": {
 			"label": "Compact",
-			"description": "Set to yes for a slim, right-floated box. Use on pages that already carry several banners.",
+			"description": "Set to yes for a slim, right-floated box (full width on phones). Use on pages that already carry several banners.",
 			"example": "yes",
 			"type": "line"
 		},
