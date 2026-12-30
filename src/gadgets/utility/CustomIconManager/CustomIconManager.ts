@@ -87,8 +87,8 @@ if (String(mw.config.get('wgCanonicalSpecialPageName')).toLowerCase() === 'custo
                     mw.notify('Icons updated successfully! Refreshing page...');
 
                     try {
-                        localStorage.removeItem('uw_custom_icons_css');
-                        localStorage.removeItem('uw_custom_icons_time');
+                        localStorage.removeItem('uw_custom_icons_css_2');
+                        localStorage.removeItem('uw_custom_icons_time_2');
                     } catch (e) { /* no storage, so nothing cached either */ }
 
                     setTimeout(() => window.location.reload(), 1500);

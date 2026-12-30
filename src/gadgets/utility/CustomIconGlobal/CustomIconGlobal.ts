@@ -4,8 +4,10 @@
  * Caches the CSS in localStorage for 15 minutes.
  */
 mw.loader.using(['mediawiki.api', 'mediawiki.util']).then(function () {
-    const CACHE_KEY = 'uw_custom_icons_css';
-    const CACHE_TIME_KEY = 'uw_custom_icons_time';
+    // Count up when the styles below change, or browsers go on with the ones they saved.
+    // CustomIconManager clears the same two keys after a save.
+    const CACHE_KEY = 'uw_custom_icons_css_2';
+    const CACHE_TIME_KEY = 'uw_custom_icons_time_2';
     const CACHE_TTL = 900000;
 
     const BATCH = 50; // titles per request
