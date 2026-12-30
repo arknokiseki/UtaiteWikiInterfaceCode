@@ -1,0 +1,38 @@
+{{Documentation/Header}}
+This module makes [[Special:BatchUpload]], where editors upload many files at once, each with its own name, source and license. The module only prints an empty frame with three messages. The upload tool is a gadget, which puts itself into it.
+
+It took over the address from the SimpleBatchUpload extension on December 30, 2026. That extension must stay off, because two pages can't share one name.
+
+{{Note|type=warn|text=This module prints raw HTML, so anyone who can edit it can run scripts for every visitor. Keep it protected, and never print anything here that comes from the address, a form or an unprotected page. Only sysops can edit pages under <code>Module:SpeciallyCursed/</code>: a line in [[MediaWiki:Titleblacklist]] blocks everyone else.}}
+
+It runs through the SpeciallyCursed extension, not with <code>#invoke</code>. [[MediaWiki:Speciallycursed-config.json]] connects it to the special page, and [[MediaWiki:Batchupload]] is the page's title.
+
+== Functions ==
+=== main ===
+Returns the HTML of the page. It takes no parameters. Only one of the three messages is visible at a time:
+
+{| class="wikitable"
+! Message !! Shown when
+|-
+| Loading || the tool is on its way
+|-
+| No access (the pass) || the visitor is logged out or can't upload, or JavaScript is off
+|-
+| Failed || the tool could not be loaded
+|}
+
+== When editing ==
+* Keep <code>id="backstage-root"</code>, <code>data-tool="upload"</code> and every class that starts with <code>bs-</code>. Without <code>data-tool</code>, the page doesn't know which tool to open.
+* The texts can be changed freely. Change the look in the gadget's styles instead, which needs no edit here.
+* Save the same text in the interface code repository (<code>wiki/modules/SpeciallyCursed/BatchUpload.lua</code>).
+* Try it afterwards in a private window (no access) and logged in (the tool appears).
+
+== What the tool takes from the wiki ==
+* '''Licenses''': [[MediaWiki:Licenses]]. Edit that page to change the menu.
+* '''File types''': the wiki's own list. JPG is not on it, so JPG pictures become WebP before they are uploaded.
+* '''Limits''': people who can't delete pages can add 50 files at a time.
+
+== See also ==
+* [[Module:SpeciallyCursed/Backstage]]: the page with all the tools
+* [[MediaWiki:Gadget-BackstageUpload.js]]: the upload tool
+* [[MediaWiki:Gadget-BackstageStates.css]]: the look of the three messages

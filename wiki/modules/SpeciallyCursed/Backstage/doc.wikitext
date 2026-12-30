@@ -1,0 +1,36 @@
+{{Documentation/Header}}
+
+This module makes [[Special:Backstage]], the page with the staff tools for many pages at once: ''Delete pages'', ''Move pages'' and ''Edit categories''. ''Upload files'' opens there too. The module only prints an empty frame with three messages. The gadgets put the tools into it.
+
+{{Note|type=warn|text=This module prints raw HTML, so anyone who can edit it can run scripts for every visitor. Keep it protected, and never print anything here that comes from the address, a form or an unprotected page. Only sysops can edit pages under <code>Module:SpeciallyCursed/</code>: a line in [[MediaWiki:Titleblacklist]] blocks everyone else.}}
+
+It runs through the SpeciallyCursed extension, not with <code>#invoke</code>. [[MediaWiki:Speciallycursed-config.json]] connects it to the special page, and [[MediaWiki:Backstage]] is the page's title.
+
+== Functions ==
+=== main ===
+Returns the HTML of the page. It takes no parameters. Only one of the three messages is visible at a time:
+
+{| class="wikitable"
+! Message !! Shown when
+|-
+| Loading || the tools are on their way
+|-
+| No access (the pass) || no tool may be used, for example when logged out, or JavaScript is off
+|-
+| Failed || the tools could not be loaded
+|}
+
+== When editing ==
+* Keep <code>id="backstage-root"</code> and every class that starts with <code>bs-</code>. The gadgets look for them.
+* The texts can be changed freely. Change the look in the gadget's styles instead, which needs no edit here.
+* Save the same text in the interface code repository (<code>wiki/modules/SpeciallyCursed/Backstage.lua</code>).
+* Try it afterwards in a private window (no access) and logged in (the tools appear).
+
+== Who can use the tools ==
+Content moderators and sysops get all four. Every other editor who can upload gets ''Upload files'' only. This module does not decide that: the gadget settings choose who gets which tool, and the wiki checks every action itself.
+
+== See also ==
+* [[Module:SpeciallyCursed/BatchUpload]]: the upload tool's own page
+* [[MediaWiki:Gadget-BackstageCore.js]]: the page the tools share
+* [[MediaWiki:Gadget-BackstageStates.css]]: the look of the three messages
+* [[MediaWiki:Gadget-OnDemand.js]]: picks the message

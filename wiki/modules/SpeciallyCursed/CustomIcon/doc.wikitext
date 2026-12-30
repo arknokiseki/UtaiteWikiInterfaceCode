@@ -1,0 +1,36 @@
+{{Documentation/Header}}
+This module makes [[Special:CustomIcon]], the list of the wiki's own icons. Each row shows an icon, its class name, its file and the code to use it. To put an icon on a page, see {{tl|UWIcon}}.
+
+{{Note|type=warn|text=This module prints raw HTML, so anyone who can edit it can run scripts for every visitor. Keep it protected, and never print anything here that comes from the address, a form or an unprotected page. Only sysops can edit pages under <code>Module:SpeciallyCursed/</code>: a line in [[MediaWiki:Titleblacklist]] blocks everyone else.}}
+
+It runs through the SpeciallyCursed extension, not with <code>#invoke</code>. [[MediaWiki:Speciallycursed-config.json]] connects it to the special page.
+
+== Functions ==
+=== main ===
+Returns the table as HTML. It takes no parameters. It reads the icons from [[MediaWiki:CustomIcon.json]], where every line is a class name and a file name:
+
+<pre>
+{
+	"uw-nicovideo": "Niconico.svg",
+	"uw-twitcasting": "Twitcasting.svg"
+}
+</pre>
+
+If that page is missing or is not valid JSON, the table is empty.
+
+== Adding an icon ==
+# Upload the icon as an SVG file. Its own colors don't matter: only its shape is used, in the color of the text around it.
+# On [[Special:CustomIcon]], choose ''Edit Icon Mappings''.
+# Add a line with a class name that starts with <code>uw-</code>, and the file name without <code>File:</code>. Use only letters, numbers, <code>-</code> and <code>_</code> in the class name.
+# Save. The person who saved sees the icon at once. Others can get it up to 15 minutes later, because browsers keep the list that long.
+
+Saving needs a sysop or an interface administrator. The editor also opens for content moderators and bureaucrats, but the wiki refuses their save unless they are in one of those groups too.
+
+== When editing ==
+* Keep the class <code>id-edit-icons-btn</code> on the button. The editor looks for it.
+* Class and file names are printed through <code>mw.text.encode</code>. Keep it that way.
+* Save the same text in the interface code repository (<code>wiki/modules/SpeciallyCursed/CustomIcon.lua</code>).
+
+== See also ==
+* [[MediaWiki:Gadget-CustomIconGlobal.js]]: turns the list into icons on every page
+* [[MediaWiki:Gadget-CustomIconManager.js]]: the editor behind the button

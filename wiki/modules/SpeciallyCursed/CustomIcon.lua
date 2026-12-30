@@ -51,7 +51,7 @@ function p.main(frame)
                :addClass('mw-ui-button mw-ui-quiet')
                :attr('href', fileUrl)
                :attr('target', '_blank')
-               :wikitext('<i class="fas fa-eye"></i> View File')
+               :wikitext('<i class="fa-solid fa-eye"></i> View File')
     end
 
     return tostring(output)
