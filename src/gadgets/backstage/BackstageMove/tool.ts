@@ -273,7 +273,11 @@ export function createTool(titles: Titles): Tool {
           const wish = wanted[row.id] && found[wanted[row.id]];
           return there !== null && (!wish || wish.title !== there);
         })[0];
-        if (torn) block(other, `“${torn.title}” would move along, but this list wants it somewhere else. Move that one first, then this page in a run of its own`);
+        if (!torn) return;
+        const elsewhere = wanted[torn.id] && !found[wanted[torn.id]].refused;
+        block(other, elsewhere
+          ? `“${torn.title}” would move along, but this list wants it somewhere else. Move that one first, then this page in a run of its own`
+          : `“${torn.title}” would move along, but its own row can’t. Take it out of the list, or leave subpages and talk pages where they are`);
       });
       // Nothing may go where another page is about to leave from: it would move on from there
       open().forEach((row) => {

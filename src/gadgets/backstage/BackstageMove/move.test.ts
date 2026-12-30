@@ -177,6 +177,7 @@ describe('Move pages', () => {
       ['A', 'blocked'], ['A/x', 'ready'], ['A/y', 'ready'], ['C', 'ready'], ['Talk:A', 'ready'], ['D', 'ready'],
     ]);
     expect(rows[0].notes[0]).toContain('“A/x” would move along, but this list wants it somewhere else');
+    expect((await pairs('A|B\nA/x'))[0].notes[0]).toContain('its own row can’t');
     // Also when that row can't move itself
     put('Busy');
     expect((await pairs('A|B\nA/x|Busy')).map((r) => r.state)).toEqual(['blocked', 'blocked']);
