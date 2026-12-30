@@ -227,3 +227,20 @@ To undo: take the menu link out and turn the redirects back. Nothing old is dele
   Worth it only if other editors want to help.
 - The songs written for the winners of the producer categories, as original song pages.
 - A list of singers who are often ranked and have no article.
+
+## Changed while building (2026-12-31)
+
+- **Winner and first place are two things.** In the categories of guest producers the producer chooses the winner. They
+  can have any place (Ine, Spring 2024: 38th) or none (kemu, Spring 2024). The official winners are in `winners.csv`, each
+  with its source. In Bucket and in articles they are marked "Winner".
+- **Titles of 2022 to 2024 come from the official pages**, which are all still online (`rankings-2022-2024.csv`). The old
+  files had lost everything in 「」 and other parts, in about half of the titles. All 2,040 video IDs are the same in both.
+- **Dates are the days for uploading covers.** Autumn 2026 is 25–28 September; the whole event with the dance rankings
+  began on the 24th. Autumn 2024 was postponed to 22–25 November.
+- **No section headings on a season page:** phones fold every section, and the page looked empty.
+- **Awards announced without a video** get the ranked video of that season if singer and song both match and only one does.
+- **Fields in Bucket** are called `place`, `singer` and `account`, not `rank`, `uploader` and `user`.
+- **A typed `article`** may be a redirect or start with a small letter. If the page doesn't exist, the name stays text.
+- **A later import** stops if the wiki has rows that it doesn't know (`--remove` takes them out), keeps the accounts of
+  videos deleted since, and never overwrites an edit made in the meantime.
+- **After publishing data,** `deploy-utaodo.ts --step=refresh` rebuilds the pages.
