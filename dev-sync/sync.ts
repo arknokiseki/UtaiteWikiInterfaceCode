@@ -4,6 +4,7 @@ import { normalizePath } from "vite";
 
 import { Mwn } from "mwn";
 
+import dns from "dns";
 import http from "http";
 import https from "https";
 import axios from "axios";
@@ -12,6 +13,12 @@ import { readFile, writeFile } from "fs/promises";
 import { join, relative, resolve, basename } from "path";
 import { execFile } from 'child_process';
 import { promisify, parseArgs } from 'util';
+
+// Browsers send *.localhost to this computer by themselves; Node on Windows does not
+// know the name, so a sync to a local wiki would fail.
+const lookup = dns.lookup;
+(dns as any).lookup = (host: string, ...rest: any[]) =>
+  (lookup as any)(host.endsWith('.localhost') ? '127.0.0.1' : host, ...rest);
 
 const execFileAsync = promisify(execFile);
 
