@@ -24,22 +24,29 @@
   }
 }
 
+// Phones: the MobileFrontend view (.mw-mf), or a window under 768px, the same
+// rule as in the gadgets' scripts. `body` keeps these rules ahead of the
+// desktop ones in SonglistCRUD.css, which loads later.
+.sl-phone(@rules) {
+  .mw-mf { @rules(); }
+  @media screen and (max-width: 767.98px) {
+    body { @rules(); }
+  }
+}
+
 /* ── which container wins ───────────────────────────────────────────
    Moved verbatim from Gadget-SonglistCRUD.css, where they never loaded
    on mobile — which is why an empty six-column DataTables header used
    to render above the list. .songlist-mobile's display:none is
    load-bearing ON DESKTOP: without it the list appears under the table.
-     .mw-mf           — Minerva (MobileFrontend)
-     .is-mobile-device — Citizen skin mobile flag
    ------------------------------------------------------------------ */
 .songlist-mobile  { display: none; }
 .songlist-desktop { display: block; }
 
-.mw-mf .songlist-desktop,
-.is-mobile-device .songlist-desktop { display: none; }
-
-.mw-mf .songlist-mobile,
-.is-mobile-device .songlist-mobile  { display: block; }
+.sl-phone({
+    .songlist-desktop { display: none; }
+    .songlist-mobile  { display: block; }
+});
 
 /* The .songlist-desktop / .songlist-mobile rules above are for pages whose
    HTML predates the views markup. They can go once every page has been
@@ -48,17 +55,20 @@
    ── which view shows ───────────────────────────────────────────────
    The list is the default and the only view without JS. The table block
    is shown only after SonglistViewSwitch adds .songlist-views--table.
-   Phones never get the table: no switcher is drawn there, and these
-   rules keep a stored "table" preference from hiding the list.
+   Phones never get the table or Edit mode: no switcher is drawn there,
+   and these rules cover a window made narrow after the page loaded. An
+   open edit is only hidden, and comes back when the window is widened.
    ------------------------------------------------------------------ */
 .songlist-view-table { display: none; }
 .songlist-views--table .songlist-view-list  { display: none; }
 .songlist-views--table .songlist-view-table { display: flow-root; }
 
-.mw-mf, .is-mobile-device {
+.sl-phone({
     .songlist-views .songlist-view-list  { display: block; }
-    .songlist-views .songlist-view-table { display: none; }
-}
+    .songlist-views .songlist-view-table,
+    .songlist-views .songlist-view-edit,
+    .slviews-switch { display: none; }
+});
 
 /* ── year jump index ────────────────────────────────────────────────
    The only navigation a zero-JS list can offer. Chips are ordinary
@@ -197,7 +207,7 @@
    The icons themselves stay ~19px; only the ANCHOR grows. {{yt}},
    {{nnd}} and {{bb}} are shared site-wide and are not modified.
    ------------------------------------------------------------------ */
-.mw-mf, .is-mobile-device {
+.sl-phone({
     .songlist-ml-wrap--long .songlist-ml-scroll {
         max-height: none;
         overflow: visible;
@@ -236,7 +246,7 @@
         min-width: 44px;
         min-height: 44px;
     }
-}
+});
 
 @media print {
     .songlist-ml-wrap--long .songlist-ml-scroll {
@@ -259,36 +269,35 @@
    ------------------------------------------------------------------ */
 .songlist-ml-totop { display: none; }
 
-.mw-mf .songlist-ml-totop,
-.is-mobile-device .songlist-ml-totop {
-    display: block;
-    position: fixed;
-    right: 0.75em;
-    bottom: 0.75em;
-    z-index: 5;
-}
+.sl-phone({
+    .songlist-ml-totop {
+        display: block;
+        position: fixed;
+        right: 0.75em;
+        bottom: 0.75em;
+        z-index: 5;
+    }
 
-.mw-mf .songlist-ml-totop a,
-.is-mobile-device .songlist-ml-totop a {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 44px;
-    min-height: 44px;
-    padding: 0 0.85em;
-    border: 1px solid var(--border-color-base, #c8ccd1);
-    border-radius: 999px;
-    background: var(--background-color-base, #fff);
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
-    font-size: 0.9em;
-    line-height: 1;
-    text-decoration: none;
-    white-space: nowrap;
-}
+    .songlist-ml-totop a {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 44px;
+        min-height: 44px;
+        padding: 0 0.85em;
+        border: 1px solid var(--border-color-base, #c8ccd1);
+        border-radius: 999px;
+        background: var(--background-color-base, #fff);
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+        font-size: 0.9em;
+        line-height: 1;
+        text-decoration: none;
+        white-space: nowrap;
+    }
 
-/* Room for the button to float over, so it never covers the last row. */
-.mw-mf .songlist-ml-wrap,
-.is-mobile-device .songlist-ml-wrap { padding-bottom: 4em; }
+    /* Room for the button to float over, so it never covers the last row. */
+    .songlist-ml-wrap { padding-bottom: 4em; }
+});
 
 .songlist-ml-empty {
     color: var(--secondary-text-color, #72777d);

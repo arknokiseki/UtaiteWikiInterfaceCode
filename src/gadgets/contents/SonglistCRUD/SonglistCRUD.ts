@@ -8,17 +8,17 @@
     'use strict';
 
     // ── Mobile / desktop view switch ──────────────────────────────────────────
-    // Mirror the same check used by datatables-helper so the two gadgets agree.
+    // The same check as SonglistViewSwitch, so the switcher never offers a view
+    // this gadget has not set up.
     // Run immediately (before DT init) so the raw table never flashes on mobile.
-    var isMobile = document.body.classList.contains('mw-mf') ||
-        document.body.classList.contains('is-mobile-device');
+    var isMobile = document.body.classList.contains('mw-mf') || window.innerWidth < 768;
 
     // Published so other gadgets can check the mobile state independently.
     (window as any).SLCRUD_IS_MOBILE = isMobile;
 
     if (isMobile) {
         // Hide the desktop DataTable wrapper, reveal the static mobile list.
-        // Gadget-mobile-datatables-helper already skips .songlist-desktop tables.
+        // datatables-helper already skips .songlist-desktop tables here.
         $('.songlist-desktop').hide();
         $('.songlist-mobile').show();
         return; // nothing else in this gadget is useful on mobile (read-only)
@@ -277,8 +277,7 @@
      *   2. Re-parse the page via the API to get fresh rendered HTML
      *   3. Destroy the existing DataTable instance
      *   4. Swap the <table> element with the fresh one
-     *      (new DOM reference bypasses the processedTables WeakMap in
-     *       datatables-helper, so it re-inits cleanly)
+     *      (datatables-helper sets up any table that is not one yet)
      *   5. Re-fire wikipage.content → datatables-helper re-inits the
      *      fresh table
      *

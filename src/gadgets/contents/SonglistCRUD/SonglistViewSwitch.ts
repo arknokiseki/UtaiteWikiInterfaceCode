@@ -35,9 +35,10 @@
         }
     }
 
+    // Phones only: tablets get every view. The same rule as in the other gadgets
+    // and in SonglistMobile.less.
     function isMobile() {
-        return document.body.classList.contains('mw-mf') ||
-            document.body.classList.contains('is-mobile-device');
+        return document.body.classList.contains('mw-mf') || window.innerWidth < 768;
     }
 
     function optionButton(o: string[]) {
@@ -112,9 +113,15 @@
     }
 
     function setView(block: HTMLElement, sw: HTMLElement, view: string, focus: boolean) {
+        const crossesEdit = (block.dataset.view === 'edit') !== (view === 'edit');
+        const top = sw.getBoundingClientRect().top;
         block.dataset.view = view;
         block.classList.toggle('songlist-views--table', view === 'table');
         block.classList.toggle('songlist-views--edit', view === 'edit');
+        // Edit mode moves the section below the infobox. Scroll by the same
+        // amount, so the switcher stays under the pointer.
+        const moved = sw.getBoundingClientRect().top - top;
+        if (crossesEdit && moved) window.scrollBy({ top: moved, behavior: 'instant' });
         Array.prototype.forEach.call(sw.querySelectorAll('.slviews-switch__opt'), function (b: HTMLElement) {
             const on = b.dataset.view === view;
             b.setAttribute('aria-checked', on ? 'true' : 'false');

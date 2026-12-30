@@ -108,6 +108,17 @@
     margin-left: auto;
 }
 
+/* In the "No matching songs" row, which Datatables.less styles. */
+.sltb-clear {
+    margin-left: 0.5em;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-progressive, #36c);
+    font: inherit;
+    cursor: pointer;
+}
+
 /* Footer: "1–50 of 246 · Show 50" and the page numbers, small. */
 .songlist-view-table .dt-info,
 .songlist-view-table .dt-length,
@@ -204,3 +215,9 @@
 /* Edit mode (SonglistEdit) replaces both views while it is open. */
 .songlist-views--edit .songlist-view-list,
 .songlist-views--edit .songlist-view-table { display: none; }
+
+/* The edit grid is wider than the space beside the infobox, so while Edit
+   is open the list starts below it, together with its section heading.
+   Separate rules: a browser without :has() must keep the first one. */
+.songlist-views--edit { clear: both; }
+.citizen-section:has(.songlist-views--edit) { clear: both; }

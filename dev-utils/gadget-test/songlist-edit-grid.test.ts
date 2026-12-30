@@ -105,6 +105,42 @@ describe('SonglistEditGrid', () => {
     expect(c.querySelector('.sle-commitbar-text')!.textContent).toContain('1 hidden by the current filter');
   });
 
+  it('says how many songs the filter shows', () => {
+    const { c } = setup();
+    const count = () => c.querySelector('.sle-count')!.textContent;
+    const chip = (type: string) => (c.querySelector(`.sltb-chip[data-type="${type}"]`) as HTMLElement).click();
+    expect(count()).toBe('3 songs');
+    (c.querySelector('.sle-btn-add') as HTMLElement).click();
+    chip('original');   // the new, unsaved row still shows but is not counted
+    expect(count()).toBe('1 of 3 songs');
+    chip('stream');
+    expect(count()).toBe('0 of 3 songs');
+    chip('all');
+    expect(count()).toBe('3 songs');
+  });
+
+  it('says so when no song matches, and clears the filters', () => {
+    const { c } = setup();
+    const empty = c.querySelector('.sle-empty') as HTMLElement;
+    expect(empty.hidden).toBe(true);
+    (c.querySelector('.sltb-chip[data-type="stream"]') as HTMLElement).click();
+    expect(empty.hidden).toBe(false);
+    expect(empty.textContent).toContain('No matching songs');
+    (empty.querySelector('button') as HTMLElement).click();
+    expect(empty.hidden).toBe(true);
+    expect(c.querySelectorAll('tbody tr')).toHaveLength(3);
+  });
+
+  it('says when the list has no songs, until one is added', () => {
+    const { c } = setup([]);
+    const empty = c.querySelector('.sle-empty') as HTMLElement;
+    expect(empty.hidden).toBe(false);
+    expect(empty.textContent).toContain('No songs yet');
+    expect(empty.querySelector('button')!.hidden).toBe(true);
+    (c.querySelector('.sle-btn-add') as HTMLElement).click();
+    expect(empty.hidden).toBe(true);
+  });
+
   it('adds a row at the top with today\'s date', () => {
     const { c, m } = setup();
     (c.querySelector('.sle-btn-add') as HTMLElement).click();

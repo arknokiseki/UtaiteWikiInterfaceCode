@@ -1,11 +1,12 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
 const g = globalThis as any;
 const fired: unknown[] = [];
+let onContent: (content: unknown) => void;
 
 beforeAll(() => {
   g.mediaWiki = {
     hook: (name: string) => ({
-      add: () => undefined,
+      add: (fn: typeof onContent) => { if (name === 'wikipage.content') onContent = fn; },
       fire: (arg: unknown) => { if (name === 'datatables.init') fired.push(arg); },
     }),
   };
@@ -110,6 +111,29 @@ describe('SonglistViewSwitch init', () => {
   });
 });
 
+describe('SonglistViewSwitch by screen size', () => {
+  const width = window.innerWidth;
+  afterEach(() => { window.innerWidth = width; document.body.className = ''; });
+
+  function switcherAt(px: number, bodyClass = '') {
+    const { block, heading } = page();
+    window.innerWidth = px;
+    document.body.className = bodyClass;
+    onContent({ find: () => ({ each: (fn: () => void) => fn.call(block) }) });
+    return heading.querySelector('.slviews-switch');
+  }
+
+  it('draws no switcher on phones', () => {
+    expect(switcherAt(767)).toBeNull();
+    expect(switcherAt(1200, 'mw-mf')).toBeNull();
+  });
+
+  it('draws it on tablets, also once datatables-helper has marked the page mobile', () => {
+    expect(switcherAt(768)).not.toBeNull();
+    expect(switcherAt(1024, 'is-mobile-device')).not.toBeNull();
+  });
+});
+
 describe('SonglistViewSwitch Edit option', () => {
   const flush = () => new Promise((r) => setTimeout(r, 0));
 
@@ -158,6 +182,25 @@ describe('SonglistViewSwitch Edit option', () => {
     expect(block.classList.contains('songlist-views--edit')).toBe(true);
     expect(opened).toEqual(['Rinu/Songs/songs.json']);
     expect(localStorage.getItem('songlist-view')).toBeNull();
+  });
+
+  it('scrolls with the switcher when Edit mode moves it down the page', async () => {
+    editor(true);
+    g.SonglistEdit = { open: () => Promise.resolve(), requestExit: () => Promise.resolve(true) };
+    const { block, heading } = page();
+    S().init(block);
+    await flush();
+    const sw = heading.querySelector('.slviews-switch') as HTMLElement;
+    sw.getBoundingClientRect = () => ({ top: block.classList.contains('songlist-views--edit') ? 900 : 200 }) as DOMRect;
+    const scrollBy = jest.spyOn(window, 'scrollBy').mockImplementation(() => undefined);
+    (heading.querySelector('[data-view="table"]') as HTMLElement).click();
+    expect(scrollBy).not.toHaveBeenCalled();
+    (heading.querySelector('[data-view="edit"]') as HTMLElement).click();
+    expect(scrollBy).toHaveBeenLastCalledWith({ top: 700, behavior: 'instant' });
+    (heading.querySelector('[data-view="list"]') as HTMLElement).click();
+    await flush();
+    expect(scrollBy).toHaveBeenLastCalledWith({ top: -700, behavior: 'instant' });
+    scrollBy.mockRestore();
   });
 
   it('asks before leaving Edit mode and stays when refused', async () => {

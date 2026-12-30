@@ -573,7 +573,8 @@
                     infoEmpty: 'No songs',
                     infoFiltered: '(filtered from _MAX_)',
                     lengthMenu: 'Show _MENU_',
-                    zeroRecords: 'No matching songs',
+                    // The button is wired up by SonglistToolbar, which holds the filters.
+                    zeroRecords: 'No matching songs <button type="button" class="sltb-clear">Clear filters</button>',
                     emptyTable: 'No songs yet',
                     paginate: { first: 'First', last: 'Last', next: 'Next', previous: 'Previous' }
                 },

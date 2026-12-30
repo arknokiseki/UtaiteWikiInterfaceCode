@@ -1,10 +1,11 @@
 /* ══════════════════════════════════════════════════════════════════
    SONGLIST EDIT MODE
-   Beside the infobox like the other views; dialogs and the side panel
-   float above the page.
+   Below the infobox, unlike the other views (see .songlist-views--edit in
+   SonglistCRUD.less); dialogs and the side panel float above the page.
    ══════════════════════════════════════════════════════════════════ */
 .songlist-view-edit {
     display: flow-root;
+    clear: both;   /* below the switcher too, when it floats at the top of the block */
     font-size: 0.875rem;
 }
 
@@ -99,8 +100,37 @@
 /* Below this width Title gets too little room; scroll sideways instead. */
 .sle-grid-scroll {
     overflow-x: auto;
+    scroll-padding-right: 4.5em;   /* a focused cell stops short of the pinned column */
+    container-type: inline-size;
 
     .sle-grid { min-width: 62em; }
+}
+
+/* When the grid has to scroll, the ⋯ / Restore column stays at the right
+   edge. Its background must be opaque, so row tints are laid over it as
+   images. Only then: the page behind is see-through in some themes, and an
+   opaque column shows as a dark strip. Same 62em as the grid's min-width. */
+@container (max-width: 61.99em) {
+    .sle-grid .sle-more {
+        position: sticky;
+        right: 0;
+        z-index: 1;
+        background-color: var(--background-color-base, #fff);
+        box-shadow: -1px 0 0 var(--border-color-subtle, #c8ccd1);
+    }
+
+    .sle-row--changed .sle-more { background-image: linear-gradient(rgba(255, 196, 0, 0.12), rgba(255, 196, 0, 0.12)); }
+    .sle-row--new .sle-more { background-image: linear-gradient(rgba(0, 175, 137, 0.12), rgba(0, 175, 137, 0.12)); }
+}
+
+/* Outside the scrolling grid, so it stays centred on narrow screens. */
+.sle-empty {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25em 0.75em;
+    padding: 1.5em 0.5em;
+    color: var(--color-subtle, #54595d);
 }
 
 /* Bars, Show all and the cell being edited are hidden with the hidden

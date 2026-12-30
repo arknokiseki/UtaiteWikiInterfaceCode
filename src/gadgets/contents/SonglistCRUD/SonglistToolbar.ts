@@ -62,8 +62,7 @@
     }
 
     function isMobile() {
-        return document.body.classList.contains('mw-mf') ||
-            document.body.classList.contains('is-mobile-device');
+        return document.body.classList.contains('mw-mf') || window.innerWidth < 768;
     }
 
     function build($table: any) {
@@ -82,6 +81,7 @@
         ($.fn as any).dataTable.ext.search.push(searchFn);
 
         const $search = $('<input type="search" class="sltb-search" placeholder="Search songs" aria-label="Search songs">');
+        $search.val(dt.search());   // brought back from the page address
         const $chips = $('<div class="sltb-types" role="radiogroup" aria-label="Song type">');
         TYPES.forEach(function (t) {
             $chips.append($('<button type="button" class="sltb-chip" role="radio">')
@@ -127,6 +127,17 @@
             state.year = this.value;
             dt.draw();
         });
+        // In the "No matching songs" row, which goes away with the filters.
+        $table.on('click.sltb', '.sltb-clear', function () {
+            state.type = 'all';
+            state.year = 'all';
+            _typeMemory[jsonPage] = 'all';
+            $search.val('');
+            $year.val('all');
+            paintChips();
+            dt.search('').draw();
+            $search.trigger('focus');
+        });
         // An edit can add a new year; refresh the menu after each reload.
         $table.on('draw.dt', fillYears);
 
@@ -134,6 +145,7 @@
             const i = ($.fn as any).dataTable.ext.search.indexOf(searchFn);
             if (i !== -1) ($.fn as any).dataTable.ext.search.splice(i, 1);
             $table.off('draw.dt', fillYears);
+            $table.off('click.sltb');
             $bar.remove();
             $table.removeData('sltoolbar').removeData('sltoolbarEnd');
         });

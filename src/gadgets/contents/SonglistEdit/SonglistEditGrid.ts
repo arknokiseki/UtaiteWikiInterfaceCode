@@ -246,7 +246,13 @@
         container.textContent = '';
         const scroller = el('div', 'sle-grid-scroll');   // sideways scroll when the space beside the infobox is narrow
         scroller.appendChild(table);
-        container.append(toolbar, bulk, names, scroller, bar);
+        // Shown under the header when there is no row to draw. Same wording as Table view.
+        const empty = el('div', 'sle-empty');
+        const emptyText = el('span');
+        const clearBtn = el('button', 'sle-link', 'Clear filters');
+        clearBtn.type = 'button';
+        empty.append(emptyText, clearBtn);
+        container.append(toolbar, bulk, names, scroller, empty, bar);
 
         // ── rows ──────────────────────────────────────────────────────
         function sortKey(r: any): any {
@@ -347,7 +353,11 @@
             rows.forEach(function (r: any) { visible[r.key] = true; frag.appendChild(renderRow(r)); });
             tbody.textContent = '';
             tbody.appendChild(frag);
-            count.textContent = model.list().filter(function (r: any) { return !r.isNew; }).length + ' songs · all on one page';
+            // Songs already in the list; new rows show under every filter.
+            const saved = function (r: any) { return !r.isNew; };
+            const total = model.list().filter(saved).length;
+            const shown = rows.filter(saved).length;
+            count.textContent = (shown === total ? '' : shown + ' of ') + total + (total === 1 ? ' song' : ' songs');
             Array.prototype.forEach.call(chips.children, function (b: any) {
                 const on = b.dataset.type === view.type;
                 b.classList.toggle('is-on', on);
@@ -497,6 +507,10 @@
             const nSel = Object.keys(selected).length;
             bulk.hidden = nSel === 0;
             bulkCount.textContent = nSel + ' selected';
+            const hasSongs = model.list().length > 0;
+            empty.hidden = Object.keys(visible).length > 0;
+            emptyText.textContent = hasSongs ? 'No matching songs' : 'No songs yet';
+            clearBtn.hidden = !hasSongs;
             const c = model.counts();
             const parts = [];
             if (c.changed) parts.push(c.changed + ' changed');
@@ -607,6 +621,7 @@
             });
         });
         showAll.addEventListener('click', resetView);
+        clearBtn.addEventListener('click', function () { resetView(); search.focus(); });   // the button is gone now
         discardBtn.addEventListener('click', function () { ctx.onAction('discard'); });
         reviewBtn.addEventListener('click', function () { ctx.onAction('review'); });
         commitBtn.addEventListener('click', function () { ctx.onAction('commit'); });
