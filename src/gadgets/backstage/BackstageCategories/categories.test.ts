@@ -70,6 +70,9 @@ describe('category text', () => {
 
   it('leaves no line that starts with a blank', () => {
     expect(text('a\n[[Category:Old]] Some text', [remove('Old')])).toBe('a\nSome text');
+    // Whatever odd characters the page has, they stay
+    const odd = String.fromCharCode(0xFFFD, 32, 0xFFFF, 32, 0xE000, 32, 0xE001);
+    expect(text(`[[Category:Old]] ${odd} x`, [remove('Old')])).toBe(`${odd} x`);
   });
 
   it('shows only the changed lines with one around', () => {

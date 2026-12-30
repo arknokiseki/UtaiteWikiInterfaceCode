@@ -17,3 +17,12 @@ const built = files('dist/gadgets/backstage');
 (built.length ? it.each(built) : it.skip.each(['not built']))('%s has no object spread or rest', (file) => {
   expect(readFileSync(file, 'utf8')).not.toMatch(/\{\s*\.\.\.|,\s*\.\.\.\w+\s*\}/);
 });
+
+// MediaWiki swaps these for U+FFFD on save, so live would run other code than was tested
+it.each(built.concat(files('src/gadgets/backstage')))('%s holds no character that a save would change', (file) => {
+  const odd = Array.from(readFileSync(file, 'utf8')).filter((c) => {
+    const n = c.codePointAt(0)!;
+    return (n >= 0xD800 && n <= 0xF8FF) || (n >= 0xFFF0 && n <= 0xFFFF) || (n < 32 && n !== 9 && n !== 10 && n !== 13);
+  });
+  expect(odd).toEqual([]);
+});

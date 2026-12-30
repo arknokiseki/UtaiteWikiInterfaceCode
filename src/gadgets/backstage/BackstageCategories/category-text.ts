@@ -37,18 +37,23 @@ export function cleanName(input: string): string {
 
 export const isValidName = (name: string): boolean => name !== '' && !/[[\]{}|#<>\n]/.test(name);
 
+/**
+ * A character the text doesn't contain, to mark places in it. Made at runtime: MediaWiki
+ * changes unusual characters when a gadget page is saved, so none may stand in the code.
+ */
+function unused(text: string): string {
+  let code = 0xE000;
+  while (text.indexOf(String.fromCharCode(code)) !== -1) code++;
+  return String.fromCharCode(code);
+}
+
 /** Takes the literal parts out for the time of the work. */
 function withoutLiterals(text: string, work: (rest: string) => string): string {
-  let mark = 0xE000;
-  while (text.indexOf(String.fromCharCode(mark)) !== -1) mark++;
-  const m = String.fromCharCode(mark);
+  const m = unused(text);
   const kept: string[] = [];
   const rest = text.replace(LITERAL, (part) => m + (kept.push(part) - 1) + m);
   return work(rest).replace(new RegExp(m + '(\\d+)' + m, 'g'), (_all, i) => kept[Number(i)]);
 }
-
-/** Stands where a line lost its beginning */
-const DROP = '\uFFFF';
 
 function has(text: string, name: string): boolean {
   let found = false;
@@ -62,6 +67,8 @@ function has(text: string, name: string): boolean {
  */
 function swap(text: string, name: string, to: string | null, every: boolean): string {
   let first = true;
+  // Stands where a line lost its beginning
+  const drop = unused(text);
   return text.replace(CATEGORY, (all, before, written, key, after, at) => {
     if (cleanName(written) !== name) return all;
     if ((first || every) && to !== null) {
@@ -72,8 +79,8 @@ function swap(text: string, name: string, to: string | null, every: boolean): st
     const starts = at === 0 || text[at - 1] === '\n';
     if (starts && after) return '';
     // A line that now starts with a blank would be drawn as preformatted text
-    return starts ? DROP : before + (after || '');
-  }).replace(new RegExp(DROP + '[ \\t]*', 'g'), '');
+    return starts ? drop : before + (after || '');
+  }).replace(new RegExp(drop + '[ \\t]*', 'g'), '');
 }
 
 function append(text: string, names: string[], template: boolean): string {
