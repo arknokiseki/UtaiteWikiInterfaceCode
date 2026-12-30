@@ -116,7 +116,7 @@
 	flex-wrap: wrap;
 	align-items: center;
 	justify-content: center;
-	gap: 6px 9px;
+	gap: 6px;
 }
 
 .uum-card-compact .uum-sns .sns-icons {

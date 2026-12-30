@@ -2,7 +2,7 @@
  * Saves the pages of the {{Utaite}} infobox from wiki/ (sync.ts only handles gadgets).
  * Dry run by default: prints which pages differ from the wiki. --write saves them.
  *
- *   node dev-sync/deploy-utaite-infobox.ts --env=.env [--step=icons|modules|switch|docs|birthdays|birthday-switch] [--write] [--force] [--skip=PAGE]
+ *   node dev-sync/deploy-utaite-infobox.ts --env=.env [--step=icons|modules|switch|docs|birthdays|birthday-switch|lookup|cards] [--write] [--force] [--skip=PAGE]
  *
  * It stops at a page that is neither the new version nor the one from before this work
  * (BASE): then somebody has edited it on the wiki. --force saves it anyway.
@@ -16,10 +16,12 @@ import { readFileSync } from 'node:fs';
 
 const option = (name: string) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
 const step = option('step');
-const BASE = step?.startsWith('birthday') ? 'e3afbbb' : 'ba7f617';
+const PART_2 = step === 'lookup' || step === 'cards';
+const BASE = PART_2 ? '4468cb2' : step?.startsWith('birthday') ? 'e3afbbb' : 'ba7f617';
 const WRITE = process.argv.includes('--write');
 const FORCE = process.argv.includes('--force');
-const SUMMARY = step?.startsWith('birthday') ? 'Birthdays from Bucket'
+const SUMMARY = PART_2 ? 'Find an utaite by account, and accounts on member cards'
+  : step?.startsWith('birthday') ? 'Birthdays from Bucket'
   : 'Infobox in Lua: any number of accounts per site, short field names';
 
 const icons = ['Litlink', 'Ameba', 'TuneCore', 'Apple Music', 'Chzzk', 'Piapro'];
@@ -58,6 +60,22 @@ const STEPS: Record<string, [page: string, file: string][]> = {
     ['Module:Utaite', 'wiki/modules/Utaite.lua'],
     ['Module:Utaite/doc', 'wiki/modules/Utaite/doc.wikitext'],
     ['Template:Youtaite', 'wiki/templates/Youtaite.wikitext'],
+  ],
+  // The gadgets AccountFinder and OnDemand, and the gadget list, go out with sync.ts and
+  // save-gadgets-definition.ts between these two
+  lookup: [
+    ['Module:SNS', 'wiki/modules/SNS.lua'],
+    ['Module:SNS/doc', 'wiki/modules/SNS/doc.wikitext'],
+    ['Template:SNS', 'wiki/templates/SNS.wikitext'],
+    ['Template:SNS/doc', 'wiki/templates/SNS/doc.wikitext'],
+    ['Template:SNS find', 'wiki/templates/SNS find.wikitext'],
+    ['Template:SNS find/doc', 'wiki/templates/SNS find/doc.wikitext'],
+    ['Utaite Wiki:Find an account', 'wiki/project/Find an account.wikitext'],
+  ],
+  cards: [
+    ['Template:UtaiteUnitMember/styles.css', 'wiki/templates/UtaiteUnitMember/styles.css.css'],
+    ['Module:UtaiteUnitMember', 'wiki/modules/UtaiteUnitMember.lua'],
+    ['Template:UtaiteUnitMember/doc', 'wiki/templates/UtaiteUnitMember/doc.wikitext'],
   ],
   'birthday-switch': [
     ['Template:ProcessSingerPage/Birthday', 'wiki/templates/ProcessSingerPage/Birthday.wikitext'],
