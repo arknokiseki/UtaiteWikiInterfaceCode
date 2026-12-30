@@ -34,7 +34,12 @@ describe('Module:Utaite birthday', () => {
     [{ birthmonth: '5', birthyear: '1990', birthref: 'R' }, 'May, 1990R'],
     [{ birthyear: '2000' }, ''],
     [{}, ''],
-    [{ birthmonth: '1', birthday: '2', birthyear: '1980', birthref: 'R', status: '<span>Deceased</span>', deathyear: '2015' }, 'January&nbsp;2, 1980&nbsp;(aged 35)R'],
+    [{ birthmonth: '5', birthday: '9', birthyear: '1980', birthref: 'R', status: '<span>Deceased</span>', deathyear: '2015' }, 'May&nbsp;9, 1980&nbsp;(aged 34 or 35)R'],
+    [{ birthmonth: '5', birthday: '9', birthyear: '1980', birthref: 'R', status: '<span>Deceased</span>', deathyear: '2015', deathmonth: '04' }, 'May&nbsp;9, 1980&nbsp;(aged 34)R'],
+    [{ birthmonth: '5', birthday: '9', birthyear: '1980', birthref: 'R', status: '<span>Deceased</span>', deathyear: '2015', deathmonth: '06' }, 'May&nbsp;9, 1980&nbsp;(aged 35)R'],
+    [{ birthmonth: '5', birthday: '9', birthyear: '1980', birthref: 'R', status: '<span>Deceased</span>', deathyear: '2015', deathmonth: '5' }, 'May&nbsp;9, 1980&nbsp;(aged 34 or 35)R'],
+    [{ birthmonth: '5', birthday: '9', birthyear: '1980', birthref: 'R', status: '<span>Deceased</span>', deathyear: '2015', deathmonth: '5', deathday: '8' }, 'May&nbsp;9, 1980&nbsp;(aged 34)R'],
+    [{ birthmonth: '5', birthday: '9', birthyear: '1980', birthref: 'R', status: '<span>Deceased</span>', deathyear: '2015', deathmonth: '05', deathday: '09' }, 'May&nbsp;9, 1980&nbsp;(aged 35)R'],
     [{ birthmonth: '1', birthday: '2', birthyear: '199X', birthref: 'R' }, 'January&nbsp;2, 199XR'],
   ])('%j', (args, out) => expect(birth(args)).toBe(out));
 });
