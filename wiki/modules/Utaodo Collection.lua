@@ -143,7 +143,7 @@ function p._winners(data, accounts)
 			out[#out + 1] = string.format('|-\n%s| %s\n| %s', label, p._singer(row, accounts), p._video(row))
 		end
 	end
-	return '{| class="udc-winners"\n' .. table.concat(out, '\n') .. '\n|}'
+	return '{| class="udc-winners"\n|+ Winners\n' .. table.concat(out, '\n') .. '\n|}'
 end
 
 --- What the season page saves in Bucket:Utaodo results.
@@ -240,10 +240,9 @@ function p.season(frame)
 	if data.awards and #data.awards > 0 then tabs[#tabs + 1] = '|-|Awards=\n' .. p._awards(data.awards, accounts) .. '\n' end
 
 	return table.concat{
-		frame:preprocess('{{DISPLAYTITLE:' .. data.name .. ' ' .. data.label .. '}}'),
-		header(data),
-		'\n== Winners ==\n', p._winners(data, accounts),
-		'\n== Rankings ==\n', frame:extensionTag('tabber', table.concat(tabs)),
+		frame:callParserFunction('DISPLAYTITLE', { (data.name or 'Utaodo Collection') .. ' ' .. (data.label or '') }),
+		-- No headings: on phones the skin folds every section, and the page would look empty
+		header(data), '\n', p._winners(data, accounts), '\n', frame:extensionTag('tabber', table.concat(tabs)),
 		save(p._bucketRows(data)),
 		hasShared(data, accounts) and '[[Category:Utaodo Collection pages with accounts to check]]' or '',
 	}
@@ -277,9 +276,10 @@ function p.seasons()
 		if row.ranking then first[row.season .. '|' .. row.ranking] = fromBucket(row) end
 	end
 
-	local out = { '{| class="wikitable udc-seasons"\n! Season !! Dates !! ' .. table.concat(MAIN, ' !! ') }
+	local out = { '{| class="wikitable udc-seasons"\n! Season !! ' .. table.concat(MAIN, ' !! ') }
 	for _, season in ipairs(mw.loadData(SEASONS)) do
-		local cells = { link(season.page, season.label), p._dates(season.start, season.finish) }
+		local dates = p._dates(season.start, season.finish)
+		local cells = { link(season.page, season.label) .. (dates ~= '' and sub(dates) or '') }
 		for _, ranking in ipairs(MAIN) do
 			local row = first[season.slug .. '|' .. ranking]
 			cells[#cells + 1] = row and p._singer(row, accounts) or ''

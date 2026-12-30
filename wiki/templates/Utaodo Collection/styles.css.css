@@ -23,7 +23,15 @@
 
 .udc-winners {
 	width: 100%;
+	margin-bottom: 1.5rem;
 	border-collapse: collapse;
+}
+
+.udc-winners caption {
+	padding-bottom: 0.25rem;
+	font-size: 1.25rem;
+	font-weight: 600;
+	text-align: left;
 }
 
 .udc-winners th,
@@ -74,6 +82,8 @@
 }
 
 @media ( max-width: 640px ) {
+	.udc-winners caption,
+	.udc-winners tbody,
 	.udc-winners tr,
 	.udc-winners th,
 	.udc-winners td {
