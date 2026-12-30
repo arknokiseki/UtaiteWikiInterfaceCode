@@ -1,0 +1,22 @@
+Finds the utaite who have an account, from the accounts in their infoboxes. The page [[Utaite Wiki:Find an account]] has a search box for it.
+
+== Usage ==
+<pre>
+{{SNS find|noristry2525}}
+{{SNS find|https://x.com/NORISTRY2525}}
+</pre>
+{{SNS find|noristry2525}}
+
+A name is searched on all sites, an address only on its own. Deleted accounts are found too. If an address has a <code>=</code> in it, write <code><nowiki>{{SNS find|1=...}}</nowiki></code>.
+
+== Parameters ==
+<templatedata>
+{
+	"description": "Finds the utaite who have an account.",
+	"format": "inline",
+	"params": {
+		"1": { "label": "Account", "description": "Name of an account, or its address.", "type": "string", "required": true, "example": "noristry2525" }
+	}
+}
+</templatedata>
+<includeonly>[[Category:SNS Template]]</includeonly><noinclude>[[Category:Template documentation|{{PAGENAME}}]]</noinclude>

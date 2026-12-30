@@ -1,0 +1,15 @@
+Who does this account belong to? Type the name of an account, or paste its address.
+
+<div class="js-account-finder">The search box needs JavaScript. Without it, write <code><nowiki>{{SNS find|name of the account}}</nowiki></code> on a page and press "Show preview".</div>
+
+The search uses the accounts in the infoboxes of all utaite articles. Is one missing? Add it to the article: [[Template:Utaite/doc|here is how]].
+
+== In two articles ==
+These accounts are in more than one article. Some belong to a duo or a group. In others, one of the articles probably has the wrong account.
+
+{{#invoke:SNS|shared}}
+
+== See also ==
+* [[Template:SNS users]]: how many utaite are on each site
+
+__NOTOC__

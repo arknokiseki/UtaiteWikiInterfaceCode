@@ -6,7 +6,16 @@ It knows nothing about utaite, so that other infoboxes can use it too.
 === users ===
 <code><nowiki>{{#invoke:SNS|users}}</nowiki></code>: used by {{tl|SNS users}}.
 
+=== show ===
+<code><nowiki>{{#invoke:SNS|show}}</nowiki></code>: used by {{tl|SNS}}. The accounts of an utaite as icons.
+
+=== find and shared ===
+<code><nowiki>{{#invoke:SNS|find}}</nowiki></code>: used by {{tl|SNS find}} and the search box on [[Utaite Wiki:Find an account]]. <code><nowiki>{{#invoke:SNS|shared}}</nowiki></code> lists the accounts that two articles have.
+
+Pages that read accounts with these functions rebuild after an hour at most, because Bucket doesn't refresh them.
+
 === For other modules ===
+* <code>icons(frame, page, options)</code>: a row of icons for an utaite, or an empty text. <code>options.card</code> gives the first account of eight sites, for [[Module:UtaiteUnitMember]].
 * <code>_index(list)</code>: look-up tables for the list of sites. Other functions need it.
 * <code>_collect(args, list)</code>: all accounts of an infobox, the warnings, and the names of fields that aren't accounts (<code>rest</code>).
 * <code>box(accounts, group, draw)</code>: one heading of the infobox with its icons, for PortableInfobox.
@@ -17,4 +26,7 @@ It knows nothing about utaite, so that other infoboxes can use it too.
 
 == Used by ==
 * [[Module:Utaite]]
+* [[Module:UtaiteUnitMember]]
+* [[Template:SNS]]
+* [[Template:SNS find]]
 * [[Template:SNS users]]

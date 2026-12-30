@@ -1,0 +1,30 @@
+Shows the accounts of an utaite as icons, on any page. They come from the infobox of the article, so nobody has to write them twice.
+
+== Usage ==
+{| class="wikitable"
+! Code !! Result
+|-
+| <code><nowiki>{{SNS|Ado}}</nowiki></code> || {{SNS|Ado}}
+|-
+| <code><nowiki>{{SNS|Ado|x|yth}}</nowiki></code> || {{SNS|Ado|x|yth}}
+|}
+
+* The first parameter is the name of the article. Redirects work too.
+* The others are field names of [[Template:Utaite]], for only these sites. Any YouTube name means all of YouTube.
+* Deleted accounts, closed sites, mylists and Niconico channels don't show.
+* After a change in the article, pages with this template follow within an hour.
+
+The member cards of groups ([[Template:UtaiteUnitMember]]) show accounts by themselves.
+
+== Parameters ==
+<templatedata>
+{
+	"description": "Shows the accounts of an utaite as icons.",
+	"format": "inline",
+	"params": {
+		"1": { "label": "Utaite", "description": "Name of the article.", "type": "wiki-page-name", "required": true, "example": "Ado" },
+		"2": { "label": "Site", "description": "Only this site: a field name of the infobox, such as x, ig or yth. More sites go into 3, 4...", "type": "string", "example": "x" }
+	}
+}
+</templatedata>
+<includeonly>[[Category:SNS Template]]</includeonly><noinclude>[[Category:Template documentation|{{PAGENAME}}]]</noinclude>
