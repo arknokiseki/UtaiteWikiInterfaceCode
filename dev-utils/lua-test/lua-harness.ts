@@ -43,6 +43,7 @@ mw = {
   ustring = {
     find = string.find,
     sub = string.sub,
+    lower = string.lower,
   },
   title = {
     getCurrentTitle = function()

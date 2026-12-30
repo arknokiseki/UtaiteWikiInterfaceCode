@@ -471,6 +471,9 @@ function p.main(frame)
 		end
 	end
 
+	-- For the gallery of groups
+	out = out .. require('Module:GroupGallery').saveMembers(members)
+
 	-- tostring(mw.html) emits no newlines, so this is safe inside wikitext
 	-- (no accidental <p> wrapping / list parsing).
 	return out

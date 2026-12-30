@@ -1,0 +1,274 @@
+/* Cards of Module:GroupGallery (ugg-). The search bar is styled by the gadget GroupGallery. */
+
+/* Room for the search bar, so that the cards don't jump when it appears */
+html.client-js .ugg-bar {
+	min-height: 48px;
+	margin-bottom: 12px;
+}
+
+.ugg-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+	gap: 18px;
+	margin: 0 0 1em;
+}
+
+.ugg-card {
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	background: var(--color-surface-2, #f8f9fa);
+	border: 1px solid var(--border-color-base, #a2a9b1);
+	border-radius: 10px;
+}
+
+.ugg-card[hidden] {
+	display: none;
+}
+
+/* ---------- picture: whole, on a blurred copy of itself ---------- */
+
+.ugg-picture {
+	position: relative;
+	height: 172px;
+	overflow: hidden;
+	background: var(--color-surface-3, #eaecf0);
+}
+
+.ugg-back img {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	filter: blur(14px) brightness(0.7);
+	transform: scale(1.2);
+}
+
+.ugg-front img {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+	transition: transform 200ms ease;
+}
+
+.ugg-card:hover .ugg-front img {
+	transform: scale(1.03);
+}
+
+.ugg-empty {
+	display: block;
+	line-height: 172px;
+	text-align: center;
+	color: var(--color-subtle, #54595d);
+}
+
+.ugg-status {
+	position: absolute;
+	top: 8px;
+	right: 8px;
+	padding: 3px 10px;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1.4;
+	color: #fff;
+	background: #5a626a;
+	border-radius: 99px;
+	pointer-events: none;
+}
+
+.ugg-active {
+	background: #1c7a45;
+}
+
+.ugg-inactive {
+	background: #8a5a00;
+}
+
+.ugg-hiatus {
+	background: #a8440a;
+}
+
+/* ---------- text ---------- */
+
+.ugg-info {
+	padding: 12px 14px 14px;
+}
+
+.ugg-title {
+	font-size: 18px;
+	font-weight: 700;
+	line-height: 1.25;
+	overflow-wrap: anywhere;
+}
+
+.ugg-kanji {
+	margin-top: 2px;
+	font-size: 14px;
+	line-height: 1.4;
+	color: var(--color-subtle, #54595d);
+}
+
+.ugg-meta {
+	margin-top: 4px;
+	font-size: 13px;
+	line-height: 1.4;
+	color: var(--color-subtle, #54595d);
+}
+
+/* ---------- members as faces ---------- */
+
+.ugg .ugg-members,
+.ugg-card .ugg-members {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px 6px;
+	margin: 12px 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.ugg-card .ugg-member {
+	position: relative;
+	width: 58px;
+	margin: 0;
+	font-size: 12px;
+	line-height: 1.25;
+	text-align: center;
+}
+
+.ugg-face {
+	display: block;
+	box-sizing: border-box;
+	width: 46px;
+	height: 46px;
+	margin: 0 auto 4px;
+	overflow: hidden;
+	background-color: var(--border-color-base, #a2a9b1);
+	border: 2px solid var(--border-color-base, #a2a9b1);
+	border-radius: 50%;
+}
+
+.ugg-face img {
+	display: block;
+	width: 42px;
+	height: 42px;
+	object-fit: cover;
+	object-position: 50% 12%;
+	background: var(--color-surface-1, #fff);
+	border-radius: 50%;
+}
+
+.ugg-letter {
+	display: block;
+	font-size: 17px;
+	font-weight: 600;
+	line-height: 42px;
+	color: var(--color-base, #202122);
+	background: var(--color-surface-1, #fff);
+	border-radius: 50%;
+}
+
+.ugg-name {
+	display: block;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* The name is the link; it covers the face too */
+.ugg-name a::after {
+	content: "";
+	position: absolute;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	left: 0;
+}
+
+.ugg-former {
+	opacity: 0.6;
+}
+
+.ugg-more .ugg-name {
+	box-sizing: border-box;
+	width: 46px;
+	height: 46px;
+	margin: 0 auto;
+	font-size: 14px;
+	line-height: 42px;
+	border: 2px solid var(--border-color-base, #a2a9b1);
+	border-radius: 50%;
+}
+
+.ugg-more .ugg-word {
+	display: none;
+}
+
+/* ---------- members as names ---------- */
+
+.ugg.ugg-names .ugg-members {
+	gap: 6px;
+}
+
+.ugg-names .ugg-card .ugg-member {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	width: auto;
+	max-width: 100%;
+	box-sizing: border-box;
+	padding: 3px 10px 3px 8px;
+	font-size: 13px;
+	background: var(--color-surface-3, #eaecf0);
+	border-radius: 99px;
+}
+
+.ugg-names .ugg-face {
+	flex: 0 0 auto;
+	width: 9px;
+	height: 9px;
+	margin: 0;
+	border-width: 0;
+}
+
+.ugg-names .ugg-face img,
+.ugg-names .ugg-letter {
+	display: none;
+}
+
+.ugg-names .ugg-more .ugg-name {
+	width: auto;
+	height: auto;
+	margin: 0;
+	font-size: 13px;
+	line-height: inherit;
+	border: 0;
+}
+
+.ugg-names .ugg-more .ugg-word {
+	display: inline;
+}
+
+/* ---------- small screens, less motion ---------- */
+
+@media (max-width: 720px) {
+	.ugg-grid {
+		grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+		gap: 14px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ugg-front img {
+		transition: none;
+	}
+
+	.ugg-card:hover .ugg-front img {
+		transform: none;
+	}
+}

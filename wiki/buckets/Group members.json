@@ -1,0 +1,7 @@
+{
+	"member": { "type": "TEXT" },
+	"image": { "type": "TEXT", "index": false },
+	"color": { "type": "TEXT", "index": false },
+	"status": { "type": "TEXT" },
+	"leader": { "type": "BOOLEAN" }
+}

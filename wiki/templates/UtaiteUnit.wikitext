@@ -131,7 +131,7 @@ CUSTOM
 -->}}<!--
 -->}}<!--
 --></div><!--
---></div><!--
+--></div>{{#invoke:GroupGallery|saveGroup}}<!--
 --></includeonly><!--
 --><noinclude>__notoc__{{documentation}}</noinclude>
 <noinclude>

@@ -1,0 +1,20 @@
+{{Documentation/Header}}
+Every group in [[:Category:Utaite Groups]] as a card, with a search, filters by status, and a switch between faces and names. It has no parameters:
+<pre>{{UtaiteGroupGallery}}</pre>
+
+==Where the cards come from==
+* Name, Japanese name, picture, years, status and agency: the group's {{T|UtaiteUnit}}.
+* Members: its {{T|UtaiteUnitMember}}. Members with the status <code>terminated</code> are left out, <code>graduated</code> and <code>inactive</code> ones are paler. A card shows 8 members at most.
+
+A change on a group's page shows here after an hour at most. To see it at once, purge the page with the gallery.
+
+==Something is missing==
+; The group isn't in the gallery
+: Its page needs {{T|UtaiteUnit}} and has to be in [[:Category:Utaite Groups]]. <code>Type=group</code> puts articles there.
+; The card has no members
+: The group's page has no {{T|UtaiteUnitMember}}.
+
+==See also==
+* {{T|UtaiteGroupCard}}: the card of one group
+* [[Module:GroupGallery]]
+<includeonly>[[Category:Templates Used in Main Content]]</includeonly>__NOTOC__

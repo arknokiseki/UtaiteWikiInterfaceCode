@@ -1,0 +1,11 @@
+Makes the gallery of utaite groups.
+
+* {{T|UtaiteUnit}} saves its group in [[Bucket:Utaite groups]] with <code>saveGroup</code>.
+* {{T|UtaiteUnitMember}} saves its members in [[Bucket:Group members]] with <code>saveMembers</code>.
+* {{T|UtaiteGroupGallery}} shows all groups with <code>gallery</code>, {{T|UtaiteGroupCard}} one with <code>card</code>.
+
+The look is in [[Template:UtaiteGroupGallery/styles.css]]. The search, the filters and the faces/names switch are in the gadget GroupGallery.
+
+==Good to know==
+* Bucket mixes up names that differ only in upper and lower case. Always compare <code>page_name</code> yourself, as the module does.
+* Bucket doesn't refresh the pages that read it. The gallery rebuilds after an hour at most.
