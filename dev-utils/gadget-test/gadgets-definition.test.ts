@@ -29,7 +29,7 @@ describe('gadgets-definition.yaml', () => {
 describe('what every page has to load', () => {
   const rl = (name: string) => byName.get(name)?.resourceLoader ?? {};
 
-  it.each(['SonglistCRUD', 'sandbox', 'docsbrowser', 'ModalBuilder', 'BirthdayCalendar'])('%s waits until something asks for it', (name) => {
+  it.each(['SonglistCRUD', 'sandbox', 'docsbrowser', 'ModalBuilder', 'BirthdayCalendar', 'BackstageCore'])('%s waits until something asks for it', (name) => {
     expect(byName.has(name)).toBe(true);
     expect(rl(name).default).toBeFalsy();
   });
@@ -45,6 +45,12 @@ describe('what every page has to load', () => {
   it.each(['HideTags', 'hidesnonedit'])('%s is styles only', (name) => {
     expect(byName.get(name).code.every((f: string) => f.endsWith('.less'))).toBe(true);
     expect(rl(name).type).toBe('styles');
+  });
+
+  it('Backstage tools reach only people who can delete', () => {
+    const tools = Object.keys(definition.gadgets.backstage).filter((name) => name !== 'BackstageCore');
+    expect(tools.length).toBeGreaterThan(0);
+    tools.forEach((name) => expect(rl(name)).toMatchObject({ default: true, hidden: true, rights: 'delete' }));
   });
 
   it('gadgets declare the modules they call', () => {

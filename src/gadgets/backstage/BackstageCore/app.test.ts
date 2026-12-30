@@ -1,0 +1,202 @@
+import * as Vue from 'vue';
+import { mountPage } from './app.js';
+import type { PageOptions } from './app.js';
+import { createHistory } from './history.js';
+import * as titles from './titles.js';
+import type { Row, Tool } from './types.js';
+
+// Plain stand-ins for Codex: same names, props and events
+const input = (tag: string) => ({
+  inheritAttrs: true, props: ['modelValue'], emits: ['update:modelValue'],
+  render(this: any) { return Vue.h(tag, { value: this.modelValue, onInput: (e: any) => this.$emit('update:modelValue', e.target.value) }); },
+});
+const tick = {
+  props: ['modelValue', 'hideLabel'], emits: ['update:modelValue'],
+  render(this: any) {
+    return Vue.h('label', [Vue.h('input', { type: 'checkbox', checked: this.modelValue, onChange: (e: any) => this.$emit('update:modelValue', e.target.checked) }), this.$slots.default()]);
+  },
+};
+const box = (tag: string, props: string[] = []) => ({ props, render(this: any) { return Vue.h(tag, Object.values(this.$slots).map((s: any) => s())); } });
+const Codex = {
+  CdxButton: box('button', ['action', 'weight']), CdxCheckbox: tick, CdxToggleSwitch: tick, CdxField: box('div', ['optional', 'optionalFlag']),
+  CdxMessage: box('div', ['type']), CdxProgressBar: box('div', ['value', 'max']), CdxTextArea: input('textarea'), CdxTextInput: input('input'),
+  CdxSelect: { props: ['selected', 'menuItems'], render() { return Vue.h('select'); } },
+};
+
+const settle = async () => { for (let i = 0; i < 30; i++) { await Promise.resolve(); await Vue.nextTick(); } };
+const text = () => document.body.textContent!.replace(/\s+/g, ' ');
+const button = (name: RegExp) => Array.from(document.querySelectorAll('button')).filter((b) => name.test(b.textContent!.trim()))[0];
+const click = async (name: RegExp) => { button(name).click(); await settle(); };
+const type = async (selector: string, value: string) => {
+  const el = document.querySelector(selector) as HTMLInputElement;
+  el.value = value; el.dispatchEvent(new Event('input')); await settle();
+};
+const submit = async () => { document.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true })); await settle(); };
+
+describe('the page', () => {
+  let app: any;
+  let ran: string[];
+  let undone: string[];
+  let dryRuns: boolean[];
+  let work: (row: Row) => Promise<any>;
+  let copied: string;
+
+  const tool = (more: Partial<Tool> = {}): Tool => ({
+    id: 't', label: 'Test tool', needsReason: false, warningsSelected: true, gap: () => 0,
+    fields: { props: ['form'], template: '<p>fields</p>' }, newForm: () => ({}), needsList: () => true, problem: () => null,
+    action: (n) => `Edit ${n} pages`,
+    check: async (inputs) => inputs.map((title, id) => ({
+      id, input: title, title, notes: /^Bad/.test(title) ? ['No good'] : [], data: {}, selected: !/^Bad/.test(title),
+      state: /^Bad/.test(title) ? 'blocked' : /^Odd/.test(title) ? 'warning' : 'ready',
+    }) as Row),
+    run: (row) => { ran.push(row.title); return work(row); },
+    undo: async (row) => { undone.push(row.title + row.result!.undo!.n); return {}; },
+    ...more,
+  });
+
+  function open(t: Tool | Tool[], more: Partial<PageOptions> = {}) {
+    document.body.innerHTML = '<div id="r"></div>';
+    app = mountPage(Vue, Codex, document.getElementById('r')!, {
+      tools: Vue.shallowReactive([t].flat()) as Tool[], start: 't', titles, history: createHistory(localStorage, 'Mod'),
+      makeApi: async (dryRun) => { dryRuns.push(dryRun); return { dryRun, user: 'Mod' } as any; },
+      pageUrl: (x) => '/wiki/' + x, copy: async (x) => { copied = x; }, sleep: async () => undefined, ...more,
+    });
+    return settle();
+  }
+  const checked = async (list: string, t = tool(), more = {}) => { await open(t, more); await type('textarea', list); await submit(); };
+
+  beforeEach(() => { localStorage.clear(); ran = []; undone = []; dryRuns = []; copied = ''; work = async () => ({ undo: { n: 1 } }); });
+
+  it('goes from choosing to results, and moves the focus along', async () => {
+    await checked('* [[A]]\nBad\nB');
+    expect(document.activeElement!.textContent).toBe('Test tool: Check');
+    expect(text()).toContain('No good');
+    expect(button(/^Edit 2 pages$/)).toBeTruthy();
+    await submit();
+    expect(ran).toEqual(['A', 'B']);
+    expect(document.activeElement!.textContent).toBe('Test tool: Results');
+    expect(text()).toContain('2 done.');
+  });
+
+  it('has nothing to edit during a run, warns before leaving, and stops', async () => {
+    let finish: any;
+    work = () => new Promise((resolve) => { finish = resolve; });
+    await checked('A\nB');
+    await submit();
+    expect(document.querySelectorAll('textarea, input')).toHaveLength(0);
+    const leaving = () => { const e = new Event('beforeunload', { cancelable: true }); window.dispatchEvent(e); return e.defaultPrevented; };
+    expect(leaving()).toBe(true);
+    await click(/^Stop$/);
+    finish({}); await settle();
+    expect(ran).toEqual(['A']);
+    expect(text()).toContain('You stopped it. 1 done, 1 not started.');
+    expect(leaving()).toBe(false);
+  });
+
+  it('asks for the number above the limit, and for a reason when the tool wants one', async () => {
+    await checked('A\nB', tool({ typedConfirmAbove: 1, needsReason: true }));
+    expect(text()).toContain('Give a reason first');
+    await submit();
+    expect(ran).toEqual([]);
+    const fields = () => Array.from(document.querySelectorAll('.bs-form input:not([type])')) as HTMLInputElement[];
+    const put = async (i: number, v: string) => { fields()[i].value = v; fields()[i].dispatchEvent(new Event('input')); await settle(); };
+    await put(0, 'why');
+    expect(button(/^Edit 2/).disabled).toBe(true);
+    await put(1, '3'); await submit();
+    expect(ran).toEqual([]);
+    await put(1, '2'); await submit();
+    expect(ran).toEqual(['A', 'B']);
+  });
+
+  it('a dry run says so, and can be done for real afterwards', async () => {
+    await checked('A');
+    app.dry = true; await settle();
+    expect(button(/^Dry run: Edit 1 pages$/)).toBeTruthy();
+    await submit();
+    expect(dryRuns).toEqual([false, true]);
+    expect(text()).toContain('Test tool: Dry run: results');
+    expect(button(/^Undo/)).toBeUndefined();
+    await click(/^Back to do it for real$/);
+    await submit();
+    expect(dryRuns).toEqual([false, true, false]);
+    expect(ran).toEqual(['A', 'A']);
+  });
+
+  it('checks only unfinished pages again', async () => {
+    work = async (row) => { if (row.title === 'B') throw new Error('No'); return {}; };
+    await checked('A\nB');
+    await submit();
+    expect(text()).toContain('1 done, 1 failed');
+    await click(/^Check 1 unfinished page again$/);
+    expect(text()).toContain('Test tool: Check');
+    expect(app.rows.map((r: Row) => r.title)).toEqual(['B']);
+  });
+
+  it('undoes backwards, with what each row needs', async () => {
+    await checked('A\nB');
+    await submit();
+    await click(/^Undo 2 pages$/);
+    expect(undone).toEqual(['B1', 'A1']);
+    expect(text()).toContain('Undo: results');
+    expect(button(/^Undo/)).toBeUndefined();
+  });
+
+  it('leaves warnings unticked when the tool says so', async () => {
+    await checked('Odd\nA', tool({ warningsSelected: false }));
+    expect(app.picked.map((r: Row) => r.title)).toEqual(['A']);
+  });
+
+  it('shows HTML from a list or an error as text', async () => {
+    const evil = '<img src=x onerror=alert(1)>';
+    work = async () => { throw new Error(evil); };
+    await checked(evil);
+    await submit();
+    expect(document.querySelector('img')).toBeNull();
+    expect(text().split(evil).length - 1).toBe(2);
+  });
+
+  it('copies one line per page', async () => {
+    work = async (row) => { if (row.title === 'B') throw new Error('No'); return {}; };
+    await checked('A\nB');
+    await submit();
+    await click(/^Copy report$/);
+    expect(copied).toBe('Done\tA\nFailed\tB\tNo');
+  });
+
+  it('announces every tenth of the way', async () => {
+    const said = new Set<string>();
+    await checked(Array.from({ length: 100 }, (_, i) => 'P' + i).join('\n'));
+    app.$watch('spoken', (s: string) => said.add(s), { flush: 'sync' });
+    await submit(); await settle(); await settle(); await settle(); await settle(); await settle(); await settle(); await settle(); await settle();
+    expect(ran).toHaveLength(100);
+    expect(said.size).toBeLessThan(15);
+  });
+
+  it('does not start while another tab runs', async () => {
+    await checked('A', tool(), { locks: { request: (_n: string, _o: object, f: any) => f(null) } });
+    await submit();
+    expect(ran).toEqual([]);
+    expect(text()).toContain('Another tab is running a job');
+  });
+
+  it('closes a broken tool and still lists the others', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const error = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    try { await open([tool({ fields: { setup() { throw new Error('oops'); }, template: '<p/>' } }), tool({ id: 'u', label: 'Other' })]); } catch (_e) { /* Vue passes it on in tests */ }
+    await settle();
+    expect(text()).toContain('This tool ran into a problem and was closed: oops');
+    expect(text()).toContain('Other');
+    warn.mockRestore(); error.mockRestore();
+  });
+
+  it('goes on with a run that was cut off', async () => {
+    createHistory(localStorage, 'Mod').save({ id: 'x', tool: 't', started: new Date().toISOString(), dryRun: false, rows: [
+      { id: 0, input: 'A', title: 'A', state: 'done', notes: [], selected: true, data: {} },
+      { id: 1, input: 'B', title: 'B', state: 'running', notes: [], selected: true, data: {} },
+    ] });
+    await open(tool());
+    await click(/1 done, 1 unknown/);
+    await click(/^Check 1 unfinished page again$/);
+    expect(app.rows.map((r: Row) => r.title)).toEqual(['B']);
+  });
+});
