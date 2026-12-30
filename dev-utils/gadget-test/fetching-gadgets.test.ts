@@ -70,6 +70,14 @@ describe('CustomIconGlobal', () => {
     expect(css()).toContain('.uw-tmbox { -webkit-mask-image: url("https://static.wikitide.net/Tmbox.svg")');
   });
 
+  it('saves the styles under the names that the editor clears', () => {
+    const { readFileSync } = require('node:fs');
+    const names = (file: string, what: RegExp) => [...readFileSync(`src/gadgets/utility/${file}/${file}.ts`, 'utf8').matchAll(what)].map((m) => m[1]).sort();
+    const saved = names('CustomIconGlobal', /'(uw_custom_icons_\w+)'/g);
+    expect(saved).toHaveLength(2);
+    expect(names('CustomIconManager', /removeItem\('(\w+)'\)/g)).toEqual(saved);
+  });
+
   it('asks for more than 50 icons in parts', async () => {
     const asked = await load(Object.fromEntries(Array.from({ length: 120 }, (_, i) => ['uw-i' + i, `F${i}.svg`])));
     expect(asked.filter((p) => p.prop === 'imageinfo')).toHaveLength(3);
