@@ -18,7 +18,7 @@ const option = (name: string) => process.argv.find((a) => a.startsWith(`--${name
 const step = option('step');
 const PART_2 = step === 'lookup' || step === 'cards';
 const GROUPS = step?.startsWith('group-');
-const BASE = step === 'group-categories' ? '55154bf' : GROUPS || step === 'ages' ? '293b575' : step === 'names' ? 'f142df9' : PART_2 ? '4468cb2' : step?.startsWith('birthday') ? 'e3afbbb' : 'ba7f617';
+const BASE = step === 'group-categories' ? '60b7273' : GROUPS || step === 'ages' ? '293b575' : step === 'names' ? 'f142df9' : PART_2 ? '4468cb2' : step?.startsWith('birthday') ? 'e3afbbb' : 'ba7f617';
 const WRITE = process.argv.includes('--write');
 const FORCE = process.argv.includes('--force');
 const SUMMARY = GROUPS ? 'Group gallery from Bucket, with search and filters'

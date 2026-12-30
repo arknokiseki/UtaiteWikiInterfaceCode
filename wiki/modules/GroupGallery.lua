@@ -207,7 +207,7 @@ function p._listed(rows, list, readPage)
 	local byPage, out = {}, {}
 	for _, row in ipairs(rows) do byPage[row.page_name] = byPage[row.page_name] or row end
 	for name in mw.text.gsplit(mw.text.decode(list), '¤', true) do
-		local page = mw.text.trim(name)
+		local page = mw.text.trim(name):gsub('^:', '') -- DynamicPageList writes :Category:X
 		if page ~= '' then out[#out + 1] = byPage[page] or readPage(page) end
 	end
 	return out
