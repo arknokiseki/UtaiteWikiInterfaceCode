@@ -1,1 +1,1 @@
-[[File:Marshmallow.png|22x22px|link=https://marshmallow-qa.com/{{{1}}}|{{#if:{{{2|}}}|{{{2}}}}}]]<noinclude>{{documentation}}{{SNS Template}}</noinclude>
+{{#if:{{{deleted|}}}|[[File:Marshmallow.png|22x22px|link=|class=dead-icon-link|Deleted: {{{1|}}}{{#if:{{{2|}}}|,&nbsp;{{{2}}}}}]]|[[File:Marshmallow.png|22x22px|link=https://marshmallow-qa.com/{{{1}}}|{{#if:{{{2|}}}|{{{2}}}}}]]}}<noinclude>{{documentation}}{{SNS Template}}</noinclude>

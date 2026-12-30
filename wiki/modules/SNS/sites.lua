@@ -78,7 +78,7 @@ return {
 			hosts = { ['bsky.app'] = '^/profile/([^/?#]+)' }, id = '^[%w.:-]+$', at = true },
 		{ key = 'ameba', name = 'Ameba', group = 'sns', fields = { 'ameba' },
 			template = 'Ameba', url = 'https://ameblo.jp/%s',
-			hosts = { ['ameblo.jp'] = '^/([%w_-]+)', ['profile.ameba.jp'] = { '^/ameba/([%w_-]+)', '^/([%w_-]+)' } }, id = '^[%w_-]+$' },
+			hosts = { ['ameblo.jp'] = '^/([%w_-]+)', ['ameba.jp'] = '^/profile/general/([%w_-]+)', ['profile.ameba.jp'] = { '^/ameba/([%w_-]+)', '^/([%w_-]+)' } }, id = '^[%w_-]+$' },
 		{ key = 'pixiv', name = 'Pixiv', group = 'sns', fields = { 'pixiv', 'pxv' },
 			template = 'Pixiv/2', url = 'https://www.pixiv.net/users/%s',
 			hosts = { ['pixiv.net'] = { '^/users/(%d+)', '^/%a+/users/(%d+)', '^/member%.php%?id=(%d+)' } }, id = '^%d+$', code = true },
