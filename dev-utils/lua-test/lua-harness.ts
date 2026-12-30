@@ -36,7 +36,10 @@ mw = {
       return function() i = i + 1; return parts[i] end
     end,
     unstripNoWiki = function(s) return s end,
-    nowiki = function(s) return s end,
+    -- Like Scribunto, but for the few cases that need the start of a line
+    nowiki = function(s)
+      return (s:gsub([==[["&'<=>%[%]{|}]]==], function(c) return '&#' .. c:byte() .. ';' end):gsub('://', '&#58;//'))
+    end,
     encode = function(s)
       return (s:gsub('[<>&"]', { ['<'] = '&lt;', ['>'] = '&gt;', ['&'] = '&amp;', ['"'] = '&quot;' }))
     end,

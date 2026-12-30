@@ -1,0 +1,102 @@
+/* Pages of Module:Utaodo Collection (udc-) */
+
+.udc-sub {
+	color: var(--color-subtle, #54595d);
+	font-size: 0.8125rem;
+	line-height: 1.4;
+}
+
+/* ---------- a season ---------- */
+
+.udc-head {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 0.25rem 1.5rem;
+	margin-bottom: 1rem;
+}
+
+.udc-near {
+	display: flex;
+	gap: 1rem;
+}
+
+.udc-winners {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+.udc-winners th,
+.udc-winners td {
+	padding: 0.4rem 0.75rem 0.4rem 0;
+	border-bottom: 1px solid var(--border-color-subtle, #c8ccd1);
+	text-align: left;
+	vertical-align: top;
+	overflow-wrap: anywhere;
+}
+
+.udc-winners th {
+	width: 9rem;
+	font-weight: 600;
+}
+
+.udc-winners td:nth-child( 2 ) {
+	width: 30%;
+}
+
+.udc-table td {
+	overflow-wrap: anywhere;
+}
+
+/* ---------- results in an article ---------- */
+
+.udc-results {
+	margin: 0.75rem 0;
+	max-width: 48rem;
+}
+
+.udc-results-title {
+	font-weight: 600;
+}
+
+.udc-result {
+	display: grid;
+	grid-template-columns: 7.5rem 9rem 3rem minmax( 0, 1fr );
+	gap: 0 0.75rem;
+	padding: 0.35rem 0;
+	border-bottom: 1px solid var(--border-color-subtle, #c8ccd1);
+	overflow-wrap: anywhere;
+}
+
+.udc-place {
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+}
+
+@media ( max-width: 640px ) {
+	.udc-winners tr,
+	.udc-winners th,
+	.udc-winners td {
+		display: block;
+		width: auto;
+		border: 0;
+		padding: 0;
+	}
+
+	.udc-winners td:nth-child( 2 ) {
+		width: auto;
+	}
+
+	.udc-winners tr {
+		padding: 0.5rem 0;
+		border-bottom: 1px solid var(--border-color-subtle, #c8ccd1);
+	}
+
+	.udc-result {
+		grid-template-columns: auto auto 1fr;
+	}
+
+	.udc-result > :last-child {
+		grid-column: 1 / -1;
+	}
+}

@@ -1,0 +1,20 @@
+'''Utaodo Collection''' (歌踊コレ, ''Utaodo-kore'') is an event on Nico Nico Douga where singers and dancers upload new covers during the same few days and compete in rankings. It takes place twice a year, in spring and in autumn.<ref name="official">[https://utaodo-collection.jp/ Official site of Utaodo Collection] (Japanese)</ref>
+
+It began in 2022 as '''Utattemita Collection''' (歌ってみたコレクション, 歌コレ, ''Utacolle'') and has had its current name, which it shares with the dance event Odottemita Collection (踊コレ), since Autumn 2025. This wiki covers the rankings for singers, and the one for videos with both singing and dancing.
+
+==Rankings==
+* '''Top 100''': all covers of the event.
+* '''Rookie''': singers who uploaded their first cover on Nico Nico within the last two years.<ref>[https://utaodo-collection.jp/2026-autumn/ranking/uta-rookie/guidelines/ Rules of the Rookie ranking, Autumn 2026] (Japanese)</ref>
+* '''Group''': covers by two or more singers.<ref>[https://utaodo-collection.jp/2026-autumn/ranking/uta-group/guidelines/ Rules of the Group ranking, Autumn 2026] (Japanese)</ref>
+* '''Producers''': covers of songs by the guest producers of the season. The winner usually gets a new song written by the producer.<ref>[https://utaodo-collection.jp/2026-autumn/about/utattemita/ About Utattemita Collection] (Japanese)</ref>
+* '''Uta × Odo Collab''': videos with both singing and dancing, since Autumn 2025.
+
+Some seasons also have special awards, which are chosen whatever the rank.
+
+==Seasons==
+{{Utaodo Collection seasons}}
+
+==References==
+<references />
+
+[[Category:Affiliations]]
