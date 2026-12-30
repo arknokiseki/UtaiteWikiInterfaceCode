@@ -15,7 +15,7 @@ function p.main()
 <div class="bs-pass" aria-hidden="true"><b></b>BACKSTAGE</div>
 <h2>You need a backstage pass</h2>
 <p>Log in with an account that has access. Every editor can use <a href="/wiki/Special:BatchUpload">Upload files</a>; the other tools are for content moderators and sysops.</p>
-<p class="bs-nojs">This page also needs JavaScript, which is off in your browser.</p>
+<p class="bs-nojs">This page also needs JavaScript. Please turn it on in your browser settings.</p>
 <a class="bs-button" href="/wiki/Special:UserLogin?returnto=Special:Backstage">Log in</a>
 </div>
 <div class="bs-state bs-state--failed">

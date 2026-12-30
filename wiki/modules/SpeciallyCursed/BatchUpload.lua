@@ -14,8 +14,8 @@ function p.main()
 <div class="bs-state bs-state--denied">
 <div class="bs-pass" aria-hidden="true"><b></b>UPLOAD</div>
 <h2>You need to log in first</h2>
-<p>Log in with an account that may upload, and add up to 50 files at a time, each with its own name, source and license.</p>
-<p class="bs-nojs">This page also needs JavaScript, which is off in your browser.</p>
+<p>Log in with an account that can upload files.</p>
+<p class="bs-nojs">This page also needs JavaScript. Please turn it on in your browser settings.</p>
 <a class="bs-button" href="/wiki/Special:UserLogin?returnto=Special:BatchUpload">Log in</a>
 </div>
 <div class="bs-state bs-state--failed">
