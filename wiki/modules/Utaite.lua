@@ -157,7 +157,7 @@ function p._schema(args, accounts, page)
 	local function add(name, value)
 		out[#out + 1] = string.format(' data-%s="%s"', name, (mw.text.encode(value or '')))
 	end
-	add('name', mw.text.decode and mw.text.decode(page) or page)
+	add('name', mw.text.decode(page))
 	add('type', 'Person')
 	add('memberof', firstName(args.affiliation, 'getFirst'))
 	add('altname', firstName(args.officialjapname, 'cleanName'))

@@ -30,6 +30,7 @@ mw = {
       out[#out + 1] = s:sub(from)
       return out
     end,
+    decode = function(s) return (s:gsub('&#(%d+);', function(n) return string.char(tonumber(n)) end)) end,
     unstripNoWiki = function(s) return s end,
     nowiki = function(s) return s end,
     encode = function(s)

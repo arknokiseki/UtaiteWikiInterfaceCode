@@ -100,6 +100,7 @@ describe('Module:Utaite data', () => {
     expect(html).toContain('data-memberof="Group"');
     expect(html).toContain('data-twitter="a"');
   });
+  it('the name without codes', () => expect(m.eval(`M._schema({}, {}, 'Koma&#39;n')`)).toContain(`data-name="Koma'n"`));
   it('quotes can not break out of an attribute', () => expect(schema({ affiliation: 'a" onclick="b' }, {})).toContain('data-memberof="a&quot; onclick=&quot;b"'));
 
   const seo = (args: Args) => m.json(`M._seo(${toLua(args)}, 'Ado')`) as Record<string, string>;

@@ -371,7 +371,7 @@ expect(schema({}, sns({ x: 'a', x2: 'b', x2d: '1', nicommu1: 'co1' }).accounts, 
 - [ ] **Step 1:** Merge to `main` after the user's OK. Dry run; say what goes out.
 - [ ] **Step 2:** Icon templates. Then the Bucket page, `Module:SNS/sites`, `Module:SNS`, `Module:Utaite`.
 - [ ] **Step 3:** Render 20 real articles with `templatesandboxtitle=Template:Utaite` and the new text, one after another, and compare with `parity.ts`. Expected: only allowed differences.
-- [ ] **Step 4:** `Common.js` (`pnpm run sync --siteinterface "Common"`), then `Template:Utaite`.
+- [ ] **Step 4:** `Common.js` and the icon sizes (`pnpm run sync --siteinterface "Common" --gadget "citizen"`), then `Template:Utaite`.
 - [ ] **Step 5:** Documentation, preload, `SNS users`, and the three category pages with a short explanation and `__HIDDENCAT__`.
 - [ ] **Step 6:** Check at once: five articles, the main page birthdays, the utaite lists. If something is broken, revert `Template:Utaite` first and look for the cause after.
 - [ ] **Step 7:** When the articles have refreshed: 608 rows in `Bucket:Utaite`, no junk in `category`, account rows for the articles that have accounts, and a look at the check categories.

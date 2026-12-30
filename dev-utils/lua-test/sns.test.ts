@@ -111,7 +111,10 @@ describe('Module:SNS _clean', () => {
   });
   it('gives an unknown othersns address a link', () => expect(clean('other', 'https://glumusic.net/a')).toEqual(
     { site: 'other', id: 'https://glumusic.net/a', url: 'https://glumusic.net/a' }));
+  it('an address of the site without an account', () =>
+    expect(clean('youtube-handle', 'https://www.youtube.com/c/Example')).toEqual({ site: 'youtube-handle', problem: 'noaccount' }));
   it('a post or a work is not an account', () => {
+    expect(clean('other', 'https://x.com/search?q=utaite')).toMatchObject({ site: 'other' });
     expect(clean('other', 'https://x.com/foo/status/1')).toMatchObject({ site: 'other' });
     expect(clean('other', 'https://piapro.jp/t/abcd')).toMatchObject({ site: 'other' });
   });
@@ -250,6 +253,7 @@ describe('Module:SNS icon', () => {
     [{ tt: 'a' }, 'Tiktok', { _1: 'a', _2: '@a', _size: '16px' }],
     [{ nicommu1: 'co1' }, 'Nicovideo', { _1: 'co1', _3: 'community' }],
     [{ tmbox: 'abc', tmboxi: 'old' }, 'TmBox', { _1: 'abc, old', _2: 'old' }],
+    [{ tmbox: 'a"b' }, 'TmBox', { _1: 'a&quot;b' }],
   ])('%j', (args, title, expected) => expect(icon(args)).toEqual({ title, args: expected }));
   it('othersns: by hand, or only an address', () => {
     expect(icon({ othersns: '[[File:A.png]]' })).toEqual({ text: '[[File:A.png]]' });

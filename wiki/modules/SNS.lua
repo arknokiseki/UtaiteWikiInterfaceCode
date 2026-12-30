@@ -15,6 +15,10 @@ local p = {}
 
 local ENDINGS = { { 'info', 'info' }, { 'deleted', 'deleted' }, { 'i', 'info' }, { 'd', 'deleted' } }
 
+-- Pages of a site that look like the address of an account
+local NOT_ACCOUNTS = { search = true, home = true, explore = true, hashtag = true, i = true, intent = true, share = true,
+	p = true, reel = true, tag = true, music = true, user = true, users = true, login = true, watch = true }
+
 local function trim(s)
 	return mw.text.trim(s or '')
 end
@@ -189,7 +193,7 @@ function p._clean(siteKey, raw, index)
 		local host, path = splitAddress(text, index)
 		if not host or not text:match('^[hH][tT][tT][pP]') then return { site = 'other', id = text } end
 		local found, id, exact = findSite(host, path, nil, index, function() return true end)
-		if found and exact then return { site = found.key, id = id } end
+		if found and exact and not NOT_ACCOUNTS[id:lower()] then return { site = found.key, id = id } end
 		return { site = 'other', id = text, url = text }
 	end
 
@@ -201,7 +205,9 @@ function p._clean(siteKey, raw, index)
 		local found, id = findSite(host, path, site, index, function(other)
 			return site.family ~= nil and other.family == site.family
 		end)
-		if not found then return { site = siteKey, problem = 'othersite' } end
+		if not found then
+			return { site = siteKey, problem = site.hosts and site.hosts[host] and 'noaccount' or 'othersite' }
+		end
 		return { site = found.key, id = id }
 	end
 
@@ -301,9 +307,10 @@ function p._collect(args, list)
 	local found, takenField = {}, {}
 	for position, entry in ipairs(entries) do
 		local value = p._clean(entry.site, entry.raw, index)
-		if value and value.problem == 'othersite' then
+		if value and not value.id then
 			result.check = true
-			warn('"%s" has an address of another site, so it doesn\'t show.', entry.name)
+			warn(value.problem == 'noaccount' and '"%s" has an address that isn\'t of an account, so it doesn\'t show.'
+				or '"%s" has an address of another site, so it doesn\'t show.', entry.name)
 		elseif value then
 			local site = index.bySite[value.site]
 			if value.problem == 'strange' then
@@ -553,10 +560,10 @@ function p.icon(frame, account, index)
 	end
 	local args = {}
 	for k, v in pairs(site.args or {}) do args[k] = v end
-	args[1] = (site.prefix or '') .. account.id
+	args[1] = (site.prefix or '') .. (site.idAsHover and account.id:gsub('"', '&quot;') or account.id)
 	-- (the templates put it in title="…")
 	args[2] = account.hover and account.hover:gsub('"', '&quot;') or nil
-	if site.idAsHover and account.note then args[1] = account.id .. ', ' .. (account.note:gsub('"', '&quot;')) end
+	if site.idAsHover and account.note then args[1] = args[1] .. ', ' .. (account.note:gsub('"', '&quot;')) end
 	if account.deleted and not site.closed then
 		for k, v in pairs(site.deletedArg or { deleted = 'yes' }) do args[k] = v end
 	end
