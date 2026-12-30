@@ -89,6 +89,22 @@ describe('Module:Utaite data', () => {
         { name: 'Ado', profile: 'utaite', site: 'twitter', account: 'b', account_key: 'b', deleted: true, position: 2 },
       ] });
   });
+  it('saves the birthday as numbers', () => {
+    expect(rows({ birthyear: '1990', birthmonth: '04', birthday: '5' }).utaite).toMatchObject({ birthyear: 1990, birthmonth: 4, birthday: 5 });
+    const odd = rows({ birthyear: '199X', birthmonth: '13', birthday: '0' }).utaite;
+    expect(Object.keys(odd).filter((k) => k.startsWith('birth'))).toEqual([]);
+  });
+  it('youtaite rows', () => expect(m.json(`M._row({ gender = 'Non-binary<ref>a</ref>', image = 'b.png', birthmonth = '7' }, 'Rachie', 'Youtaite')`)).toEqual(
+    { name: 'Rachie', image: 'b.png', category: 'Non-binary Youtaite', has_profile: true, birthmonth: 7 }));
+  it('the birthday card', () => {
+    const card = (row: object) => m.json(`M._birthdayCard('Ado', ${toLua(row)})`);
+    expect(card({ image: 'a.png', birthyear: 1990, birthmonth: 4, birthday: 5 })).toEqual(
+      { name: 'Ado', image: 'a.png', birthyear: '1990', birthmonth: '04', birthday: '05' });
+    expect(card({ birthmonth: 12, birthday: 31 })).toEqual(
+      { name: 'Ado', image: 'Unknown', birthyear: 'Unknown', birthmonth: '12', birthday: '31' });
+    expect(m.json(`M._birthdayCard('Ado', nil)`)).toEqual(
+      { name: 'Ado', image: 'Unknown', birthyear: 'Unknown', birthmonth: 'Unknown', birthday: 'Unknown' });
+  });
   it('othersns icons made by hand are not saved', () => expect(rows({}, { othersns: '[[File:A.png]]' }).accounts).toEqual([]));
 
   const schema = (args: Args, sns: Args) => m.eval(`M._schema(${toLua(args)}, ${SNS(sns)}.accounts, 'Ado')`);

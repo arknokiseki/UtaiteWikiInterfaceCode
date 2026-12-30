@@ -199,14 +199,7 @@ song}}}|singer={{{nndsamplesinger|{{BASEPAGENAME}}}}}|producer={{{nndsampleprodu
 	}}<!--
 -->	{{#ifeq:{{{age|}}}|||[[Category:Has Age Parameter]]}}<!--
 --></includeonly><!--
---><includeonly>{{#invoke:Bucket|put
-|youtaite
-|name = {{{pagename|{{PAGENAME}}}}}
-|image = {{{image|}}}
-|category = {{{gender|}}} Youtaite
-|has_profile = true
-|has_profile-type = bool
-}}</includeonly><!--
+--><includeonly>{{#invoke:Utaite|saveYoutaite}}</includeonly><!--
 --><noinclude>{{clr}}{{documentation}}</noinclude><!--
 --><noinclude></noinclude><!--
 --><noinclude>[[Category:Templates Used in Main Content]]

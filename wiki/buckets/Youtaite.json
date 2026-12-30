@@ -1,0 +1,9 @@
+{
+	"name": { "type": "TEXT" },
+	"image": { "type": "TEXT" },
+	"category": { "type": "TEXT" },
+	"has_profile": { "type": "BOOLEAN" },
+	"birthyear": { "type": "INTEGER" },
+	"birthmonth": { "type": "INTEGER" },
+	"birthday": { "type": "INTEGER" }
+}

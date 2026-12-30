@@ -212,19 +212,30 @@ function p._categories(args, today, result, repeated)
 	return out
 end
 
+--- A whole number between two others, or nil.
+local function whole(raw, from, to)
+	local n = tonumber(sns()._plain(raw))
+	return n and n % 1 == 0 and n >= from and n <= to and n or nil
+end
+
+--- Row for Bucket:Utaite or Bucket:Youtaite.
+function p._row(args, page, kind)
+	local plain = sns()._plain
+	return {
+		name = has(args.pagename) and plain(args.pagename) or page,
+		image = has(args.image) and plain(args.image) or nil,
+		category = mw.text.trim(p._gender(args.gender) .. ' ' .. kind),
+		has_profile = true,
+		birthyear = whole(args.birthyear, 1900, 2100),
+		birthmonth = whole(args.birthmonth, 1, 12),
+		birthday = whole(args.birthday, 1, 31),
+	}
+end
+
 --- Rows for Bucket:Utaite and Bucket:Social accounts.
 function p._rows(args, accounts, page)
-	local plain = sns()._plain
-	local name = has(args.pagename) and plain(args.pagename) or page
-	local rows = {
-		utaite = {
-			name = name,
-			image = has(args.image) and plain(args.image) or nil,
-			category = mw.text.trim(p._gender(args.gender) .. ' Utaite'),
-			has_profile = true,
-		},
-		accounts = {},
-	}
+	local rows = { utaite = p._row(args, page, 'Utaite'), accounts = {} }
+	local name = rows.utaite.name
 	for _, account in ipairs(accounts) do
 		-- An icon made by hand in othersns isn't an account we can read
 		if account.site ~= 'other' then
@@ -242,6 +253,38 @@ local function save(bucket, rows)
 	return (pcall(function()
 		for _, row in ipairs(rows) do mw.bucket(bucket).put(row) end
 	end))
+end
+
+--- {{Youtaite}} saves its row with this. Its infobox isn't made here.
+function p.saveYoutaite(frame)
+	save('youtaite', { p._row(frame:getParent().args, frame:preprocess('{{PAGENAME}}'), 'Youtaite') })
+	return ''
+end
+
+--------------------------------------------------------------------------------
+-- Birthdays
+--------------------------------------------------------------------------------
+
+--- Parameters of {{BirthdayEntry}} from a row; "Unknown" for what is missing.
+function p._birthdayCard(page, row)
+	row = row or {}
+	local function number(n) return n and string.format('%02d', n) or 'Unknown' end
+	return {
+		name = page, image = row.image or 'Unknown', birthyear = number(row.birthyear),
+		birthmonth = number(row.birthmonth), birthday = number(row.birthday),
+	}
+end
+
+--- {{ProcessSingerPage/Birthday|PAGE}}: the birthday card of an utaite or youtaite.
+function p.birthday(frame)
+	local page = mw.text.trim(frame.args[1] or '')
+	if page == '' then return "'''not exist'''" end
+	local row
+	for _, bucket in ipairs{ 'utaite', 'youtaite' } do
+		row = row or mw.bucket(bucket).select('image', 'birthyear', 'birthmonth', 'birthday')
+			.where('page_name', page).limit(1).run()[1]
+	end
+	return frame:expandTemplate{ title = 'BirthdayEntry', args = p._birthdayCard(page, row) }
 end
 
 --------------------------------------------------------------------------------
