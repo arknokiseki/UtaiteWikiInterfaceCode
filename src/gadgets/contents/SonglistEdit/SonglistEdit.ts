@@ -226,20 +226,37 @@
         const body = el('div', 'sle-paste');
         const ta = el('textarea', 'sle-textarea');
         ta.rows = 6;
-        ta.placeholder = 'Paste cells from a spreadsheet, or one video URL per line';
+        ta.placeholder = '# "Title" {{yt|dQw4w9WgXcQ}}{{nnd|sm12345}} {{feat|[[Artist]]}} (2020.05.05) {{Orikyoku}}';
+        const help = el('div', 'sle-paste-help');
+        const forms = el('ul');
+        [
+            ['Song lines', ' written as usual, like the example in the box. Lines copied from an old song list work.'],
+            ['Spreadsheet cells', ' copied from Excel or Google Sheets: title, video links, date and so on. You can choose what each column is.'],
+            ['Video links', ' from YouTube, Niconico or Bilibili. You fill in the titles afterwards.'],
+        ].forEach(function (x) {
+            const li = el('li');
+            li.append(el('strong', null, x[0]), x[1]);
+            forms.appendChild(li);
+        });
+        help.append(
+            el('p', null, 'Adds many songs at once. Paste one song per line, in one of these forms:'),
+            forms,
+            el('p', null, 'Nothing is saved until you press Commit, so you can check and fix the new rows first.'));
         ta.setAttribute('aria-label', 'Rows to paste');
         const map = el('div', 'sle-paste-map');
         const info = el('p', 'sle-paste-info');
-        body.append(ta, map, info);
+        body.append(help, ta, map, info);
         let parsed: any = { columns: [], rows: [] };
         let built: any = { entries: [], errors: [], duplicates: [] };
         let handle: any = null;
         const existing = s.model.list().filter(function (r: any) { return !r.deleted; }).map(function (r: any) { return r.cur; });
 
         function rebuild() {
-            built = P.build(parsed.rows, parsed.columns, existing);
+            built = P.build(parsed.rows, parsed.columns, existing, parsed.songs);
+            const skipped = parsed.skipped || [];
             info.textContent = built.entries.length + ' row(s) · ' + built.duplicates.length +
-                ' look like songs already in the list · ' + built.errors.length + ' problem(s) to fix after adding';
+                ' look like songs already in the list · ' + built.errors.length + ' problem(s) to fix after adding' +
+                (skipped.length ? ' · ' + skipped.length + ' line(s) left out because they don’t look like songs, such as: ' + skipped[0].slice(0, 80) : '');
             if (handle) {
                 handle.footer.querySelector('[data-id="add"]').disabled = built.entries.length === 0;
                 const skip = handle.footer.querySelector('[data-id="skip"]');

@@ -1,8 +1,9 @@
 // @keep-use-strict: live runs this strict (see plugins/preserve-use-strict.ts)
 /**
  * SonglistPaste
- * Turns pasted text (cells copied from a spreadsheet, or one video URL per
- * line) into songs.json entries. Pure: no DOM, no mw, no network.
+ * Turns pasted text (song lines from an old list, cells copied from a
+ * spreadsheet, or one video URL per line) into songs.json entries. Song lines
+ * are read by SonglistWikitext. Pure: no DOM, no mw, no network.
  * Every value goes through SonglistSchema.sanitizeValue.
  */
 (function (root: any) {
@@ -74,7 +75,25 @@
         return 'text';
     }
 
+    // What surrounds the songs of an old list: headings, templates, table and div tags
+    const FURNITURE = /^\s*(?:=+.*=+|\{\{[^{}]*(?:\}\})?|\}\}|\{\|.*|\|.*|!.*|<\/?[a-z][^>]*>|__[A-Z]+__|;.*)\s*$/i;
+
+    /** Songs written as on the old lists, or null when the text is something else. */
+    function songLines(text: string) {
+        const W = root.SonglistWikitext;
+        if (!W || text.indexOf('\t') !== -1) return null;
+        const songs: any[] = [];
+        const skipped: string[] = [];
+        text.split(/\r?\n/).forEach(function (line) {
+            if (line.trim() === '' || FURNITURE.test(line)) return;
+            if (W.isSongLine(line)) songs.push(W.read(line)); else skipped.push(line.trim());
+        });
+        return songs.length && songs.length >= skipped.length ? { songs: songs, skipped: skipped } : null;
+    }
+
     function parse(text: any) {
+        const listed = songLines(String(text || ''));
+        if (listed) return { columns: [], rows: [], hasHeader: false, songs: listed.songs, skipped: listed.skipped };
         const lines = String(text || '').split(/\r?\n/)
             .filter(function (l) { return l.trim() !== ''; })
             .map(function (l) { return l.split('\t').map(function (c) { return c.trim(); }); });
@@ -128,7 +147,7 @@
         return raw === '' ? null : raw;
     }
 
-    function build(rows: string[][], columns: string[], existing: any[]) {
+    function build(rows: string[][], columns: string[], existing: any[], songs?: any[]) {
         const yt: Record<string, boolean> = Object.create(null);
         const nnd: Record<string, boolean> = Object.create(null);
         (existing || []).forEach(function (s: any) {
@@ -138,6 +157,21 @@
         const entries: any[] = [];
         const errors: any[] = [];
         const duplicates: number[] = [];
+        const add = function (entry: any, r: number) {
+            if ((entry.youtube_id && yt[entry.youtube_id]) || (entry.niconico_id && nnd[entry.niconico_id])) {
+                duplicates.push(r);
+            }
+            entries.push(entry);
+        };
+        (songs || []).forEach(function (song: any, r: number) {
+            const entry = JSON.parse(JSON.stringify(song));
+            Object.keys(entry).forEach(function (field) {
+                const res = S().sanitizeValue(field, entry[field], entry);
+                entry[field] = res.value;
+                if (res.error) errors.push({ row: r, field: field, message: res.error });
+            });
+            add(entry, r);
+        });
         rows.forEach(function (cells, r) {
             const entry = S().blankEntry();
             columns.forEach(function (field, c) {
@@ -158,10 +192,7 @@
                 entry[field] = res.value;
                 if (res.error) errors.push({ row: r, field: field, message: res.error });
             });
-            if ((entry.youtube_id && yt[entry.youtube_id]) || (entry.niconico_id && nnd[entry.niconico_id])) {
-                duplicates.push(r);
-            }
-            entries.push(entry);
+            add(entry, r);
         });
         return { entries: entries, errors: errors, duplicates: duplicates };
     }
