@@ -69,6 +69,8 @@ export interface Tool {
   needsList(form: Form): boolean;
   /** Why Check can't start, or null */
   problem(form: Form, api: Api): string | null;
+  /** The settings in words, shown next to the confirm button */
+  settings(form: Form): string[];
   /** The confirm button: "Edit 37 pages" */
   action(count: number): string;
   check(inputs: string[], form: Form, api: Api): Promise<Row[]>;

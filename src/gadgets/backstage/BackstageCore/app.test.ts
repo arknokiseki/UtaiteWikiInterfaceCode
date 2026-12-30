@@ -44,7 +44,7 @@ describe('the page', () => {
 
   const tool = (more: Partial<Tool> = {}): Tool => ({
     id: 't', label: 'Test tool', needsReason: false, warningsSelected: true, gap: () => 0,
-    fields: { props: ['form', 'api'], template: '<p>fields</p>' }, newForm: () => ({}), needsList: () => true, problem: () => null,
+    fields: { props: ['form', 'api'], template: '<p>fields</p>' }, newForm: () => ({}), settings: () => ['Words for the settings'], needsList: () => true, problem: () => null,
     action: (n) => `Edit ${n} pages`,
     check: async (inputs) => inputs.map((title, id) => ({
       id, input: title, title, notes: /^Bad/.test(title) ? ['No good'] : [], data: {}, selected: !/^Bad/.test(title),
@@ -192,6 +192,64 @@ describe('the page', () => {
     ready(); await settle();
     expect(ran).toEqual(['A', 'B']);
     expect(text()).not.toContain('Another tab');
+  });
+
+  it('can’t hide a run behind a check that was started too late', async () => {
+    let ready: any;
+    await checked('A\nB');
+    makeApi = () => new Promise((resolve) => { ready = () => resolve({ dryRun: false, user: 'Mod' }); });
+    let finish: any;
+    work = () => new Promise((resolve) => { finish = resolve; });
+    document.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
+    await settle();
+    app.step = 'choose'; await settle();   // as "Back to the list" did
+    await app.check();
+    ready(); await settle();
+    expect(button(/^Stop$/)).toBeTruthy();
+    expect(document.querySelector('fieldset')).toBeNull();
+    await click(/^Stop$/);
+    finish({}); await settle();
+    expect(ran).toEqual(['A']);
+  });
+
+  it('locks the results while an undo is starting', async () => {
+    await checked('A');
+    await submit();
+    let ready: any;
+    makeApi = () => new Promise((resolve) => { ready = () => resolve({ dryRun: false, user: 'Mod' }); });
+    button(/^Undo 1 page$/).click(); await settle();
+    app.fresh(); await settle();
+    expect(app.step).toBe('results');
+    expect((document.querySelector('.backstage fieldset') as HTMLFieldSetElement).disabled).toBe(true);
+    ready(); await settle();
+    expect(text()).toContain('Undo: results');
+  });
+
+  it('selects only what it shows', async () => {
+    await checked(Array.from({ length: 250 }, (_, i) => 'P' + i).join('\n'));
+    const all = Array.from(document.querySelectorAll('label')).filter((l) => /^Select all/.test(l.textContent!))[0].querySelector('input')!;
+    all.checked = false; all.dispatchEvent(new Event('change')); await settle();
+    expect(app.picked).toHaveLength(50);
+    expect(document.querySelectorAll('tbody tr')).toHaveLength(200);
+  });
+
+  it('forgets the typed number when other pages are ticked', async () => {
+    await checked('A\nB\nC', tool({ typedConfirmAbove: 1 }));
+    app.rows[2].selected = false; await settle();
+    app.typed = '2'; await settle();
+    expect(app.confirmProblem).toBe('');
+    app.rows[0].selected = false; app.rows[2].selected = true; await settle();
+    expect(app.confirmProblem).toBe('Type 2 to confirm');
+  });
+
+  it('shows the settings next to the button, and what went only partly', async () => {
+    work = async () => ({ partial: ['Not protected'] });
+    await checked('A');
+    expect(text()).toContain('Words for the settings');
+    await submit();
+    expect(text()).toContain('1 done. 1 of them only partly');
+    await click(/^Copy report$/);
+    expect(copied).toBe('Done\tA\tNot protected');
   });
 
   it('does not load a list while it checks, so no second check can start', async () => {

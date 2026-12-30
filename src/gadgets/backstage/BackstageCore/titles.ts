@@ -83,6 +83,8 @@ export async function loadCategory(name: string, api: Api, onCount?: (n: number)
 
 /** Pages whose title starts with the prefix; "Template:Foo" looks in that namespace. */
 export async function loadPrefix(prefix: string, api: Api, onCount?: (n: number) => void): Promise<string[]> {
+  // Everything after # would be dropped, and far more pages would match
+  if (prefix.indexOf('#') !== -1) throw new Error('Remove the # part: titles can’t contain it');
   // The wiki splits the namespace off: only it knows all the names and aliases
   const { query = {} } = await api.get({ action: 'query', titles: [prefix.trim() + 'x'] });
   const page = (query.pages || [])[0];

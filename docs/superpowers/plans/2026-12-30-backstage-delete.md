@@ -16,13 +16,13 @@
 |---|---|
 | What needs a hand-set tick | Everything with a warning (`warningsSelected: false`) |
 | Warnings | Pages outside the list link to it, use it, or show it; a category still has members; interface message; earlier deleted versions |
-| Links from pages in the same list | Not counted: they go too |
+| Links from pages in the same list | Counted, and named as such. They may be unticked, fail, or come after Stop |
 | Blocked | The main page, besides what the core blocks |
 | Too many links to count | A warning that says so, never "no links" |
 | Typing the number | Above 10 pages |
 | Between check and run | The latest revision is compared; a page that is already gone is skipped |
 | Protection against re-creation | Part of the row. If it fails, the row says so and stays done |
-| Undo | Restores the page and, if it was deleted too, its talk page. Refused when somebody has made a new page there |
+| Undo | Restores the page and, if this run deleted it, its talk page. Refused when somebody has made a new page there, also when that one was deleted again |
 
 ## Tasks
 

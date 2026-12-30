@@ -9,9 +9,13 @@ describe('Delete pages', () => {
   let writes: any[];
   let fail: Record<string, string>;
   let more: number;
+  /** Deleted versions by title, newest first */
+  let history: Record<string, number[]>;
+  let files: number | null;
   const named = (list?: string[]) => (list || []).map((title) => ({ title }));
   const api: Api = {
-    user: 'Mod', dryRun: false, can: () => true, getAll: async () => [],
+    user: 'Mod', dryRun: false, can: () => true,
+    getAll: async () => { if (files === null) throw new Error('No'); return Array.from({ length: files }, () => ({})); },
     get: async (p) => {
       if (p.meta === 'siteinfo') return { query: { general: { mainpage: 'Utaite Wiki' } } };
       const goesOn = String(p.prop).indexOf('linkshere') !== -1 && more-- > 0;
@@ -19,11 +23,13 @@ describe('Delete pages', () => {
         continue: goesOn ? { lhcontinue: 'x' } : undefined,
         query: { pages: (p.titles as string[]).map((title) => {
           const q = pages[title];
-          if (!q) return { title, missing: true };
+          const old = (history[title] || []).map((revid) => ({ revid }));
+          if (!q) return { title, missing: true, deletedrevisions: old.length ? old : undefined };
+          const talk = title.replace(/^/, 'Talk:');
           return {
             title, ns: q.ns || 0, contentmodel: 'wikitext', lastrevid: q.rev || 10, redirect: q.redirect, actions: { delete: q.can !== false },
             linkshere: named(q.links), transcludedin: named(q.used), fileusage: named(q.shown), categoryinfo: q.members ? { size: q.members } : undefined,
-            deletedrevisions: q.old ? Array.from({ length: q.old }, () => ({})) : undefined,
+            deletedrevisions: old.length ? old : undefined, talkid: pages[talk] ? 5 : undefined, associatedpage: talk,
           };
         }) },
       };
@@ -38,13 +44,14 @@ describe('Delete pages', () => {
   const check = (...list: string[]) => tool.check(list, form(), api);
   const row = (o: any = {}): Row => Object.assign({ id: 0, input: 'A', title: 'A', state: 'ready', notes: [], selected: true, revid: 10, data: {} }, o);
 
-  beforeEach(() => { pages = {}; writes = []; fail = {}; more = 0; });
+  beforeEach(() => { pages = {}; writes = []; fail = {}; more = 0; history = {}; files = 0; });
 
   it('says what speaks against a deletion', async () => {
     pages = {
       Lonely: {}, Linked: { links: ['X', 'Y'] }, 'Template:T': { ns: 10, used: ['X'] }, 'File:F.png': { ns: 6, shown: ['X'] },
-      'Category:C': { ns: 14, members: 3 }, 'MediaWiki:M': { ns: 8 }, Back: { old: 2 }, 'Utaite Wiki': {}, Locked: { can: false }, R: { redirect: true },
+      'Category:C': { ns: 14, members: 3 }, 'MediaWiki:M': { ns: 8 }, Back: {}, 'Utaite Wiki': {}, Locked: { can: false }, R: { redirect: true },
     };
+    history = { Back: [2, 1] };
     const rows = await check(...Object.keys(pages), 'Gone');
     expect(rows.map((r) => [r.title, r.state, r.notes[0]])).toEqual([
       ['Lonely', 'ready', undefined],
@@ -63,9 +70,30 @@ describe('Delete pages', () => {
     expect(writes).toEqual([]);
   });
 
-  it('does not count links from pages that go too', async () => {
-    pages = { A: { links: ['B'] }, B: { links: ['A', 'B'] } };
-    expect((await check('A', 'B')).map((r) => r.state)).toEqual(['ready', 'ready']);
+  it('counts pages of the same list too, since they may stay after all, but not a page itself', async () => {
+    pages = { 'Template:T': { ns: 10, used: ['Article'] }, Article: { links: ['X', 'Template:T'] }, Self: { links: ['Self'] } };
+    const rows = await check('Template:T', 'Article', 'Self');
+    expect(rows.map((r) => [r.state, r.notes[0]])).toEqual([
+      ['warning', 'Used as a template on 1 page (1 of them in this list)'],
+      ['warning', '2 pages link here (1 of them in this list)'],
+      ['ready', undefined],
+    ]);
+  });
+
+  it('names what undo would bring back with files and talk pages', async () => {
+    pages = { 'File:F.png': { ns: 6 }, A: {}, 'Talk:A': {} };
+    files = 2;
+    history = { 'Talk:A': [3] };
+    const rows = await tool.check(['File:F.png', 'A'], form({ talk: true }), api);
+    expect(rows[0].notes).toEqual(['Undo would also bring back 2 file versions deleted earlier']);
+    expect(rows[1]).toMatchObject({ state: 'warning', notes: ['Its talk page goes too', 'Undo would also bring back 1 version of the talk page deleted earlier'] });
+    files = null;
+    expect((await check('File:F.png'))[0]).toMatchObject({ state: 'warning' });
+  });
+
+  it('says in words what else will happen', () => {
+    expect(tool.settings(form())).toEqual([]);
+    expect(tool.settings(form({ talk: true, protect: true }))).toHaveLength(2);
   });
 
   it('never says "no links" when it could not count them', async () => {
@@ -75,13 +103,19 @@ describe('Delete pages', () => {
   });
 
   it('deletes with the reason, and the talk page only when asked', async () => {
-    pages = { A: {} };
-    expect(await tool.run(row(), form(), api)).toEqual({ message: 'Deleted', undo: { talk: false } });
-    await tool.run(row(), form({ talk: true }), api);
+    pages = { A: {}, 'Talk:A': { rev: 21 } };
+    expect(await tool.run(row(), form(), api)).toEqual({ message: 'Deleted', undo: { talk: null } });
+    expect(await tool.run(row(), form({ talk: true }), api)).toEqual({ message: 'Deleted', undo: { talk: { title: 'Talk:A', revid: 21 } } });
     expect(writes).toEqual([
       { action: 'delete', title: 'A', reason: 'spam (Backstage)', deletetalk: false },
       { action: 'delete', title: 'A', reason: 'spam (Backstage)', deletetalk: true },
     ]);
+  });
+
+  it('remembers no talk page when there was none', async () => {
+    pages = { A: {} };
+    expect((await tool.run(row(), form({ talk: true }), api)).undo).toEqual({ talk: null });
+    expect(writes[0].deletetalk).toBe(false);
   });
 
   it('leaves a page alone that changed after the check, and skips one that is gone', async () => {
@@ -96,7 +130,7 @@ describe('Delete pages', () => {
     pages = { A: {} };
     fail.protect = 'No';
     expect(await tool.run(row(), form({ protect: true }), api)).toEqual({
-      message: 'Deleted', undo: { talk: false }, partial: ['Not protected against re-creation: No'],
+      message: 'Deleted', undo: { talk: null }, partial: ['Not protected against re-creation: No'],
     });
   });
 
@@ -107,11 +141,29 @@ describe('Delete pages', () => {
   });
 
   it('restores what it deleted, but not over a new page', async () => {
-    const gone = row({ result: { undo: { talk: true } } });
+    const gone = row({ result: { undo: { talk: { title: 'Talk:A', revid: 21 } } } });
+    history = { A: [10, 4], 'Talk:A': [21] };
     await tool.undo!(gone, api);
     expect(writes).toEqual([{ action: 'undelete', title: 'A', undeletetalk: true, reason: 'Undid a deletion (Backstage)' }]);
     pages = { A: {} };
     await expect(tool.undo!(gone, api)).rejects.toThrow('by hand');
     expect(writes).toHaveLength(1);
+  });
+
+  it('does not restore when somebody else’s version would come back on top', async () => {
+    history = { A: [99, 10] };
+    await expect(tool.undo!(row({ result: { undo: { talk: null } } }), api)).rejects.toThrow('used and deleted again');
+    expect(writes).toEqual([]);
+  });
+
+  it('leaves a talk page alone that was used again', async () => {
+    const gone = row({ result: { undo: { talk: { title: 'Talk:A', revid: 21 } } } });
+    history = { A: [10], 'Talk:A': [21] };
+    pages = { 'Talk:A': {} };
+    expect((await tool.undo!(gone, api)).partial).toHaveLength(1);
+    pages = {};
+    history['Talk:A'] = [30, 21];
+    expect((await tool.undo!(gone, api)).partial).toHaveLength(1);
+    expect(writes.map((w) => w.undeletetalk)).toEqual([false, false]);
   });
 });

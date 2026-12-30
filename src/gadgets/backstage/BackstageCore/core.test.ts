@@ -141,6 +141,8 @@ describe('api', () => {
     const api = { get: async () => ({ query: { pages: [{ ns: 10, title: 'Template:Foox' }] } }), getAll: async (p: any) => { asked.push(p); return []; } };
     await loadPrefix('template:foo', api as any);
     expect(asked[0]).toMatchObject({ apprefix: 'Foo', apnamespace: 10 });
+    await expect(loadPrefix('Foo#', api as any)).rejects.toThrow('#');
+    expect(asked).toHaveLength(1);
   });
 });
 

@@ -55,7 +55,8 @@ const Rows = {
     // Where warnings need a tick by hand, they are only ticked together when nothing else is shown
     pickable(this: any): Row[] {
       const warnings = !this.careful || this.current === 'warning';
-      return this.matching.filter((row: Row) => row.state === 'ready' || (warnings && row.state === 'warning'));
+      // Only what is drawn: "all shown" must be true
+      return this.matching.slice(0, this.limit).filter((row: Row) => row.state === 'ready' || (warnings && row.state === 'warning'));
     },
     allPicked(this: any): boolean { return this.pickable.length > 0 && this.pickable.every((row: Row) => row.selected); },
   },
@@ -147,6 +148,9 @@ export function createPage(o: PageOptions): any {
       sorted(this: any): Tool[] { return this.tools.slice().sort((a: Tool, b: Tool) => (a.label < b.label ? -1 : 1)); },
       tool(this: any): Tool | null { return this.tools.filter((t: Tool) => t.id === o.start)[0] || null; },
       picked(this: any): Row[] { return this.rows.filter((r: Row) => r.selected && (r.state === 'ready' || r.state === 'warning')); },
+      pickedIds(this: any): string { return this.picked.map((r: Row) => r.id).join(); },
+      settings(this: any): string[] { return this.checked ? this.tool.settings(this.checked) : []; },
+      partly(this: any): number { return this.job.filter((r: Row) => r.result && r.result.partial && r.result.partial.length).length; },
       mustType(this: any): boolean {
         return !this.dry && this.tool.typedConfirmAbove !== undefined && this.picked.length > this.tool.typedConfirmAbove;
       },
@@ -174,6 +178,8 @@ export function createPage(o: PageOptions): any {
     },
 
     watch: {
+      // The number confirms these pages, not any other ones
+      pickedIds(this: any) { this.typed = ''; },
       tool: { immediate: true, handler(this: any, tool: Tool | null) { if (tool && !this.form) this.begin(); } },
       step(this: any) { this.$nextTick(() => { if (this.$refs.heading) this.$refs.heading.focus(); }); },
       over(this: any, now: number) {
@@ -224,7 +230,7 @@ export function createPage(o: PageOptions): any {
       },
 
       async check(this: any) {
-        if (!this.api || this.busy) return;
+        if (!this.api || this.busy || this.starting || run) return;
         const inputs = this.tool.needsList(this.form) ? o.titles.parseLines(this.list) : [];
         this.error = this.tool.problem(this.form, this.api)
           || (this.tool.needsList(this.form) && !inputs.length ? 'Add at least one page' : '');
@@ -233,6 +239,8 @@ export function createPage(o: PageOptions): any {
         const form = JSON.parse(JSON.stringify(this.form));
         try {
           const rows: Row[] = await this.tool.check(inputs, form, this.api);
+          // Never draw over a run: Stop would be gone
+          if (this.starting || run) { this.busy = ''; return; }
           this.checked = form;
           rows.forEach((row) => { if (row.state === 'warning') row.selected = this.tool.warningsSelected; });
           this.rows = rows;
@@ -329,6 +337,7 @@ export function createPage(o: PageOptions): any {
       carryOn(this: any) { this.asked = ''; if (run) run.resume(); },
 
       async again(this: any) {
+        if (this.starting || run) return;
         const left: string[] = this.left.map((row: Row) => row.title);
         this.list = left.join('\n') + '\n';
         this.step = 'choose';
@@ -338,6 +347,7 @@ export function createPage(o: PageOptions): any {
       },
 
       open(this: any, saved: SavedRun) {
+        if (this.starting || run) return;
         this.form = Object.assign({ note: '' }, this.tool.newForm(), saved.form);
         this.ran = saved;
         this.job = saved.rows;
@@ -347,10 +357,14 @@ export function createPage(o: PageOptions): any {
         this.step = 'results';
       },
 
-      fresh(this: any) { this.list = ''; this.rows = []; this.job = []; this.undoing = false; this.form = null; this.begin(); this.step = 'choose'; },
+      fresh(this: any) {
+        if (this.starting || run) return;
+        this.list = ''; this.rows = []; this.job = []; this.undoing = false; this.form = null; this.begin(); this.step = 'choose';
+      },
 
       async report(this: any) {
-        const lines = this.job.map((row: Row) => [STATES[row.state], row.title, (row.result && row.result.message) || ''].join('\t').trim());
+        const lines = this.job.map((row: Row) => [STATES[row.state], row.title]
+          .concat((row.result && row.result.message) || [], (row.result && row.result.partial) || []).join('\t'));
         if (this.ran && this.ran.dryRun) lines.unshift('Dry run: nothing was changed');
         await o.copy(lines.join('\n'));
         this.copied = true;
@@ -403,6 +417,8 @@ export function createPage(o: PageOptions): any {
             <p><strong>{{ plural(picked.length, 'page') }} selected.</strong> {{ count(rows) }}.</p>
             <bs-rows :rows="rows" :page-url="pageUrl" pick :careful="!tool.warningsSelected"></bs-rows>
             <form class="bs-form" @submit.prevent="confirm">
+              <fieldset class="bs-form bs-plain" :disabled="starting">
+              <ul v-if="settings.length" class="bs-settings"><li v-for="s in settings" :key="s">{{ s }}</li></ul>
               <cdx-field :optional="!tool.needsReason" :optional-flag="tool.needsReason ? '' : '(optional)'">
                 <template #label>{{ tool.needsReason ? 'Reason' : 'Note for the edit summary' }}</template>
                 <cdx-text-input v-model="form.note" maxlength="300" @keydown.enter.prevent></cdx-text-input>
@@ -418,6 +434,7 @@ export function createPage(o: PageOptions): any {
                 <cdx-button type="button" @click="error = ''; step = 'choose'">Back to the list</cdx-button>
                 <span v-if="confirmProblem" class="bs-quiet">{{ confirmProblem }}</span>
               </div>
+              </fieldset>
             </form>
           </template>
 
@@ -437,14 +454,14 @@ export function createPage(o: PageOptions): any {
 
           <template v-else>
             <cdx-message v-if="ran && ran.dryRun" type="notice">Dry run: nothing was changed.</cdx-message>
-            <cdx-message :type="left.length ? 'warning' : 'success'">{{ ended ? ended + ' ' : '' }}{{ count(job) }}.</cdx-message>
-            <div class="bs-actions">
+            <cdx-message :type="left.length || partly ? 'warning' : 'success'">{{ ended ? ended + ' ' : '' }}{{ count(job) }}.{{ partly ? ' ' + partly + ' of them only partly: see the details.' : '' }}</cdx-message>
+            <fieldset class="bs-actions bs-plain" :disabled="starting">
               <cdx-button v-if="ran && ran.dryRun" action="progressive" weight="primary" @click="dry = false; step = 'check'">Back to do it for real</cdx-button>
               <cdx-button v-if="left.length && !undoing" @click="again">Check {{ plural(left.length, 'unfinished page') }} again</cdx-button>
-              <cdx-button v-if="undoable.length" action="destructive" :disabled="starting" @click="undo">Undo {{ plural(undoable.length, 'page') }}</cdx-button>
+              <cdx-button v-if="undoable.length" action="destructive" @click="undo">Undo {{ plural(undoable.length, 'page') }}</cdx-button>
               <cdx-button @click="report">{{ copied ? 'Copied' : 'Copy report' }}</cdx-button>
               <cdx-button @click="fresh">Start over</cdx-button>
-            </div>
+            </fieldset>
             <bs-rows :rows="job" :page-url="pageUrl"></bs-rows>
           </template>
         </template>

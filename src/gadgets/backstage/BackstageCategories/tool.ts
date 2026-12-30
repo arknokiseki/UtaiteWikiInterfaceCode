@@ -113,6 +113,11 @@ export function createTool(titles: Titles): Tool {
     fields,
     newForm: () => ({ what: 'change', changes: [{ mode: 'add', name: '', to: '' }], from: '', to: '', redirect: true, note: '' }),
     needsList: (form) => form.what !== 'rename',
+    settings(form) {
+      const changes = changesOf(form);
+      if (form.what === 'rename') return [`Rename “${changes[0].name}” to “${changes[0].to}”`];
+      return changes.map((c) => (c.mode === 'add' ? `Add “${c.name}”` : c.mode === 'remove' ? `Remove “${c.name}”` : `Replace “${c.name}” with “${c.to}”`));
+    },
     action: (count) => `Edit ${count} ${count === 1 ? 'page' : 'pages'}`,
 
     problem(form, api) {

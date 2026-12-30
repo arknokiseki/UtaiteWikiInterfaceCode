@@ -2,6 +2,7 @@
 import type { Api, Row, RowResult, Titles, Tool } from '../BackstageCore/types.js';
 import { fields } from './fields.js';
 
+const NS_FILE = 6;
 const NS_MEDIAWIKI = 8;
 const NS_CATEGORY = 14;
 const BATCH = 50;
@@ -34,6 +35,31 @@ async function uses(titles: string[], api: Api): Promise<{ pages: Record<string,
   return { pages, all: !next };
 }
 
+/** The version that would come back on top. Undelete restores everything that was ever deleted. */
+async function newestDeleted(title: string, api: Api): Promise<number | null> {
+  const { query } = await api.get({ action: 'query', prop: 'deletedrevisions', drvprop: 'ids', drvlimit: 1, titles: [title] });
+  const found = query.pages[0].deletedrevisions;
+  return found && found[0] ? found[0].revid : null;
+}
+
+/** File versions deleted earlier, or null when the wiki would not say */
+async function deletedFiles(title: string, api: Api): Promise<number | null> {
+  const name = title.slice(title.indexOf(':') + 1);
+  try {
+    return (await api.getAll({ list: 'filearchive', fafrom: name, fato: name, falimit: 'max' }, 'filearchive')).length;
+  } catch (_e) {
+    return null;
+  }
+}
+
+/** The talk pages that exist, by the title of the page they belong to */
+async function talkPages(titles: string[], api: Api): Promise<Record<string, string>> {
+  const { query } = await api.get({ action: 'query', prop: 'info', inprop: 'talkid|associatedpage', titles });
+  const talk: Record<string, string> = Object.create(null);
+  query.pages.forEach((p: any) => { if (p.talkid) talk[p.title] = p.associatedpage; });
+  return talk;
+}
+
 const several = (n: number, one: string, many: string): string => (n === 1 ? `1 ${one}` : `${n} ${many}`);
 
 export function createTool(titles: Titles): Tool {
@@ -48,9 +74,13 @@ export function createTool(titles: Titles): Tool {
     newForm: () => ({ talk: false, protect: false, note: '' }),
     needsList: () => true,
     problem: () => null,
+    settings: (form) => ([] as string[]).concat(
+      form.talk ? 'Their talk pages are deleted too' : [],
+      form.protect ? 'Afterwards only sysops and content moderators can create these pages again' : [],
+    ),
     action: (count) => `Delete ${count} ${count === 1 ? 'page' : 'pages'}`,
 
-    async check(inputs, _form, api) {
+    async check(inputs, form, api) {
       const rows = await titles.resolveTitles(inputs, api, 'delete');
       const { query } = await api.get({ action: 'query', meta: 'siteinfo', siprop: 'general' });
       rows.forEach((row) => {
@@ -60,47 +90,70 @@ export function createTool(titles: Titles): Tool {
         row.notes = ['This is the main page'];
       });
 
-      const going: Record<string, boolean> = Object.create(null);
+      const listed: Record<string, boolean> = Object.create(null);
       const live = rows.filter((row) => row.state !== 'blocked');
-      live.forEach((row) => { going[row.title] = true; });
+      live.forEach((row) => { listed[row.title] = true; });
 
       for (let i = 0; i < live.length; i += BATCH) {
         const batch = live.slice(i, i + BATCH);
         const { pages, all } = await uses(batch.map((row) => row.title), api);
-        batch.forEach((row) => {
+        const talk = form.talk ? await talkPages(batch.map((row) => row.title), api) : {};
+        const talkVersions = Object.keys(talk).length ? (await uses(Object.keys(talk).map((title) => talk[title]), api)).pages : {};
+        for (const row of batch) {
           const use = pages[row.title];
           const warn = (note: string): void => { row.state = 'warning'; row.notes.push(note); };
-          // Pages that go as well don't miss anything
-          const left = (list: string[]): number => list.filter((title) => !going[title]).length;
+          // Pages of this list count too: they may be unticked, fail, or come after Stop
+          const others = (list: string[]): number => list.filter((title) => title !== row.title).length;
+          const here = (list: string[]): string => {
+            const n = list.filter((title) => title !== row.title && listed[title]).length;
+            return n ? ` (${n} of them in this list)` : '';
+          };
           if (row.data.redirect) row.notes.push('A redirect');
           if (!use || !all) warn('Not everything that links here could be counted');
-          if (!use) return;
-          const links = left(use.links);
-          const used = left(use.used);
-          const shown = left(use.shown);
-          if (links) warn(`${several(links, 'page links', 'pages link')} here`);
-          if (used) warn(`Used as a template on ${several(used, 'page', 'pages')}`);
-          if (shown) warn(`Shown on ${several(shown, 'page', 'pages')}`);
+          if (talk[row.title]) {
+            row.notes.push('Its talk page goes too');
+            const earlier = talkVersions[talk[row.title]];
+            if (earlier && earlier.versions) warn(`Undo would also bring back ${several(earlier.versions, 'version', 'versions')} of the talk page deleted earlier`);
+          }
+          if (row.data.ns === NS_FILE) {
+            const files = await deletedFiles(row.title, api);
+            if (files === null) warn('Could not find out whether versions of this file were deleted earlier. Undo would bring them back too');
+            else if (files) warn(`Undo would also bring back ${several(files, 'file version', 'file versions')} deleted earlier`);
+          }
+          if (!use) continue;
+          const links = others(use.links);
+          const used = others(use.used);
+          const shown = others(use.shown);
+          if (links) warn(`${several(links, 'page links', 'pages link')} here${here(use.links)}`);
+          if (used) warn(`Used as a template on ${several(used, 'page', 'pages')}${here(use.used)}`);
+          if (shown) warn(`Shown on ${several(shown, 'page', 'pages')}${here(use.shown)}`);
           if (row.data.ns === NS_CATEGORY && use.members) warn(`${several(use.members, 'page is', 'pages are')} still in this category`);
           if (row.data.ns === NS_MEDIAWIKI) warn('This is a message of the wiki’s interface');
           if (use.versions) warn(`Undo would also bring back ${several(use.versions, 'version', 'versions')} deleted earlier`);
-        });
+        }
       }
       return rows;
     },
 
     async run(row, form, api): Promise<RowResult> {
-      const { query } = await api.get({ action: 'query', prop: 'info', titles: [row.title] });
+      const { query } = await api.get({ action: 'query', prop: 'info', inprop: 'talkid|associatedpage', titles: [row.title] });
       const now = query.pages[0];
       if (now.missing) return { skipped: true, message: 'Already deleted' };
       if (now.lastrevid !== row.revid) throw new Error('The page changed after the check. Check it again.');
 
+      // Remembered by revision, so that undo knows what this run deleted and what it didn't
+      let talk: { title: string; revid: number } | null = null;
+      if (form.talk && now.talkid) {
+        const answer = await api.get({ action: 'query', prop: 'info', titles: [now.associatedpage] });
+        talk = { title: now.associatedpage, revid: answer.query.pages[0].lastrevid };
+      }
+
       const reason = `${String(form.note).trim()} (Backstage)`;
-      const answer = await api.write({ action: 'delete', title: row.title, reason, deletetalk: !!form.talk });
+      const answer = await api.write({ action: 'delete', title: row.title, reason, deletetalk: !!talk });
       if (answer.dryRun) return { message: 'Would be deleted' };
       const result: RowResult = {
         message: answer.delete && answer.delete.scheduled ? 'The wiki deletes it in the background, because it has many versions' : 'Deleted',
-        undo: { talk: !!form.talk },
+        undo: { talk },
       };
       if (form.protect) {
         try {
@@ -116,9 +169,17 @@ export function createTool(titles: Titles): Tool {
     async undo(row: Row, api) {
       const { query } = await api.get({ action: 'query', prop: 'info', titles: [row.title] });
       if (!query.pages[0].missing) throw new Error('There is a page at this title again, so it has to be restored by hand');
-      const undo = (row.result as RowResult).undo as { talk: boolean };
-      await api.write({ action: 'undelete', title: row.title, undeletetalk: undo.talk, reason: 'Undid a deletion (Backstage)' });
-      return { message: 'Restored' };
+      if (await newestDeleted(row.title, api) !== row.revid) {
+        throw new Error('This title was used and deleted again since, so it has to be restored by hand');
+      }
+      const { talk } = (row.result as RowResult).undo as { talk: { title: string; revid: number } | null };
+      let withTalk = false;
+      if (talk) {
+        const there = await api.get({ action: 'query', prop: 'info', titles: [talk.title] });
+        withTalk = !!there.query.pages[0].missing && await newestDeleted(talk.title, api) === talk.revid;
+      }
+      await api.write({ action: 'undelete', title: row.title, undeletetalk: withTalk, reason: 'Undid a deletion (Backstage)' });
+      return { message: 'Restored', partial: talk && !withTalk ? ['Its talk page was used again since, so that was left alone'] : undefined };
     },
   };
 }
