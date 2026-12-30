@@ -46,10 +46,10 @@ Citizen puts the reader's theme on `<html>` as `skin-theme-clientpref-<value>`:
 
 ## Backstage (staff tools)
 
-`Special:Backstage` holds the tools for many pages at once. Design: `docs/superpowers/specs/2026-12-30-backstage-design.md`. Publishing and checklist: `docs/superpowers/deploy/2026-12-30-backstage/README.md`.
+`Special:Backstage` holds the tools for many pages or files at once. Design: `docs/superpowers/specs/2026-12-30-backstage-design.md`. Publishing and checklist: `docs/superpowers/deploy/2026-12-30-backstage/README.md`.
 
-- **Core** (`src/gadgets/backstage/BackstageCore/`): `titles.ts`, `api.ts`, `queue.ts`, `history.ts` and the page in `app.ts`. All writes go through `api.ts`; all runs go through `queue.ts`.
-- **A tool** is its own gadget with `rights: delete` that calls `window.Backstage.register(tool)`. The `Tool` interface is in `types.ts`; `BackstageCategories` is the example. Import only types from the core: a shared import breaks the build.
+- **Core** (`src/gadgets/backstage/BackstageCore/`): `titles.ts`, `api.ts`, `queue.ts`, `history.ts` and the page in `app.ts`. All writes and uploads go through `api.ts`; all runs go through `queue.ts`.
+- **A tool** is its own gadget with `rights: delete` (Upload files becomes `rights: upload`, for everybody) that calls `window.Backstage.register(tool)`. The `Tool` interface is in `types.ts`; `BackstageCategories` is the example. Import only types from the core: a shared import breaks the build.
 - **No HTML from strings** in this folder (`safety.test.ts` checks). Never test bulk actions on the live wiki, except as a dry run.
 - **`Module:SpeciallyCursed/*` prints raw HTML.** Keep those modules protected and never put input in their output.
 - The old `mass*` gadgets are in `archive/unused-gadgets/moderation-housekeeping`. Don't bring them, or `ToolsMenu`, back: they can delete the wrong pages.

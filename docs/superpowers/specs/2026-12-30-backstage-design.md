@@ -1,7 +1,7 @@
 # Backstage — design
 
 Date: 2026-12-30
-Status: decisions agreed in conversation; this document awaits approval
+Status: approved 2026-12-30, the revised Upload part included
 Replaces: `massdelete`, `massrename`, `masscategorization`, `massupload`, `ToolsMenu`
 
 ## Goal
@@ -10,7 +10,7 @@ One staff page, `Special:Backstage`, with four tools: **Delete pages**, **Move p
 
 The old gadgets don't run on live: they need `ToolsMenu`, which is commented out. They must not be switched back on as they are. They can delete the wrong pages (see "Bugs that must not come back").
 
-**Not goals:** rewriting links in articles after a move (redirects keep them working), scheduled or background runs, tools for readers.
+**Not goals:** rewriting links in articles after a move (redirects keep them working), scheduled or background runs. Delete, Move and Edit categories stay staff tools; Upload is for everybody who may upload.
 
 **This has failed if** someone can lose a page they didn't mean to touch, or if a run says it finished when it didn't.
 
@@ -28,7 +28,7 @@ The old gadgets don't run on live: they need `ToolsMenu`, which is commented out
 |---|---|
 | Where | A full page, `Special:Backstage`, made with the SpeciallyCursed extension. No pop-ups |
 | UI | Codex with Vue, about 129 KB compressed, loaded only on that page |
-| Who | `rights=delete` on all four tools: exactly cm and sysops. The API still enforces every action |
+| Who | `rights=delete` on Delete, Move and Edit categories: exactly cm and sysops. `rights=upload` on Upload: every signed-in user. The API still enforces every action |
 | Links | `mw.util.addPortletLink('p-tb', …)` |
 | Move over an existing page | Not offered. The row is blocked |
 | Extras | Everything proposed, except rewriting links to old titles: Move shows their number and repoints redirects instead |
@@ -51,7 +51,7 @@ SpeciallyCursed prints a module's output as **raw HTML**, so whoever can edit th
 | Gadget | Flags | Holds |
 |---|---|---|
 | `BackstageCore` | `hidden`, not default | Queue, titles, API, history, page |
-| `BackstageDelete`, `BackstageMove`, `BackstageCategories`, `BackstageUpload` | `default`, `hidden`, `rights=delete` | The menu link and that tool's rules |
+| `BackstageDelete`, `BackstageMove`, `BackstageCategories` (`BackstageUpload`: `rights=upload`) | `default`, `hidden`, `rights=delete` | The menu link and that tool's rules |
 
 Folders are `src/gadgets/backstage/<Gadget>/`. On ordinary pages a tool only adds its link. On `Special:Backstage` it loads the core, Vue and Codex, then calls `window.Backstage.register(tool)`. Tools share code through `window`, because the build forbids shared chunks. If one tool throws, the core shows that tool as unavailable and the rest keep working.
 
@@ -121,10 +121,83 @@ Requests carry `assertuser`. People without `noratelimit` get moves paced to Med
 
 ### Upload files (last)
 
-- Allowed types come from the wiki. **JPG is not among them**, so those files are blocked at Check with a clear reason.
-- Licenses are read from `MediaWiki:Licenses` instead of a copy in the code.
-- Name clashes and exact duplicates are found before starting. Each file can have its own name, license and description.
-- Stop, and retry per file. No undo.
+*Revised and approved 2026-12-30. It fully replaces `Special:BatchUpload` (SimpleBatchUpload 4.0.1), which was switched off the same day.*
+
+**Why.** BatchUpload gives every file in a batch the same page text and license. On this wiki most files have their own source: 278 of 298 recently uploaded file pages name one. 298 of the last 500 uploads came in runs of three or more.
+
+**Who.** Everybody who may upload, because without BatchUpload other editors would only have `Special:Upload` and MsUpload. The other three tools stay staff only, and their links don't appear for anybody else.
+
+**Where.** A special page. Staff try the tool at `Special:Backstage/upload` first. Then our own `Special:BatchUpload` takes over the extension's address, so old links and habits keep working. It is a second SpeciallyCursed page with a fixed container, like Backstage's, and opens the upload tool directly. `Special:Backstage` stays the staff page.
+
+**What BatchUpload does, and what happens to it**
+
+| BatchUpload | Here |
+|---|---|
+| Drop files or whole folders, subfolders included | Same |
+| License and page text for all files | "For all files", and each file can differ |
+| Summary | Same |
+| Rename by find and replace, prefix, regular expression | Same, with every new name shown on its card |
+| A name that exists: skip or replace, also for all | Same; skip is the default |
+| Same name twice, same picture, no extension | Found at Check |
+| Pause | Stop, then go on with the rest |
+| Retry, progress, waiting at rate limits, time left | Same |
+| 1,000 files per batch | No maximum for staff, 50 for others |
+| `Special:BatchUpload/Name` with its own settings | Left out: the settings page was never made |
+| `{{#batchupload:}}` on a page, and automatic upload | Left out: no page uses it, and uploading without Check is what we want to avoid |
+
+**Approaches**
+
+| Approach | Why, or why not |
+|---|---|
+| **A Backstage tool (chosen)** | Check, Stop, retry, dry run and results exist already |
+| Set up BatchUpload with a page text per license | No code, but still one source for the whole batch |
+| A gadget that adds fields to BatchUpload | Breaks whenever the extension changes, and the extension is going away |
+
+**Choose.** Drop files or folders, or pick files. Each file is a card:
+
+```
+[picture]  Name     [Pontastic Ayaponzu        ] .webp
+           Source   [https://ayaponzu111.booth.pm/…  ]
+           License  [Single & ALBUM covers         v ]
+           JPG, 587 KB -> WebP, 353 KB        [Remove]
+```
+
+Above the cards, "For all files" fills in license, source and description wherever a card has none of its own. A card always wins. "Rename files" next to it takes find and replace, a prefix, or a regular expression. Files that aren't pictures get an icon.
+
+**Check**
+
+- Licenses come from `MediaWiki:Licenses`, allowed types from the wiki. Neither is copied into the code.
+- **JPG becomes WebP** in the browser, at quality 0.9. In a test a 587 KB JPG became 353 KB as WebP and 6.4 MB as PNG. Turning it upright happens on the way, and hidden data such as the place a photo was taken is lost. A browser that can't make WebP quietly returns PNG instead, so the result's type is checked and the card says what it became. PNG and WebP files are sent untouched.
+- **Blocked:** a type the wiki doesn't take, a file that can't be read, a name that isn't allowed, two files with one name, no license.
+- **Warning:** the same picture is already on the wiki (link to it) or twice in the list, a name that was deleted before, no source. A converted JPG can't be recognised as a duplicate of an earlier conversion.
+- **A name that is taken** starts as Skip. With `reupload` the user can choose Replace, for one file or all shown. The old and new picture stand side by side, and the confirm button counts them apart: "Upload 12 files, replace 3".
+
+**Run**
+
+- Page text: `== Summary ==`, `Source: …`, the description, `== Licensing ==`, `{{license}}`. This is what file pages here look like now.
+- One file at a time, through the core's `api.ts`, which gets an `upload` function next to `write`. Dry run, login check and tag apply there too.
+- Sent without `ignorewarnings`. If the wiki answers with a warning the user already accepted at Check, the stored upload is finished with it. A taken name, a changed name, the same file somewhere else, or an empty file stops the row. Warnings that harm nothing and can't be checked before, such as a name that looks like a camera's, are named in the result: stopping there would leave no way to go on.
+- Replace asks for the current version again just before sending. If it changed since Check, the row fails. The file's page text stays as it is, and the old version stays in the file's history.
+
+**Limits**
+
+- The conversion runs in the editor's browser. Miraheze's servers never convert anything; they only receive the finished file.
+- Only JPG is converted, only as part of an upload, and there is no download button. So the page is no use as a general converter.
+- One file at a time. People without `noratelimit` are paced to 8 files a minute, which is MediaWiki's own limit for new accounts, and get at most 50 files a run.
+- When the wiki says to slow down, the run waits with a countdown, at most five times, as in the other tools.
+- These limits keep honest use gentle. They can't stop somebody who calls the API directly, which anyone with the `upload` right can do today. Only the wiki's own rate limits, blocks and abuse filters can.
+
+**Afterwards.** Failed files can be retried while the tab is open. The browser can't keep the files themselves, so after closing it they have to be picked again. No undo: most people can't delete files.
+
+**Core changes:** `api.upload`, and wording that can say "files" instead of "pages". The other tools don't change.
+
+**Switching over**
+
+1. Publish the tool for staff only (`rights=delete`) at `Special:Backstage/upload`. Try it with one real file, once the user agrees to that file.
+2. SimpleBatchUpload was switched off on 2026-12-30. No page uses its `#batchupload` tag. Its standard summary appears on 466 uploads since April 2025, 457 of them in September 2025.
+3. The user creates and protects `Module:SpeciallyCursed/BatchUpload`. Then `BatchUpload` goes into `MediaWiki:Speciallycursed-config.json`, and the gadget's right changes to `upload`, which gives everybody the link.
+4. Going back means taking out the entry and switching the extension on again: two pages can't have one name.
+5. MsUpload stays: 160 uploads carry its summary.
 
 ## Shared extras
 

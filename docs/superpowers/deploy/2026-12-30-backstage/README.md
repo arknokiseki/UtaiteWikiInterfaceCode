@@ -1,7 +1,7 @@
 # Backstage: publishing and checking
 
 What goes live: `Special:Backstage`, `BackstageCore`, `BackstageCategories`,
-`BackstageDelete` and `BackstageMove`.
+`BackstageDelete`, `BackstageMove` and `BackstageUpload`.
 The old `mass*` gadgets were taken out of the gadget list on 2026-12-30.
 
 ## Publish, in this order
@@ -27,7 +27,7 @@ The old `mass*` gadgets were taken out of the gadget list on 2026-12-30.
 5. **Publish the gadgets**, then their definition. Targeted syncs skip the definition page.
 
    ```powershell
-   pnpm run sync --gadget "BackstageCore, BackstageCategories, BackstageDelete, BackstageMove"
+   pnpm run sync --gadget "BackstageCore, BackstageCategories, BackstageDelete, BackstageMove, BackstageUpload"
    ```
 
    ```powershell
@@ -39,6 +39,23 @@ The old `mass*` gadgets were taken out of the gadget list on 2026-12-30.
 6. **Check that MediaWiki can read the code:** open
    `https://utaite.wiki/w/load.php?modules=ext.gadget.BackstageCore&only=scripts`.
    It must show code, not `Parse error`.
+
+## Open Upload files to everybody
+
+It starts for staff only, at `Special:Backstage/upload`. When it has proved itself:
+
+1. A sysop creates `Module:SpeciallyCursed/BatchUpload` from `wiki/modules/SpeciallyCursed/BatchUpload.lua`,
+   and protects it like the other modules there.
+2. Save `Upload files` to `MediaWiki:Batchupload`: it is the page's title.
+3. Add to `MediaWiki:Speciallycursed-config.json`:
+
+   ```json
+   "BatchUpload": { "module": "SpeciallyCursed/BatchUpload", "group": "media" }
+   ```
+
+   The SimpleBatchUpload extension must be off: it has a page of the same name.
+4. Set `rights: upload` on `BackstageUpload` in `gadgets-definition.yaml`, and its link in
+   `BackstageUpload.ts` to `Special:BatchUpload`. Build, sync, save the definition.
 
 ## Roll back
 
@@ -89,3 +106,12 @@ Use a dry run on live first, then one or two pages in your own user space.
 - [ ] Undo: everything is back. As cm, redirects stay at the new titles, and the results say so.
 - [ ] Sysop only: "Leave a redirect at the old title" is offered. Without it, a linked page gets a warning.
 - [ ] Moving a page with a JSON subpage, such as a song list, gives a warning.
+
+**Upload files** (dry run first; there is no undo, so use a file the wiki can keep)
+
+- [ ] Drop two pictures and a folder. A JPG becomes WebP, and its card says how big it is now.
+- [ ] One file has its own source and license, the other takes those for all files.
+- [ ] A file without a license is blocked; one without a source has a warning and is ticked.
+- [ ] A taken name is not ticked, and shows the old and the new picture.
+- [ ] Upload one file: page text, license box and the `backstage` tag are right.
+- [ ] In Safari: the card says that a JPG became PNG.

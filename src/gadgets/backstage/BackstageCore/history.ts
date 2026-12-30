@@ -44,9 +44,9 @@ export function createHistory(storage: Storage | undefined, user: string): Histo
   return {
     save(run) {
       const rows: Row[] = run.rows.filter((r) => r.state !== 'blocked').map((r): Row => ({
-        // The diff can be long and is of no use later
+        // Diffs can be long, and neither they nor pictures are of use later
         id: r.id, input: r.input, title: r.title, state: r.state, notes: [], selected: r.selected, revid: r.revid,
-        haltOnFail: r.haltOnFail, data: Object.assign({}, r.data, { diff: undefined }), result: r.result,
+        haltOnFail: r.haltOnFail, data: Object.assign({}, r.data, { diff: undefined, pictures: undefined }), result: r.result,
       }));
       const others = read().filter((r) => r.id !== run.id);
       const saved: SavedRun = Object.assign({}, run, { rows });

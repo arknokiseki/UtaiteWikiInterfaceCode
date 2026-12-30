@@ -77,5 +77,12 @@ export async function createApi(mw: any, options: { dryRun: boolean }): Promise<
       if (options.dryRun) return Promise.resolve({ dryRun: true });
       return settle(mwApi.postWithToken('csrf', Object.assign({}, params, { assertuser: user }, tagged ? { tags: TAG } : {})));
     },
+    // Not mw.Api's own upload(): that one silently drops assertuser
+    upload(file, params) {
+      if (options.dryRun) return Promise.resolve({ dryRun: true });
+      return settle(mwApi.postWithToken('csrf', Object.assign({}, params, { action: 'upload', file, assertuser: user }, tagged ? { tags: TAG } : {}),
+        // The usual 30 seconds are too short for a big file
+        { contentType: 'multipart/form-data', timeout: 0 }));
+    },
   };
 }

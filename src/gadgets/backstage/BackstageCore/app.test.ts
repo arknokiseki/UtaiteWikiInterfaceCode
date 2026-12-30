@@ -79,6 +79,22 @@ describe('the page', () => {
     expect(text()).toContain('2 done.');
   });
 
+  it('can speak of files, tick warnings row by row and show pictures at Check only', async () => {
+    const check = async () => ['A', 'Odd B', 'Odd C'].map((title, id) => ({
+      id, input: title, title, notes: [], selected: true, state: id ? 'warning' : 'ready', data: { ok: id === 2, pictures: [{ src: 'blob:p' + id, label: 'New' }] },
+    }) as Row);
+    await open(tool({ noun: 'file', check, needsList: () => false, warningsSelected: (row) => row.data.ok, action: (n, rows) => `Send ${n}: ${rows.map((r) => r.title).join('+')}` }));
+    await submit();
+    expect(text()).toContain('2 files selected.');
+    expect(text()).toContain('Select all without a warning');
+    expect(document.querySelectorAll('figure img')).toHaveLength(3);
+    expect(button(/^Send 2: A\+Odd C$/)).toBeTruthy();
+    await submit();
+    expect(ran).toEqual(['A', 'Odd C']);
+    expect(document.querySelector('figure')).toBeNull();
+    expect(localStorage.getItem('backstage-history:Mod')).not.toContain('blob:');
+  });
+
   it('has nothing to edit during a run, warns before leaving, and stops', async () => {
     let finish: any;
     work = () => new Promise((resolve) => { finish = resolve; });

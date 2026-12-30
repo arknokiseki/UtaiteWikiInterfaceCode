@@ -94,6 +94,15 @@ describe('api', () => {
     }
   });
 
+  it('sends files with the same login check and tag, and reports the wiki’s warnings as an answer', async () => {
+    const w = wiki({ rights: ['applychangetags'], tags: [{ name: 'backstage', active: true }] });
+    const file = new Blob(['x']);
+    expect(await (await createApi(w.mw, { dryRun: false })).upload(file, { filename: 'A.png', text: 't' })).toEqual({ ok: 1 });
+    expect(w.posts).toEqual([['csrf', { action: 'upload', filename: 'A.png', text: 't', file, assertuser: 'Mod', tags: 'backstage' }]]);
+    await (await createApi(w.mw, { dryRun: true })).upload(file, { filename: 'A.png' });
+    expect(w.posts).toHaveLength(1);
+  });
+
   it('never writes in a dry run', async () => {
     const w = wiki();
     await (await createApi(w.mw, { dryRun: true })).write({ action: 'delete', title: 'A' });

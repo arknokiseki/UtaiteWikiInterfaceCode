@@ -25,6 +25,7 @@ export interface Row {
   revid?: number;
   /** The rest makes no sense if this row fails */
   haltOnFail?: boolean;
+  /** `diff` and `pictures` are shown at Check and not kept in the history */
   data: Record<string, any>;
   result?: RowResult;
 }
@@ -42,6 +43,11 @@ export interface Api {
   pause(seconds: number): Promise<boolean>;
   /** The only way to change the wiki. Does nothing in a dry run. */
   write(params: Record<string, unknown>): Promise<any>;
+  /**
+   * Sends a file. Unlike `write`, warnings are an answer and not an error: look at
+   * `upload.result` and `upload.warnings`. Does nothing in a dry run.
+   */
+  upload(file: Blob, params: Record<string, unknown>): Promise<any>;
 }
 
 export interface Titles {
@@ -56,8 +62,10 @@ export interface Tool {
   id: string;
   label: string;
   needsReason: boolean;
-  /** Whether rows with a warning start out ticked */
-  warningsSelected: boolean;
+  /** What the tool works on, when that isn't a "page" */
+  noun?: string;
+  /** Whether rows with a warning start out ticked. By row: "Select all" then leaves warnings alone. */
+  warningsSelected: boolean | ((row: Row) => boolean);
   /** Above this many pages the user types the number to confirm */
   typedConfirmAbove?: number;
   /** Red confirm button */
@@ -74,7 +82,7 @@ export interface Tool {
   /** The settings in words, shown next to the confirm button */
   settings(form: Form): string[];
   /** The confirm button: "Edit 37 pages" */
-  action(count: number): string;
+  action(count: number, rows: Row[]): string;
   check(inputs: string[], form: Form, api: Api): Promise<Row[]>;
   run(row: Row, form: Form, api: Api): Promise<RowResult>;
   undo?(row: Row, api: Api): Promise<RowResult>;
