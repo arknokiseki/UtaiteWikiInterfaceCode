@@ -1,0 +1,60 @@
+{{Documentation/Header}}
+This template shows the Voiceblog (ケロログ) logo, with the ID on hover. Voiceblog closed in 2016, so there is no link.
+
+== Syntax ==
+{| class="wikitable"
+! !! Write !! Result
+|-
+| A blog || <code><nowiki>{{Voiceblog|soraruru}}</nowiki></code> || {{Voiceblog|soraruru}}
+|-
+| A post || <code><nowiki>{{Voiceblog|natukihime/964170}}</nowiki></code> || {{Voiceblog|natukihime/964170}}
+|-
+| Only the logo || <code><nowiki>{{Voiceblog}}</nowiki></code> || {{Voiceblog}}
+|-
+| Bigger || <code><nowiki>{{Voiceblog|soraruru|size=32px}}</nowiki></code> || {{Voiceblog|soraruru|size=32px}}
+|-
+| Another color || <code><nowiki>{{Voiceblog|soraruru|color=#0069c3}}</nowiki></code> || {{Voiceblog|soraruru|color=#0069c3}}
+|}
+
+The ID is in the old link:
+* <code><nowiki>http://www.voiceblog.jp/</nowiki>'''soraruru'''/</code> is a blog
+* <code><nowiki>http://www.voiceblog.jp/</nowiki>'''natukihime/964170'''.html</code> is a post
+
+In an infobox: <code><nowiki>|othersns = {{Voiceblog|soraruru}}</nowiki></code>
+
+== TemplateData ==
+{{TemplateData header}}
+<templatedata>
+{
+	"description": "Shows the Voiceblog logo, with the ID on hover. Voiceblog is closed, so there is no link.",
+	"format": "inline",
+	"params": {
+		"1": {
+			"label": "ID",
+			"description": "The part after voiceblog.jp/ in the old link, shown on hover: soraruru for a blog, natukihime/964170 for a post.",
+			"type": "string",
+			"default": "Voiceblog",
+			"example": "soraruru",
+			"suggested": true
+		},
+		"size": {
+			"label": "Size",
+			"description": "Size of the logo, such as 32px. It follows the text when left empty.",
+			"type": "string"
+		},
+		"color": {
+			"label": "Logo color",
+			"description": "Color of the frog. It follows the text when left empty.",
+			"type": "string"
+		}
+	}
+}
+</templatedata>
+
+== See also ==
+* {{tl|TmBox icon}}
+* {{tl|Nana}}
+* {{tl|Twitcast}}
+* {{tl|UWIcon}}: every icon of the wiki
+
+<includeonly>[[Category:SNS Template]][[Category:Assistant templates]][[Category:Templates]]</includeonly><noinclude>[[Category:Template documentation|{{PAGENAME}}]]</noinclude>

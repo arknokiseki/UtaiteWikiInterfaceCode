@@ -1,0 +1,58 @@
+{{Documentation/Header}}
+This template shows the TmBox logo, with the ID on hover. TmBox is closed, so there is no link.
+
+For the box on talk pages, use {{tl|Tmbox}}.
+
+== Syntax ==
+{| class="wikitable"
+! !! Write !! Result
+|-
+| A recording || <code><nowiki>{{TmBox icon|16835}}</nowiki></code> || {{TmBox icon|16835}}
+|-
+| Only the logo || <code><nowiki>{{TmBox icon}}</nowiki></code> || {{TmBox icon}}
+|-
+| Bigger || <code><nowiki>{{TmBox icon|16835|size=32px}}</nowiki></code> || {{TmBox icon|16835|size=32px}}
+|-
+| Another color || <code><nowiki>{{TmBox icon|16835|color=#db1c86}}</nowiki></code> || {{TmBox icon|16835|color=#db1c86}}
+|}
+
+The ID is the last part of the old link: <code><nowiki>http://tmbox.net/pl/</nowiki>'''16835'''</code>
+
+In an infobox: <code><nowiki>|othersns = {{TmBox icon|16835}}</nowiki></code>
+
+== TemplateData ==
+{{TemplateData header}}
+<templatedata>
+{
+	"description": "Shows the TmBox logo, with the ID on hover. TmBox is closed, so there is no link.",
+	"format": "inline",
+	"params": {
+		"1": {
+			"label": "ID",
+			"description": "The last part of the old link, shown on hover: 16835 for http://tmbox.net/pl/16835.",
+			"type": "string",
+			"default": "TmBox",
+			"example": "16835",
+			"suggested": true
+		},
+		"size": {
+			"label": "Size",
+			"description": "Size of the logo, such as 32px. It follows the text when left empty.",
+			"type": "string"
+		},
+		"color": {
+			"label": "Logo color",
+			"description": "Color of the box. It follows the text when left empty. The rings keep their own color.",
+			"type": "string"
+		}
+	}
+}
+</templatedata>
+
+== See also ==
+* {{tl|Voiceblog}}
+* {{tl|Nana}}
+* {{tl|Twitcast}}
+* {{tl|UWIcon}}: every icon of the wiki
+
+<includeonly>[[Category:SNS Template]][[Category:Assistant templates]][[Category:Templates]]</includeonly><noinclude>[[Category:Template documentation|{{PAGENAME}}]]</noinclude>

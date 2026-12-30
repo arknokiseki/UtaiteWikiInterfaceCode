@@ -1,0 +1,1 @@
+<includeonly><abbr class="no-external" title="{{#if:{{{1|}}}|{{{1}}}|Voiceblog}}">{{UWIcon|icon=voiceblog|size={{{size|}}}|color={{{color|var(--primary-text-color)}}}}}</abbr></includeonly><noinclude>{{documentation}}</noinclude>
