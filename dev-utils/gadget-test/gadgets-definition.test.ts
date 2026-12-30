@@ -51,10 +51,10 @@ describe('what every page has to load', () => {
     expect(rl(name).type).toBe('styles');
   });
 
-  it('Backstage tools reach only people who can delete', () => {
+  it('Backstage tools reach only people who can delete, and Upload files those who can upload', () => {
     const tools = Object.keys(definition.gadgets.backstage).filter((name) => name !== 'BackstageCore');
     expect(tools.length).toBeGreaterThan(0);
-    tools.forEach((name) => expect(rl(name)).toMatchObject({ default: true, hidden: true, rights: 'delete' }));
+    tools.forEach((name) => expect(rl(name)).toMatchObject({ default: true, hidden: true, rights: name === 'BackstageUpload' ? 'upload' : 'delete' }));
   });
 
   it('gadgets declare the modules they call', () => {
