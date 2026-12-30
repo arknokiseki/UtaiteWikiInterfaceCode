@@ -1,6 +1,6 @@
 local p = {}
 
-function p.main(frame)
+function p.main()
     local jsonTitle = mw.title.new('MediaWiki:CustomIcon.json')
     local jsonContent = jsonTitle and jsonTitle:getContent() or '{}'
     local success, icons = pcall(mw.text.jsonDecode, jsonContent)
@@ -31,9 +31,19 @@ function p.main(frame)
         local row = table:tag('tr')
         local fileUrl = tostring(mw.uri.fullUrl('File:' .. fileName))
         
-        row:tag('td'):css('text-align', 'center')
-           :wikitext(frame:preprocess('[[File:' .. fileName .. '|32px|link=]]'))
-           
+        -- The icon itself, drawn the way pages use it. [[File:...]] would show as text here:
+        -- the output of this module is HTML, and wikitext in it is never read.
+        local preview = row:tag('td'):css('text-align', 'center')
+        local fileTitle = mw.title.new(fileName, 'File')
+        if fileTitle and fileTitle.file and fileTitle.file.exists then
+            preview:tag('i')
+                :addClass('uw-icon')
+                :addClass(className)
+                :css('font-size', '32px')
+        else
+            preview:wikitext('File not found')
+        end
+
         row:tag('td'):tag('code'):wikitext(mw.text.encode(className))
         
         row:tag('td')
