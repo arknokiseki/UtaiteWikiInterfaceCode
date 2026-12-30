@@ -78,6 +78,7 @@ describe('Module:GroupGallery list', () => {
   it('the category decides: rows for those who have one, the text for the others', () =>
     expect(listed([{ page_name: 'Sandbox/A', name: 'x' }, { page_name: 'B', name: 'B' }], 'B¤ Chef &amp; Harmiti ¤Gone¤')).toEqual(
       [{ page_name: 'B', name: 'B' }, { page_name: 'Chef & Harmiti', bare: true }]));
+  it('finds the row of a category page', () => expect(listed([{ page_name: 'Category:X', name: 'X' }], ':Category:X¤')).toEqual([{ page_name: 'Category:X', name: 'X' }]));
   it('reads the old infobox', () => expect(m.json(`M._fromText('C', 'C', ${toLua('{{Singer\n|Image = c.png\n|image = c.png\n|status = Inactive\n|years = 2014-2015\n}}')})`)).toEqual(
     { page_name: 'C', name: 'C', image: 'c.png', status: 'Inactive', years: '2014–2015' }));
   it('reads the first picture of a gallery', () => expect(m.json(`M._fromText('Category:BURST', 'BURST', ${toLua('<gallery type="slider">\nFile:BURST 2023.png\nFile:b.png\n</gallery>')})`)).toEqual(
