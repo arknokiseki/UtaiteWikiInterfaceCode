@@ -6,7 +6,7 @@ const marker = `\x7f${T}\x7f`;
 
 describe('Module:GroupGallery fields', () => {
   it.each([
-    ['2020 - present', '2020–present'], ['2018-2022', '2018–2022'], ['2023–2025', '2023–2025'], ['2013', '2013'],
+    ['2020 - present', '2020–present'], ['2014 - Present', '2014–present'], ['2018-2022', '2018–2022'], ['2023–2025', '2023–2025'], ['2013', '2013'],
     ['2016–2019</br>2021', '2016–2019, 2021'], ['Nov 2023 -', 'Nov 2023–'], ['-', ''], ['', ''], [`2020${marker}`, '2020'],
   ])('years %j', (raw, out) => expect(m.eval(`M._years(${toLua(raw)})`)).toBe(out));
 
@@ -71,6 +71,18 @@ describe('Module:GroupGallery cards', () => {
   it('quotes and signs stay inside the attribute', () => expect(card({ name: 'A "B" & <C>' })).toContain('data-search="a &quot;b&quot; &amp; &lt;c&gt;'));
   it('no odd colors', () => expect(card({}, [{ member: 'Q', color: 'red;position:fixed' }])).not.toContain('style='));
   it('the Japanese name only once', () => expect(card({ name: '成人 (Seijin)', kanji: '成人' })).not.toContain('ugg-kanji'));
+});
+
+describe('Module:GroupGallery list', () => {
+  const listed = (rows: object[], list: string) => m.json(`M._listed(${toLua(rows)}, ${toLua(list)}, function(page) if page ~= 'Gone' then return { page_name = page, bare = true } end end)`);
+  it('the category decides: rows for those who have one, the text for the others', () =>
+    expect(listed([{ page_name: 'Sandbox/A', name: 'x' }, { page_name: 'B', name: 'B' }], 'B¤ Chef &amp; Harmiti ¤Gone¤')).toEqual(
+      [{ page_name: 'B', name: 'B' }, { page_name: 'Chef & Harmiti', bare: true }]));
+  it('reads the old infobox', () => expect(m.json(`M._fromText('C', 'C', ${toLua('{{Singer\n|Image = c.png\n|image = c.png\n|status = Inactive\n|years = 2014-2015\n}}')})`)).toEqual(
+    { page_name: 'C', name: 'C', image: 'c.png', status: 'Inactive', years: '2014–2015' }));
+  it('reads the first picture of a gallery', () => expect(m.json(`M._fromText('Category:BURST', 'BURST', ${toLua('<gallery type="slider">\nFile:BURST 2023.png\nFile:b.png\n</gallery>')})`)).toEqual(
+    { page_name: 'Category:BURST', name: 'BURST', image: 'BURST 2023.png' }));
+  it('nothing to read', () => expect(m.json(`M._fromText('H', 'H', 'Only text')`)).toEqual({ page_name: 'H', name: 'H' }));
 });
 
 describe('Module:GroupGallery gallery', () => {

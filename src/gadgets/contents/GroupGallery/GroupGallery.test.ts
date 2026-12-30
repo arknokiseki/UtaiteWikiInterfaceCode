@@ -55,6 +55,14 @@ describe('GroupGallery', () => {
     expect(Object.values(stored)).toEqual(['names']);
     expect(document.querySelectorAll('[aria-pressed="true"]')).toHaveLength(2);
   });
+  test('calls duets duets', () => {
+    root().removeAttribute('data-ready');
+    root().dataset.word = 'duet';
+    document.querySelector('.group-gallery-summary')!.remove();
+    show();
+    expect(summary()).toBe('4 duets');
+    expect(document.querySelector('input')!.placeholder).toBe('Find a duet, member or agency');
+  });
   test('sets up a gallery once', () => { show(); expect(document.querySelectorAll('input')).toHaveLength(1); });
 });
 

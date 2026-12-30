@@ -30,7 +30,11 @@ mw = {
       out[#out + 1] = s:sub(from)
       return out
     end,
-    decode = function(s) return (s:gsub('&#(%d+);', function(n) return string.char(tonumber(n)) end)) end,
+    decode = function(s) return (s:gsub('&#(%d+);', function(n) return string.char(tonumber(n)) end):gsub('&amp;', '&')) end,
+    gsplit = function(s, pattern)
+      local parts, i = mw.text.split(s, pattern), 0
+      return function() i = i + 1; return parts[i] end
+    end,
     unstripNoWiki = function(s) return s end,
     nowiki = function(s) return s end,
     encode = function(s)
