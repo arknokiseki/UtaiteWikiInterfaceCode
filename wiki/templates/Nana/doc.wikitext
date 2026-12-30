@@ -1,0 +1,84 @@
+{{Documentation/Header}}
+This template shows the nana logo and links it to a profile or a recording on [https://nana-music.com nana].
+
+== Syntax ==
+{| class="wikitable"
+! To link to !! Write !! Result
+|-
+| a profile || <code><nowiki>{{Nana|876864}}</nowiki></code> || {{Nana|876864}}
+|-
+| a recording || <code><nowiki>{{Nana|sound=058da0fa}}</nowiki></code> || {{Nana|sound=058da0fa}}
+|-
+| nothing, only the logo || <code><nowiki>{{Nana}}</nowiki></code> || {{Nana}}
+|}
+
+The number or code is the last part of the link:
+* <code><nowiki>https://nana-music.com/users/</nowiki>'''876864'''</code> is a profile
+* <code><nowiki>https://nana-music.com/sounds/</nowiki>'''058da0fa'''</code> is a recording
+
+== More examples ==
+{| class="wikitable"
+! !! Write !! Result
+|-
+| Text when hovering || <code><nowiki>{{Nana|876864|Ado's profile}}</nowiki></code> || {{Nana|876864|Ado's profile}}
+|-
+| Text when hovering, for a recording || <code><nowiki>{{Nana|sound=058da0fa|My favorite song}}</nowiki></code> || {{Nana|sound=058da0fa|My favorite song}}
+|-
+| Bigger || <code><nowiki>{{Nana|876864|size=32px}}</nowiki></code> || {{Nana|876864|size=32px}}
+|-
+| Another logo color || <code><nowiki>{{Nana|876864|color=#ffe066}}</nowiki></code> || {{Nana|876864|color=#ffe066}}
+|}
+
+In an infobox: <code><nowiki>|othersns = {{Nana|876864}}</nowiki></code>
+
+== TemplateData ==
+{{TemplateData header}}
+<templatedata>
+{
+	"description": "Shows the nana logo and links it to a profile or a recording on nana-music.com.",
+	"format": "inline",
+	"params": {
+		"1": {
+			"label": "Profile",
+			"description": "The number at the end of a profile link: 876864 for https://nana-music.com/users/876864. With a recording, this is the hover text instead.",
+			"type": "string",
+			"example": "876864",
+			"suggested": true
+		},
+		"2": {
+			"label": "Hover text",
+			"description": "Shown when pointing at the logo of a profile.",
+			"type": "string",
+			"default": "nana"
+		},
+		"sound": {
+			"label": "Recording",
+			"description": "The code at the end of a recording link: 058da0fa for https://nana-music.com/sounds/058da0fa. Used instead of the profile.",
+			"type": "string",
+			"example": "058da0fa"
+		},
+		"size": {
+			"label": "Size",
+			"description": "Size of the logo, such as 32px. It follows the text when left empty.",
+			"type": "string"
+		},
+		"color": {
+			"label": "Logo color",
+			"description": "Color of the letter.",
+			"type": "string",
+			"default": "#fff"
+		},
+		"icon-only": {
+			"label": "No link",
+			"description": "Write true to show the logo without a link, even when a profile or recording is given.",
+			"type": "string"
+		}
+	}
+}
+</templatedata>
+
+== See also ==
+* {{tl|Twitcast}}
+* {{tl|UWIcon}}: the logo as a plain icon, <code><nowiki>{{UWIcon|icon=nana}}</nowiki></code>
+
+<includeonly>[[Category:SNS Template]][[Category:Assistant templates]][[Category:Templates]]</includeonly><noinclude>[[Category:Template documentation|{{PAGENAME}}]]</noinclude>

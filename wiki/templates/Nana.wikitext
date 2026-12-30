@@ -1,0 +1,5 @@
+<includeonly><templatestyles src="Twitcast/styles.css" /><span class="no-external" title="{{#if:{{{sound|}}}|{{{1|nana}}}|{{{2|nana}}}}}"><!--
+The link opens here and closes at the end, unless there is nothing to link to
+-->{{#ifeq:{{{icon-only|}}}|true||{{#if:{{{sound|}}}|[https://nana-music.com/sounds/{{{sound}}}|{{#if:{{{1|}}}|[https://nana-music.com/users/{{{1}}}}}}}}} <!--
+--><span class="uw-nana-bg" style="display: inline-flex; background: linear-gradient(45deg, #e1514b, #db1c86 40%, #db1c86 60%, #e1514b); border-radius: 20%; padding: 0.15em;">{{UWI|icon=nana|size={{{size|}}}|color={{{color|#fff}}}}}</span><!--
+-->{{#ifeq:{{{icon-only|}}}|true||{{#if:{{{sound|}}}{{{1|}}}|]}}}}</span></includeonly><noinclude>{{documentation}}</noinclude>
