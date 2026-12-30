@@ -224,6 +224,12 @@ table.album-track-table {
     box-shadow: none !important;
 }
 
+/* Its arrows for scrolling sideways hang a little below a tall table, unseen,
+   and that gives the tab a vertical scrollbar. Only there when they are needed. */
+.album-tracklist .citizen-overflow-wrapper:not(.citizen-overflow--left, .citizen-overflow--right) > .citizen-overflow-nav {
+    display: none;
+}
+
 .album-track-table th,
 .album-track-table td {
     padding: 8px 12px;

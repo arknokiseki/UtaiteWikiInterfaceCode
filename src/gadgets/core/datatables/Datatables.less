@@ -804,9 +804,10 @@ table.dataTable > tbody > tr.child span.dtr-title {
   background: transparent;
   color: var(--secondary-text-color);
 }
+/* The same colours as the chosen filter of a song list (.sltb-chip.is-on). */
 .album-filter-chip.is-active {
-  background: var(--primary-text-color);
-  color: var(--body-background-color);
+  background: var(--background-color-interactive, #eaecf0);
+  color: var(--color-base, #202122);
   font-weight: 600;
 }
 .album-filter-text {
@@ -819,6 +820,10 @@ table.dataTable > tbody > tr.child span.dtr-title {
   border-radius: 6px;
   background: transparent;
   color: var(--primary-text-color);
+}
+.album-filter-text::placeholder {
+  color: var(--secondary-text-color);
+  opacity: 1;
 }
 .album-filter-count {
   margin-left: auto;
