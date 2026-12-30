@@ -71,6 +71,8 @@ export async function createApi(mw: any, options: { dryRun: boolean }): Promise<
     can,
     get,
     getAll,
+    // The page puts its countdown here
+    pause: () => Promise.resolve(false),
     write(params) {
       if (options.dryRun) return Promise.resolve({ dryRun: true });
       return settle(mwApi.postWithToken('csrf', Object.assign({}, params, { assertuser: user }, tagged ? { tags: TAG } : {})));

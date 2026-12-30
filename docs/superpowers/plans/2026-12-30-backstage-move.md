@@ -22,10 +22,12 @@
 | Target is the page's own redirect with one version | Allowed, and said |
 | Warnings (start ticked) | No redirect left behind while pages link there; pages that can't leave one; subpages that stay, or more than 100 of them |
 | Links in articles | Counted, never edited |
-| Redirects to the old title | Pointed at the new one after the move; each failure is named in the row |
+| Redirects to the old title and to moved subpages | Pointed at the new one after the move; each failure is named in the row |
 | Between check and run | The same page, by page id, must still be at the old title. Ordinary edits in between don't matter |
 | Pace | 8 a minute for people without `noratelimit`, otherwise one a second |
-| Undo | Moves back the page, its talk page and exactly the subpages that this run moved, then restores the redirects. Refused when another page is at the new title |
+| Rows that depend on each other | A page that would travel with another row, or go where another row leaves from, is left out or blocked |
+| Undo | By page id, one page at a time: the page, its talk page, exactly the subpages this run moved, then the redirects. A page that somebody moved or replaced since is left alone and named. What could not be undone can be tried again from the history |
+| Extra steps inside a row | Wait when the wiki asks for it; a lost answer is checked before anything is repeated or reported |
 
 ## Tasks
 

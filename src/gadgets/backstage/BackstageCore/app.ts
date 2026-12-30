@@ -275,8 +275,12 @@ export function createPage(o: PageOptions): any {
         // So that the history doesn't offer to undo the same pages again
         const saved = o.history.all().filter((r) => r.id === undoneRun)[0];
         if (!saved) return;
-        const done = this.job.filter((row: Row) => row.state === 'done').map((row: Row) => row.id);
-        saved.rows.forEach((row) => { if (done.indexOf(row.id) !== -1) row.result = { message: 'Undone' }; });
+        this.job.filter((row: Row) => row.state === 'done').forEach((row: Row) => {
+          const kept = saved.rows.filter((r) => r.id === row.id)[0];
+          const rest = row.result && row.result.undo;
+          // Something is left to undo: keep what that needs
+          if (kept) kept.result = rest ? { message: 'Undone only partly', partial: row.result!.partial, undo: rest } : { message: 'Undone' };
+        });
         o.history.save(saved);
         this.past = o.history.all();
       },
@@ -292,6 +296,16 @@ export function createPage(o: PageOptions): any {
           // Rights and login may have changed since the page was opened
           const api = await o.makeApi(dryRun);
           began = true;
+          // For the extra steps inside a row; between rows the queue does the waiting
+          api.pause = async (seconds) => {
+            for (let left = seconds; left > 0 && !this.stopping; left--) {
+              // Short pauses are only good manners, nothing to tell
+              if (seconds > 5) this.wait = left;
+              await o.sleep(1000);
+            }
+            this.wait = 0;
+            return !this.stopping;
+          };
           this.job = rows;
           Object.assign(this, { stopping: false, asked: '', ended: '', wait: 0, spoken: '', copied: false, unsaved: false });
           this.ran = { id: new Date().toISOString(), tool: this.tool.id, started: new Date().toISOString(), dryRun, rows: [],

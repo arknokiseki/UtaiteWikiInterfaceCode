@@ -19,9 +19,10 @@ export function changeTitle(title: string, ns: number, find: string, put: string
 
 const REDIRECT = /^(\s*#redirect\s*:?\s*\[\[\s*:?\s*)([^\]|#[\n]+?)(\s*(?:#[^\]|]*)?(?:\|[^\]]*)?\]\])/i;
 const same = (a: string, b: string): boolean => {
-  const tidy = (t: string): string => t.replace(/[\s_]+/g, ' ').trim();
-  const [x, y] = [tidy(a), tidy(b)];
-  return x.slice(1) === y.slice(1) && x.charAt(0).toUpperCase() === y.charAt(0).toUpperCase();
+  // The first letter ignores case, also after a namespace
+  const tidy = (t: string): string => t.replace(/[\s_]+/g, ' ').trim()
+    .replace(/^([^:]*)\s*:\s*(.)/, (_all, ns, c) => `${ns.trim()}:${c.toUpperCase()}`).replace(/^./, (c) => c.toUpperCase());
+  return tidy(a) === tidy(b);
 };
 
 /** The redirect with its new target, or null when it doesn't point at `from` (any more). */

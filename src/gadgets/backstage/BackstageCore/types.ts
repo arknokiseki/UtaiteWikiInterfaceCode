@@ -6,7 +6,7 @@ export interface RowResult {
   message?: string;
   /** Went through, but these parts did not */
   partial?: string[];
-  /** What undo needs. Without it the row can't be undone. */
+  /** What undo needs. Without it the row can't be undone. From an undo: what is left to undo later. */
   undo?: Record<string, unknown>;
   /** Nothing had to be done */
   skipped?: boolean;
@@ -38,6 +38,8 @@ export interface Api {
   get(params: Record<string, unknown>): Promise<any>;
   /** Every item of a `list=` module, however many requests that takes */
   getAll(params: Record<string, unknown>, list: string, onCount?: (n: number) => void): Promise<any[]>;
+  /** Waits with a countdown on the page. False when the user pressed Stop meanwhile. */
+  pause(seconds: number): Promise<boolean>;
   /** The only way to change the wiki. Does nothing in a dry run. */
   write(params: Record<string, unknown>): Promise<any>;
 }
