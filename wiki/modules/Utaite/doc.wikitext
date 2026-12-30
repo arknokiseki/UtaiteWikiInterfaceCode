@@ -9,6 +9,12 @@ Uses [[Module:SNS]] for the social accounts, [[Module:Utaite/fields]] for the ot
 * saves one row to [[Bucket:Utaite]] and one per account to [[Bucket:Social accounts]]. A Bucket error never breaks the article; it adds [[:Category:Utaite with Bucket errors]];
 * adds the categories. Other pages need <code>Today's Birthdays</code> (birthday gadget), <code>Birthday/MM/DD</code> (birthday lists) and <code>Male Utaite</code>, <code>Female Utaite</code> (utaite lists).
 
+=== saveYoutaite ===
+<code><nowiki>{{#invoke:Utaite|saveYoutaite}}</nowiki></code>: used by {{tl|Youtaite}} to save its row to [[Bucket:Youtaite]].
+
+=== birthday ===
+<code><nowiki>{{#invoke:Utaite|birthday|Ado}}</nowiki></code>: used by {{tl|ProcessSingerPage/Birthday}}. The birthday card of an utaite or youtaite, read from Bucket.
+
 === docs ===
 <code><nowiki>{{#invoke:Utaite|docs|accounts}}</nowiki></code> and <code><nowiki>{{#invoke:Utaite|docs}}</nowiki></code>: the tables of fields in the documentation. The second one also has the TemplateData for VisualEditor.
 
