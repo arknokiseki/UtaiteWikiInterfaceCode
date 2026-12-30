@@ -87,7 +87,7 @@ describe('Edit categories', () => {
   let rights: string[];
   let members: string[];
   const api: Api = {
-    user: 'Mod', dryRun: false, pause: async () => false,
+    upload: async () => ({}), user: 'Mod', dryRun: false, pause: async () => false,
     can: (r) => rights.indexOf(r) !== -1,
     getAll: async () => members.map((title) => ({ title })),
     get: async (p) => ({ query: { pages: (p.titles as string[]).map((t) => {

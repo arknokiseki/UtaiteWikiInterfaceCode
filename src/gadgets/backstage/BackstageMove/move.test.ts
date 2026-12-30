@@ -65,7 +65,7 @@ describe('Move pages', () => {
   };
 
   const api: Api = {
-    user: 'Mod', dryRun: false, can: (r) => rights.indexOf(r) !== -1, getAll: async () => [], pause: async (seconds) => { if (seconds >= 60) pauses++; return true; },
+    upload: async () => ({}), user: 'Mod', dryRun: false, can: (r) => rights.indexOf(r) !== -1, getAll: async () => [], pause: async (seconds) => { if (seconds >= 60) pauses++; return true; },
     get: async (p) => {
       if (p.list === 'allpages') {
         const found = Object.keys(wiki).filter((t) => ns(t) === p.apnamespace && t.slice(ns(t) ? t.indexOf(':') + 1 : 0).indexOf(p.apprefix as string) === 0);

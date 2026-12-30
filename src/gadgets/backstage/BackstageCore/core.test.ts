@@ -94,6 +94,20 @@ describe('api', () => {
     }
   });
 
+  it('sends files with the same login check and tag, and reports the wiki’s warnings as an answer', async () => {
+    const w = wiki({ rights: ['applychangetags'], tags: [{ name: 'backstage', active: true }] });
+    const file = new Blob(['x']);
+    expect(await (await createApi(w.mw, { dryRun: false })).upload(file, { filename: 'A.png', text: 't' })).toEqual({ ok: 1 });
+    expect(w.posts).toEqual([['csrf', { action: 'upload', filename: 'A.png', text: 't', file, assertuser: 'Mod', tags: 'backstage' }]]);
+    await (await createApi(w.mw, { dryRun: true })).upload(file, { filename: 'A.png' });
+    expect(w.posts).toHaveLength(1);
+  });
+
+  it('knows a file the server found too big from a lost connection', async () => {
+    const w = wiki({ fail: ['http', { xhr: { status: 413 }, textStatus: 'error' }] });
+    await expect((await createApi(w.mw, { dryRun: false })).upload(new Blob(['x']), {})).rejects.toMatchObject({ kind: 'row', unsure: false, message: expect.stringMatching(/too big/) });
+  });
+
   it('never writes in a dry run', async () => {
     const w = wiki();
     await (await createApi(w.mw, { dryRun: true })).write({ action: 'delete', title: 'A' });
@@ -265,6 +279,17 @@ describe('history', () => {
     const h = createHistory(localStorage, 'Mod');
     h.save(run(1, [row(1, { state: 'done' }), row(2, { state: 'running' }), row(3, { state: 'not-started' })]));
     expect(h.all()[0].rows.map((r) => r.state)).toEqual(['done', 'unknown', 'not-started']);
+  });
+
+  it('makes room with old runs of the same tool only', () => {
+    let kept = '[]';
+    const small = { getItem: () => kept, setItem: (_k: string, v: string) => { if (JSON.parse(v).length > 3) throw new Error('QuotaExceededError'); kept = v; } } as unknown as Storage;
+    const h = createHistory(small, 'Mod');
+    [run(1), { ...run(2), tool: 'delete' }, run(3)].forEach((r) => h.save(r));
+    expect(h.save(run(4))).toBe(true);
+    expect(h.all().map((r) => r.id)).toEqual(['4', '3', '2']);
+    expect(h.save({ ...run(5), tool: 'move' })).toBe(false);
+    expect(h.all().map((r) => r.id)).toEqual(['4', '3', '2']);
   });
 
   it('survives full, blocked and damaged storage', () => {

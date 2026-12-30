@@ -108,7 +108,7 @@ export function runQueue(o: RunOptions): Run {
     return 'finished';
   }
 
-  const end = go().then((how) => { todo.forEach((row) => o.before(row)); o.changed(); return how; });
+  const end = go().then((how) => { if (todo.length) o.before(todo[todo.length - 1]); o.changed(); return how; });
   return {
     stop() { stopped = true; poke(); },
     resume: poke,

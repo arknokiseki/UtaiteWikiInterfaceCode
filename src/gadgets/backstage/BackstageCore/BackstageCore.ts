@@ -36,7 +36,8 @@ declare const mw: any;
 
     mountPage(Vue, load('@wikimedia/codex'), root, {
       tools,
-      start: String(mw.config.get('wgPageName')).split('/').slice(1).join('/').toLowerCase(),
+      // Special:BatchUpload is one tool's own page, so its container says which
+      start: root.getAttribute('data-tool') || String(mw.config.get('wgPageName')).split('/').slice(1).join('/').toLowerCase(),
       titles,
       makeApi: (dryRun) => createApi(mw, { dryRun }),
       history: createHistory(storage(), mw.config.get('wgUserName')),

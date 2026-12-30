@@ -40,7 +40,7 @@ function count(rows: Row[]): string {
 }
 
 const Rows = {
-  props: { rows: { type: Array, required: true }, pick: Boolean, careful: Boolean, pageUrl: { type: Function, required: true } },
+  props: { rows: { type: Array, required: true }, noun: { type: String, default: 'page' }, pick: Boolean, careful: Boolean, pageUrl: { type: Function, required: true } },
   data: () => ({ show: 'all', limit: SHOW, states: STATES }),
   computed: {
     filters(this: any) {
@@ -58,6 +58,7 @@ const Rows = {
       // Only what is drawn: "all shown" must be true
       return this.matching.slice(0, this.limit).filter((row: Row) => row.state === 'ready' || (warnings && row.state === 'warning'));
     },
+    heads(this: any): string { return this.noun[0].toUpperCase() + this.noun.slice(1); },
     allPicked(this: any): boolean { return this.pickable.length > 0 && this.pickable.every((row: Row) => row.selected); },
   },
   methods: {
@@ -72,11 +73,11 @@ const Rows = {
       <cdx-checkbox v-if="pick && pickable.length" inline :model-value="allPicked" @update:model-value="pickAll">{{ careful && current !== 'warning' ? 'Select all without a warning' : 'Select all shown' }}</cdx-checkbox>
       <cdx-select v-if="filters.length > 2" :selected="current" @update:selected="show = $event" :menu-items="filters" aria-label="Show rows"></cdx-select>
     </div>
-    <div class="bs-table" tabindex="0" role="region" aria-label="Pages">
+    <div class="bs-table" tabindex="0" role="region" :aria-label="heads + 's'">
       <table>
         <thead><tr>
           <th v-if="pick" scope="col" class="bs-pick"><span class="bs-hidden">Selected</span></th>
-          <th scope="col">Page</th><th scope="col">State</th><th scope="col">Details</th>
+          <th scope="col">{{ heads }}</th><th scope="col">State</th><th scope="col">Details</th>
         </tr></thead>
         <tbody>
           <tr v-for="row in matching.slice(0, limit)" :key="row.id">
@@ -88,6 +89,9 @@ const Rows = {
             <td class="bs-state"><span :class="'bs-chip bs-chip--' + row.state">{{ states[row.state] }}</span></td>
             <td class="bs-details">
               <div v-for="(note, i) in notes(row)" :key="i">{{ note }}</div>
+              <div v-if="pick && row.data.pictures" class="bs-pictures">
+                <figure v-for="(picture, i) in row.data.pictures" :key="i"><img :src="picture.src" alt="" loading="lazy"><figcaption>{{ picture.label }}</figcaption></figure>
+              </div>
               <div v-if="pick && row.data.diff" class="bs-diff">
                 <div v-for="(line, i) in row.data.diff" :key="i" :class="'bs-line bs-line--' + line.kind"
                   ><span aria-hidden="true">{{ mark(line.kind) }} </span><span class="bs-hidden">{{ said(line.kind) }}</span>{{ line.text }}</div>
@@ -104,6 +108,8 @@ const Rows = {
 export function createPage(o: PageOptions): any {
   let run: Run | null = null;
   const leave = (e: BeforeUnloadEvent): void => { e.preventDefault(); e.returnValue = ''; };
+  // Two, so that the end of a run doesn't take away the one for unsent work
+  const leaveWork = (e: BeforeUnloadEvent): void => leave(e);
 
   return {
     components: { BsRows: Rows },
@@ -137,6 +143,8 @@ export function createPage(o: PageOptions): any {
       ended: '',
       wait: 0,
       spoken: '',
+      since: 0,
+      minutes: 0,
       unsaved: false,
       copied: false,
       broken: false,
@@ -144,6 +152,8 @@ export function createPage(o: PageOptions): any {
     }),
 
     computed: {
+      noun(this: any): string { return (this.tool && this.tool.noun) || 'page'; },
+      careful(this: any): boolean { return this.tool.warningsSelected !== true; },
       // They arrive in any order
       sorted(this: any): Tool[] { return this.tools.slice().sort((a: Tool, b: Tool) => (a.label < b.label ? -1 : 1)); },
       tool(this: any): Tool | null { return this.tools.filter((t: Tool) => t.id === o.start)[0] || null; },
@@ -155,10 +165,15 @@ export function createPage(o: PageOptions): any {
         return !this.dry && this.tool.typedConfirmAbove !== undefined && this.picked.length > this.tool.typedConfirmAbove;
       },
       confirmProblem(this: any): string {
-        if (!this.picked.length) return 'No page is selected';
+        if (!this.picked.length) return `No ${this.noun} is selected`;
         if (this.tool.needsReason && !this.form.note.trim()) return 'Give a reason first';
         if (this.mustType && this.typed.trim() !== String(this.picked.length)) return `Type ${this.picked.length} to confirm`;
         return '';
+      },
+      /** Leaving now would lose work: chosen files that are not on the wiki yet */
+      holding(this: any): boolean {
+        if (!this.tool || !this.form || !this.tool.holds || !this.tool.holds(this.form)) return false;
+        return this.step !== 'results' || this.left.length > 0 || !!(this.ran && this.ran.dryRun);
       },
       over(this: any): number { return this.job.filter((r: Row) => ['done', 'failed', 'skipped', 'unknown'].indexOf(r.state) !== -1).length; },
       current(this: any): Row | undefined { return this.job.filter((r: Row) => r.state === 'running')[0]; },
@@ -170,7 +185,7 @@ export function createPage(o: PageOptions): any {
       heading(this: any): string {
         const dry = this.ran && this.ran.dryRun && (this.step === 'run' || this.step === 'results') ? 'Dry run: ' : '';
         const undo = this.undoing ? 'undo: ' : '';
-        const name = { choose: 'choose pages', check: 'check', run: 'running', results: 'results' }[this.step as 'run'];
+        const name = { choose: `choose ${this.noun}s`, check: 'check', run: 'running', results: 'results' }[this.step as 'run'];
         const words = dry + undo + name;
         return words[0].toUpperCase() + words.slice(1);
       },
@@ -178,11 +193,14 @@ export function createPage(o: PageOptions): any {
     },
 
     watch: {
+      holding(this: any, on: boolean) { window[on ? 'addEventListener' : 'removeEventListener']('beforeunload', leaveWork as EventListener); },
       // The number confirms these pages, not any other ones
       pickedIds(this: any) { this.typed = ''; },
       tool: { immediate: true, handler(this: any, tool: Tool | null) { if (tool && !this.form) this.begin(); } },
       step(this: any) { this.$nextTick(() => { if (this.$refs.heading) this.$refs.heading.focus(); }); },
       over(this: any, now: number) {
+        // From how long the rows took so far, waiting included
+        this.minutes = now ? Math.round(((Date.now() - this.since) / now) * (this.job.length - now) / 60000) : 0;
         // Every tenth of the way, not every row
         const total = this.job.length;
         const before = Math.floor(((now - 1) * 10) / total);
@@ -242,7 +260,7 @@ export function createPage(o: PageOptions): any {
           // Never draw over a run: Stop would be gone
           if (this.starting || run) { this.busy = ''; return; }
           this.checked = form;
-          rows.forEach((row) => { if (row.state === 'warning') row.selected = this.tool.warningsSelected; });
+          rows.forEach((row) => { if (row.state === 'warning') row.selected = typeof this.tool.warningsSelected === 'function' ? this.tool.warningsSelected(row) : this.tool.warningsSelected; });
           this.rows = rows;
           this.typed = '';
           this.spoken = '';
@@ -307,7 +325,7 @@ export function createPage(o: PageOptions): any {
             return !this.stopping;
           };
           this.job = rows;
-          Object.assign(this, { stopping: false, asked: '', ended: '', wait: 0, spoken: '', copied: false, unsaved: false });
+          Object.assign(this, { stopping: false, asked: '', ended: '', wait: 0, spoken: '', copied: false, unsaved: false, since: Date.now(), minutes: 0 });
           this.ran = { id: new Date().toISOString(), tool: this.tool.id, started: new Date().toISOString(), dryRun, rows: [],
             form: JSON.parse(JSON.stringify(form || {})) };
           this.step = 'run';
@@ -373,6 +391,7 @@ export function createPage(o: PageOptions): any {
 
       fresh(this: any) {
         if (this.starting || run) return;
+        if (this.tool.clear) this.tool.clear();
         this.list = ''; this.rows = []; this.job = []; this.undoing = false; this.form = null; this.begin(); this.step = 'choose';
       },
 
@@ -419,7 +438,7 @@ export function createPage(o: PageOptions): any {
               <span v-if="busy" role="status">{{ busy }}</span>
               <span v-else class="bs-quiet">Nothing changes on the wiki yet.</span>
             </div>
-            <details v-if="recent.length && !busy" class="bs-recent">
+            <details v-if="recent.length && !busy && !holding" class="bs-recent">
               <summary>Recent runs</summary>
               <ul><li v-for="r in recent" :key="r.id">
                 <cdx-button type="button" weight="quiet" @click="open(r)">{{ when(r.started) }}: {{ count(r.rows) }}</cdx-button>
@@ -428,13 +447,13 @@ export function createPage(o: PageOptions): any {
           </form>
 
           <template v-else-if="step === 'check'">
-            <p><strong>{{ plural(picked.length, 'page') }} selected.</strong> {{ count(rows) }}.</p>
-            <bs-rows :rows="rows" :page-url="pageUrl" pick :careful="!tool.warningsSelected"></bs-rows>
+            <p><strong>{{ plural(picked.length, noun) }} selected.</strong> {{ count(rows) }}.</p>
+            <bs-rows :rows="rows" :noun="noun" :page-url="pageUrl" pick :careful="careful"></bs-rows>
             <form class="bs-form" @submit.prevent="confirm">
               <fieldset class="bs-form bs-plain" :disabled="starting">
               <ul v-if="settings.length" class="bs-settings"><li v-for="s in settings" :key="s">{{ s }}</li></ul>
               <cdx-field :optional="!tool.needsReason" :optional-flag="tool.needsReason ? '' : '(optional)'">
-                <template #label>{{ tool.needsReason ? 'Reason' : 'Note for the edit summary' }}</template>
+                <template #label>{{ tool.needsReason ? 'Reason' : 'Note for the summary' }}</template>
                 <cdx-text-input v-model="form.note" maxlength="300" @keydown.enter.prevent></cdx-text-input>
               </cdx-field>
               <cdx-toggle-switch v-model="dry">Dry run: go through it without changing anything</cdx-toggle-switch>
@@ -444,7 +463,7 @@ export function createPage(o: PageOptions): any {
               </cdx-field>
               <div class="bs-actions">
                 <cdx-button type="submit" :action="tool.destructive && !dry ? 'destructive' : 'progressive'" weight="primary" :disabled="!!confirmProblem || starting"
-                  >{{ dry ? 'Dry run: ' : '' }}{{ tool.action(picked.length) }}</cdx-button>
+                  >{{ dry ? 'Dry run: ' : '' }}{{ tool.action(picked.length, picked) }}</cdx-button>
                 <cdx-button type="button" @click="error = ''; step = 'choose'">Back to the list</cdx-button>
                 <span v-if="confirmProblem" class="bs-quiet">{{ confirmProblem }}</span>
               </div>
@@ -454,16 +473,16 @@ export function createPage(o: PageOptions): any {
 
           <template v-else-if="step === 'run'">
             <cdx-progress-bar :value="over" :max="job.length" aria-label="Progress"></cdx-progress-bar>
-            <p>{{ over }} of {{ job.length }}<template v-if="current">: {{ current.title }}</template></p>
+            <p>{{ over }} of {{ job.length }}<template v-if="current">: {{ current.title }}</template><template v-if="minutes">. About {{ plural(minutes, 'minute') }} left</template></p>
             <cdx-message v-if="wait" type="warning">The wiki asked to slow down. Trying again in {{ wait }} seconds.</cdx-message>
             <cdx-message v-if="unsaved" type="warning">This browser can’t store the history. Keep this tab open until the end.</cdx-message>
             <cdx-message v-if="asked" type="warning" role="alert">The same error came three times in a row: {{ asked }}
               <div class="bs-actions"><cdx-button @click="carryOn">Carry on</cdx-button></div></cdx-message>
             <div class="bs-actions">
-              <cdx-button action="destructive" :disabled="stopping" @click="stop">{{ stopping ? 'Stopping after this page…' : 'Stop' }}</cdx-button>
+              <cdx-button action="destructive" :disabled="stopping" @click="stop">{{ stopping ? 'Stopping after this ' + noun + '…' : 'Stop' }}</cdx-button>
               <span class="bs-quiet">Keep this tab open.</span>
             </div>
-            <bs-rows :rows="job" :page-url="pageUrl"></bs-rows>
+            <bs-rows :rows="job" :noun="noun" :page-url="pageUrl"></bs-rows>
           </template>
 
           <template v-else>
@@ -471,12 +490,12 @@ export function createPage(o: PageOptions): any {
             <cdx-message :type="left.length || partly ? 'warning' : 'success'">{{ ended ? ended + ' ' : '' }}{{ count(job) }}.{{ partly ? ' ' + partly + ' of them only partly: see the details.' : '' }}</cdx-message>
             <fieldset class="bs-actions bs-plain" :disabled="starting">
               <cdx-button v-if="ran && ran.dryRun" action="progressive" weight="primary" @click="dry = false; step = 'check'">Back to do it for real</cdx-button>
-              <cdx-button v-if="left.length && !undoing" @click="again">Check {{ plural(left.length, 'unfinished page') }} again</cdx-button>
-              <cdx-button v-if="undoable.length" action="destructive" @click="undo">Undo {{ plural(undoable.length, 'page') }}</cdx-button>
+              <cdx-button v-if="left.length && !undoing" @click="again">Check {{ plural(left.length, 'unfinished ' + noun) }} again</cdx-button>
+              <cdx-button v-if="undoable.length" action="destructive" @click="undo">Undo {{ plural(undoable.length, noun) }}</cdx-button>
               <cdx-button @click="report">{{ copied ? 'Copied' : 'Copy report' }}</cdx-button>
               <cdx-button @click="fresh">Start over</cdx-button>
             </fieldset>
-            <bs-rows :rows="job" :page-url="pageUrl"></bs-rows>
+            <bs-rows :rows="job" :noun="noun" :page-url="pageUrl"></bs-rows>
           </template>
         </template>
       </div>`,

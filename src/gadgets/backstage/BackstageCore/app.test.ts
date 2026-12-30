@@ -79,6 +79,48 @@ describe('the page', () => {
     expect(text()).toContain('2 done.');
   });
 
+  it('guards work that would be lost', async () => {
+    const leaving = () => { const e = new Event('beforeunload', { cancelable: true }); window.dispatchEvent(e); return e.defaultPrevented; };
+    const cleared = jest.fn();
+    await checked('A');
+    await submit();
+    await click(/^Start over$/);
+    expect(document.querySelector('.bs-recent')).toBeTruthy();
+    app.$.appContext.app.unmount();
+    let full = false;
+    await open(tool({ newForm: () => ({ files: full }), holds: (form) => form.files, clear: cleared }));
+    expect([leaving(), !!document.querySelector('.bs-recent')]).toEqual([false, true]);
+    app.form.files = full = true;
+    await settle();
+    // One click on an old run would replace everything typed
+    expect([leaving(), !!document.querySelector('.bs-recent')]).toEqual([true, false]);
+    await type('textarea', 'B');
+    await submit();
+    await submit();
+    expect(text()).toContain('1 done.');
+    expect(leaving()).toBe(false);
+    full = false;
+    await click(/^Start over$/);
+    expect(cleared).toHaveBeenCalledTimes(1);
+    expect(leaving()).toBe(false);
+  });
+
+  it('can speak of files, tick warnings row by row and show pictures at Check only', async () => {
+    const check = async () => ['A', 'Odd B', 'Odd C'].map((title, id) => ({
+      id, input: title, title, notes: [], selected: true, state: id ? 'warning' : 'ready', data: { ok: id === 2, pictures: [{ src: 'blob:p' + id, label: 'New' }] },
+    }) as Row);
+    await open(tool({ noun: 'file', check, needsList: () => false, warningsSelected: (row) => row.data.ok, action: (n, rows) => `Send ${n}: ${rows.map((r) => r.title).join('+')}` }));
+    await submit();
+    expect(text()).toContain('2 files selected.');
+    expect(text()).toContain('Select all without a warning');
+    expect(document.querySelectorAll('figure img')).toHaveLength(3);
+    expect(button(/^Send 2: A\+Odd C$/)).toBeTruthy();
+    await submit();
+    expect(ran).toEqual(['A', 'Odd C']);
+    expect(document.querySelector('figure')).toBeNull();
+    expect(localStorage.getItem('backstage-history:Mod')).not.toContain('blob:');
+  });
+
   it('has nothing to edit during a run, warns before leaving, and stops', async () => {
     let finish: any;
     work = () => new Promise((resolve) => { finish = resolve; });

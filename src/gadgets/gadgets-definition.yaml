@@ -761,3 +761,16 @@ gadgets:
         rights: delete
         dependencies:
           - mediawiki.util
+    BackstageUpload:
+      description: "Special:Backstage/upload: upload many files, each with its own name, source and license. JPG becomes WebP."
+      comment: "Staff only while it is tried out. rights becomes upload when it opens to everybody at Special:BatchUpload."
+      authors:
+        - Ark
+      code:
+        - BackstageUpload.ts
+      resourceLoader:
+        default: true
+        hidden: true
+        rights: delete
+        dependencies:
+          - mediawiki.util
