@@ -120,13 +120,17 @@ html.client-js .ugg-bar {
 	color: var(--color-subtle, #54595d);
 }
 
+.ugg-meta a.new {
+	color: inherit;
+}
+
 /* ---------- members as faces ---------- */
 
 .ugg .ugg-members,
 .ugg-card .ugg-members {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 10px 6px;
+	gap: 10px 4px;
 	margin: 12px 0 0;
 	padding: 0;
 	list-style: none;
@@ -134,9 +138,9 @@ html.client-js .ugg-bar {
 
 .ugg-card .ugg-member {
 	position: relative;
-	width: 58px;
+	width: 48px; /* six in a row */
 	margin: 0;
-	font-size: 12px;
+	font-size: 11.5px;
 	line-height: 1.25;
 	text-align: center;
 }
@@ -144,8 +148,8 @@ html.client-js .ugg-bar {
 .ugg-face {
 	display: block;
 	box-sizing: border-box;
-	width: 46px;
-	height: 46px;
+	width: 44px;
+	height: 44px;
 	margin: 0 auto 4px;
 	overflow: hidden;
 	background-color: var(--border-color-base, #a2a9b1);
@@ -155,8 +159,8 @@ html.client-js .ugg-bar {
 
 .ugg-face img {
 	display: block;
-	width: 42px;
-	height: 42px;
+	width: 40px;
+	height: 40px;
 	object-fit: cover;
 	object-position: 50% 12%;
 	background: var(--color-surface-1, #fff);
@@ -167,7 +171,7 @@ html.client-js .ugg-bar {
 	display: block;
 	font-size: 17px;
 	font-weight: 600;
-	line-height: 42px;
+	line-height: 40px;
 	color: var(--color-base, #202122);
 	background: var(--color-surface-1, #fff);
 	border-radius: 50%;
@@ -196,11 +200,11 @@ html.client-js .ugg-bar {
 
 .ugg-more .ugg-name {
 	box-sizing: border-box;
-	width: 46px;
-	height: 46px;
+	width: 44px;
+	height: 44px;
 	margin: 0 auto;
 	font-size: 14px;
-	line-height: 42px;
+	line-height: 40px;
 	border: 2px solid var(--border-color-base, #a2a9b1);
 	border-radius: 50%;
 }

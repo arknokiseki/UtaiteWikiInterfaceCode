@@ -2,7 +2,7 @@
  * Saves the pages of the {{Utaite}} infobox from wiki/ (sync.ts only handles gadgets).
  * Dry run by default: prints which pages differ from the wiki. --write saves them.
  *
- *   node dev-sync/deploy-utaite-infobox.ts --env=.env [--step=icons|modules|switch|docs|birthdays|birthday-switch|lookup|cards|names] [--write] [--force] [--skip=PAGE]
+ *   node dev-sync/deploy-utaite-infobox.ts --env=.env [--step=icons|modules|switch|docs|birthdays|birthday-switch|lookup|cards|names|ages|group-rows|group-gallery] [--write] [--force] [--skip=PAGE]
  *
  * It stops at a page that is neither the new version nor the one from before this work
  * (BASE): then somebody has edited it on the wiki. --force saves it anyway.
@@ -17,10 +17,13 @@ import { readFileSync } from 'node:fs';
 const option = (name: string) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
 const step = option('step');
 const PART_2 = step === 'lookup' || step === 'cards';
-const BASE = step === 'names' ? 'f142df9' : PART_2 ? '4468cb2' : step?.startsWith('birthday') ? 'e3afbbb' : 'ba7f617';
+const GROUPS = step?.startsWith('group-');
+const BASE = GROUPS || step === 'ages' ? '293b575' : step === 'names' ? 'f142df9' : PART_2 ? '4468cb2' : step?.startsWith('birthday') ? 'e3afbbb' : 'ba7f617';
 const WRITE = process.argv.includes('--write');
 const FORCE = process.argv.includes('--force');
-const SUMMARY = step === 'names' ? 'Names that differ only in upper and lower case (LAN, LaN) are two people'
+const SUMMARY = GROUPS ? 'Group gallery from Bucket, with search and filters'
+  : step === 'ages' ? 'Fields for the date of death, for the right age'
+  : step === 'names' ? 'Names that differ only in upper and lower case (LAN, LaN) are two people'
   : PART_2 ? 'Find an utaite by account, and accounts on member cards'
   : step?.startsWith('birthday') ? 'Birthdays from Bucket'
   : 'Infobox in Lua: any number of accounts per site, short field names';
@@ -76,6 +79,27 @@ const STEPS: Record<string, [page: string, file: string][]> = {
   names: [
     ['Module:SNS', 'wiki/modules/SNS.lua'],
     ['Module:Utaite', 'wiki/modules/Utaite.lua'],
+  ],
+  ages: [
+    ['Module:Utaite/fields', 'wiki/modules/Utaite/fields.lua'],
+    ['Module:Utaite', 'wiki/modules/Utaite.lua'],
+  ],
+  // An admin saves the two buckets first. After this step every page with {{UtaiteUnit}} or
+  // {{UtaiteUnitMember}} has to refresh, then the gadgets go out, then group-gallery.
+  'group-rows': [
+    ['Bucket:Utaite groups', 'wiki/buckets/Utaite groups.json'],
+    ['Bucket:Group members', 'wiki/buckets/Group members.json'],
+    ['Module:GroupGallery', 'wiki/modules/GroupGallery.lua'],
+    ['Module:GroupGallery/doc', 'wiki/modules/GroupGallery/doc.wikitext'],
+    ['Module:UtaiteUnitMember', 'wiki/modules/UtaiteUnitMember.lua'],
+    ['Template:UtaiteUnit', 'wiki/templates/UtaiteUnit.wikitext'],
+  ],
+  'group-gallery': [
+    ['Template:UtaiteGroupGallery/styles.css', 'wiki/templates/UtaiteGroupGallery/styles.css.css'],
+    ['Template:UtaiteGroupGallery/doc', 'wiki/templates/UtaiteGroupGallery/doc.wikitext'],
+    ['Template:UtaiteGroupCard/doc', 'wiki/templates/UtaiteGroupCard/doc.wikitext'],
+    ['Template:UtaiteGroupCard', 'wiki/templates/UtaiteGroupCard.wikitext'],
+    ['Template:UtaiteGroupGallery', 'wiki/templates/UtaiteGroupGallery.wikitext'],
   ],
   cards: [
     ['Template:UtaiteUnitMember/styles.css', 'wiki/templates/UtaiteUnitMember/styles.css.css'],
