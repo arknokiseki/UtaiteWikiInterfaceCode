@@ -40,6 +40,12 @@ describe('SonglistRenderer cells', () => {
     expect(html).not.toContain('uw-nicovideo');
   });
 
+  it('shows closed TmBox as a note with its name and id, and no link', () => {
+    const html = R().renderLinks({ other_services: [{ service_name: 'TmBox', video_link: 'http://tmbox.net/pl/12"34' }] });
+    expect(html).toContain('<abbr class="no-external" title="TmBox: 12&quot;34"><i class="fa-solid fa-music"></i></abbr>');
+    expect(html).not.toContain('href');
+  });
+
   it('puts the links right after the title, before the translation', () => {
     const html = R().renderTitle({ title: 'Kilmer', title_translation: 'K', youtube_id: 'N2oCvXq3rOc' });
     expect(html.indexOf('youtu.be')).toBeLessThan(html.indexOf('(K)'));
