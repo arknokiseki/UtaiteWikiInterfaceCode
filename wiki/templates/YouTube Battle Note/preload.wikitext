@@ -1,1 +1,1 @@
-<includeonly>{{YTB|YTbattlename}}</includeonly><noinclude><pre>{{YTB|YTbattlename}}</pre>
+<includeonly>{{YTB|YTbattlename}}</includeonly><noinclude><pre>{{YTB|YTbattlename}}</pre></noinclude>
