@@ -1,6 +1,7 @@
 # Backstage: publishing and checking
 
-What goes live: `Special:Backstage`, `BackstageCore`, `BackstageCategories` and `BackstageDelete`.
+What goes live: `Special:Backstage`, `BackstageCore`, `BackstageCategories`,
+`BackstageDelete` and `BackstageMove`.
 The old `mass*` gadgets stay as they are (switched off) until all four tools exist.
 
 ## Publish, in this order
@@ -26,7 +27,7 @@ The old `mass*` gadgets stay as they are (switched off) until all four tools exi
 5. **Publish the gadgets**, then their definition. Targeted syncs skip the definition page.
 
    ```powershell
-   pnpm run sync --gadget "BackstageCore, BackstageCategories, BackstageDelete"
+   pnpm run sync --gadget "BackstageCore, BackstageCategories, BackstageDelete, BackstageMove"
    ```
 
    ```powershell
@@ -51,7 +52,7 @@ Use a dry run on live first, then one or two pages in your own user space.
 
 **As cm, sysop, ordinary user and logged out**
 
-- [ ] cm and sysop: "Edit categories" and "Delete pages" are in the page's More menu. The others don't have them.
+- [ ] cm and sysop: "Delete pages", "Edit categories" and "Move pages" are in the page's More menu. The others don't have them.
 - [ ] Ordinary user and logged out: `Special:Backstage` shows one sentence and nothing else.
 - [ ] Sysop only: a rename offers "Leave a redirect at the old name".
 
@@ -79,3 +80,12 @@ Use a dry run on live first, then one or two pages in your own user space.
 - [ ] Delete two pages, one with its talk page, and undo. Both are back, with their history.
 - [ ] Prevent re-creation: an ordinary user can't make the page again; undo still works.
 - [ ] Make a page again after deleting it: undo leaves the new page alone and says so.
+
+**Move pages** (dry run first, then only pages you made for this)
+
+- [ ] "Change part of the title" on two pages shows the right new titles; a taken title is blocked.
+- [ ] A list of `Old title | New title` works.
+- [ ] Move a page with a talk page, a subpage and an older redirect: all come along, and the redirect points to the new title.
+- [ ] Undo: everything is back. As cm, redirects stay at the new titles, and the results say so.
+- [ ] Sysop only: "Leave a redirect at the old title" is offered. Without it, a linked page gets a warning.
+- [ ] Moving a page with a JSON subpage, such as a song list, gives a warning.
