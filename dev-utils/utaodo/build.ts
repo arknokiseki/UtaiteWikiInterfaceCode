@@ -29,6 +29,23 @@ export function problems({ rows }: Ranking, expected: number): string[] {
   return out;
 }
 
+const plain = (text: string): string => text.normalize('NFKC').replace(/[^\p{L}\p{N}_*]/gu, '').toLowerCase();
+
+/**
+ * The blog that announces some awards names the singer and the song, but no video. Finds it among the
+ * ranked videos of the season: singer and song have to match, and only one video may do.
+ */
+export function findVideos(awards: Award[], rankings: Ranking[]): Award[] {
+  const rows = rankings.flatMap((ranking) => ranking.rows);
+  return awards.map((award) => {
+    if (award.video) return award;
+    const [singer, song] = [plain(award.uploader), plain(award.title.replace(/\[.*/, ''))];
+    if (!singer || !song) return award;
+    const videos = new Set(rows.filter((row) => plain(row.uploader).includes(singer) && plain(row.title).includes(song)).map((row) => row.video));
+    return videos.size === 1 ? { ...award, video: [...videos][0] } : award;
+  });
+}
+
 const EDITS = ['uploader_romaji', 'title_romaji', 'article'] as const;
 
 /** What editors filled in on the wiki wins over the import. */

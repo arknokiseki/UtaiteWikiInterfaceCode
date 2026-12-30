@@ -11,7 +11,7 @@ import { Mwn } from 'mwn';
 import dns from 'node:dns';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { lookUp } from './accounts.ts';
-import { keepEdits, problems, seasonsLua, type SeasonData } from './build.ts';
+import { findVideos, keepEdits, problems, seasonsLua, type SeasonData } from './build.ts';
 import { awardsFromCsv, clean, parseCsv, rowsFromCsv, rowsFromSite, winnersFromCsv, type Award, type Row, type Winner } from './read.ts';
 import { SEASONS, type RankingInfo, type SeasonInfo } from './seasons.ts';
 
@@ -89,7 +89,7 @@ for (const season of wanted) {
     wrong.push(...problems(ranking, info.expected).map((p) => `${slug} ${info.id}: ${p}`));
     rankings.push(ranking);
   }
-  all.push({ season: slug, name, label, start, end, url, rankings, awards: readAwards(season) });
+  all.push({ season: slug, name, label, start, end, url, rankings, awards: findVideos(readAwards(season), rankings) });
 }
 if (wrong.length) throw new Error(`Nothing was imported:\n${wrong.join('\n')}`);
 
@@ -114,7 +114,7 @@ for (const data of all) {
 // A typed article has to exist, or there would be a red link
 const typed = [...new Set(pages.flatMap(([, data]) => everyRow(data)).map((row) => row.article).filter((a): a is string => !!a))];
 for (let i = 0; i < typed.length; i += 50) {
-  const { query } = await bot.request({ action: 'query', titles: typed.slice(i, i + 50), formatversion: 2 });
+  const { query }: any = await bot.request({ action: 'query', titles: typed.slice(i, i + 50), formatversion: 2 });
   const missing = query.pages.filter((p: any) => p.missing || p.invalid).map((p: any) => p.title);
   if (missing.length) throw new Error(`"article" names pages that don't exist: ${missing.join(', ')}`);
 }

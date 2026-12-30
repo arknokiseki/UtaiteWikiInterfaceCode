@@ -1,4 +1,4 @@
-import { keepEdits, problems, seasonsLua } from './build.ts';
+import { findVideos, keepEdits, problems, seasonsLua } from './build.ts';
 import { readFileSync } from 'node:fs';
 import { parseCsv, type Row } from './read.ts';
 import { SEASONS } from './seasons.ts';
@@ -11,6 +11,14 @@ it.each([
   ['a video twice', [r(1), r(2, 'sm1')], ['sm1 is there twice']], ['no name', [r(1), r(2, 'sm2', '')], ['rank 2 has no name']],
   ['no video', [r(1), r(2, '')], ['rank 2 has no video']], ['too few', [r(1)], ['1 row instead of 2']], ['nothing', [], ['0 rows instead of 2']],
 ])('%s', (_name, rows, out) => expect(problems({ id: 'x', label: 'X', rows }, 2)).toEqual(out));
+
+describe('awards without a video', () => {
+  const rows: Row[] = [{ rank: 1, video: 'sm1', uploader: '黒兎 ウル', title: '「アルカリレットウセイ / かいりきベア」歌ってみた' }, { rank: 2, video: 'sm2', uploader: 'えぬ（歌い手）', title: '千本桜' },
+    { rank: 3, video: 'sm3', uploader: 'えぬ（歌い手）', title: '千本桜 ver.2' }];
+  const find = (uploader: string, title: string) => findVideos([{ award: 'N', tier: 'T', video: '', uploader, title }], [{ id: 'x', label: 'X', rows }, { id: 'y', label: 'Y', rows: rows.slice(0, 1) }])[0].video;
+  it.each([['黒兎ウル', 'アルカリレットウセイ [x]', 'sm1'], ['黒兎ウル', 'ロキ', ''], ['ウサギ', 'アルカリレットウセイ', ''], ['えぬ', '千本桜', '']])(
+    '%s, %s: %j', (uploader, title, out) => expect(find(uploader, title)).toBe(out));
+});
 
 describe('edits on the wiki', () => {
   const season = (row: object, award: object = {}) => ({
