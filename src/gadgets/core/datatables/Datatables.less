@@ -26,7 +26,8 @@
     --dt-border-color: var(--border-color-base, #a2a9b1);
     --dt-muted:        color-mix(in srgb, var(--color-base, #202122) 70%, transparent);
     --dt-subtle-bg:    var(--background-color-interactive-subtle, #f8f9fa);
-    color-scheme: light dark;
+    // No color-scheme here: "light dark" would follow the device instead of the wiki's theme,
+    // and light-dark() colors, such as the headings, would come out wrong
 }
 
 /* ===== Container & layout ================================================= */

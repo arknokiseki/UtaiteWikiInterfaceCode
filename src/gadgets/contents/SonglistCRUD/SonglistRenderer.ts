@@ -76,7 +76,7 @@
 
     // Icons for other streaming services.
     // fa: FontAwesome brand class + optional color
-    // solid: any other FontAwesome icon, for services without one of their own
+    // svg: a drawing in more than one color
     // uw: UW icon set slug (renders as uw-icon uw-<slug>); must be listed on Special:CustomIcon,
     // or it shows as a plain square
     // If a service is not listed, falls back to a generic link icon.
@@ -84,6 +84,15 @@
     // plain object literal would let "constructor" / "__proto__" resolve to
     // inherited members and emit class="uw-undefined" (or, for
     // DISABLED_SERVICES, call an unintended function on user data).
+    // TmBox's logo. SVG by Ark. TmBox had two: black with yellow rings for light pages, white with
+    // blue ones for dark pages. This is both: the box takes the text's color, and light-dark()
+    // goes by the theme's color-scheme. A browser that doesn't know it shows yellow.
+    // In the page itself, because an icon from Special:CustomIcon can only have one color.
+    const TMBOX_LOGO = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56" aria-hidden="true" style="width:1.4em;height:1.4em;vertical-align:-0.35em">'
+        + '<path fill="currentColor" d="M 20.8 3.9 C 23.5 2.9 26.1 1.4 29.0 1.8 C 31.5 2.2 33.7 3.4 36.0 4.3 C 32.8 7.2 28.7 9.1 25.6 12.1 C 29.8 11.8 33.8 10.4 37.9 9.8 C 41.5 9.3 45.3 7.2 48.8 8.9 C 50.7 9.8 53.2 9.9 54.3 11.9 C 46.1 15.1 37.9 18.4 29.7 21.6 C 27.2 22.7 24.9 20.9 22.7 19.9 C 27.9 17.1 33.6 15.5 39.0 13.2 C 31.9 14.6 24.9 16.5 17.9 18.1 C 16.1 17.6 14.5 16.7 12.8 15.9 C 16.2 12.6 20.7 10.4 24.1 7.0 C 18.7 8.8 13.4 11.1 8.0 12.8 C 5.9 13.7 3.8 12.5 2.0 11.6 C 2.0 11.4 2.2 10.8 2.2 10.5 C 8.4 8.1 14.7 6.1 20.8 3.9 Z M 1.1 13.9 C 9.3 16.3 17.0 20.0 24.9 23.0 C 27.8 23.8 27.1 27.2 27.3 29.5 C 23.7 28.4 20.3 26.7 16.7 25.4 C 16.7 33.9 16.5 42.5 16.8 51.0 C 14.9 50.0 13.1 49.0 11.2 48.0 C 11.1 39.7 11.3 31.4 11.1 23.2 C 7.8 22.0 4.5 20.6 1.2 19.5 C 1.2 17.7 1.1 15.8 1.1 13.9 Z"/>'
+        + '<path fill="currentColor" d="M 33.9 21.9 C 41.0 19.4 47.6 15.6 55.0 14.2 C 54.9 24.1 55.0 34.1 55.0 44.0 C 46.5 47.9 37.8 51.4 29.0 54.5 C 28.9 44.9 28.9 35.4 29.0 25.9 C 28.7 23.1 32.1 22.9 33.9 21.9 Z"/>'
+        + '<path fill="#c9a100" style="fill:light-dark(#c9a100,#1944ff)" d="M 39.6 28.5 C 38.8 25.3 40.4 19.8 44.7 21.4 C 48.1 24.1 43.6 30.6 39.6 28.5 M 41.3 26.7 C 43.2 26.5 44.2 24.8 43.6 23.1 C 41.9 23.6 41.4 25.1 41.3 26.7 Z M 43.0 29.9 C 45.1 29.6 48.0 29.6 48.9 31.9 C 51.3 36.2 49.0 41.6 45.8 44.8 C 43.3 47.4 38.1 48.4 36.0 44.9 C 34.1 39.1 37.1 32.0 43.0 29.9 M 42.2 32.3 C 39.5 33.4 38.1 36.3 37.2 38.9 C 36.3 41.4 37.6 45.6 40.9 45.1 C 46.2 44.6 49.3 38.0 47.5 33.3 C 46.3 31.7 43.9 31.5 42.2 32.3 Z M 41.3 37.2 L 42.0 36.5 C 45.3 34.6 44.9 40.0 42.6 40.7 C 40.5 41.4 40.3 38.3 41.3 37.2 Z"/></svg>';
+
     const SERVICE_ICONS = Object.assign(Object.create(null), {
         soundcloud:  { fa: 'fa-soundcloud',  color: '#ff7700' },
         spotify:     { fa: 'fa-spotify',     color: '#1DB954' },
@@ -92,7 +101,7 @@
         applemusic:  { fa: 'fa-apple',        color: '#FC3C44' },
         amazonmusic: { fa: 'fa-amazon',       color: '#00A8E1' },
         koebu:       { uw: 'koebu' },
-        tmbox:       { solid: 'fa-music' },
+        tmbox:       { svg: TMBOX_LOGO },
         twitcast:    { uw: 'twitcasting' },
     });
 
@@ -124,8 +133,8 @@
         } else if (info.fa) {
             const style = info.color ? ` style="color:${info.color}"` : '';
             iconHtml = `<i class="fa-brands ${info.fa}"${style}></i>`;
-        } else if (info.solid) {
-            iconHtml = `<i class="fa-solid ${info.solid}"></i>`;
+        } else if (info.svg) {
+            iconHtml = info.svg;
         } else {
             iconHtml = `<i class="uw-icon uw-${info.uw}"></i>`;
         }
