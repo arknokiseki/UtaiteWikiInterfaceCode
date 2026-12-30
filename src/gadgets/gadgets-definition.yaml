@@ -58,13 +58,11 @@ gadgets:
         - ark
       code:
         - datatables-helper.ts
-        - mobile-datatables-helper.ts
         - Datatables.less
-      # Handsontable bundles that datatables-helper / mobile-datatables-helper load at
-      # runtime; not listed in the gadget definition
+      # DataTables, which datatables-helper loads at runtime; not listed in the
+      # gadget definition
       verbatim:
         - Datatables.js
-        - Mobile-Datatables.js
       resourceLoader:
         default: true
         actions:

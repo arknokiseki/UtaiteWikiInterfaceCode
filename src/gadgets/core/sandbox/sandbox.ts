@@ -67,7 +67,7 @@ declare const mediaWiki: typeof mw;
 
     if (
         document.body.classList.contains('mw-mf') ||
-        document.body.classList.contains('is-mobile-device')
+        window.innerWidth < 768
     ) {
         return;
     }

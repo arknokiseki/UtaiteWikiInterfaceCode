@@ -24,7 +24,7 @@ declare global {
         const body = document.body;
         if (!body) return false;
 
-        if (body.classList.contains('mw-mf') || body.classList.contains('is-mobile-device')) {
+        if (body.classList.contains('mw-mf') || window.innerWidth < 768) {
             return true;
         }
 

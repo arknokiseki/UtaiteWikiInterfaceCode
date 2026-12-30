@@ -110,7 +110,7 @@ declare const mediaWiki: typeof mw;
 (function (mw: typeof mediaWiki, $: JQueryStatic): void {
     'use strict';
 
-    if (document.body.classList.contains('mw-mf') || document.body.classList.contains('is-mobile-device')) {
+    if (document.body.classList.contains('mw-mf') || window.innerWidth < 768) {
         return;
     }
 

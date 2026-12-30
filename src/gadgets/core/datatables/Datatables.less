@@ -9,7 +9,7 @@
  */
 .dt-container {
     --dt-bg:           var(--datatable-default-background-color, RGBA(var(--background-color-base-rgb), 0.1));
-    --dt-colvis-bg:    color-mix(in oklch, var(--background-color-slate) 90%, transparent);
+    --dt-colvis-bg:    var(--background-color-slate, var(--background-color-base, #fff));
     --dt-accent:       var(--datatable-accent-color, var(--color-progressive, #36c));
     --dt-accent-hover: var(--color-progressive--hover, #4b77d6);
     --dt-radius:       2px;
@@ -119,11 +119,37 @@
 }
 
 /* ===== Table sizing & spacing ============================================= */
+/* display: the Citizen skin makes .wikitable a block, whose columns then fill
+   only part of it. */
 table.dataTable {
+    display: table;
     border-collapse: separate;
     border-spacing: 0;
     width: 100%;
     margin-inline: auto;
+}
+
+/* Citizen puts wide tables in a scrolling box, which would cut off the menus. */
+.citizen-overflow-wrapper:has(.dt-container),
+.citizen-overflow-content:has(.dt-container) {
+    overflow: visible;
+}
+
+/* The lines between the rows of a .wikitable only show with collapsed borders. */
+table.dataTable.wikitable:not(.album-track-table) {
+    border-collapse: collapse;
+}
+
+/* Short tables: the same box, without the controls. */
+table.dataTable.dt-short,
+table.datatable.dt-short {
+    border: 1px solid var(--border-color-base, #a2a9b1);
+    border-radius: 2px;
+    font-size: 14.5px;
+
+    tbody tr:last-child td { border-bottom: 0; }
+    /* Nothing hides a column here when it gets narrow, so let them all shrink. */
+    td { min-width: 0 !important; }
 }
 
 table.dataTable thead th,
@@ -270,26 +296,32 @@ table.dataTable thead th:focus-visible {
     cursor: not-allowed;
 }
 
-/* Hide paging entirely when only one page exists */
-.dt-container .dt-paging:has(.dt-paging-button.current:only-child) {
+/* Everything fits on one page (class set by datatables-helper) */
+.dt-container.dt-one-page .dt-paging {
     display: none;
+}
+
+/* ===== No rows to show ==================================================== */
+table.dataTable tbody td.dt-empty {
+    padding: 1.5em 0.5em;
+    color: var(--color-subtle, #54595d);
+    text-align: center;
+}
+
+.dt-clear {
+    margin-left: 0.5em;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-progressive, #36c);
+    font: inherit;
+    cursor: pointer;
 }
 
 /* =========================================================
    Column Visibility — custom dropdown (dt-colvis-*)
-   Built by renderInlineColumnToggles() in datatables-helper.js.
-   Replaces the old dt-colvis-inline checkboxes.
+   Built by columns-menu.ts.
    ========================================================= */
-
-/* Layout row that houses the wrapper */
-.dt-colvis-row {
-    margin-top: 0.15rem;
-    width: 100%;
-}
-
-.dt-colvis-row .dt-layout-cell {
-    flex: 1 1 100%;
-}
 
 /* Relative container so the panel can be absolute-positioned */
 .dt-colvis-wrapper {
@@ -455,124 +487,64 @@ table.dataTable thead th:focus-visible {
     box-shadow: inset 0 0 0 1px var(--dt-accent);
 }
 
-/* =========================================================
-   DataTables native Buttons plugin (kept for other button types)
-   ========================================================= */
-.dt-container .dt-buttons {
-    margin: 0 0 0.5rem;
+/* ===== Header row that stays in view ====================================== */
+/* Only where the browser can tell that the row is stuck: it needs a solid
+   background then, and at rest that would show as a strip on the see-through page. */
+@supports (container-type: scroll-state) {
+    .dt-container table.dataTable:not(.dt-cards) thead th {
+        position: sticky;
+        top: var(--height-sticky-header, 0px);
+        z-index: 2;
+        container-type: scroll-state;
+
+        &::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+        }
+
+        @container scroll-state(stuck: top) {
+            &::before { background: var(--theme-page-background-color, var(--background-color-base, #fff)); }
+        }
+    }
 }
 
-.dt-buttons .dt-button {
-    appearance: none;
-    border: 1px solid var(--dt-border-color);
-    background: var(--dt-bg);
-    color: var(--color-base, #202122);
-    padding: 0.35rem 0.65rem;
-    border-radius: var(--dt-radius);
-    font-size: 0.875rem;
-    line-height: 1.4;
-    cursor: pointer;
-    transition: border-color 160ms ease, background-color 160ms ease;
-}
+/* ===== Cards on phones ==================================================== */
+/* One card per row, each value after the name of its column (data-label, set by
+   datatables-helper). Albums have their own layout in citizen-templates.less. */
+@media screen and (max-width: 767.98px) {
+    table.dataTable.dt-cards:not(.album-track-table),
+    table.datatable.dt-cards:not(.album-track-table) {
+        &, > tbody, > tbody > tr, > tbody > tr > td { display: block; width: auto !important; min-width: 0 !important; height: auto !important; }
+        > colgroup { display: none; }
 
-.dt-buttons .dt-button:hover,
-.dt-buttons .dt-button:focus-visible {
-    border-color: var(--dt-accent);
-    background: var(--dt-subtle-bg);
-    color: var(--dt-accent);
-    outline: none;
-}
+        /* The headers become a row of sort buttons; short tables don't sort. */
+        > thead > tr { display: flex; flex-wrap: wrap; }
+        > thead > tr > th { width: auto !important; padding: 0.4rem 0.6rem; border: 0; }
+        &.dt-short > thead { display: none; }
 
-.dt-buttons .dt-button:focus-visible {
-    box-shadow: inset 0 0 0 1px var(--dt-accent);
-}
+        > tbody > tr {
+            padding: 0.6rem 0.25rem;
+            border-bottom: 1px solid var(--border-color-base, #a2a9b1);
+        }
+        > tbody > tr:last-child { border-bottom: 0; }
 
-.dt-buttons .dt-button .dt-button-down-arrow {
-    margin-left: 0.3rem;
-    font-size: 0.75em;
-}
-
-/* Button collection dropdown (native Buttons plugin) */
-div.dt-button-collection {
-    background: var(--dt-bg) !important;
-    border: 1px solid var(--dt-border-color) !important;
-    border-radius: var(--dt-radius) !important;
-    padding: 0.5rem !important;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12) !important;
-    z-index: 1100 !important;
-}
-
-div.dt-button-collection > div[role="menu"] {
-    display: flex !important;
-    flex-direction: row !important;
-    flex-wrap: wrap !important;
-    gap: 0.3rem !important;
-}
-
-/* Column visibility toggle buttons — base (hidden/OFF) */
-.dt-button-collection .dt-button.buttons-columnVisibility {
-    appearance: none !important;
-    background: var(--dt-subtle-bg) !important;
-    border: 1px solid var(--dt-border-color) !important;
-    color: var(--dt-muted) !important;
-    padding: 0.35rem 0.65rem !important;
-    margin: 0 !important;
-    border-radius: var(--dt-radius) !important;
-    font-size: 0.875rem !important;
-    cursor: pointer !important;
-    transition: border-color 160ms ease, background-color 160ms ease !important;
-    white-space: nowrap !important;
-}
-
-.dt-button-collection .dt-button.buttons-columnVisibility:hover {
-    border-color: var(--dt-accent) !important;
-    color: var(--dt-accent) !important;
-    background: var(--dt-subtle-bg) !important;
-}
-
-/* Active (visible/ON) */
-.dt-button-collection .dt-button.buttons-columnVisibility.dt-button-active {
-    background: var(--dt-accent) !important;
-    border-color: var(--dt-accent) !important;
-    color: var(--color-inverted-fixed, #fff) !important;
-    font-weight: 600 !important;
-}
-
-.dt-button-collection .dt-button.buttons-columnVisibility.dt-button-active:hover {
-    background: var(--dt-accent-hover) !important;
-    border-color: var(--dt-accent-hover) !important;
-}
-
-/* Checkmark on active columns */
-.dt-button-collection .dt-button.buttons-columnVisibility.dt-button-active::before {
-    content: "✓ " !important;
-    margin-right: 0.35rem !important;
-    font-weight: bold !important;
-}
-
-/* Restore-visibility footer button */
-.dt-button-collection .dt-button.buttons-colvisRestore {
-    margin-top: 0.4rem !important;
-    padding: 0.35rem 0.65rem !important;
-    border-top: 1px solid var(--dt-border-color) !important;
-    border-left: none !important;
-    border-right: none !important;
-    border-bottom: none !important;
-    border-radius: 0 !important;
-    font-style: italic !important;
-    opacity: 0.7 !important;
-    background: transparent !important;
-}
-
-.dt-button-collection .dt-button.buttons-colvisRestore:hover {
-    opacity: 1 !important;
-    background: var(--dt-subtle-bg) !important;
-}
-
-/* Backdrop when collection is open */
-.dt-button-background {
-    background: rgba(0, 0, 0, 0.25) !important;
-    z-index: 1099 !important;
+        > tbody > tr > td {
+            padding: 0.2rem 0.5rem;
+            border: 0 !important;
+            text-align: left !important;
+            overflow-wrap: anywhere;
+        }
+        > tbody > tr > td[data-label]::before {
+            content: attr(data-label);
+            display: block;
+            color: var(--color-subtle, #54595d);
+            font-size: 0.75rem;
+        }
+        > tbody > tr > td.dt-blank { display: none; }
+        > tbody > tr > td.dt-empty { text-align: center !important; }
+    }
 }
 
 /* ===== Responsive niceties ================================================ */
@@ -600,65 +572,12 @@ div.dt-button-collection > div[role="menu"] {
 /* =========================================================
    NO-JS FALLBACK
    ========================================================= */
-html.client-nojs .citizen-overflow-wrapper,
-html.client-nojs .album-tabs .tracklist {
-    overflow-x: auto !important;
-    overflow-y: visible !important;
-    -webkit-overflow-scrolling: touch;
-}
-
-html.client-nojs .album-tabs .tracklist > table,
-html.client-nojs .citizen-overflow-wrapper > table,
 html.client-nojs table.datatable,
 html.client-nojs table.dataTable {
     display: block;
-    width: max-content;
-    min-width: 100%;
-    max-width: none !important;
-}
+    overflow-x: auto;
 
-html.client-nojs table thead th {
-    white-space: nowrap;
-}
-
-html.client-nojs table tbody td {
-    white-space: nowrap;
-}
-
-html.client-nojs table tbody td .wrap,
-html.client-nojs table tbody td .mw-parser-output p {
-    white-space: normal;
-    overflow-wrap: anywhere;
-}
-
-@media (max-width: 1024px) {
-    html.client-nojs table tr > *:first-child {
-        position: sticky;
-        left: 0;
-        z-index: 1;
-        background: var(--dt-bg, var(--background-color-base, #fff));
-        box-shadow: 2px 0 0 rgba(0, 0, 0, 0.06);
-    }
-}
-
-html.client-nojs .citizen-overflow-wrapper .dt-container,
-html.client-nojs .citizen-overflow-wrapper .dt-layout-table {
-    overflow: auto !important;
-}
-
-@supports (mask-image: linear-gradient(to right, #000, #000)) {
-    html.client-nojs .citizen-overflow-wrapper,
-    html.client-nojs .album-tabs .tracklist {
-        -webkit-mask-image: linear-gradient(to right, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%);
-        mask-image:         linear-gradient(to right, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%);
-        -webkit-mask-size: 100% 100%;
-        mask-size: 100% 100%;
-    }
-}
-
-html.client-nojs .mw-parser-output .wikitable,
-html.client-nojs .mw-parser-output table {
-    overflow: visible;
+    th { white-space: nowrap; }
 }
 
 /*+===============================================================================================
@@ -677,13 +596,13 @@ DATATABLES RESPONSIVE CSS
  */
 table.dataTable.dtr-inline.collapsed > tbody > tr > td.child,
 table.dataTable.dtr-inline.collapsed > tbody > tr > th.child,
-table.dataTable.dtr-inline.collapsed > tbody > tr > td.dataTables_empty {
+table.dataTable.dtr-inline.collapsed > tbody > tr > td.dt-empty {
     cursor: default !important;
 }
 
 table.dataTable.dtr-inline.collapsed > tbody > tr > td.child:before,
 table.dataTable.dtr-inline.collapsed > tbody > tr > th.child:before,
-table.dataTable.dtr-inline.collapsed > tbody > tr > td.dataTables_empty:before {
+table.dataTable.dtr-inline.collapsed > tbody > tr > td.dt-empty:before {
     display: none !important;
 }
 
@@ -699,7 +618,7 @@ table.dataTable.dtr-inline.collapsed > tbody > tr > th.dtr-control:before {
     box-sizing: border-box;
     content: "";
     border-top: 5px solid transparent;
-    border-left: 10px solid rgba(0, 0, 0, 0.5);
+    border-left: 10px solid var(--dt-muted, currentColor);
     border-bottom: 5px solid transparent;
     border-right: 0px solid transparent;
 }
@@ -709,12 +628,12 @@ table.dataTable.dtr-inline.collapsed > tbody > tr > th.dtr-control.arrow-right::
     border-top: 5px solid transparent;
     border-left: 0px solid transparent;
     border-bottom: 5px solid transparent;
-    border-right: 10px solid rgba(0, 0, 0, 0.5);
+    border-right: 10px solid var(--dt-muted, currentColor);
 }
 
 table.dataTable.dtr-inline.collapsed > tbody > tr.dtr-expanded > td.dtr-control:before,
 table.dataTable.dtr-inline.collapsed > tbody > tr.dtr-expanded > th.dtr-control:before {
-    border-top: 10px solid rgba(0, 0, 0, 0.5);
+    border-top: 10px solid var(--dt-muted, currentColor);
     border-left: 5px solid transparent;
     border-bottom: 0px solid transparent;
     border-right: 5px solid transparent;
@@ -740,7 +659,7 @@ table.dataTable.dtr-column > tbody > tr > th.control:before {
     box-sizing: border-box;
     content: "";
     border-top: 5px solid transparent;
-    border-left: 10px solid rgba(0, 0, 0, 0.5);
+    border-left: 10px solid var(--dt-muted, currentColor);
     border-bottom: 5px solid transparent;
     border-right: 0px solid transparent;
 }
@@ -752,14 +671,14 @@ table.dataTable.dtr-column > tbody > tr > th.control.arrow-right::before {
     border-top: 5px solid transparent;
     border-left: 0px solid transparent;
     border-bottom: 5px solid transparent;
-    border-right: 10px solid rgba(0, 0, 0, 0.5);
+    border-right: 10px solid var(--dt-muted, currentColor);
 }
 
 table.dataTable.dtr-column > tbody > tr.dtr-expanded td.dtr-control:before,
 table.dataTable.dtr-column > tbody > tr.dtr-expanded th.dtr-control:before,
 table.dataTable.dtr-column > tbody > tr.dtr-expanded td.control:before,
 table.dataTable.dtr-column > tbody > tr.dtr-expanded th.control:before {
-    border-top: 10px solid rgba(0, 0, 0, 0.5);
+    border-top: 10px solid var(--dt-muted, currentColor);
     border-left: 5px solid transparent;
     border-bottom: 0px solid transparent;
     border-right: 5px solid transparent;
@@ -798,104 +717,6 @@ table.dataTable > tbody > tr.child span.dtr-title {
     display: inline-block;
     min-width: 75px;
     font-weight: bold;
-}
-
-/* Responsive modal */
-div.dtr-modal {
-    position: fixed;
-    box-sizing: border-box;
-    top: 0;
-    left: 0;
-    height: 100%;
-    width: 100%;
-    z-index: 1200;
-    padding: 10em 1em;
-}
-
-div.dtr-modal div.dtr-modal-display {
-    position: absolute;
-    top: 0;
-    left: 0;
-    bottom: 0;
-    right: 0;
-    width: 50%;
-    height: fit-content;
-    max-height: 75%;
-    margin: auto;
-    z-index: 1202;
-    overflow: auto;
-    background-color: var(--background-color-base, #f5f5f7);
-    border: 1px solid var(--border-color-base, #a2a9b1);
-    border-radius: 2px;
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
-}
-
-div.dtr-modal div.dtr-modal-content {
-    position: relative;
-    padding: 2.5em;
-}
-
-div.dtr-modal div.dtr-modal-content h2 {
-    margin-top: 0;
-}
-
-div.dtr-modal div.dtr-modal-close {
-    position: absolute;
-    top: 6px;
-    right: 6px;
-    width: 22px;
-    height: 22px;
-    text-align: center;
-    border-radius: 2px;
-    cursor: pointer;
-    z-index: 12;
-}
-
-div.dtr-modal div.dtr-modal-background {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 1201;
-    background: rgba(0, 0, 0, 0.5);
-}
-
-@media screen and (max-width: 767px) {
-    div.dtr-modal div.dtr-modal-display {
-        width: 95%;
-    }
-}
-
-/* Dark theme — dtr-control arrows */
-html.dark table.dataTable > tbody > tr > td.dtr-control:before,
-html[data-bs-theme=dark] table.dataTable > tbody > tr > td.dtr-control:before {
-    border-left-color: rgba(255, 255, 255, 0.5) !important;
-}
-
-html.dark table.dataTable > tbody > tr > td.dtr-control.arrow-right::before,
-html[data-bs-theme=dark] table.dataTable > tbody > tr > td.dtr-control.arrow-right::before {
-    border-right-color: rgba(255, 255, 255, 0.5) !important;
-}
-
-html.dark table.dataTable > tbody > tr.dtr-expanded > td.dtr-control:before,
-html.dark table.dataTable > tbody > tr.dtr-expanded > th.dtr-control:before,
-html[data-bs-theme=dark] table.dataTable > tbody > tr.dtr-expanded > td.dtr-control:before,
-html[data-bs-theme=dark] table.dataTable > tbody > tr.dtr-expanded > th.dtr-control:before {
-    border-top-color:   rgba(255, 255, 255, 0.5) !important;
-    border-left-color:  transparent !important;
-    border-right-color: transparent !important;
-}
-
-html.dark table.dataTable > tbody > tr.child ul.dtr-details > li,
-html[data-bs-theme=dark] table.dataTable > tbody > tr.child ul.dtr-details > li {
-    border-bottom-color: var(--border-color-base, #404346);
-}
-
-html.dark div.dtr-modal div.dtr-modal-display,
-html[data-bs-theme=dark] div.dtr-modal div.dtr-modal-display {
-    background-color: var(--background-color-base, #212529);
-    border-color: var(--border-color-base, rgba(255, 255, 255, 0.15));
 }
 
 /* === album filter bar (managed by deploy-album.ts) === */
