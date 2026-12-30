@@ -3,7 +3,8 @@
  * Provides a Modal UI editor for MediaWiki:CustomIcon.json.
  * Only executes on Special:CustomIcon.
  */
-if (mw.config.get('wgCanonicalSpecialPageName') === 'CustomIcon') mw.loader.using(['mediawiki.api', 'mediawiki.notify', 'ext.gadget.ModalBuilder']).then(function () {
+// SpeciallyCursed reports the name in lowercase
+if (String(mw.config.get('wgCanonicalSpecialPageName')).toLowerCase() === 'customicon') mw.loader.using(['mediawiki.api', 'ext.gadget.ModalBuilder']).then(function () {
     const editBtn = document.querySelector('.id-edit-icons-btn');
     if (!editBtn) return;
 
