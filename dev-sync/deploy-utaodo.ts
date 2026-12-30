@@ -2,11 +2,14 @@
  * Publishes the pages of Utaodo Collection from wiki/. The data pages come from
  * dev-utils/utaodo/import-cli.ts, between the steps "code" and "pages".
  *
- *   node dev-sync/deploy-utaodo.ts --step=code|pages|redirects|articles|menu [--env=.env] [--write]
+ *   node dev-sync/deploy-utaodo.ts --step=code|pages|refresh|redirects|articles|menu [--env=.env] [--write]
  *        [--articles="Yuuki Aoi,NORISTRY"]
  *
  * Dry run by default: it shows what would change and keeps a copy of every page in
  * utaodo.local/before. --write saves only pages that still look like that copy.
+ *
+ * refresh: rebuilds the season pages, then the overview, which reads what they save. Needed after new
+ * data, new seasons and new accounts; otherwise it takes an hour, or longer for cached pages.
  */
 import { Mwn } from 'mwn';
 import dns from 'node:dns';
@@ -59,7 +62,7 @@ const SUMMARIES: Record<string, string> = {
   code: 'Rankings of Utaodo Collection', pages: 'Rankings of Utaodo Collection', redirects: 'Moved to the new pages of Utaodo Collection',
   articles: 'Results in Utaodo Collection', menu: 'Add Utaodo Collection to Events',
 };
-if (!STEPS[step]) throw new Error(`--step= has to be one of ${Object.keys(STEPS).join(', ')}`);
+if (!STEPS[step] && step !== 'refresh') throw new Error(`--step= has to be one of ${Object.keys(STEPS).join(', ')}, refresh`);
 
 // Windows doesn't find the local wiki's name by itself
 const lookup = dns.lookup;
@@ -73,6 +76,14 @@ const bot = await Mwn.init({
 });
 const { host } = new URL(process.env.WIKI_API_URL!);
 console.log(`${WRITE ? 'Saving to' : 'Dry run on'} ${host}`);
+
+if (step === 'refresh') {
+  for (const page of [...SEASONS.map((s) => s.page), MAIN]) {
+    if (WRITE) await bot.request({ action: 'purge', titles: page, forcelinkupdate: true }, { method: 'POST' });
+    console.log(`${WRITE ? 'rebuilt' : 'would rebuild'} ${page}`);
+  }
+  process.exit();
+}
 
 const clean = (s: string): string => { try { return JSON.stringify(JSON.parse(s)); } catch { return s.replace(/\r/g, '').trimEnd(); } };
 const folder = `utaodo.local/before/${host.replace(/\W/g, '-')}`;
