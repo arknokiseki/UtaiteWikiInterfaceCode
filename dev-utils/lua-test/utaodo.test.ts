@@ -66,6 +66,19 @@ describe('Module:Utaodo Collection season', () => {
     { label: 'Top 100', rows: [{ rank: 1, uploader: 'A', title: 'T' }, { rank: 2, uploader: 'B', title: 'U' }] }, { label: 'Rookie', rows: [] }] })}, {})`))
     .toMatch(/^(?=.*Top 100)(?=.*A)(?!.*Rookie)(?!.*B)/s));
 
+  const chosen = { label: 'Ine', winners: [{ video: 'sm5', uploader: 'W', title: 'T' }, { video: 'sm6', uploader: 'X', title: 'U' }],
+    rows: [{ rank: 1, video: 'sm4', uploader: 'First', title: 'F' }, { rank: 38, video: 'sm5', uploader: 'W', title: 'T' }] };
+  it('a producer chooses the winners, whatever their place', () => {
+    const out = m.eval(`M._winners(${toLua({ rankings: [chosen] })}, {})`);
+    expect(out).toMatch(/Ine[^|]*chosen by the producer/);
+    expect(out).toMatch(/W[\s\S]*X/);
+    expect(out).not.toContain('First');
+  });
+  it('winners in Bucket, with their place if they have one', () => expect(m.json(`M._bucketRows(${toLua({ season: 's', rankings: [chosen] })})`)).toEqual([
+    { season: 's', ranking: 'Ine', place: 1, video: 'sm4', singer: 'First', title: 'F' },
+    { season: 's', ranking: 'Ine', place: 38, video: 'sm5', singer: 'W', title: 'T', award: 'Winner' },
+    { season: 's', ranking: 'Ine', video: 'sm6', singer: 'X', title: 'U', award: 'Winner' }]));
+
   const seasons = [{ slug: 'c' }, { slug: 'b' }, { slug: 'a' }];
   it.each([['c', ['b', '-']], ['b', ['a', 'c']], ['a', ['-', 'b']], ['x', ['-', '-']]])('before and after %s', (slug, out) => expect(m.json(
     `(function() local x, y = M._around(${toLua(seasons)}, '${slug}'); return { x and x.slug or '-', y and y.slug or '-' } end)()`)).toEqual(out));
@@ -99,6 +112,11 @@ describe('Module:Utaodo Collection results', () => {
     const out = m.eval(`M._results({{season='2025-autumn',award='NRC賞',tier='優秀賞',title='T'}}, {})`);
     expect(out).toContain('優秀賞');
     expect(out).not.toContain('nil');
+  });
+  it('a winner of a producer category', () => {
+    const out = m.eval(`M._results({{season='s',ranking='Ine',award='Winner',place=38,title='T'}}, {})`);
+    expect(out).toContain('Ine<div class="udc-sub">Winner</div>');
+    expect(out).toContain('#38');
   });
   it('nothing to show', () => expect(m.eval(`M._results({}, {})`)).toBe(''));
 });

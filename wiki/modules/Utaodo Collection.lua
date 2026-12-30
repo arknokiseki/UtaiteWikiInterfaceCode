@@ -126,13 +126,21 @@ function p._dates(start, finish)
 	return string.format('%d–%s', d1, to)
 end
 
+--- The first place, or in the categories of guest producers those whom they chose.
 function p._winners(data, accounts)
 	local out = {}
 	for _, ranking in ipairs(data.rankings) do
-		for _, row in ipairs(ranking.rows) do
-			if row.rank == 1 then
-				out[#out + 1] = string.format('|-\n! scope="row" | %s\n| %s\n| %s', ranking.label, p._singer(row, accounts), p._video(row))
+		local winners = ranking.winners
+		if not winners then
+			winners = {}
+			for _, row in ipairs(ranking.rows) do
+				if row.rank == 1 then winners[#winners + 1] = row end
 			end
+		end
+		for i, row in ipairs(winners) do
+			local label = i > 1 and '' or string.format('! scope="row"%s | %s%s\n', #winners > 1 and ' rowspan="' .. #winners .. '"' or '',
+				ranking.label, ranking.winners and sub('chosen by the producer') or '')
+			out[#out + 1] = string.format('|-\n%s| %s\n| %s', label, p._singer(row, accounts), p._video(row))
 		end
 	end
 	return '{| class="udc-winners"\n' .. table.concat(out, '\n') .. '\n|}'
@@ -147,7 +155,15 @@ function p._bucketRows(data)
 		out[#out + 1] = more
 	end
 	for _, ranking in ipairs(data.rankings) do
-		for _, row in ipairs(ranking.rows) do add(row, { ranking = ranking.label, place = row.rank }) end
+		local chosen, placed = {}, {}
+		for _, winner in ipairs(ranking.winners or {}) do chosen[winner.video] = true end
+		for _, row in ipairs(ranking.rows) do
+			placed[row.video] = true
+			add(row, { ranking = ranking.label, place = row.rank, award = chosen[row.video] and 'Winner' or nil })
+		end
+		for _, winner in ipairs(ranking.winners or {}) do
+			if not placed[winner.video] then add(winner, { ranking = ranking.label, award = 'Winner' }) end
+		end
 	end
 	for _, row in ipairs(data.awards or {}) do add(row, { award = row.award, tier = row.tier }) end
 	return out
@@ -190,7 +206,7 @@ local function hasShared(data, accounts)
 		end
 	end
 	for _, ranking in ipairs(data.rankings) do
-		if any(ranking.rows) then return true end
+		if any(ranking.rows) or any(ranking.winners or {}) then return true end
 	end
 	return any(data.awards or {})
 end
@@ -321,7 +337,7 @@ function p._results(rows, seasons)
 		local season = bySlug[row.season]
 		items[i] = string.format('<div class="udc-result"><div>%s</div><div>%s</div><div class="udc-place">%s</div><div>%s</div></div>',
 			season and link(season.page, season.label) or text(row.season),
-			row.award and text(row.award) .. sub(row.tier) or text(row.ranking),
+			text(row.ranking or row.award) .. (row.ranking and row.award and sub(row.award) or row.tier and sub(row.tier) or ''),
 			row.place and string.format('#%d', row.place) or '', p._video(row))
 	end
 	local rest = #items - MOST_RESULTS
