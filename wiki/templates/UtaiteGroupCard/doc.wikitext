@@ -1,5 +1,5 @@
 {{Documentation/Header}}
-A rich group card built entirely from a group's own page. Given a group name it reads the image, kanji name and description from that page's infobox via <code><nowiki>{{#invoke:UtaiteUnit|getParameter}}</nowiki></code> and <code><nowiki>{{#invoke:Utaite|getParameter}}</nowiki></code>, then renders the member list with <code><nowiki>{{#invoke:UtaiteGroups|processPage}}</nowiki></code>.
+A rich group card built entirely from a group's own page. Given a group name it reads the image, kanji name and description from that page's infobox via <code><nowiki>{{#invoke:UtaiteUnit|getParameter}}</nowiki></code> and <code><nowiki>{{#invoke:UtaiteParameter|getParameter}}</nowiki></code>, then renders the member list with <code><nowiki>{{#invoke:UtaiteGroups|processPage}}</nowiki></code>.
 
 Because everything is pulled live, a card never needs updating when the group's page changes.
 

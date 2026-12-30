@@ -1,4 +1,4 @@
-<includeonly>{{#if:{{{1|}}}|{{#if:{{{2|}}}|{{#if:{{#invoke:Utaite|getParameter|{{{1}}}|{{{2}}}}}|{{#invoke:Utaite|getParameter|{{{1}}}|{{{2}}}}}|Unknown}}|Parameter/Field "'''{{{2|empty}}}'''" for Utaite Page "'''{{{1|empty}}}'''" is not found inside the Utaite infobox. Please ensure the parameter/field name is correct.}}|Utaite Page for Utaite name '''{{{1|empty}}}''' not found. Please ensure the name is correct.}}</includeonly>__notoc__<!--
+<includeonly>{{#if:{{{1|}}}|{{#if:{{{2|}}}|{{#if:{{#invoke:UtaiteParameter|getParameter|{{{1}}}|{{{2}}}}}|{{#invoke:UtaiteParameter|getParameter|{{{1}}}|{{{2}}}}}|Unknown}}|Parameter/Field "'''{{{2|empty}}}'''" for Utaite Page "'''{{{1|empty}}}'''" is not found inside the Utaite infobox. Please ensure the parameter/field name is correct.}}|Utaite Page for Utaite name '''{{{1|empty}}}''' not found. Please ensure the name is correct.}}</includeonly>__notoc__<!--
 --><noinclude>
 
 == Disambiguation ==

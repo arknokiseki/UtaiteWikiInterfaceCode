@@ -2072,8 +2072,8 @@
       "redirect": false
     },
     {
-      "title": "Module:Utaite",
-      "path": "wiki/modules/Utaite.lua",
+      "title": "Module:UtaiteParameter",
+      "path": "wiki/modules/UtaiteParameter.lua",
       "ns": 828,
       "model": "Scribunto",
       "length": 1431,

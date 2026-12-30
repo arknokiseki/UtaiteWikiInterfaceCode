@@ -6,7 +6,7 @@ Birthdays are not stored in a list — they are derived from infoboxes:
 
 # {{T|Utaite}} adds <code><nowiki>[[Category:Birthday/MM/DD]]</nowiki></code> to a page when <code>birthmonth</code>, <code>birthday</code> '''and <code>birthref</code>''' are all filled in. Without a birth reference the page is instead filed under [[:Category:Utaite with Missing Birth Reference]] and '''will not appear in any birthday listing'''.
 # This template runs a DPL query for that category.
-# Each matching page is passed to {{T|ProcessSingerPage/Birthday}}, which reads <code>image</code>, <code>birthyear</code>, <code>birthmonth</code> and <code>birthday</code> back off that page's infobox using <code><nowiki>{{#invoke:Utaite|getParameter}}</nowiki></code>.
+# Each matching page is passed to {{T|ProcessSingerPage/Birthday}}, which reads <code>image</code>, <code>birthyear</code>, <code>birthmonth</code> and <code>birthday</code> back off that page's infobox using <code><nowiki>{{#invoke:UtaiteParameter|getParameter}}</nowiki></code>.
 # Those values are rendered by {{T|BirthdayEntry}}.
 
 Pages in [[:Category:Deceased Utaite]] are always excluded.
