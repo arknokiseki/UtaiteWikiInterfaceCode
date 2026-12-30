@@ -76,7 +76,9 @@
 
     // Icons for other streaming services.
     // fa: FontAwesome brand class + optional color
-    // uw: UW icon set slug (renders as uw-icon uw-<slug>)
+    // solid: any other FontAwesome icon, for services without one of their own
+    // uw: UW icon set slug (renders as uw-icon uw-<slug>); must be listed on Special:CustomIcon,
+    // or it shows as a plain square
     // If a service is not listed, falls back to a generic link icon.
     // Object.create(null): service_name comes from page-editable JSON, so a
     // plain object literal would let "constructor" / "__proto__" resolve to
@@ -90,8 +92,8 @@
         applemusic:  { fa: 'fa-apple',        color: '#FC3C44' },
         amazonmusic: { fa: 'fa-amazon',       color: '#00A8E1' },
         koebu:       { uw: 'koebu' },
-        tmbox:       { uw: 'tmbox' },
-        twitcast:    { uw: 'twitcast' },
+        tmbox:       { solid: 'fa-music' },
+        twitcast:    { uw: 'twitcasting' },
     });
 
     // Services whose links are dead: render the icon with no link, and show
@@ -122,15 +124,17 @@
         } else if (info.fa) {
             const style = info.color ? ` style="color:${info.color}"` : '';
             iconHtml = `<i class="fa-brands ${info.fa}"${style}></i>`;
+        } else if (info.solid) {
+            iconHtml = `<i class="fa-solid ${info.solid}"></i>`;
         } else {
             iconHtml = `<i class="uw-icon uw-${info.uw}"></i>`;
         }
 
         // Defunct service (e.g. TmBox): keep the icon, drop the dead link,
-        // show the id on hover.
+        // show the name and the id on hover.
         if (DISABLED_SERVICES[name]) {
             const id = DISABLED_SERVICES[name](rawLink);
-            return `<abbr class="no-external" title="${escapeHtml(id)}">${iconHtml}</abbr>`;
+            return `<abbr class="no-external" title="${escapeHtml([svc.service_name, id].filter(Boolean).join(': '))}">${iconHtml}</abbr>`;
         }
 
         // Not an http(s) url: render the icon unlinked with the value on hover.
