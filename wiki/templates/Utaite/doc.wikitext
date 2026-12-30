@@ -810,6 +810,22 @@ This table summarizes how the parameters interact:
 | –
 | 
 |-
+| <code>Nana</code>
+| <code>Nana2</code>
+| Nana Account 1/2
+| The number at the end of a nana profile link, such as 876864.
+| string
+| –
+| 
+|-
+| <code>Nanainfo</code>
+| <code>Nana2info</code>
+| Nana Account 1/2 Info
+| Custom display text for the nana link.
+| string
+| –
+| 
+|-
 | <code>NNDuserpage</code>
 | <code>NNDuserpage2</code>, <code>NNDuserpage3</code>, <br/><code>NNDuserpage4</code>, <code>NNDuserpage5</code>
 | Nico Nico Douga User Page 1-5
@@ -878,6 +894,22 @@ This table summarizes how the parameters interact:
 | <code>othersns2</code>, <code>othersns3</code>, <br/><code>othersns4</code>, <code>othersns5</code>
 | Other SNS 1-5
 | A fully formatted link for any other social media or website not listed.
+| string
+| –
+| 
+|-
+| <code>Voiceblog</code>
+| –
+| Voiceblog
+| The part after voiceblog.jp/ in the old link. Voiceblog is closed, so only the logo is shown, with the ID on hover.
+| string
+| –
+| 
+|-
+| <code>Tmbox</code>
+| –
+| TmBox
+| The ID at the end of the old TmBox link. TmBox is closed, so only the logo is shown, with the ID on hover.
 | string
 | –
 | 
@@ -1096,6 +1128,8 @@ This table summarizes how the parameters interact:
 "Boothinfo": { "aliases": ["Booth2info"], "label": "Booth Page 1/2 Info", "description": "Custom display text for the Booth link.", "type": "string" },
 "Spotify": { "aliases": ["Spotify2"], "label": "Spotify Artist Page 1/2", "description": "The Spotify artist ID.", "type": "string" },
 "Spotifyinfo": { "aliases": ["Spotify2info"], "label": "Spotify Artist Page 1/2 Info", "description": "Custom display text for the Spotify link.", "type": "string" },
+"Nana": { "aliases": ["Nana2"], "label": "Nana Account 1/2", "description": "The number at the end of a nana profile link, such as 876864.", "type": "string" },
+"Nanainfo": { "aliases": ["Nana2info"], "label": "Nana Account 1/2 Info", "description": "Custom display text for the nana link.", "type": "string" },
 "NNDuserpage": { "aliases": ["NNDuserpage2", "NNDuserpage3", "NNDuserpage4", "NNDuserpage5"], "label": "Nico Nico Douga User Page 1-5", "description": "The user ID number for the NND user page.", "type": "number" },
 "NNDuserpageinfo": { "aliases": ["NNDuserpage2info", "NNDuserpage3info", "NNDuserpage4info", "NNDuserpage5info"], "label": "Nico Nico Douga User Page 1-5 Info", "description": "Custom display text for the NND user page link.", "type": "string" },
 "BBuserspace": { "aliases": ["BBuserspace2"], "label": "Bilibili User Space 1/2", "description": "The user ID number for the Bilibili user space.", "type": "number" },
@@ -1103,6 +1137,8 @@ This table summarizes how the parameters interact:
 "Weibo": { "aliases": ["Weibo2"], "label": "Weibo Account 1/2", "description": "The Weibo user ID or custom URL string.", "type": "string" },
 "Weiboinfo": { "aliases": ["Weibo2info"], "label": "Weibo Account 1/2 Info", "description": "Custom display text for the Weibo link.", "type": "string" },
 "othersns": { "aliases": ["othersns2", "othersns3", "othersns4", "othersns5"], "label": "Other SNS 1-5", "description": "A fully formatted link for any other social media or website not listed.", "type": "string" },
+"Voiceblog": { "label": "Voiceblog", "description": "The part after voiceblog.jp/ in the old link. Voiceblog is closed, so only the logo is shown, with the ID on hover.", "type": "string" },
+"Tmbox": { "label": "TmBox", "description": "The ID at the end of the old TmBox link. TmBox is closed, so only the logo is shown, with the ID on hover.", "type": "string" },
 "mylist1": { "aliases": ["mylist2", "mylist3", "mylist4", "mylist5", "mylist6", "mylist7", "mylist8", "mylist9", "mylist10"], "label": "NND Mylist 1-10", "description": "The ID number for a Nico Nico Douga Mylist.", "type": "number" },
 "mylist1info": { "aliases": ["mylist2info", "mylist3info", "mylist4info", "mylist5info", "mylist6info", "mylist7info", "mylist8info", "mylist9info", "mylist10info"], "label": "NND Mylist 1-10 Info", "description": "Custom display text for the NND Mylist link.", "type": "string" },
 "nicommu1": { "aliases": ["nicommu2", "nicommu3", "nicommu4"], "label": "NND Community 1-4", "description": "The ID number for a Nico Nico Douga community (co######).", "type": "string" },
@@ -1202,7 +1238,7 @@ This table summarizes how the parameters interact:
 }
 },
 "paramOrder": [
-"pagename", "uaca", "utca", "image", "imagedescr", "imagesong", "songfeat", "imagegroup", "otherillustrator", "officialillustrator", "officialjapname", "officialromajiname", "officialchinname", "officialpinyinname", "officialengname", "officialnameinfo", "aka", "fanmark", "fanname", "gender", "birthmonth", "birthday", "birthyear", "deathyear", "birthref", "status", "years", "affiliation", "country", "partner", "otheractivity", "cat", "ytsample", "ytsamplesong", "ytsamplesinger", "ytsampleproducer",  "nndsample", "nndsamplesong", "nndsamplesinger", "nndsampleproducer", "signature", "signsize", "YTchannel", "YTchannelinfo", "YTchanneldeleted", "YTusername", "YTinfo", "YTusernamedeleted", "YThandle", "YTHinfo", "YThandledeleted", "Twitter", "Twitterinfo", "Twitcast", "Twitcastinfo", "Instagram", "Instagraminfo", "Threads", "Threadsinfo", "Soundcloud", "Soundcloudinfo", "Twitch", "Twitchinfo", "Bluesky", "Blueskyinfo", "Tiktok", "Tiktokinfo", "Line", "Lineinfo", "LinePage", "LinePageinfo", "Lineqrpage", "Lineqrpageinfo", "BBuserspace", "BBuserspaceinfo", "Weibo", "Weiboinfo", "Marshmallow", "Marshmallowinfo", "Booth", "Boothinfo", "Spotify", "Spotifyinfo", "NNDuserpage", "NNDuserpageinfo", "mylist1", "mylist1info", "nicommu1", "nicommu1info", "NNDchannel1", "NNDchannel1info", "othersns"
+"pagename", "uaca", "utca", "image", "imagedescr", "imagesong", "songfeat", "imagegroup", "otherillustrator", "officialillustrator", "officialjapname", "officialromajiname", "officialchinname", "officialpinyinname", "officialengname", "officialnameinfo", "aka", "fanmark", "fanname", "gender", "birthmonth", "birthday", "birthyear", "deathyear", "birthref", "status", "years", "affiliation", "country", "partner", "otheractivity", "cat", "ytsample", "ytsamplesong", "ytsamplesinger", "ytsampleproducer", "nndsample", "nndsamplesong", "nndsamplesinger", "nndsampleproducer", "signature", "signsize", "YTchannel", "YTchannelinfo", "YTchanneldeleted", "YTusername", "YTinfo", "YTusernamedeleted", "YThandle", "YTHinfo", "YThandledeleted", "NNDuserpage", "NNDuserpageinfo", "BBuserspace", "BBuserspaceinfo", "Twitter", "Twitterinfo", "Instagram", "Instagraminfo", "Tiktok", "Tiktokinfo", "Line", "Lineinfo", "LinePage", "LinePageinfo", "Lineqrpage", "Lineqrpageinfo", "Threads", "Threadsinfo", "Weibo", "Weiboinfo", "Bluesky", "Blueskyinfo", "Twitcast", "Twitcastinfo", "Twitch", "Twitchinfo", "Spotify", "Spotifyinfo", "Soundcloud", "Soundcloudinfo", "Nana", "Nanainfo", "Booth", "Boothinfo", "Marshmallow", "Marshmallowinfo", "othersns", "Voiceblog", "Tmbox", "mylist1", "mylist1info", "nicommu1", "nicommu1info", "NNDchannel1", "NNDchannel1info"
 ],
 "format": "block"
 }

@@ -1,6 +1,8 @@
 <noinclude><span style="color: red; font-weight: bold"><span style="text-decoration: underline;"> Warning</span>: The <span style="color:#FF496C">age</span> field is deprecated on the latest update.</span></noinclude><div id="utaite-schema-data" style="display:none;"
   data-name="{{PAGENAME}}"
-  data-type="{{#if:{{{affiliation|}}}{{{RecordLabel|}}}|MusicGroup|Person}}"
+  data-type="Person"
+  data-memberof="{{#if:{{{affiliation|}}}|{{#invoke:AffiliationParser|getFirst|{{{affiliation}}}}}}}"
+  data-altname="{{#if:{{{officialjapname|}}}|{{#invoke:TextCleaner|cleanName|{{{officialjapname}}}}}}}"
   data-ythandle="{{{YThandle|}}}"
   data-twitter="{{{Twitter|}}}"
   data-instagram="{{{Instagram|}}}"
@@ -81,72 +83,66 @@
 	<data source="affiliation"><label>Affiliation</label></data>
 	<group collapse="open" row-items="7">
 		<header>SNS</header><!--
-			YouTube--><!--
+			Videos
 			--><data source="YTchannel"><format><center>{{YtC|{{#explode:{{{YTchannel}}}| |0}}|{{#if:{{{YTchannelinfo|}}}|{{{YTchannelinfo}}}|{{{YTchannel}}}}}||{{{YTchanneldeleted|}}}}}</center></format></data>
 			<data source="YTchannel2"><format><center>{{YtC|{{#explode:{{{YTchannel2}}}| |0}}|{{#if:{{{YTchannel2info|}}}|{{{YTchannel2info}}}}}||{{{YTchannel2deleted|}}}}}</center></format></data>
 			<data source="YTusername"><format><center>{{YtC|{{{YTusername}}}|{{#if:{{{YTinfo|}}}|{{{YTinfo}}}}}|username|{{{YTusernamedeleted|}}}}}</center></format></data>
 			<data source="YTusername2"><format><center>{{YtC|{{{YTusername2}}}|{{#if:{{{YT2info|}}}|{{{YT2info}}}}}|username|{{{YTusername2deleted|}}}}}</center></format></data>
 			<data source="YTusername3"><format><center>{{YtC|{{{YTusername3}}}|{{#if:{{{YT3info|}}}|{{{YT3info}}}}}|username|{{{YTusername3deleted|}}}}}</center></format></data>
 			<data source="YTusername4"><format><center>{{YtC|{{{YTusername4}}}|{{#if:{{{YT4info|}}}|{{{YT4info}}}}}|username|{{{YTusername4deleted|}}}}}</center></format></data>
-	        <data source="YThandle"><format><center>{{YtC|@{{{YThandle}}}|{{#if:{{{YTHinfo|}}}|{{{YTHinfo}}}|@{{{YThandle}}}}}||{{{YThandledeleted|}}}}}</center></format></data>
-	        <data source="YThandle2"><format><center>{{YtC|@{{{YThandle2}}}|{{#if:{{{YTH2info|}}}|{{{YTH2info}}}}}||{{{YThandle2deleted|}}}}}</center></format></data>
-	        <data source="YThandle3"><format><center>{{YtC|@{{{YThandle3}}}|{{#if:{{{YTH3info|}}}|{{{YTH3info}}}}}||{{{YThandle3deleted|}}}}}</center></format></data>
-	        <data source="YThandle4"><format><center>{{YtC|@{{{YThandle4}}}|{{#if:{{{YTH4info|}}}|{{{YTH4info}}}}}||{{{YThandle4deleted|}}}}}</center></format></data><!--
-	        Twitcasting--><!--
-	        --><data source="Twitcast"><format><center>{{Twitcast|{{{Twitcast}}}|{{#if:{{{Twitcastinfo|}}}|{{{Twitcastinfo}}}|}}}}</center></format></data>
-			<data source="Twitcast2"><format><center>{{Twitcast|{{{Twitcast2}}}|{{#if:{{{Twitcast2info|}}}|{{{Twitcast2info}}}|}}}}</center></format></data><!--
-			Instagram Accounts--><!--
-			--><data source="Instagram"><format><center>{{Instagram|{{{Instagram}}}|{{#if:{{{Instagraminfo|}}}|{{{Instagraminfo}}}|}}}}</center></format></data>
-			<data source="Instagram2"><format><center>{{Instagram|{{{Instagram2}}}|{{#if:{{{Instagram2info|}}}|{{{Instagram2info}}}|}}}}</center></format></data><!--
-			Threads Accounts--><!--
-			--><data source="Threads"><format><center>{{Threads|{{{Threads}}}|{{#if:{{{Threadsinfo|}}}|{{{Threadsinfo}}}|}}}}</center></format></data><!--
-			Soundcloud Accounts--><!--
-			--><data source="Soundcloud"><format><center>{{Soundcloud|{{{Soundcloud}}}|{{#if:{{{Soundcloudinfo|}}}|{{{Soundcloudinfo}}}|}}}}</center></format></data>
-			<data source="Soundcloud2"><format><center>{{Soundcloud|{{{Soundcloud2}}}|{{#if:{{{Soundcloud2info|}}}|{{{Soundcloud2info}}}|}}}}</center></format></data><!--
-			X--><!--
-			--><data source="Twitter"><format><center>{{Twitter|{{{Twitter}}}|{{#if:{{{Twitterinfo|}}}|{{{Twitterinfo}}}|}}}}</center></format></data>
-			<data source="Twitter2"><format><center>{{Twitter|{{{Twitter2}}}|{{#if:{{{Twitter2info|}}}|{{{Twitter2info}}}|}}}}</center></format></data>
-			<data source="Twitter3"><format><center>{{Twitter|{{{Twitter3}}}|{{#if:{{{Twitter3info|}}}|{{{Twitter3info}}}|}}}}</center></format></data>
-			<data source="Twitter4"><format><center>{{Twitter|{{{Twitter4}}}|{{#if:{{{Twitter4info|}}}|{{{Twitter4info}}}|}}}}</center></format></data><!--
-			Twitch--><!--
-			--><data source="Twitch"><format><center>{{Twitch|{{{Twitch}}}|{{#if:{{{Twitchinfo|}}}|{{{Twitchinfo}}}|}}}}</center></format></data><!--
-			Bluesky--><!--
-			--><data source="Bluesky"><format><center>{{Bluesky|{{{Bluesky}}}|{{#if:{{{Blueskyinfo|}}}|{{{Blueskyinfo}}}|}}}}</center></format></data><!--
-			Line@ --><!--
-			--><data source="Line"><format><center>{{Line|{{{Line}}}|{{#if:{{{Lineinfo|}}}|{{{Lineinfo}}}}}}}</center></format></data>
-			<data source="Line2"><format><center>{{Line|{{{Line2}}}|{{#if:{{{Line2info|}}}|{{{Line2info}}}}}}}</center></format></data>
-			<data source="LinePage"><format><center>{{Line|{{{LinePage}}}|{{#if:{{{LinePageinfo|}}}|{{{LinePageinfo}}}}}|LinePage}}</center></format></data>
-			<data source="Lineqrpage"><format><center>{{Line|{{{Lineqrpage}}}|{{#if:{{{Lineqrpageinfo|}}}|{{{Lineqrpageinfo}}}}}|LineQR}}</center></format></data><!--
-			Tiktok--><!--
-			--><data source="Tiktok"><format><center>{{Tiktok|{{{Tiktok}}}|{{#if:{{{Tiktokinfo|}}}|{{{Tiktokinfo}}}|}}|size=16px}}</center></format></data>
-			<data source="Tiktok2"><format><center>{{Tiktok|{{{Tiktok2}}}|{{#if:{{{Tiktok2info|}}}|{{{Tiktok2info}}}|}}|size=16px}}</center></format></data><!--
-	        Marshmallow
-	        --><data source="Marshmallow"><format><center>{{Marshmallow|{{{Marshmallow}}}|{{#if:{{{Marshmallowinfo|}}}|{{{Marshmallowinfo}}}|}}}}</center></format></data><!--
-	        Booth
-	        --><data source="Booth"><format><center>{{Booth|{{{Booth}}}|{{#if:{{{Boothinfo|}}}|{{{Boothinfo}}}|}}}}</center></format></data>
-	        <data source="Booth2"><format><center>{{Booth|{{{Booth2}}}|{{#if:{{{Booth2info|}}}|{{{Booth2info}}}|}}}}</center></format></data><!--
-	        Spotify--><!--
-	        --><data source="Spotify"><format><center>{{Spotify|{{{Spotify}}}|{{#if:{{{Spotifyinfo|}}}|{{{Spotifyinfo}}}|}}}}</center></format></data>
-	        <data source="Spotify2"><format><center>{{Spotify|{{{Spotify2}}}|{{#if:{{{Spotify2info|}}}|{{{Spotify2info}}}|}}}}</center></format></data>
-			<data source="Spotify3"><format><center>{{Spotify|{{{Spotify3}}}|{{#if:{{{Spotify3info|}}}|{{{Spotify3info}}}|}}}}</center></format></data><!--
-	        NND--><!--
-	        --><data source="NNDuserpage"><format><center>{{Nicovideo|{{{NNDuserpage}}}|{{#if:{{{NNDuserpageinfo|}}}|{{{NNDuserpageinfo}}}}}|user}}</center></format></data>
+			<data source="YThandle"><format><center>{{YtC|@{{{YThandle}}}|{{#if:{{{YTHinfo|}}}|{{{YTHinfo}}}|@{{{YThandle}}}}}||{{{YThandledeleted|}}}}}</center></format></data>
+			<data source="YThandle2"><format><center>{{YtC|@{{{YThandle2}}}|{{#if:{{{YTH2info|}}}|{{{YTH2info}}}}}||{{{YThandle2deleted|}}}}}</center></format></data>
+			<data source="YThandle3"><format><center>{{YtC|@{{{YThandle3}}}|{{#if:{{{YTH3info|}}}|{{{YTH3info}}}}}||{{{YThandle3deleted|}}}}}</center></format></data>
+			<data source="YThandle4"><format><center>{{YtC|@{{{YThandle4}}}|{{#if:{{{YTH4info|}}}|{{{YTH4info}}}}}||{{{YThandle4deleted|}}}}}</center></format></data>
+			<data source="NNDuserpage"><format><center>{{Nicovideo|{{{NNDuserpage}}}|{{#if:{{{NNDuserpageinfo|}}}|{{{NNDuserpageinfo}}}}}|user}}</center></format></data>
 			<data source="NNDuserpage2"><format><center>{{Nicovideo|{{{NNDuserpage2}}}|{{#if:{{{NNDuserpage2info|}}}|{{{NNDuserpage2info}}}}}|user}}</center></format></data>
 			<data source="NNDuserpage3"><format><center>{{Nicovideo|{{{NNDuserpage3}}}|{{#if:{{{NNDuserpage3info|}}}|{{{NNDuserpage3info}}}}}|user}}</center></format></data>
 			<data source="NNDuserpage4"><format><center>{{Nicovideo|{{{NNDuserpage4}}}|{{#if:{{{NNDuserpage4info|}}}|{{{NNDuserpage4info}}}}}|user}}</center></format></data>
-			<data source="NNDuserpage5"><format><center>{{Nicovideo|{{{NNDuserpage5}}}|{{#if:{{{NNDuserpage5info|}}}|{{{NNDuserpage5info}}}}}|user}}</center></format></data><!--
-			Bilibili--><!--
-			--><data source="BBuserspace"><format><center>{{BBSpace|{{{BBuserspace}}}|{{#if:{{{BBuserspaceinfo|}}}|{{{BBuserspaceinfo}}}}}}}</center></format></data>
+			<data source="NNDuserpage5"><format><center>{{Nicovideo|{{{NNDuserpage5}}}|{{#if:{{{NNDuserpage5info|}}}|{{{NNDuserpage5info}}}}}|user}}</center></format></data>
+			<data source="BBuserspace"><format><center>{{BBSpace|{{{BBuserspace}}}|{{#if:{{{BBuserspaceinfo|}}}|{{{BBuserspaceinfo}}}}}}}</center></format></data>
 			<data source="BBuserspace2"><format><center>{{BBSpace|{{{BBuserspace2}}}|{{#if:{{{BBuserspace2info|}}}|{{{BBuserspace2info}}}}}}}</center></format></data><!--
-			Weibo--><!--
-			--><data source="Weibo"><format><center>{{Weibo|{{{Weibo}}}|{{#if:{{{Weiboinfo|}}}|{{{Weiboinfo}}}}}}}</center></format></data>
-			<data source="Weibo2"><format><center>{{Weibo|{{{Weibo2}}}|{{#if:{{{Weibo2info|}}}|{{{Weibo2info}}}}}}}</center></format></data><!--
-	        Other (website or blog site)
-	        --><data source="othersns"><format><center>{{{othersns}}}</center></format></data><!--
-	        --><data source="othersns2"><format><center>{{{othersns2}}}</center></format></data><!--
-	        --><data source="othersns3"><format><center>{{{othersns3}}}</center></format></data><!--
-	        --><data source="othersns4"><format><center>{{{othersns4}}}</center></format></data><!--
-	        --><data source="othersns5"><format><center>{{{othersns5}}}</center></format></data>
+			Social
+			--><data source="Twitter"><format><center>{{Twitter|{{{Twitter}}}|{{#if:{{{Twitterinfo|}}}|{{{Twitterinfo}}}|}}}}</center></format></data>
+			<data source="Twitter2"><format><center>{{Twitter|{{{Twitter2}}}|{{#if:{{{Twitter2info|}}}|{{{Twitter2info}}}|}}}}</center></format></data>
+			<data source="Twitter3"><format><center>{{Twitter|{{{Twitter3}}}|{{#if:{{{Twitter3info|}}}|{{{Twitter3info}}}|}}}}</center></format></data>
+			<data source="Twitter4"><format><center>{{Twitter|{{{Twitter4}}}|{{#if:{{{Twitter4info|}}}|{{{Twitter4info}}}|}}}}</center></format></data>
+			<data source="Instagram"><format><center>{{Instagram|{{{Instagram}}}|{{#if:{{{Instagraminfo|}}}|{{{Instagraminfo}}}|}}}}</center></format></data>
+			<data source="Instagram2"><format><center>{{Instagram|{{{Instagram2}}}|{{#if:{{{Instagram2info|}}}|{{{Instagram2info}}}|}}}}</center></format></data>
+			<data source="Tiktok"><format><center>{{Tiktok|{{{Tiktok}}}|{{#if:{{{Tiktokinfo|}}}|{{{Tiktokinfo}}}|}}|size=16px}}</center></format></data>
+			<data source="Tiktok2"><format><center>{{Tiktok|{{{Tiktok2}}}|{{#if:{{{Tiktok2info|}}}|{{{Tiktok2info}}}|}}|size=16px}}</center></format></data>
+			<data source="Line"><format><center>{{Line|{{{Line}}}|{{#if:{{{Lineinfo|}}}|{{{Lineinfo}}}}}}}</center></format></data>
+			<data source="Line2"><format><center>{{Line|{{{Line2}}}|{{#if:{{{Line2info|}}}|{{{Line2info}}}}}}}</center></format></data>
+			<data source="LinePage"><format><center>{{Line|{{{LinePage}}}|{{#if:{{{LinePageinfo|}}}|{{{LinePageinfo}}}}}|LinePage}}</center></format></data>
+			<data source="Lineqrpage"><format><center>{{Line|{{{Lineqrpage}}}|{{#if:{{{Lineqrpageinfo|}}}|{{{Lineqrpageinfo}}}}}|LineQR}}</center></format></data>
+			<data source="Threads"><format><center>{{Threads|{{{Threads}}}|{{#if:{{{Threadsinfo|}}}|{{{Threadsinfo}}}|}}}}</center></format></data>
+			<data source="Weibo"><format><center>{{Weibo|{{{Weibo}}}|{{#if:{{{Weiboinfo|}}}|{{{Weiboinfo}}}}}}}</center></format></data>
+			<data source="Weibo2"><format><center>{{Weibo|{{{Weibo2}}}|{{#if:{{{Weibo2info|}}}|{{{Weibo2info}}}}}}}</center></format></data>
+			<data source="Bluesky"><format><center>{{Bluesky|{{{Bluesky}}}|{{#if:{{{Blueskyinfo|}}}|{{{Blueskyinfo}}}|}}}}</center></format></data><!--
+			Live
+			--><data source="Twitcast"><format><center>{{Twitcast|{{{Twitcast}}}|{{#if:{{{Twitcastinfo|}}}|{{{Twitcastinfo}}}|}}}}</center></format></data>
+			<data source="Twitcast2"><format><center>{{Twitcast|{{{Twitcast2}}}|{{#if:{{{Twitcast2info|}}}|{{{Twitcast2info}}}|}}}}</center></format></data>
+			<data source="Twitch"><format><center>{{Twitch|{{{Twitch}}}|{{#if:{{{Twitchinfo|}}}|{{{Twitchinfo}}}|}}}}</center></format></data><!--
+			Music and audio
+			--><data source="Spotify"><format><center>{{Spotify|{{{Spotify}}}|{{#if:{{{Spotifyinfo|}}}|{{{Spotifyinfo}}}|}}}}</center></format></data>
+			<data source="Spotify2"><format><center>{{Spotify|{{{Spotify2}}}|{{#if:{{{Spotify2info|}}}|{{{Spotify2info}}}|}}}}</center></format></data>
+			<data source="Spotify3"><format><center>{{Spotify|{{{Spotify3}}}|{{#if:{{{Spotify3info|}}}|{{{Spotify3info}}}|}}}}</center></format></data>
+			<data source="Soundcloud"><format><center>{{Soundcloud|{{{Soundcloud}}}|{{#if:{{{Soundcloudinfo|}}}|{{{Soundcloudinfo}}}|}}}}</center></format></data>
+			<data source="Soundcloud2"><format><center>{{Soundcloud|{{{Soundcloud2}}}|{{#if:{{{Soundcloud2info|}}}|{{{Soundcloud2info}}}|}}}}</center></format></data>
+			<data source="Nana"><format><center>{{Nana|{{{Nana}}}|{{#if:{{{Nanainfo|}}}|{{{Nanainfo}}}|nana}}}}</center></format></data>
+			<data source="Nana2"><format><center>{{Nana|{{{Nana2}}}|{{#if:{{{Nana2info|}}}|{{{Nana2info}}}|nana}}}}</center></format></data><!--
+			Shop and questions
+			--><data source="Booth"><format><center>{{Booth|{{{Booth}}}|{{#if:{{{Boothinfo|}}}|{{{Boothinfo}}}|}}}}</center></format></data>
+			<data source="Booth2"><format><center>{{Booth|{{{Booth2}}}|{{#if:{{{Booth2info|}}}|{{{Booth2info}}}|}}}}</center></format></data>
+			<data source="Marshmallow"><format><center>{{Marshmallow|{{{Marshmallow}}}|{{#if:{{{Marshmallowinfo|}}}|{{{Marshmallowinfo}}}|}}}}</center></format></data><!--
+			Other (website or blog site)
+			--><data source="othersns"><format><center>{{{othersns}}}</center></format></data>
+			<data source="othersns2"><format><center>{{{othersns2}}}</center></format></data>
+			<data source="othersns3"><format><center>{{{othersns3}}}</center></format></data>
+			<data source="othersns4"><format><center>{{{othersns4}}}</center></format></data>
+			<data source="othersns5"><format><center>{{{othersns5}}}</center></format></data><!--
+			Closed sites: only the logo, with the ID on hover
+			--><data source="Voiceblog"><format><center>{{Voiceblog|{{{Voiceblog}}}}}</center></format></data>
+			<data source="Tmbox"><format><center>{{TmBox|{{{Tmbox}}}}}</center></format></data>
 	</group>
 	
 	<group collapse="open" row-items="7">
@@ -216,7 +212,7 @@ song}}}|singer={{{nndsamplesinger|{{BASEPAGENAME}}}}}|producer={{{nndsampleprodu
 	-->		}}<!--
 	-->		|<!--if other than main namespace, insert nothing
 	-->	}}<!--
--->{{main other|[[Category:Page with Utaite Template]]|}}</includeonly><!--
+-->{{main other|[[Category:Page with Utaite Template]][[Category:Utaite]]|}}</includeonly><!--
 --><includeonly>{{main other|{{#invoke:Bucket|put
 |utaite
 |name = {{{pagename|{{PAGENAME}}}}}
