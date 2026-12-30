@@ -42,7 +42,7 @@ The old `mass*` gadgets were taken out of the gadget list on 2026-12-30.
 
 ## Open Upload files to everybody
 
-It starts for staff only, at `Special:Backstage/upload`. When it has proved itself:
+Done on 2026-12-30. It started for staff only, at `Special:Backstage/upload`, which still works.
 
 1. A sysop creates `Module:SpeciallyCursed/BatchUpload` from `wiki/modules/SpeciallyCursed/BatchUpload.lua`,
    and protects it like the other modules there.
@@ -69,7 +69,7 @@ Use a dry run on live first, then one or two pages in your own user space.
 
 **As cm, sysop, ordinary user and logged out**
 
-- [ ] cm and sysop: "Delete pages", "Edit categories" and "Move pages" are in the page's More menu. The others don't have them.
+- [ ] cm and sysop: "Delete pages", "Edit categories" and "Move pages" are in the page's More menu. The others don't have them. Everybody signed in has "Upload files".
 - [ ] Ordinary user and logged out: `Special:Backstage` shows one sentence and nothing else.
 - [ ] Sysop only: a rename offers "Leave a redirect at the old name".
 
