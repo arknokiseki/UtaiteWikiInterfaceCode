@@ -543,11 +543,13 @@ end
 function p.icon(frame, account, index)
 	local site = index.bySite[account.site]
 	if not site.template then
-		if account.url then
-			return string.format('<abbr class="no-external" title="%s">[%s <i class="fa-solid fa-globe"></i>]</abbr>',
-				mw.text.encode(account.note or account.url), account.url)
+		-- Any other site: an address gets a globe, an icon made by hand stays as it is
+		if not account.id:match('^https?://') then return account.id end
+		local globe, title = '<i class="fa-solid fa-globe"></i>', mw.text.encode(account.note or account.id)
+		if account.deleted then
+			return '<abbr class="no-external" title="Deleted: ' .. title .. '"><span class="dead-icon-link">' .. globe .. '</span></abbr>'
 		end
-		return account.id
+		return '<abbr class="no-external" title="' .. title .. '">[' .. account.id .. ' ' .. globe .. ']</abbr>'
 	end
 	local args = {}
 	for k, v in pairs(site.args or {}) do args[k] = v end

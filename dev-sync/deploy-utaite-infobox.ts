@@ -50,7 +50,10 @@ const STEPS: Record<string, [page: string, file: string][]> = {
   ],
 };
 
-const clean = (s: string) => s.replace(/\r/g, '').trimEnd();
+/** Without differences in line endings; JSON pages without differences in layout. */
+function clean(s: string): string {
+  try { return JSON.stringify(JSON.parse(s)); } catch { return s.replace(/\r/g, '').trimEnd(); }
+}
 function base(file: string): string | null {
   try {
     return execFileSync('git', ['show', `${BASE}:${file}`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });

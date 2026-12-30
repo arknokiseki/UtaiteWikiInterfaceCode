@@ -254,6 +254,9 @@ describe('Module:SNS icon', () => {
   it('othersns: by hand, or only an address', () => {
     expect(icon({ othersns: '[[File:A.png]]' })).toEqual({ text: '[[File:A.png]]' });
     expect(icon({ othersns: 'https://glumusic.net/a' })).toEqual({ text: expect.stringContaining('[https://glumusic.net/a <i class="fa-solid fa-globe"></i>]') });
+    const gone = (icon({ othersns: 'https://glumusic.net/a', othersnsd: 'yes' }) as { text: string }).text;
+    expect(gone).toContain('title="Deleted: https://glumusic.net/a"');
+    expect(gone).not.toContain('[https');
   });
 });
 
