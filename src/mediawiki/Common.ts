@@ -16,7 +16,7 @@
 // Pinned to a commit: a branch URL would run whatever is pushed there next, for everyone.
 // To update, read the new file first, then change the commit.
 mw.loader.load("https://cdn.jsdelivr.net/gh/lihaohong6/MirahezeDevScripts@ad01223a4bde6986385be9d5f67bcc0488c51501/dist/FilterTable/gadget-impl.js");
-mw.loader.using( ['mediawiki.util', 'mediawiki.notify'] ).done( function () {
+mw.loader.using( ['mediawiki.util'] ).done( function () {
 /* Begin of mw.loader.using callback */
 
 /**

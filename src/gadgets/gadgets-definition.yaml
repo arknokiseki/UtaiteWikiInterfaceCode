@@ -317,6 +317,7 @@ gadgets:
       code:
         - SonglistEditModel.ts
         - SonglistEditDraft.ts
+        - SonglistWikitext.ts
         - SonglistPaste.ts
         - SonglistEditDialog.ts
         - SonglistEditCommit.ts
