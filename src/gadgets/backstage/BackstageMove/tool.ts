@@ -14,9 +14,12 @@ const CAN_REDIRECT = ['wikitext', 'css', 'javascript', 'Scribunto'];
 /** 8 moves a minute, with a little room */
 const SLOW = 7600;
 
-interface Target { title: string; ns: number; exists: boolean; single: boolean; refused?: string }
-/** One page this run moved. The id finds it again, whatever its title is by then. */
-interface Moved { from: string; to: string; pageid: number }
+interface Target { title: string; ns: number; exists: boolean; single: boolean; talk?: string; refused?: string }
+/**
+ * One page this run moved. The id finds it again, whatever its title is by then; 0 when it
+ * could not be found out. `replaced`: there was a redirect at the new title before.
+ */
+interface Moved { from: string; to: string; pageid: number; replaced: boolean }
 /** A redirect this run changed from the title `was` to the title `is` */
 interface Repointed { pageid: number; title: string; was: string; is: string }
 interface Undo { kind: 'move'; to: string; pageid: number; replaced: boolean; along: Moved[]; redirects: Repointed[] }
@@ -37,7 +40,7 @@ async function targets(wanted: string[], api: Api): Promise<Record<string, Targe
   });
   for (let i = 0; i < ask.length; i += BATCH) {
     const batch = ask.slice(i, i + BATCH);
-    const { query = {} } = await api.get({ action: 'query', prop: 'info', titles: batch });
+    const { query = {} } = await api.get({ action: 'query', prop: 'info', inprop: 'associatedpage', titles: batch });
     const now: Record<string, string> = Object.create(null);
     (query.normalized || []).forEach((n: any) => { now[n.fromencoded ? decodeURIComponent(n.from) : n.from] = n.to; });
     const pages: Record<string, any> = Object.create(null);
@@ -48,7 +51,11 @@ async function targets(wanted: string[], api: Api): Promise<Record<string, Targe
       const page = pages[title];
       if (elsewhere.indexOf(title) !== -1 || elsewhere.indexOf(input) !== -1) refuse(input, 'is on another wiki');
       else if (!page || page.invalid || page.special) refuse(input, 'is not a valid title');
-      else found[input] = { title: page.title, ns: page.ns, exists: !page.missing, single: !!page.new };
+      else {
+        found[input] = {
+          title: page.title, ns: page.ns, exists: !page.missing, single: !!page.new, talk: page.ns % 2 === 0 ? page.associatedpage : undefined,
+        };
+      }
     });
   }
   return found;
@@ -233,94 +240,127 @@ export function createTool(titles: Titles): Tool {
         row.notes = [`→ ${target.title}`];
       });
 
-      // A page that travels with another one must not be in the list for itself, and must not
-      // go where another one is about to leave from: it would end up somewhere nobody chose.
-      const talk = form.talk ? await talkTitles(open().map((row) => row.title), api) : {};
-      const going = open();
-      const verdict: (() => void)[] = [];
-      going.forEach((row) => going.forEach((other) => {
-        if (row === other) return;
-        const roots = bySubpages(other, form) ? [other.title + '/'] : [];
-        const own = talk[other.title];
-        if (own && bySubpages(other, form)) roots.push(own + '/');
-        const carried = (title: string): boolean => title === own || roots.some((root) => title.indexOf(root) === 0);
-        if (carried(row.title)) {
-          const there = row.title.indexOf(other.title + '/') === 0 && other.data.to + row.title.slice(other.title.length) === row.data.to;
-          verdict.push(() => (there ? skip(row, `Moves along with “${other.title}”`)
-            : block(row, `It would move along with “${other.title}” first. Move it in a run of its own`)));
-        } else if (carried(row.data.to)) {
-          verdict.push(() => block(row, `“${row.data.to}” would move on with “${other.title}”. Move it in a run of its own`));
-        }
-      }));
-      verdict.forEach((say) => say());
-
+      const about: Record<string, Around & { all: boolean }> = Object.create(null);
       for (let i = 0, live = open(); i < live.length; i += BATCH) {
         const batch = live.slice(i, i + BATCH);
         const { pages, all } = await around(batch.map((row) => row.title), api);
-        for (const row of batch) {
-          const warn = (note: string): void => { row.state = 'warning'; row.notes.push(note); };
-          const { links, redirects } = pages[row.title] || { links: 0, redirects: [] };
-          const target = found[wanted[row.id]];
-          // MediaWiki moves over a redirect to the page itself, when it was never anything else
-          if (target.exists && !(target.single && redirects.some((r) => r.title === target.title))) { block(row, `There is a page at “${target.title}” already`); continue; }
-          if (target.exists) row.notes.push('Takes the place of a redirect to it');
-          if (row.data.redirect) warn('This page is a redirect: only the redirect moves, not the page it points to');
+        batch.forEach((row) => { about[row.title] = Object.assign({ links: 0, redirects: [], all }, pages[row.title]); });
+      }
+      open().forEach((row) => {
+        const target = found[wanted[row.id]];
+        if (!target.exists) return;
+        // MediaWiki moves over a redirect to the page itself, when it was never anything else
+        if (target.single && about[row.title].redirects.some((r) => r.title === target.title)) row.notes.push('Takes the place of a redirect to it');
+        else block(row, `There is a page at “${target.title}” already`);
+      });
 
-          const lasting = CAN_REDIRECT.indexOf(row.data.model) !== -1;
-          const say = (n: number, complete: boolean, what: string): void => {
-            if (!n && complete) return;
-            const count = `${several(n, 'page links', 'pages link')} to ${what}${complete ? '' : ', or more'}`;
-            if (quiet(form, api)) warn(`${count}, and no redirect is left there`);
-            else row.notes.push(`${count}. The redirect keeps that working`);
-          };
-          if (!lasting) warn('This kind of page can’t leave a redirect: whatever names the old address stops finding it');
-          else say(links, all, 'the old title');
-          let older = redirects.filter((r) => r.title !== target.title).length;
+      // Where a page ends up when `other` moves and takes it along; null when it stays
+      const talk = form.talk ? await talkTitles(open().map((row) => row.title), api) : {};
+      const carried = (other: Row, title: string): string | null => {
+        const to = found[wanted[other.id]];
+        const own = talk[other.title];
+        const along = bySubpages(other, form);
+        if (along && title.indexOf(other.title + '/') === 0) return to.title + title.slice(other.title.length);
+        if (own && title === own) return to.talk || '';
+        if (own && along && title.indexOf(own + '/') === 0) return (to.talk || '') + title.slice(own.length);
+        return null;
+      };
+      // A listed page that should go elsewhere must not be carried off, even if its own row can't move
+      const listed = rows.filter((row, i) => row.data.pageid && !rows.some((r, k) => k < i && r.title === row.title));
+      open().forEach((other) => {
+        const torn = listed.filter((row) => {
+          const there = row === other ? null : carried(other, row.title);
+          const wish = wanted[row.id] && found[wanted[row.id]];
+          return there !== null && (!wish || wish.title !== there);
+        })[0];
+        if (torn) block(other, `“${torn.title}” would move along, but this list wants it somewhere else. Move that one first, then this page in a run of its own`);
+      });
+      // Nothing may go where another page is about to leave from: it would move on from there
+      open().forEach((row) => {
+        const on = open().filter((other) => other !== row && carried(other, row.data.to) !== null)[0];
+        if (on) block(row, `“${row.data.to}” would move on with “${on.title}”. Move it in a run of its own`);
+      });
+      const going = open();
+      going.forEach((row) => {
+        const by = going.filter((other) => other !== row && carried(other, row.title) !== null)[0];
+        if (by) skip(row, `Moves along with “${by.title}”`);
+      });
 
-          const sub = row.data.ns === NS_FILE ? { titles: [], more: false } : await subpagesOf(row.title, row.data.ns, api);
-          if (sub.titles.length) {
-            const n = sub.more ? `more than ${SUBPAGES} subpages` : several(sub.titles.length, 'subpage', 'subpages');
-            if (!form.subpages) warn(`Its ${n} stay at the old title`);
-            else {
-              if (sub.more) warn(`It has ${n}, and only the first ${SUBPAGES} move`);
-              else row.notes.push(`With ${n}`);
-              const json = sub.titles.filter((title) => /\.json$/.test(title)).length;
-              if (json) warn(`${several(json, 'JSON subpage', 'JSON subpages')} can’t leave a redirect: whatever names the old address stops finding it`);
-              let subLinks = 0;
-              let complete = true;
-              for (let k = 0; k < sub.titles.length; k += BATCH) {
-                const part = await around(sub.titles.slice(k, k + BATCH), api);
-                complete = complete && part.all;
-                Object.keys(part.pages).forEach((title) => { subLinks += part.pages[title].links; older += part.pages[title].redirects.length; });
-              }
-              say(subLinks, complete, 'its subpages');
+      for (const row of open()) {
+        const warn = (note: string): void => { row.state = 'warning'; row.notes.push(note); };
+        const { links, redirects, all } = about[row.title];
+        const target = found[wanted[row.id]];
+        if (row.data.redirect) warn('This page is a redirect: only the redirect moves, not the page it points to');
+
+        const lasting = CAN_REDIRECT.indexOf(row.data.model) !== -1;
+        const say = (n: number, complete: boolean, what: string): void => {
+          if (!n && complete) return;
+          const count = `${several(n, 'page links', 'pages link')} to ${what}${complete ? '' : ', or more'}`;
+          if (quiet(form, api)) warn(`${count}, and no redirect is left there`);
+          else row.notes.push(`${count}. The redirect keeps that working`);
+        };
+        if (!lasting) warn('This kind of page can’t leave a redirect: whatever names the old address stops finding it');
+        else say(links, all, 'the old title');
+        let older = redirects.filter((r) => r.title !== target.title).length;
+
+        const sub = row.data.ns === NS_FILE ? { titles: [], more: false } : await subpagesOf(row.title, row.data.ns, api);
+        if (sub.titles.length) {
+          const n = sub.more ? `more than ${SUBPAGES} subpages` : several(sub.titles.length, 'subpage', 'subpages');
+          if (!form.subpages) warn(`Its ${n} stay at the old title`);
+          else {
+            if (sub.more) warn(`It has ${n}, and only the first ${SUBPAGES} move`);
+            else row.notes.push(`With ${n}`);
+            const json = sub.titles.filter((title) => /\.json$/.test(title)).length;
+            if (json) warn(`${several(json, 'JSON subpage', 'JSON subpages')} can’t leave a redirect: whatever names the old address stops finding it`);
+            let subLinks = 0;
+            let complete = true;
+            for (let k = 0; k < sub.titles.length; k += BATCH) {
+              const part = await around(sub.titles.slice(k, k + BATCH), api);
+              complete = complete && part.all;
+              Object.keys(part.pages).forEach((title) => { subLinks += part.pages[title].links; older += part.pages[title].redirects.length; });
             }
+            say(subLinks, complete, 'its subpages');
           }
-          if (older) row.notes.push(`${several(older, 'redirect is', 'redirects are')} pointed at the new ${sub.titles.length && form.subpages ? 'titles' : 'title'}`);
         }
+        if (older) row.notes.push(`${several(older, 'redirect is', 'redirects are')} pointed at the new ${sub.titles.length && form.subpages ? 'titles' : 'title'}`);
       }
       return rows;
     },
 
     async run(row, form, api): Promise<RowResult> {
-      const { query } = await api.get({ action: 'query', prop: 'info', titles: [row.title] });
+      const { query } = await api.get({ action: 'query', prop: 'info', inprop: 'associatedpage', titles: [row.title] });
       const now = query.pages[0];
       if (now.missing || now.pageid !== row.data.pageid) throw new Error('This page is no longer at the old title. It may have moved with another one');
       const to: string = row.data.to;
-      const replaced = !!(await idsOf([to], api))[to];
+      if (api.dryRun) return { message: `Would move to ${to}` };
+
+      // Redirects that the pages move over are gone then. Undo leaves new ones in their place.
+      const target = (await targets([to], api))[to];
+      const roots = [{ from: row.title, to, ns: now.ns }];
+      if (form.talk && now.ns % 2 === 0 && now.associatedpage && target.talk) roots.push({ from: now.associatedpage, to: target.talk, ns: now.ns + 1 });
+      const goals = roots.map((root) => root.to);
+      if (bySubpages(row, form)) {
+        for (const root of roots) {
+          (await subpagesOf(root.from, root.ns, api)).titles.forEach((title) => goals.push(root.to + title.slice(root.from.length)));
+        }
+      }
+      const taken = await idsOf(goals, api);
 
       const reason = `${String(form.note).trim()} (Backstage)`;
       const answer = await api.write({
         action: 'move', from: row.title, to, reason, movetalk: !!form.talk, movesubpages: bySubpages(row, form), noredirect: quiet(form, api),
       });
-      if (answer.dryRun) return { message: `Would move to ${to}` };
 
       // From here on the page has moved: whatever goes wrong must not look like a failed move
       const { along, failed } = sort(answer.move);
-      const undo: Undo = { kind: 'move', to, pageid: now.pageid, replaced, along: [], redirects: [] };
+      const undo: Undo = {
+        kind: 'move', to, pageid: now.pageid, replaced: !!taken[to], redirects: [],
+        // Kept even if nothing below works, so that undo can name what it leaves behind
+        along: along.map((m) => ({ from: m.from, to: m.to, pageid: 0, replaced: !!taken[m.to] })),
+      };
       try {
         const ids = await idsOf(along.map((m) => m.to), api);
-        along.forEach((m) => { if (ids[m.to]) undo.along.push({ from: m.from, to: m.to, pageid: ids[m.to] }); });
+        undo.along.forEach((m) => { m.pageid = ids[m.to] || 0; });
 
         const moved = [{ from: row.title, to }].concat(along);
         const stale: Repointed[] = [];
@@ -350,7 +390,7 @@ export function createTool(titles: Titles): Tool {
         }
         return titles;
       };
-      const at = await where([undo.pageid].concat(undo.along.map((m) => m.pageid)));
+      const at = await where([undo.pageid].concat(undo.along.map((m) => m.pageid)).filter(Boolean));
       const failed: string[] = [];
       const reason = 'Undid a move (Backstage)';
       const noredirect = api.can('suppressredirect');
@@ -364,8 +404,11 @@ export function createTool(titles: Titles): Tool {
         left = !!move.redirectcreated && !undo.replaced;
       }
       let halted = false;
+      const back: Record<string, boolean> = Object.create(null);
+      back[row.title] = true;
       for (const m of undo.along) {
-        if (at[m.pageid] === m.from) continue;
+        if (!m.pageid) { failed.push(`${m.to} was not moved back: it could not be told apart after the move, so look at it by hand`); continue; }
+        if (at[m.pageid] === m.from) { back[m.from] = true; continue; }
         if (at[m.pageid] !== m.to) { failed.push(`${m.to} was moved or deleted since, so it was left alone`); continue; }
         if (halted) { failed.push(`${m.to} was not moved back`); continue; }
         let problem: any = null;
@@ -374,7 +417,7 @@ export function createTool(titles: Titles): Tool {
           await api.pause(tries ? 3 : 1);
           problem = null;
           try {
-            await patient({ action: 'move', from: m.to, to: m.from, reason, noredirect }, api);
+            await patient({ action: 'move', from: m.to, to: m.from, reason, noredirect: noredirect && !m.replaced }, api);
           } catch (e) {
             problem = e;
           }
@@ -385,12 +428,16 @@ export function createTool(titles: Titles): Tool {
           if (now !== m.to) break;
         }
         if (problem) {
-          failed.push(`${m.to} was not moved back: ${problem.message}`);
+          // After a database error the page was looked up, after a lost connection it could not be
+          failed.push(problem.unsure && problem.kind === 'halt' ? `${m.to}: no clear answer whether it was moved back. ${problem.message}` : `${m.to} was not moved back: ${problem.message}`);
           halted = problem.kind === 'halt' || problem.kind === 'wait';
-        }
+        } else back[m.from] = true;
       }
-      if (halted) undo.redirects.forEach((r) => failed.push(`The redirect ${r.title} was not pointed to ${r.was}`));
-      else await repoint(undo.redirects, 'is', api, failed);
+      // Not to a title where our page did not return: somebody else's may be there
+      const home = undo.redirects.filter((r) => back[r.was]);
+      undo.redirects.filter((r) => !back[r.was]).forEach((r) => failed.push(`The redirect ${r.title} still points to ${r.is}, because that page did not move back`));
+      if (halted) home.forEach((r) => failed.push(`The redirect ${r.title} was not pointed to ${r.was}`));
+      else await repoint(home, 'is', api, failed);
       return {
         message: `Moved back${left ? `. A redirect stays at ${undo.to}` : ''}`,
         partial: failed.length ? failed : undefined,

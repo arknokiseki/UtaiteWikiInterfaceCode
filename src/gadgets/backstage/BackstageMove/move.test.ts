@@ -174,8 +174,20 @@ describe('Move pages', () => {
     ['A', 'A/x', 'A/y', 'C', 'Talk:A', 'D'].forEach((t) => put(t));
     const rows = await pairs('A|B\nA/x|C2\nA/y|B/y\nC|A/new\nTalk:A|E\nD|D2');
     expect(rows.map((r) => [r.title, r.state])).toEqual([
-      ['A', 'ready'], ['A/x', 'blocked'], ['A/y', 'skipped'], ['C', 'blocked'], ['Talk:A', 'blocked'], ['D', 'ready'],
+      ['A', 'blocked'], ['A/x', 'ready'], ['A/y', 'ready'], ['C', 'ready'], ['Talk:A', 'ready'], ['D', 'ready'],
     ]);
+    expect(rows[0].notes[0]).toContain('“A/x” would move along, but this list wants it somewhere else');
+    // Also when that row can't move itself
+    put('Busy');
+    expect((await pairs('A|B\nA/x|Busy')).map((r) => r.state)).toEqual(['blocked', 'blocked']);
+    expect((await pairs('A|B\nA/x|B/x\nTalk:A|Talk:B\nC|A/new')).map((r) => [r.state, r.notes[0]])).toEqual([
+      ['ready', '→ B'], ['skipped', 'Moves along with “A”'], ['skipped', 'Moves along with “A”'],
+      ['blocked', '“A/new” would move on with “A”. Move it in a run of its own'],
+    ]);
+    // A can't move, so nothing moves along with it
+    put('B');
+    expect((await pairs('A|B\nA/x|B/x')).map((r) => r.state)).toEqual(['blocked', 'ready']);
+    delete wiki.B;
     // Nothing travels along, so the rows can't get in each other's way
     expect((await pairs('A|B\nA/x|C2', { subpages: false, talk: false })).map((r) => r.selected)).toEqual([true, true]);
   });
@@ -242,7 +254,9 @@ describe('Move pages', () => {
     const [stuck] = await go('A|C');
     fail = (p) => (p.from === 'C/2' ? error('internal_api_error_DBQueryError', 'row', true) : null);
     const undone = await tool.undo!(stuck, api);
-    expect(undone.partial).toEqual(['C/2 was not moved back: internal_api_error_DBQueryError']);
+    expect(undone.partial).toEqual([
+      'C/2 was not moved back: internal_api_error_DBQueryError', 'The redirect B/2 still points to C/2, because that page did not move back',
+    ]);
     expect(undone.undo).toBeTruthy();
   });
 
@@ -252,6 +266,40 @@ describe('Move pages', () => {
     const [row] = await go('A|B', { redirect: false });
     await tool.undo!(row, api);
     expect(state()).toEqual({ A: 'A', B: '#REDIRECT [[A]]' });
+  });
+
+  it('brings back redirects at the titles of subpages and the talk page as well', async () => {
+    rights = ['suppressredirect'];
+    put('A'); put('A/x'); put('Talk:A'); put('B/x', '#REDIRECT [[A/x]]'); put('Talk:B', '#REDIRECT [[Talk:A]]');
+    const before = state();
+    const [row] = await go('A|B', { redirect: false });
+    expect(row.result!.partial).toBeUndefined();
+    await tool.undo!(row, api);
+    expect(state()).toEqual(before);
+  });
+
+  it('names what undo leaves behind when the ids could not be read after the move', async () => {
+    put('A'); put('A/x'); put('Talk:A');
+    const [row] = await pairs('A|B');
+    const get = api.get;
+    api.get = (p) => (wiki.B && String(p.titles).indexOf('B/x') !== -1 ? Promise.reject(error('http', 'halt', true)) : get(p));
+    try { row.result = await tool.run(row, form(), api); } finally { api.get = get; }
+    expect(row.result.partial![0]).toContain('undo may leave it behind');
+    const undone = await tool.undo!(row, api);
+    expect(undone.partial).toHaveLength(2);
+    expect(undone.undo).toBeTruthy();
+    expect(wiki.A.text).toBe('A');
+  });
+
+  it('does not point a redirect at a page that took the old title', async () => {
+    rights = ['suppressredirect'];
+    put('A'); put('A/x'); put('R', '#REDIRECT [[A/x]]');
+    const [row] = await go('A|B', { redirect: false });
+    put('A/x', 'somebody else');
+    expect((await tool.undo!(row, api)).partial).toEqual([
+      'B/x was not moved back: There is a page at A/x', 'The redirect R still points to B/x, because that page did not move back',
+    ]);
+    expect(wiki.R.text).toBe('#REDIRECT [[B/x]]');
   });
 
   it('does not call a redirect unchanged when only the answer was lost', async () => {
