@@ -1,0 +1,29 @@
+An icon that links to a profile on Apple Music.
+
+== Usage ==
+<pre>
+{{Apple Music|603480600|main}}
+</pre>
+{{Apple Music|603480600|main}}
+
+The first parameter is the number in the address of the profile: for <code><nowiki>https://music.apple.com/jp/artist/kradness/603480600</nowiki></code> it is <code>603480600</code>. The second one is the text on hover, and optional. <code>deleted=yes</code> is for a profile that is gone:
+
+{{Apple Music|603480600|main|deleted=yes}}
+
+In [[Template:Utaite]], use the field <code>applemusic</code> instead.
+
+== Parameters ==
+<templatedata>
+{
+	"description": "An icon that links to a profile on Apple Music.",
+	"format": "inline",
+	"paramOrder": ["1", "2", "deleted", "size"],
+	"params": {
+		"1": { "label": "ID", "description": "The number in the address of the profile.", "type": "string", "required": true, "example": "603480600" },
+		"2": { "label": "Text on hover", "description": "For example main or sub.", "type": "string", "suggested": true },
+		"deleted": { "label": "Deleted", "description": "Write yes if the profile is gone: the icon turns gray and has no link.", "type": "string" },
+		"size": { "label": "Size", "description": "Size of the icon.", "type": "string", "example": "20px" }
+	}
+}
+</templatedata>
+<includeonly>[[Category:Assistant templates]]</includeonly><noinclude>[[Category:Template documentation|{{PAGENAME}}]]</noinclude>

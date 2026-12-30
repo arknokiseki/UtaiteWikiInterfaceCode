@@ -1,0 +1,93 @@
+/**
+ * Saves the pages of the {{Utaite}} infobox from wiki/ (sync.ts only handles gadgets).
+ * Dry run by default: prints which pages differ from the wiki. --write saves them.
+ *
+ *   node dev-sync/deploy-utaite-infobox.ts --env=.env [--step=icons|modules|switch|docs] [--write] [--force]
+ *
+ * It stops at a page that is neither the new version nor the one from before this work
+ * (BASE): then somebody has edited it on the wiki. --force saves it anyway.
+ * The steps have to go out in this order: icons, modules, switch, docs.
+ */
+import { Mwn } from 'mwn';
+import { execFileSync } from 'node:child_process';
+import dns from 'node:dns';
+import { readFileSync } from 'node:fs';
+
+const BASE = 'ba7f617';
+const option = (name: string) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
+const WRITE = process.argv.includes('--write');
+const FORCE = process.argv.includes('--force');
+const SUMMARY = 'Infobox in Lua: any number of accounts per site, short field names';
+
+const icons = ['Litlink', 'Ameba', 'TuneCore', 'Apple Music', 'Chzzk', 'Piapro'];
+const STEPS: Record<string, [page: string, file: string][]> = {
+  icons: [
+    ...icons.map((t): [string, string] => [`Template:${t}/doc`, `wiki/templates/${t}/doc.wikitext`]),
+    ...[...icons, 'Tiktok', 'Line', 'Nicovideo', 'BBSpace', 'Twitcast', 'Spotify', 'Marshmallow', 'Fanbox', 'Pixiv/2', 'Nana']
+      .map((t): [string, string] => [`Template:${t}`, `wiki/templates/${t}.wikitext`]),
+  ],
+  modules: [
+    ['Bucket:Social accounts', 'wiki/buckets/Social accounts.json'],
+    ['Module:SNS/sites', 'wiki/modules/SNS/sites.lua'],
+    ['Module:SNS', 'wiki/modules/SNS.lua'],
+    ['Module:Utaite/fields', 'wiki/modules/Utaite/fields.lua'],
+    ['Module:Utaite', 'wiki/modules/Utaite.lua'],
+  ],
+  switch: [['Template:Utaite', 'wiki/templates/Utaite.wikitext']],
+  docs: [
+    ['Category:Utaite with unknown fields', 'wiki/categories/Utaite with unknown fields.wikitext'],
+    ['Category:Utaite with accounts to check', 'wiki/categories/Utaite with accounts to check.wikitext'],
+    ['Category:Utaite with a field filled in twice', 'wiki/categories/Utaite with a field filled in twice.wikitext'],
+    ['Category:Utaite with Bucket errors', 'wiki/categories/Utaite with Bucket errors.wikitext'],
+    ['Template:SNS users', 'wiki/templates/SNS users.wikitext'],
+    ['Template:SNS users/doc', 'wiki/templates/SNS users/doc.wikitext'],
+    ['Template:Utaite/doc', 'wiki/templates/Utaite/doc.wikitext'],
+    ['Template:Utaite/preload', 'wiki/templates/Utaite/preload.wikitext'],
+    ['Module:SNS/doc', 'wiki/modules/SNS/doc.wikitext'],
+    ['Module:SNS/sites/doc', 'wiki/modules/SNS/sites/doc.wikitext'],
+    ['Module:Utaite/doc', 'wiki/modules/Utaite/doc.wikitext'],
+    ['Module:Utaite/fields/doc', 'wiki/modules/Utaite/fields/doc.wikitext'],
+  ],
+};
+
+/** Without differences in line endings; JSON pages without differences in layout. */
+function clean(s: string): string {
+  try { return JSON.stringify(JSON.parse(s)); } catch { return s.replace(/\r/g, '').trimEnd(); }
+}
+function base(file: string): string | null {
+  try {
+    return execFileSync('git', ['show', `${BASE}:${file}`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+  } catch { return null; }
+}
+
+// Windows doesn't find the local wiki's name by itself
+const lookup = dns.lookup;
+(dns as any).lookup = (host: string, ...rest: any[]) => (lookup as any)(host.endsWith('.localhost') ? '127.0.0.1' : host, ...rest);
+
+process.loadEnvFile(option('env') ?? '.env');
+const bot = await Mwn.init({
+  apiUrl: process.env.WIKI_API_URL, username: process.env.BOT_USERNAME,
+  password: process.env.BOT_PASSWORD, userAgent: process.env.BOT_USERAGENT, silent: true,
+});
+console.log(`${WRITE ? 'Saving to' : 'Dry run on'} ${new URL(process.env.WIKI_API_URL!).host}`);
+
+const step = option('step');
+if (step && !STEPS[step]) throw new Error(`Unknown step ${step}`);
+for (const [page, file] of step ? STEPS[step] : Object.values(STEPS).flat()) {
+  const text = readFileSync(file, 'utf8');
+  const live: string | null = await bot.read(page, { redirects: false }).then((r) => (r.missing ? null : r.revisions?.[0]?.content ?? null));
+  const old = base(file);
+  // Module:Utaite was a redirect to Module:UtaiteParameter
+  const expected = page === 'Module:Utaite' ? 'return require [[Module:UtaiteParameter]]' : old;
+  const same = live !== null && clean(live) === clean(text);
+  const edited = live !== null && !same && (expected === null || clean(live) !== clean(expected));
+  const state = same ? 'same' : live === null ? 'new' : edited ? 'EDITED ON THE WIKI' : 'changes';
+  if (!WRITE || same) { console.log(`${state.padEnd(8)} ${page}`); continue; }
+  if (edited && !FORCE) {
+    console.log(`STOPPED: ${page} was edited on the wiki. Nothing after it was saved.`);
+    process.exitCode = 1;
+    break;
+  }
+  const r = await bot.save(page, text, SUMMARY);
+  console.log(`saved    ${page} → ${r.newrevid}`);
+}

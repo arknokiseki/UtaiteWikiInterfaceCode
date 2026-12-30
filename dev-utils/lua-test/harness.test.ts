@@ -55,3 +55,20 @@ describe('lua harness', () => {
     expect(() => loadLuaModule(bad)).toThrow(/Lua load error/);
   });
 });
+
+describe('lua harness, modules and JSON', () => {
+  it('gives values back as JSON', () => {
+    const m = loadLuaModule(modPath);
+    expect(m.json('{ a = { 1, "x\\"\\n花" }, b = true }')).toEqual({ a: [1, 'x"\n花'], b: true });
+    expect(m.json('nil')).toBeNull();
+  });
+  it('loads other modules for require and mw.loadData', () => {
+    const m = loadLuaModule(modPath, 'M', { modules: { 'Module:Other': modPath } });
+    expect(m.eval("require('Module:Other')._clean('N/A') .. '|' .. mw.loadData('Module:Other')._clean(' b ')")).toBe('|b');
+  });
+  it('removes strip markers and collects warnings', () => {
+    const m = loadLuaModule(modPath);
+    expect(m.eval(`mw.text.killMarkers(${JSON.stringify('a\x7f\'"`UNIQ--ref-00000002-QINU`"\'\x7fb')})`)).toBe('ab');
+    expect(m.json("(function() mw.addWarning('w') return _WARNINGS end)()")).toEqual(['w']);
+  });
+});

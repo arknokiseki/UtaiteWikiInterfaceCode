@@ -1,0 +1,29 @@
+An icon that links to a profile on TuneCore Japan.
+
+== Usage ==
+<pre>
+{{TuneCore|example|main}}
+</pre>
+{{TuneCore|example|main}}
+
+The first parameter is the name in the address of the profile: for <code><nowiki>https://www.tunecore.co.jp/artists/example</nowiki></code> it is <code>example</code>. The second one is the text on hover, and optional. <code>deleted=yes</code> is for a profile that is gone:
+
+{{TuneCore|example|main|deleted=yes}}
+
+In [[Template:Utaite]], use the field <code>tunecore</code> instead.
+
+== Parameters ==
+<templatedata>
+{
+	"description": "An icon that links to a profile on TuneCore Japan.",
+	"format": "inline",
+	"paramOrder": ["1", "2", "deleted", "size"],
+	"params": {
+		"1": { "label": "ID", "description": "The name in the address of the profile.", "type": "string", "required": true, "example": "example" },
+		"2": { "label": "Text on hover", "description": "For example main or sub.", "type": "string", "suggested": true },
+		"deleted": { "label": "Deleted", "description": "Write yes if the profile is gone: the icon turns gray and has no link.", "type": "string" },
+		"size": { "label": "Size", "description": "Size of the icon.", "type": "string", "default": "20px" }
+	}
+}
+</templatedata>
+<includeonly>[[Category:Assistant templates]]</includeonly><noinclude>[[Category:Template documentation|{{PAGENAME}}]]</noinclude>

@@ -1,0 +1,5 @@
+Articles whose {{tl|Utaite}} infobox has the same field twice, both with a value. Only the last one counts, so something may be missing.
+
+To fix one, give one of them another name: for two Twitter accounts, <code>x</code> and <code>x2</code>.
+
+__HIDDENCAT__

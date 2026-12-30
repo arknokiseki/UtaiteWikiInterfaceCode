@@ -1,0 +1,18 @@
+This module renders the infobox of utaite articles: {{tl|Utaite}}. How to use it, with every field, is on [[Template:Utaite/doc]].
+
+Uses [[Module:SNS]] for the social accounts, [[Module:Utaite/fields]] for the other fields and [[Module:TextCleaner]]. The box itself is drawn by the PortableInfobox extension, with the theme <code>utaite-infobox</code>.
+
+== Functions ==
+=== main ===
+<code><nowiki>{{#invoke:Utaite|main}}</nowiki></code>: used by {{tl|Utaite}}. Besides the box, in articles only, it:
+* sets the texts for search engines (<code>#seo</code>), and the hidden data that [[MediaWiki:Common.js]] turns into structured data for Google;
+* saves one row to [[Bucket:Utaite]] and one per account to [[Bucket:Social accounts]]. A Bucket error never breaks the article; it adds [[:Category:Utaite with Bucket errors]];
+* adds the categories. Other pages need <code>Today's Birthdays</code> (birthday gadget), <code>Birthday/MM/DD</code> (birthday lists) and <code>Male Utaite</code>, <code>Female Utaite</code> (utaite lists).
+
+=== docs ===
+<code><nowiki>{{#invoke:Utaite|docs|accounts}}</nowiki></code> and <code><nowiki>{{#invoke:Utaite|docs}}</nowiki></code>: the tables of fields in the documentation. The second one also has the TemplateData for VisualEditor.
+
+== Good to know ==
+* The names of the fields in [[Module:Utaite/fields]] have to stay: [[Module:UtaiteParameter]] looks for them in the text of articles.
+* Values go to PortableInfobox as parameters of the frame, never inside the markup. There, an <code>&amp;</code> or a reference could break it.
+* Tests and a tool that compares two versions on all articles are in the interface code repository (<code>dev-utils/lua-test</code>, <code>dev-utils/utaite-parity</code>).

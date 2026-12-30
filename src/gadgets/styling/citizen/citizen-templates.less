@@ -1550,6 +1550,21 @@ aside.portable-infobox.pi-theme-utaite-infobox {
     display: none !important;
 }
 
+/* Site icons that are pictures (Booth, Marshmallow, lit.link...): as big as the other
+   icons. They filled their cell, so one alone in a row was huge. Not the signature,
+   the samples or the picture on top: those aren't directly in the cell's <center> */
+.portable-infobox.pi-theme-utaite-infobox .pi-smart-data-value center {
+    > span[typeof="mw:File"] img,
+    > abbr > span[typeof="mw:File"] img,
+    > span > span[typeof="mw:File"] img,
+    > span > abbr > span[typeof="mw:File"] img {
+        width: auto !important;
+        height: 18px !important;
+        max-width: 24px !important;
+        object-fit: contain;
+    }
+}
+
 /* remove external :after */
 .portable-infobox.pi-theme-utaite-infobox a.external::after,
 .portable-infobox.pi-theme-utaite-infobox a.external.text::after {

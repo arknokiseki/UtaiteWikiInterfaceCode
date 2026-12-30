@@ -1,0 +1,1 @@
+The fields of {{tl|Utaite}} that aren't social accounts: what [[Module:Utaite]] accepts, and the texts for the documentation and VisualEditor. The social accounts are in [[Module:SNS/sites]].
