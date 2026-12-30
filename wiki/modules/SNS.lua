@@ -56,10 +56,11 @@ end
 
 --- Look-up tables for a site list.
 function p._index(list)
-	local index = { list = list, bySite = {}, order = {}, names = {}, noteNames = {} }
+	local index = { list = list, bySite = {}, order = {}, names = {}, noteNames = {}, hosts = {} }
 	for i, site in ipairs(list.sites) do
 		index.bySite[site.key] = site
 		index.order[site.key] = i
+		for host in pairs(site.hosts or {}) do index.hosts[host] = true end
 		for rank, field in ipairs(site.fields) do
 			index.names[field:lower()] = { site = site.key, rank = rank }
 		end
@@ -138,11 +139,7 @@ local function splitAddress(text, index)
 	if not rest then
 		-- Without https:// it is only an address if we know the site: IDs have dots too
 		if path == '' or not path:match('^/.') then return nil end
-		local known = false
-		for _, site in ipairs(index.list.sites) do
-			if site.hosts and site.hosts[host] then known = true end
-		end
-		if not known then return nil end
+		if not index.hosts[host] then return nil end
 	end
 	return host, path
 end
@@ -246,6 +243,11 @@ local function hoverText(site, id, note, deleted)
 	if site.code then return note or id end
 	local name = (site.at and '@' or '') .. id
 	return note and (name .. ', ' .. note) or name
+end
+
+--- The address of an account.
+local function addressOf(site, id)
+	return site.url and (string.format(site.url, (id:gsub('%s', '%%20')))) or nil
 end
 
 --- Reads all account fields of an infobox.
@@ -367,7 +369,7 @@ function p._collect(args, list)
 		local site = index.bySite[account.site]
 		account.hover = hoverText(site, account.id, account.note, account.deleted)
 		if not account.deleted and not account.closed then
-			account.url = account.address or (site.url and (string.format(site.url, (account.id:gsub('%s', '%%20')))))
+			account.url = account.address or addressOf(site, account.id)
 		end
 		account.address, account.order, account.late, account.position, account.slot, account.written = nil, nil, nil, nil, nil, nil
 	end
@@ -424,6 +426,204 @@ end
 --- Shows warnings above the preview. Readers never see them.
 function p.warn(messages)
 	for _, message in ipairs(messages) do mw.addWarning(mw.text.encode(message)) end
+end
+
+--------------------------------------------------------------------------------
+-- Icons outside the infobox: {{SNS|Ado}} and the member cards of groups
+--------------------------------------------------------------------------------
+
+-- The sites on member cards, one icon each
+local CARD_SITES = { 'ytc', 'nnd', 'bili', 'x', 'ig', 'tt', 'Line', 'Twitcast' }
+
+--- Sites that count as one: the three kinds of YouTube account, the three of LINE.
+local function family(site)
+	return site.family or site.key
+end
+
+--- Chooses accounts from rows of Bucket:Social accounts, as accounts for p.icon().
+--- @param options table sites: field names, all sites if left out; card: the first
+--- account of each of the eight sites on member cards
+function p._pick(rows, index, options)
+	local wanted
+	local names = options.card and CARD_SITES or options.sites
+	if names then
+		wanted = {}
+		for _, name in ipairs(names) do
+			local field = p._parseField(name, index)
+			if field then wanted[family(index.bySite[field.site])] = true end
+		end
+	end
+	local sorted = {}
+	for _, row in ipairs(rows) do sorted[#sorted + 1] = row end
+	table.sort(sorted, function(a, b) return (a.position or 0) < (b.position or 0) end)
+	local out, seen = {}, {}
+	for _, row in ipairs(sorted) do
+		local site = index.bySite[row.site]
+		local group = site and family(site)
+		if site and site.group == 'sns' and not site.closed and not row.deleted
+			and (not wanted or wanted[group]) and not (options.card and seen[group]) then
+			seen[group] = true
+			out[#out + 1] = { site = site.key, name = site.name, group = site.group, id = row.account, note = row.info,
+				deleted = false, closed = false, url = addressOf(site, row.account),
+				hover = hoverText(site, row.account, row.info, false) }
+		end
+	end
+	return out
+end
+
+--- Bucket doesn't refresh the pages that read it. Asking for the hour makes a page
+--- with this rebuild after an hour at most.
+local function rebuildHourly()
+	return os.date('!%H')
+end
+
+local ROW = { 'page_name', 'name', 'site', 'account', 'account_key', 'url', 'info', 'deleted', 'position' }
+
+local function rowsWhere(field, value)
+	return mw.bucket('social_accounts').select(unpack(ROW)).where(field, value).limit(500).run()
+end
+
+--- The rows of an utaite. A redirect works too.
+local function rowsOf(page)
+	page = trim(page)
+	if page == '' then return {} end
+	page = mw.language.getContentLanguage():ucfirst(page)
+	local rows = rowsWhere('page_name', page)
+	if #rows == 0 then
+		local title = mw.title.new(page)
+		local target = title and title.redirectTarget
+		if target then rows = rowsWhere('page_name', target.prefixedText) end
+	end
+	return rows
+end
+
+--- A row of icons, or '' if there are none.
+--- @param options table see _pick
+function p.icons(frame, page, options)
+	local index = p._index(mw.loadData('Module:SNS/sites'))
+	rebuildHourly()
+	local out = {}
+	for _, account in ipairs(p._pick(rowsOf(page), index, options)) do
+		out[#out + 1] = '<span class="sns-icons-item">' .. p.icon(frame, account, index) .. '</span>'
+	end
+	if #out == 0 then return '' end
+	return '<span class="sns-icons no-external">' .. table.concat(out) .. '</span>'
+end
+
+--- {{SNS|Ado}}, {{SNS|Ado|x|yth}}
+function p.show(frame)
+	local args = frame:getParent().args
+	local sites
+	for i = 2, 60 do
+		if args[i] == nil then break end
+		if trim(args[i]) ~= '' then sites = sites or {} sites[#sites + 1] = trim(args[i]) end
+	end
+	local out = p.icons(frame, args[1] or '', { sites = sites })
+	if out == '' then p.warn{ 'There are no accounts to show for "' .. trim(args[1]) .. '".' } end
+	return out
+end
+
+--------------------------------------------------------------------------------
+-- Who has this account? {{SNS find}}
+--------------------------------------------------------------------------------
+
+--- What to search for: { site, key, id }, or { problem }, or nil if there is nothing.
+--- Only an address says which site it is.
+function p._query(text, index)
+	text = bare(text)
+	local host, path = splitAddress(text, index)
+	if host then
+		local site, id = findSite(host, path, nil, index, function() return true end)
+		if site and not NOT_ACCOUNTS[id:lower()] then
+			return { site = site.key, key = site.case and id or id:lower(), id = id }
+		end
+		if text:match('^[hH][tT][tT][pP]') or index.hosts[host] then return { problem = 'noaccount' } end
+	end
+	text = text:gsub('^@+', '')
+	if text == '' then return nil end
+	return { key = text:lower(), id = text }
+end
+
+--- The utaite of some rows as a list, each with the accounts that were found.
+function p._resultList(rows, index, draw)
+	local pages, byPage = {}, {}
+	for _, row in ipairs(rows) do
+		local entry = byPage[row.page_name]
+		if not entry then
+			entry = { page = row.page_name, accounts = {} }
+			byPage[row.page_name] = entry
+			pages[#pages + 1] = entry
+		end
+		local site = index.bySite[row.site]
+		if site then
+			local account = { site = site.key, id = row.account, note = row.info, deleted = row.deleted == true,
+				closed = site.closed == true, url = not row.deleted and addressOf(site, row.account) or nil }
+			account.hover = hoverText(site, account.id, account.note, account.deleted)
+			entry.accounts[#entry.accounts + 1] = draw(account) .. ' ' .. site.name .. ': ' .. mw.text.nowiki(row.account)
+				.. (row.info and ', ' .. mw.text.nowiki(row.info) or '') .. (row.deleted and ' (deleted)' or '')
+		end
+	end
+	table.sort(pages, function(a, b) return a.page:lower() < b.page:lower() end)
+	local out = {}
+	for _, entry in ipairs(pages) do
+		out[#out + 1] = '<li><b>[[' .. entry.page .. ']]</b><br>' .. table.concat(entry.accounts, '<br>') .. '</li>'
+	end
+	return '<ul class="sns-found no-external">' .. table.concat(out) .. '</ul>'
+end
+
+--- Accounts that more than one article has: { site, name, id, url, pages }.
+function p._shared(rows, index)
+	local all, order = {}, {}
+	for _, row in ipairs(rows) do
+		local key = row.site .. ' ' .. row.account_key
+		local entry = all[key]
+		if not entry then
+			local site = index.bySite[row.site]
+			entry = { site = row.site, name = site and site.name or row.site, id = row.account,
+				url = site and addressOf(site, row.account), pages = {}, seen = {} }
+			all[key] = entry
+			order[#order + 1] = entry
+		end
+		if not entry.seen[row.page_name] then
+			entry.seen[row.page_name] = true
+			entry.pages[#entry.pages + 1] = row.page_name
+		end
+	end
+	local out = {}
+	for _, entry in ipairs(order) do
+		entry.seen = nil
+		if #entry.pages > 1 then
+			table.sort(entry.pages)
+			out[#out + 1] = entry
+		end
+	end
+	return out
+end
+
+--- The result of a search. {{SNS find|noristry2525}} hands over the text as it is;
+--- the search box encodes it (|encoded=yes), so that no text can break the call.
+function p.find(frame)
+	local args = frame.args[1] and frame.args or frame:getParent().args
+	local text = args[1] or ''
+	if args.encoded then text = mw.uri.decode(text, 'PATH') end
+	local index = p._index(mw.loadData('Module:SNS/sites'))
+	rebuildHourly()
+	local query = p._query(text, index)
+	if not query then return 'Type the name of an account, or paste its address.' end
+	if query.problem then return 'This address isn\'t of an account. Paste the address of a profile, not of a video or a post.' end
+	local rows = {}
+	for _, row in ipairs(rowsWhere('account_key', query.key)) do
+		if not query.site or row.site == query.site then rows[#rows + 1] = row end
+	end
+	if not query.site and query.id ~= query.key then
+		-- Sites where upper and lower case are different accounts
+		for _, row in ipairs(rowsWhere('account_key', query.id)) do rows[#rows + 1] = row end
+	end
+	if #rows == 0 then
+		return 'No utaite has the account <b>' .. mw.text.nowiki(query.id) .. '</b>'
+			.. (query.site and ' on ' .. index.bySite[query.site].name or '') .. ' in their article.'
+	end
+	return p._resultList(rows, index, function(account) return p.icon(frame, account, index) end)
 end
 
 --------------------------------------------------------------------------------
@@ -527,6 +727,20 @@ local function allRows(fields, site)
 		for _, row in ipairs(part) do rows[#rows + 1] = row end
 		if #part < step then return rows end
 	end
+end
+
+--- {{#invoke:SNS|shared}}: accounts that two articles have.
+function p.shared(frame)
+	local index = p._index(mw.loadData('Module:SNS/sites'))
+	rebuildHourly()
+	local out = { '{| class="wikitable sortable"\n! Site !! Account !! Articles' }
+	for _, entry in ipairs(p._shared(allRows({ 'page_name', 'site', 'account', 'account_key' }), index)) do
+		local pages = {}
+		for i, page in ipairs(entry.pages) do pages[i] = '[[' .. page .. ']]' end
+		out[#out + 1] = '|-\n| ' .. entry.name .. ' || ' .. (entry.url and '[' .. entry.url .. ' ' .. mw.text.nowiki(entry.id) .. ']'
+			or mw.text.nowiki(entry.id)) .. ' || ' .. table.concat(pages, ', ')
+	end
+	return table.concat(out, '\n') .. '\n|}'
 end
 
 --- {{SNS users|bsky}}: everybody on a site. {{SNS users}}: how many on each.

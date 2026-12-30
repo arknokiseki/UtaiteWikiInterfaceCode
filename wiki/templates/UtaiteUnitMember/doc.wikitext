@@ -100,6 +100,8 @@ Use the following syntax. Number each member's parameters consecutively (<code>1
 |-
 | perrow || Maximum number of cards per row. If omitted, the module picks a balanced split automatically (e.g. 6 members → 3/3, 5 → 3/2, 7 → 4/3) instead of letting rows wrap unevenly like 5/1. Narrow screens still wrap to fewer per row. || No
 |-
+| sns || The accounts under each member: at most 8 icons, taken from the infobox of the member's article (YouTube, Niconico, Bilibili, Twitter, Instagram, TikTok, LINE, Twitcast; the first account of each). Members without an article, and terminated ones, have none. <code>no</code> turns them off for the whole grid. || No
+|-
 | fit || How portraits fill their frame, for the whole grid. Default crops to fill (<code>cover</code>); set <code>contain</code> to show the whole image letterboxed — useful for tall full-body renders. || No
 |-
 | imgpos || Which part of the portrait to keep when cropping, for the whole grid. Any CSS <code>object-position</code> value, e.g. <code>top</code> (keeps faces in full-body art), <code>center</code>, <code>50% 20%</code>. || No

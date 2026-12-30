@@ -105,6 +105,28 @@
 	font-weight: 700;
 }
 
+/* accounts of the member (Module:SNS), at most 8 icons */
+.uum-sns {
+	font-size: 14px;
+	line-height: 1;
+}
+
+.uum-sns .sns-icons {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+}
+
+.uum-card-compact .uum-sns .sns-icons {
+	justify-content: flex-start;
+}
+
+.uum-sns abbr {
+	text-decoration: none;
+}
+
 /* dimming for graduated / terminated (fullimage + compact) */
 .uum-dim .uum-full-image img,
 .uum-dim .uum-compact-image img {

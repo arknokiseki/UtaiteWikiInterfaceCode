@@ -343,6 +343,18 @@ gadgets:
         default: true
         hidden: true
         type: styles
+    AccountFinder:
+      description: "The search box on [[Utaite Wiki:Find an account]]: which utaite has an account."
+      comment: "Loaded by OnDemand, on pages with a .js-account-finder box."
+      authors:
+        - Ark
+      code:
+        - AccountFinder.ts
+        - AccountFinder.less
+      resourceLoader:
+        hidden: true
+        dependencies:
+          - mediawiki.api
     BirthdayCalendar:
       description: "Opens the birthday calendar in a dialog, one month at a time, from the link in {{MP-Birthdays}}."
       comment: "Loaded by OnDemand, on pages with a .js-birthday-calendar link."

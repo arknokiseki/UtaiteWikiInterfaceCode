@@ -279,3 +279,62 @@ describe('Module:SNS users', () => {
     expect(M4.eval(`M._totalsTable(${toLua(rows)}, SITES)`)).toContain('| Twitter || 2 || 3\n|-\n| LINE || 1 || 1');
   });
 });
+
+describe('Module:SNS _pick: icons outside the infobox', () => {
+  const row = (site: string, account: string, position: number, more = {}) => ({ site, account, position, deleted: false, ...more });
+  const ROWS = [
+    row('twitter', 'b', 4), row('youtube-user', 'u', 2, { deleted: true }), row('youtube-handle', 'h', 3, { info: 'main' }),
+    row('twitter', 'c', 5), row('booth', 's', 7), row('nicommu', 'co1', 9), row('mylist', '5', 8), row('line-qr', '@q', 6)];
+  const pick = (options: object, rows: object[] = ROWS) =>
+    (M4.json(`M._pick(${toLua(rows)}, INDEX, ${toLua(options)})`) as Account[]).map((a) => `${a.site}:${a.id}`);
+
+  it('all open accounts, in the order of the infobox', () => expect(pick({})).toEqual(
+    ['youtube-handle:h', 'twitter:b', 'twitter:c', 'line-qr:@q', 'booth:s']));
+  it('only some sites; any YouTube name means all of YouTube', () => {
+    expect(pick({ sites: ['x'] })).toEqual(['twitter:b', 'twitter:c']);
+    expect(pick({ sites: ['yth', 'Booth'] })).toEqual(['youtube-handle:h', 'booth:s']);
+    expect(pick({ sites: ['ytc'] })).toEqual(['youtube-handle:h']);
+  });
+  it('member cards: the first account of eight sites', () => {
+    expect(pick({ card: true })).toEqual(['youtube-handle:h', 'twitter:b', 'line-qr:@q']);
+    const many = ['youtube-channel', 'youtube-handle', 'niconico', 'bilibili', 'twitter', 'instagram', 'tiktok', 'line', 'line-page',
+      'threads', 'twitcast', 'twitch', 'spotify', 'booth'].map((s, i) => row(s, `a${i}`, i));
+    expect(pick({ card: true }, many)).toHaveLength(8);
+  });
+  it('has the address and the hover text of the infobox', () => {
+    const [a] = M4.json(`M._pick(${toLua([row('youtube-handle', 'h', 1, { info: 'main' })])}, INDEX, {})`) as Account[];
+    expect(a).toMatchObject({ hover: '@h, main', url: 'https://www.youtube.com/@h', deleted: false });
+  });
+});
+
+describe('Module:SNS _query: what to search for', () => {
+  const query = (text: string) => M4.json(`M._query(${toLua(text)}, INDEX)`);
+  it.each<[string, object]>([
+    ['NORISTRY2525', { key: 'noristry2525', id: 'NORISTRY2525' }], [' @Foo ', { key: 'foo', id: 'Foo' }],
+    ['https://x.com/NORISTRY2525?s=20', { site: 'twitter', key: 'noristry2525', id: 'NORISTRY2525' }],
+    ['youtube.com/@Name', { site: 'youtube-handle', key: 'name', id: 'Name' }],
+    ['https://www.youtube.com/channel/UCAbc', { site: 'youtube-channel', key: 'UCAbc', id: 'UCAbc' }],
+    ['https://foo.booth.pm/items/5', { site: 'booth', key: 'foo', id: 'foo' }],
+    ['ennsings.bsky.social', { key: 'ennsings.bsky.social', id: 'ennsings.bsky.social' }],
+    ['https://x.com/foo/status/1', { site: 'twitter', key: 'foo', id: 'foo' }],
+  ])('%s', (text, expected) => expect(query(text)).toEqual(expected));
+  it.each(['https://www.youtube.com/watch?v=abc', 'https://example.com/a', 'https://x.com/search?q=a'])(
+    '%s is not an account', (text) => expect(query(text)).toEqual({ problem: 'noaccount' }));
+  it.each(['', '  ', '@', '<!-- -->'])('"%s" is nothing', (text) => expect(query(text)).toBeNull());
+});
+
+describe('Module:SNS results', () => {
+  const R = (page_name: string, site: string, account: string, more = {}) => ({ page_name, name: page_name, site, account, account_key: account.toLowerCase(), deleted: false, position: 1, ...more });
+  const icon = "function(a) return '(' .. a.site .. ')' end";
+  it('one line per utaite', () => {
+    const html = M4.eval(`M._resultList(${toLua([R('Eve', 'twitter', 'Foo', { info: 'main' }), R('Eve', 'instagram', 'foo'), R('Ado', 'twitter', 'foo', { deleted: true })])}, INDEX, ${icon})`);
+    expect(html.match(/<li>/g)).toHaveLength(2);
+    expect(html).toContain('[[Eve]]');
+    expect(html).toContain('Twitter: Foo, main');
+    expect(html).toContain('deleted');
+  });
+  it('accounts that two articles share', () => {
+    const rows = [R('A', 'twitter', 'x'), R('B', 'twitter', 'X'), R('A', 'instagram', 'x'), R('C', 'twitter', 'y'), R('C', 'twitter', 'y')];
+    expect(M4.json(`M._shared(${toLua(rows)}, INDEX)`)).toEqual([{ site: 'twitter', name: 'Twitter', id: 'x', url: 'https://x.com/x', pages: ['A', 'B'] }]);
+  });
+});

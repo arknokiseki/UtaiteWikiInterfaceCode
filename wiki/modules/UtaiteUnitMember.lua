@@ -193,6 +193,11 @@ local function applyImageOpts(node, m)
 	end
 end
 
+-- The member's accounts, from their article (Module:SNS): up to 8 icons
+local function snsRow(node, m)
+	if m.sns then node:tag('div'):addClass('uum-sns'):wikitext(m.sns) end
+end
+
 --------------------------------------------------------------------------------
 -- Variant renderers
 --------------------------------------------------------------------------------
@@ -244,6 +249,8 @@ local function renderDefault(m)
 		:addClass('uum-pill uum-status-' .. m.statusKey)
 		:wikitext(m.statusDisplay)
 
+	snsRow(body, m)
+
 	return card
 end
 
@@ -286,6 +293,7 @@ local function renderFullimage(m)
 	if m.color then
 		extra:tag('div'):addClass('uum-line'):wikitext(m.color)
 	end
+	snsRow(overlay, m)
 
 	return card
 end
@@ -329,6 +337,7 @@ local function renderCompact(m)
 	if m.color then
 		extra:tag('div'):addClass('uum-line'):wikitext(m.color)
 	end
+	snsRow(body, m)
 
 	return card
 end
@@ -436,7 +445,15 @@ function p.main(frame)
 	end
 
 	local render = RENDERERS[variant]
+	local withSns = trim(args.sns) == nil or isYes(args.sns)
 	for _, m in ipairs(members) do
+		if withSns and not m.terminated then
+			-- A problem with the accounts must not take the group page down
+			local ok, icons = pcall(function()
+				return require('Module:SNS').icons(mw.getCurrentFrame(), m.name, { card = true })
+			end)
+			if ok and icons ~= '' then m.sns = icons end
+		end
 		root:node(render(m))
 	end
 

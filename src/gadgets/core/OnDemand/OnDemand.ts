@@ -73,6 +73,11 @@
     mw.hook('wikipage.content').add(function ($content: any) {
         if ($content.find('.js-birthday-calendar').length) load('BirthdayCalendar');
     });
+
+    // The search box on [[Utaite Wiki:Find an account]]
+    mw.hook('wikipage.content').add(function ($content: any) {
+        if ($content.find('.js-account-finder').length) load('AccountFinder');
+    });
 })(mediaWiki);
 
 export {};
