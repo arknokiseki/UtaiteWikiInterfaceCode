@@ -338,3 +338,6 @@ describe('Module:SNS results', () => {
     expect(M4.json(`M._shared(${toLua(rows)}, INDEX)`)).toEqual([{ site: 'twitter', name: 'Twitter', id: 'x', url: 'https://x.com/x', pages: ['A', 'B'] }]);
   });
 });
+
+it('Module:SNS _exact: LAN and LaN are two people', () => expect(
+  M4.json("M._exact({ { page_name = 'LaN', a = 1 }, { page_name = 'LAN', a = 2 } }, 'LAN')")).toEqual([{ page_name: 'LAN', a: 2 }]));

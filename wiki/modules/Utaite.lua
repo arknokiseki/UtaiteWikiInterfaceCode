@@ -281,8 +281,9 @@ function p.birthday(frame)
 	if page == '' then return "'''not exist'''" end
 	local row
 	for _, bucket in ipairs{ 'utaite', 'youtaite' } do
-		row = row or mw.bucket(bucket).select('image', 'birthyear', 'birthmonth', 'birthday')
-			.where('page_name', page).limit(1).run()[1]
+		-- Bucket mixes up LAN and LaN, so take only the row with exactly this name
+		row = row or sns()._exact(mw.bucket(bucket).select('page_name', 'image', 'birthyear', 'birthmonth', 'birthday')
+			.where('page_name', page).run(), page)[1]
 	end
 	return frame:expandTemplate{ title = 'BirthdayEntry', args = p._birthdayCard(page, row) }
 end

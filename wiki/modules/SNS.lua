@@ -479,6 +479,16 @@ end
 
 local ROW = { 'page_name', 'name', 'site', 'account', 'account_key', 'url', 'info', 'deleted', 'position' }
 
+--- Only the rows with exactly this page name. Bucket ignores upper and lower case,
+--- so a search for LAN also gives the rows of LaN, who is somebody else.
+function p._exact(rows, page)
+	local out = {}
+	for _, row in ipairs(rows) do
+		if row.page_name == page then out[#out + 1] = row end
+	end
+	return out
+end
+
 local function rowsWhere(field, value)
 	return mw.bucket('social_accounts').select(unpack(ROW)).where(field, value).limit(500).run()
 end
@@ -488,11 +498,11 @@ local function rowsOf(page)
 	page = trim(page)
 	if page == '' then return {} end
 	page = mw.language.getContentLanguage():ucfirst(page)
-	local rows = rowsWhere('page_name', page)
+	local rows = p._exact(rowsWhere('page_name', page), page)
 	if #rows == 0 then
 		local title = mw.title.new(page)
 		local target = title and title.redirectTarget
-		if target then rows = rowsWhere('page_name', target.prefixedText) end
+		if target then rows = p._exact(rowsWhere('page_name', target.prefixedText), target.prefixedText) end
 	end
 	return rows
 end
@@ -613,11 +623,8 @@ function p.find(frame)
 	if query.problem then return 'This address isn\'t of an account. Paste the address of a profile, not of a video or a post.' end
 	local rows = {}
 	for _, row in ipairs(rowsWhere('account_key', query.key)) do
-		if not query.site or row.site == query.site then rows[#rows + 1] = row end
-	end
-	if not query.site and query.id ~= query.key then
-		-- Sites where upper and lower case are different accounts
-		for _, row in ipairs(rowsWhere('account_key', query.id)) do rows[#rows + 1] = row end
+		-- (Bucket also gives keys that differ in accents)
+		if (not query.site or row.site == query.site) and row.account_key:lower() == query.key:lower() then rows[#rows + 1] = row end
 	end
 	if #rows == 0 then
 		return 'No utaite has the account <b>' .. mw.text.nowiki(query.id) .. '</b>'
