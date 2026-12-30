@@ -79,6 +79,22 @@ describe('the page', () => {
     expect(text()).toContain('2 done.');
   });
 
+  it('says loading while its tool is on the way, and afterwards that it is not there', async () => {
+    let arrived: any;
+    const coming = new Promise((resolve) => { arrived = resolve; });
+    const other = tool({ id: 'x', label: 'Other tool' });
+    await open(other, { coming });
+    expect(text()).toContain('Setting the stage…');
+    expect(text()).not.toContain('Choose a tool');
+    arrived();
+    await settle();
+    expect(text()).toMatch(/You can’t use this tool, or there is none at this address\. Choose a tool:\s*Other tool/);
+    // Without a tool in the address there is nothing to refuse
+    await open(other, { start: '' });
+    expect(text()).not.toContain('can’t use');
+    expect(text()).toContain('Choose a tool:');
+  });
+
   it('guards work that would be lost', async () => {
     const leaving = () => { const e = new Event('beforeunload', { cancelable: true }); window.dispatchEvent(e); return e.defaultPrevented; };
     const cleared = jest.fn();

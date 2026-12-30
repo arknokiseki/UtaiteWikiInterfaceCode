@@ -41,7 +41,7 @@ describe('what every page has to load', () => {
   it('OnDemand asks only for gadgets that exist', () => {
     const source = readFileSync('src/gadgets/core/OnDemand/OnDemand.ts', 'utf8');
     const asked = [...source.matchAll(/load\('(\w+)'\)|using\('ext\.gadget\.(\w+)'\)/g)].map((m) => m[1] || m[2]);
-    expect(asked.sort()).toEqual(['BirthdayCalendar', 'SonglistCRUD', 'docsbrowser', 'sandbox']);
+    expect(asked.sort()).toEqual(['BackstageCore', 'BirthdayCalendar', 'SonglistCRUD', 'docsbrowser', 'sandbox']);
     expect(asked.filter((n) => !byName.has(n))).toEqual([]);
   });
 
@@ -52,7 +52,7 @@ describe('what every page has to load', () => {
   });
 
   it('Backstage tools reach only people who can delete, and Upload files those who can upload', () => {
-    const tools = Object.keys(definition.gadgets.backstage).filter((name) => name !== 'BackstageCore');
+    const tools = Object.keys(definition.gadgets.backstage).filter((name) => !['BackstageCore', 'BackstageStates'].includes(name));
     expect(tools.length).toBeGreaterThan(0);
     tools.forEach((name) => expect(rl(name)).toMatchObject({ default: true, hidden: true, rights: name === 'BackstageUpload' ? 'upload' : 'delete' }));
   });

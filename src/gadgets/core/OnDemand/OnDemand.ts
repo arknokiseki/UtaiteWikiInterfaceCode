@@ -43,6 +43,17 @@
         }
     }
 
+    // Special:Backstage and Special:BatchUpload: say when no tool is coming. The wiki only
+    // sends people the tools they may use, so the tools themselves can't say it.
+    $(() => {
+        const root = document.getElementById('backstage-root');
+        if (!root) return;
+        const names = root.getAttribute('data-tool') === 'upload' ? ['Upload'] : ['Categories', 'Delete', 'Move', 'Upload'];
+        const coming = names.some((name) => ['loading', 'loaded', 'executing', 'ready'].indexOf(mw.loader.getState('ext.gadget.Backstage' + name)) !== -1);
+        if (!coming) root.className = 'bs-is-denied';
+        else mw.loader.using('ext.gadget.BackstageCore').then(undefined, () => { root.className = 'bs-is-failed'; });
+    });
+
     // {{SonglistTable}}
     let songlists = false;
     mw.hook('wikipage.content').add(function ($content: any) {
