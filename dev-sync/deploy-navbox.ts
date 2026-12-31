@@ -5,7 +5,7 @@
  *   node dev-sync/deploy-navbox.ts --env=.env --step=code|boxes|docs|staff|articles [--write] [--force]
  *
  * code has to go out first, and boxes before articles. It stops at a page that is neither the
- * new version nor the one from before this work (BASE): then somebody has edited it. --force
+ * new version nor the one published last (BASE): then somebody has edited it. --force
  * saves it anyway. articles puts the navboxes on the pages they link to; it reads each page
  * right before and adds nothing where the box is already.
  */
@@ -19,7 +19,7 @@ const option = (name: string) => process.argv.find((a) => a.startsWith(`--${name
 const step = option('step') ?? '';
 const WRITE = process.argv.includes('--write');
 const FORCE = process.argv.includes('--force');
-const BASE = 'e55fcef';
+const BASE = '84948b0'; // what is on live since 2026-12-31
 
 const T = (...names: string[]) => names.map((n) => `Template:${n}`);
 const ARTICLE_BOXES = ['STPR navbox', 'VOISING navbox', 'UraShimaSakataSen navbox', 'Utattemita Tours navbox', 'Kagerou Project navbox'];
