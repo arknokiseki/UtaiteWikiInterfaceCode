@@ -4,4 +4,4 @@ PAGE TEMPLATES:
 {{t|UtaiteGroup/preload}}
 
 BOX TEMPLATES:
-{{t|Song box/preload}}
+{{t|OriginalSong/preload}}
