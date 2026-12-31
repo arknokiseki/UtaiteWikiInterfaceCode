@@ -78,6 +78,7 @@
 	opacity: 0.13;
 }
 
+.ubox__body { align-self: center; min-width: 0; }
 .ubox__image img { display: block; width: 4.5rem; height: 4.5rem; border-radius: 10px; object-fit: contain; }
 .ubox__head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.125rem 0.625rem; }
 .ubox__title { color: var( --color-emphasized, #101418 ); font-size: 1rem; font-weight: 600; line-height: 1.4; }
@@ -141,9 +142,22 @@
 	color: var( --ubox-tone );
 	overflow: hidden;
 }
-.ubox-note--inline { display: inline-flex; margin: 0 0.25rem; padding: 0.125rem 0.625rem; vertical-align: middle; }
 .ubox-note > i { position: relative; flex: none; width: 1.25em; line-height: 1.55; text-align: center; }
 .ubox-note__text { position: relative; min-width: 0; color: var( --color-base, #202122 ); }
+
+/* A note in the line: flows and wraps like the words around it */
+.ubox-note--inline {
+	display: inline;
+	margin: 0;
+	padding: 0.1em 0.4em;
+	border-radius: 4px;
+	background-color: var( --color-surface-2, #eaecf0 );
+	font-size: inherit;
+	line-height: inherit;
+	overflow: visible;
+}
+.ubox-note--inline::before { content: none; }
+.ubox-note--inline > i { width: auto; margin-inline-end: 0.35em; font-size: 0.85em; line-height: inherit; }
 
 @media ( max-width: 640px ) {
 	.ubox--action { grid-template-columns: auto minmax( 0, 1fr ); }
