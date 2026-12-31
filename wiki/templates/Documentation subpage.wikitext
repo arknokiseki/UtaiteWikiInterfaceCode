@@ -6,7 +6,6 @@
 
       -->{{#ifeq:{{{doc-notice|show}}} |show
           | {{Box|type=info|icon=file-lines|title=Documentation|tag=/{{SUBPAGENAME}}|text=This page explains {{{1|[[:{{SUBJECTSPACE}}:{{BASEPAGENAME}}]]}}}. It has the instructions and [[Special:MyLanguage/Help:Categories|categories]] that are not part of the original {{{text2|{{{text1|{{SUBJECTSPACE}} page}}}}}}.}}
-            }}
          }}<!--
 
       -->{{DEFAULTSORT:{{{defaultsort|{{PAGENAME}}}}}}}<!--

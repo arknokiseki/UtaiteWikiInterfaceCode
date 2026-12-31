@@ -62,13 +62,16 @@ describe('Module:Box', () => {
     const html = box({ text: 'x', button: 'Edit', link: '//a.wiki/x?a=1' });
     expect(html).toContain('ubox--action');
     expect(html).toContain('<div class="ubox__action"><span class="ubox__button plainlinks">[//a.wiki/x?a=1 Edit]</span></div>');
-    expect(box({ text: 'x', button: 'Edit', link: 'Help:A' })).toContain('[[Help:A|Edit]]');
+    expect(box({ text: 'x', button: 'Edit', link: 'Help:A' })).toContain('[[:Help:A|Edit]]');
     expect(box({ text: 'x', button: 'Edit' })).not.toContain('ubox__button');
   });
   it('gives lists and paragraphs their own lines', () => {
     expect(box({ text: '* a\n* b' })).toContain('<div class="ubox__text">\n* a\n* b\n</div>');
     expect(box({ text: 'a\n\nb' })).toContain('<div class="ubox__text">\na\n\nb\n</div>');
   });
+  it('a space at the start of a line makes no code block', () => expect(box({ text: 'a\n  b\n\t c' })).toContain('<div class="ubox__text">\na\nb\nc\n</div>'));
+  it('lists work in the last line too', () => expect(box({ text: 'x', foot: '* a\n* b' })).toContain('<div class="ubox__foot">\n* a\n* b\n</div>'));
+  it('warnings of Module:HighRisk stay red', () => expect(box({ type: 'important', text: 'x' })).toContain('ubox--danger'));
   it('is empty without content', () => expect(box({ type: 'info' })).toBe(''));
   it('keeps extra classes', () => expect(box({ text: 'x', class: 'plainlinks a"b' })).toContain('class="ubox ubox--info plainlinks a&quot;b"'));
 });

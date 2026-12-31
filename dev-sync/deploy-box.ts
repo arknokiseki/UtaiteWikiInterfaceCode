@@ -40,7 +40,7 @@ const STEPS: Record<string, { summary: string; pages: string[] }> = {
     summary: 'Template:Box instead of the MediaWiki message boxes',
     pages: [...T('MessageBox', 'Documentation subpage', 'Archived', 'Archive', 'Sandbox', 'Used in system', 'Module rating'), 'Module:Lua banner', 'Module:Uses TemplateStyles'],
   },
-  docs: { summary: 'Documentation for Template:Box', pages: ['Module:Box/doc', 'Module:License/doc'] },
+  docs: { summary: 'Documentation for Template:Box', pages: ['Module:Box/doc', 'Module:License/doc', 'Template:Notice/doc', 'Template:MessageBox/doc'] },
 };
 
 function file(page: string): string {

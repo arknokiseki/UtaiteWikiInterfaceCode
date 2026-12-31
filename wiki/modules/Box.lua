@@ -24,7 +24,7 @@ local ALIASES = {
 	notice = 'info', blue = 'info', upcoming = 'info',
 	green = 'success', reminder = 'tip',
 	warn = 'warning', orange = 'warning', yellow = 'warning', content = 'warning', style = 'warning',
-	red = 'danger', error = 'danger', gotcha = 'danger', delete = 'danger', speedy = 'danger',
+	red = 'danger', important = 'danger', moderate = 'warning', minor = 'info', error = 'danger', gotcha = 'danger', delete = 'danger', speedy = 'danger',
 	gray = 'neutral', grey = 'neutral', note = 'neutral', protection = 'neutral', purple = 'ai',
 }
 
@@ -81,9 +81,10 @@ local function kind(v)
 	return TYPES[v] and v or 'info'
 end
 
---- Lists and paragraphs only work at the start of a line.
+--- Lists and paragraphs only work at the start of a line, and there a space would
+--- make a line into a code block.
 local function block(s)
-	if s:find('\n') or s:find('^[*#:;{]') then return '\n' .. s .. '\n' end
+	if s:find('\n') or s:find('^[*#:;{]') then return '\n' .. s:gsub('\n[ \t]+', '\n') .. '\n' end
 	return s
 end
 
@@ -110,7 +111,7 @@ end
 local function button(args)
 	local label, link = pick(args, 'button'), pick(args, 'link')
 	if label == '' or link == '' then return '' end
-	local target = (link:find('^%a+://') or link:find('^//')) and '[' .. link .. ' ' .. label .. ']' or '[[' .. link .. '|' .. label .. ']]'
+	local target = (link:find('^%a+://') or link:find('^//')) and '[' .. link .. ' ' .. label .. ']' or '[[:' .. link .. '|' .. label .. ']]'
 	return '<span class="ubox__button plainlinks">' .. target .. '</span>'
 end
 
@@ -138,7 +139,7 @@ function p._render(args)
 	tag = tag ~= '' and '<span class="ubox__tag">' .. p._icon(args.tagicon) .. tag .. '</span>' or ''
 	local head = (title ~= '' and '<span class="ubox__title">' .. title .. '</span>' or '') .. tag
 	local content = (quote ~= '' and div('ubox__quote', '“' .. quote .. '”') or '')
-	local rest = div('ubox__text', block(text)) .. div('ubox__facts', facts(args)) .. div('ubox__foot', pick(args, 'foot', 'comment'))
+	local rest = div('ubox__text', block(text)) .. div('ubox__facts', facts(args)) .. div('ubox__foot', block(pick(args, 'foot', 'comment')))
 	local action = button(args)
 	if head == '' and content == '' and rest == '' then return '' end
 

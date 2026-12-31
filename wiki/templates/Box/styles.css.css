@@ -14,7 +14,13 @@
 .ubox--warning { --ubox-tone: var( --color-warning, #ac6600 ); }
 .ubox--danger { --ubox-tone: var( --color-destructive, #d73333 ); }
 .ubox--neutral { --ubox-tone: var( --color-subtle, #54595d ); }
-.ubox--ai { --ubox-tone: #a56be0; }
+.ubox--ai { --ubox-tone: #7b3fc0; }
+html.skin-theme-clientpref-night .ubox--ai,
+html.skin-theme-clientpref-black .ubox--ai,
+html.skin-theme-clientpref-ocean .ubox--ai { --ubox-tone: #c39bf2; }
+@media ( prefers-color-scheme: dark ) {
+	html.skin-theme-clientpref-os .ubox--ai { --ubox-tone: #c39bf2; }
+}
 
 /* Card */
 .ubox {
@@ -99,7 +105,8 @@
 .ubox__fact i { width: 1.25em; margin-inline-end: 0.25rem; color: var( --color-subtle, #54595d ); text-align: center; }
 .ubox__fact--yes i { color: var( --color-success, #14866d ); }
 .ubox__fact--no i { color: var( --color-destructive, #d73333 ); }
-.ubox__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.625rem; color: var( --color-subtle, #54595d ); }
+.ubox__foot { margin-top: 0.625rem; color: var( --color-subtle, #54595d ); }
+.ubox__foot .ubox__button { margin-inline-end: 0.5rem; }
 .ubox__action { align-self: center; }
 
 .ubox__button a {
