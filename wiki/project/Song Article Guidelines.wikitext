@@ -1,0 +1,306 @@
+{{Policy navbox}}
+This page explains what a song page on the [[Utaite Wiki]] needs. There are two kinds of song page:
+
+{| class="wikitable"
+! !! Famous covered song !! Original song
+|-
+! What it is
+| A song that many utaite have covered (a ''famous utattemita song'')
+| A song that an utaite or a unit released as their own
+|-
+! What it shows
+| The original song, its lyrics and a list of the covers
+| The video, who made the song, and the lyrics colored by who sings them
+|-
+! Page name
+| <code>贖罪 (Shokuzai)</code>
+| <code>SIXFONIA/Songs/廻 (Meguri)</code>
+|-
+! Preload
+| Famous Utattemita Song Article
+| Original Song
+|-
+! Examples
+| [[贖罪 (Shokuzai)]], [[モエチャッカファイア (MoeChakkaFire)]]
+| [[SIXFONIA/Songs/廻 (Meguri)]] (unit), [[Amatsuki/Songs/CELEBRATION]] (solo)
+|-
+! Step by step
+| [[Utaite Wiki:Tutorial/Song Pages|Famous song tutorial]]
+| [[Utaite Wiki:Tutorial/Original Songs|Original song tutorial]]
+|}
+
+== Rules for every song page ==
+=== Before you start ===
+* Search for the song first, by its original title and by its romanization. It may already have a page.
+* Check the [[Utaite Wiki:Requirements|requirements]].
+* Don't save an empty page. Start in your [[Special:MyPage/sandbox|sandbox]] if you need more time.
+
+=== Title ===
+* '''A title in the Latin alphabet''' stays as it is: <code>IRIS OUT</code>, <code>CELEBRATION</code>.
+* '''Any other title''' is the original title, then its romanization in brackets: <code>贖罪 (Shokuzai)</code>. Put the romanization there, not an English translation. Follow the [[Utaite Wiki:Romanization Guidelines|Romanization Guidelines]].
+* '''Foreign words and names''' keep their own spelling: <code>ドラマツルギー (Dramaturgy)</code>, not <code>(Doramatsurugii)</code>.
+* If the artist has an official spelling, use that one.
+
+Older pages may have only the romanization as their name.
+
+=== Lyrics ===
+* Write the romaji by the [[Utaite Wiki:Romanization Guidelines/Lyrics|Lyrics Romanization Guidelines]].
+* '''Don't post raw machine translations.''' If a tool helped you, a person has to check the text and be credited.
+* Use the official translation if there is one. A fan translation needs the translator's permission and a credit. See the [[Utaite Wiki:Translation Guidelines|Translation Guidelines]].
+* No translation yet? Leave it empty. Someone else can add it later.
+* To show the reading above a kanji, write <code><nowiki>{{Ruby/rt|運命|さだめ}}</nowiki></code>: {{Ruby/rt|運命|さだめ}}.
+* Leave out lyrics that are openly sexual or very violent. Hints are fine. Lyrics that sexualize minors are never allowed and will be deleted. See the [[Utaite Wiki:Rules and Guidelines|Rules and Guidelines]].
+
+=== Background and sources ===
+A '''Background''' section is optional. It can tell how the song was made, what it was made for, or how it was received.
+* Stay neutral, and leave out your own opinion and guesses.
+* Give a source for each fact: <code><nowiki><ref>[https://example.com Name of the source]</ref></nowiki></code>. Then put <code><nowiki>{{ref}}</nowiki></code> at the end of the page to list the sources.
+* Good sources are official websites, the artist's own posts and interviews. See the [[Utaite Wiki:Tutorial/Attribution & Citation Standards|Attribution & Citation Standards]].
+
+=== Images ===
+Use PNG or WebP, and choose a license when you upload. See [[Utaite Wiki:Licensing & Media|Licensing & Media]].
+
+== Famous covered songs ==
+A page needs at least 15 covers, or fewer for songs that are sung by a group. The [[Utaite Wiki:Requirements|requirements]] have the exact numbers and say which covers count.
+
+Type the song's title to start:
+<inputbox>
+type=create
+preload=Template:Utattemita/preload
+width=40
+placeholder=Original Title (Romanization)
+</inputbox>
+
+=== Pages to make ===
+One song has a main page and several subpages. The main page shows a tab for each subpage that exists, so the names have to be exactly these:
+{| class="wikitable"
+! Page !! What goes there !! Preload
+|-
+| <code>Song</code> || The song box. The tabs are already in the preload. || Famous Utattemita Song Article
+|-
+| <code>Song/Lyrics</code> || The lyrics || Lyrics Preload
+|-
+| <code>Song/Male Utaite</code><br /><code>Song/Female Utaite</code><br /><code>Song/Androgynous Utaite</code> || Covers by one singer || Cover List
+|-
+| <code>Song/Male Utaite Groups</code><br /><code>Song/Female Utaite Groups</code> || Covers by a group || Cover List
+|-
+| <code>Song/Units</code> || Covers by duets and collaboration units || Cover List
+|}
+Make only the subpages you have something for. '''Edit URL''' at the top of the main page has links to all of them.
+
+=== Song box ===
+The song box, {{t|Utattemita}}, is about the original song, not about a cover:
+<pre>
+{{Utattemita
+|English=Atonement
+|Kanji=贖罪
+|Romaji=Shokuzai
+|NND=sm33578424
+|YT=uoL_7cX0pCQ
+|Image=Shokuzai.png
+|Vocal={{VW|IA}}, {{VW|Yuzuki Yukari}}, {{VW|Hatsune Miku}}, {{VW|Fukase}}, {{VW|Ken}}
+|Producers={{VLW|Kasamura Tota}} (lyrics, music, tuning, video)
+}}
+</pre>
+{| class="wikitable"
+! Line !! What to write
+|-
+| <code>English</code>, <code>Kanji</code>, <code>Romaji</code> || The English title, the original title and the romanization. Take out the lines you don't need.
+|-
+| <code>NND</code>, <code>YT</code>, <code>BB</code> || Only the ID of the video on Niconico, YouTube or bilibili, not the whole link
+|-
+| <code>Image</code> || The file name of the song's picture, without <code>File:</code>
+|-
+| <code>Vocal</code> || Who sings the original
+|-
+| <code>Producers</code> || Everyone who made it, each with their role
+|-
+| <code>Date</code> || The release date, like <code>July 1, 2018</code> (optional)
+|}
+
+=== Lyrics ===
+The lyrics go on the <code>Song/Lyrics</code> subpage, in {{t|Lyrics}}. Each language has its own tab: <code>Jap</code>, <code>Rom</code>, <code>Eng</code>, and also <code>Chi</code> and <code>Kor</code>. Put the text between <code><nowiki><poem></nowiki></code> and <code><nowiki></poem></nowiki></code> to keep the line breaks.
+
+Under the romaji and under the English, credit who wrote it:
+<pre>
+{{Translation Credit
+|type=community
+|translator=[[User:YourName|YourName]]
+|date=2026.12.31
+}}
+</pre>
+Write <code>type=official</code> for an official translation, and <code>type=collaborative</code> if several people worked on it.
+
+=== Cover list ===
+Each cover is one <code><nowiki>{{</nowiki>[[Template:NUTE|NUTE]]<nowiki>}}</nowiki></code> inside <code><nowiki>{{</nowiki>[[Template:NOUT|NOUT]]<nowiki>}}</nowiki></code>:
+<pre>
+{{NOUT
+|entries=
+{{NUTE
+|image=Chikyuusaigocover.png
+|singer=Shouta
+|producer=* '''Vocal:''' [[Shouta]]
+* '''Chorus:''' [[ΦKushiΦ]], [[DC]]
+|NND=sm18434799
+|YT=
+|description=
+}}
+}}
+</pre>
+{| class="wikitable"
+! Line !! What to write
+|-
+| <code>singer</code> || The name of the singer's page, '''without''' <code><nowiki>[[ ]]</nowiki></code>. It becomes a link by itself.
+|-
+| <code>alias</code> || Another name to show for that link (optional)
+|-
+| <code>customlink</code> || <code>true</code> if you write the links in <code>singer</code> yourself, for example for a duet: <code><nowiki>[[Jun☆Jun]] x [[Takukobu]]</nowiki></code>
+|-
+| <code>producer</code> || Everyone who made the cover, one role on each line
+|-
+| <code>NND</code>, <code>YT</code>, <code>BB</code> || Only the ID of the video. The list shows the YouTube video, or the Niconico one if there is no YouTube ID.
+|-
+| <code>image</code> || The picture to show if there is no video
+|-
+| <code>description</code> || What is special about the cover, such as <code>-Piano ver.-</code>. If there is nothing to say, leave it empty, but keep the line.
+|}
+
+=== Choruses ===
+Choruses ([[:Category:Famous Utattemita Songs/chorus|gasshou]]) go on the subpage <code>Song/chorus</code>, with a small c. They have their own numbers in the requirements and don't count as covers. See [[SPICE!/chorus]] for an example.
+
+=== After you save ===
+* Add the song to the [[List of Songs]].
+* The page gets its categories by itself.
+
+== Original songs ==
+The page goes under the singer or the unit:
+<pre>
+Singer/Songs/Original Title (Romanization)
+</pre>
+The song box takes the title, the romanization and the singer from this name.
+
+Type the page name to start:
+<inputbox>
+type=create
+preload=Template:OriginalSong/preload
+width=40
+placeholder=Singer/Songs/Original Title (Romanization)
+</inputbox>
+
+=== What goes on the page ===
+Keep this order:
+{| class="wikitable"
+! Part !! Needed? !! What it is
+|-
+| {{t|OriginalSong}} || Yes || The song box: the video, the credits, the date and the views
+|-
+| {{t|StructuredQuote}} || Optional || Something the artist said about the song, as on [[Amatsuki/Songs/CELEBRATION]]
+|-
+| Background || Optional || See [[#Background and sources|Background and sources]]
+|-
+| {{t|ColorCodedLyrics}} and the lyrics table || Yes || The lyrics, colored by who sings them
+|-
+| {{t|LyricsCredits}} || Yes, with romaji or a translation || Who wrote the romaji and the translation
+|-
+| TL notes || Optional || Notes about the translation
+|}
+
+=== Unit or solo ===
+{| class="wikitable"
+! !! Unit !! Solo utaite
+|-
+! Song box
+| Nothing extra
+| Add <code><nowiki>|solo = yes</nowiki></code>
+|-
+! Above the lyrics
+| <code><nowiki>{{ColorCodedLyrics}}</nowiki></code>
+| <code><nowiki>{{ColorCodedLyrics|solo=yes}}</nowiki></code>
+|-
+! Each row of lyrics
+| The unit's short name and who sings: <code>class="sxfn lan"</code>
+| <code>class="ccl-solo"</code>, with the singer's name if they have a color: <code>class="ccl-solo amatsuki"</code>
+|-
+! Colors
+| The unit has to be on [[Template:ColorCodedLyrics#Groups|this list]]. If it isn't, ask an [[Project:Administrators|interface administrator]] to add it first.
+| Optional. Without a color, the lyrics show in the normal text color.
+|}
+
+=== Song box ===
+* <code>videoid</code> is only the ID of the YouTube video, not the whole link.
+* Write dates as year-month-day: <code>2024-06-30</code>.
+* Write the views as a plain number, <code>790000</code>, and add the date you checked them in <code>viewsdate</code>.
+* For a role that has no line of its own, use <code>credit1label</code> and <code>credit1</code>, then <code>credit2label</code> and <code>credit2</code>, and so on:
+<pre>
+|credit1label = Violin
+|credit1 = [https://x.com/violin_uchu Shohei Yoshida]
+</pre>
+Leave a line empty if you don't know the answer. All lines are explained on [[Template:OriginalSong]].
+
+=== Lyrics ===
+The lyrics are one table with the columns Japanese, Romaji and English. You can add another language as a fourth column, like the Chinese on [[Amatsuki/Songs/CELEBRATION]].
+<pre>
+{{ColorCodedLyrics}}
+{| class="ccl-lyrics"
+! Japanese !! Romaji !! English
+|- class="sxfn lan"
+| Japanese line
+| romaji line
+| English line
+|- class="sxfn kosame natsu ccl-stanza"
+| first Japanese line
+second Japanese line
+| first romaji line
+second romaji line
+| first English line
+second English line
+|}
+</pre>
+* Start a new row each time the singers change.
+* Add <code>ccl-stanza</code> to the first row of each verse or chorus.
+* Every column of a row needs the same number of lines.
+* Don't start a line with a space, and don't leave empty lines inside a row.
+
+=== Timestamps (optional) ===
+With timestamps, the line that is being sung lights up while the video plays, and readers can click a line to jump to it. '''A page is complete without them.''' You can also time only a part of the song, or leave it to someone else.
+
+Add the time each line starts to its row, one time for each line:
+<pre>
+|- class="sxfn kosame natsu" data-t="1:24.08 1:29.63"
+</pre>
+
+=== Credits and notes ===
+<pre>
+{{LyricsCredits
+|romanization = [[User:YourName|YourName]]
+|translation = YouTube subtitles
+|translationofficial = yes
+}}
+</pre>
+Take out <code>translationofficial</code> if the translation isn't official. To explain a word, put <code><nowiki><ref group="tl">Your note</ref></nowiki></code> right after it, and this at the end of the page:
+<pre>
+==TL notes==
+<references group="tl" />
+</pre>
+
+=== After you save ===
+* Link the song's title to its new page in the singer's or unit's song list.
+* The page gets its categories by itself.
+
+== Before you save ==
+Press '''Show preview''' and check:
+* Does the right video show?
+* Are all names and links right?
+* Do the lyrics have their credits?
+* Are there any red error messages?
+
+== Templates ==
+Each template's own page explains all of its options.
+{| class="wikitable"
+! Famous covered songs !! Original songs !! Both
+|-
+| {{t|Utattemita}}<br />{{t|Coverlist}}<br />{{t|Lyrics}}<br />{{t|Translation Credit}}<br /><code><nowiki>{{</nowiki>[[Template:NOUT|NOUT]]<nowiki>}}</nowiki></code> and <code><nowiki>{{</nowiki>[[Template:NUTE|NUTE]]<nowiki>}}</nowiki></code><br />{{t|Song chorus}}
+| {{t|OriginalSong}}<br />{{t|ColorCodedLyrics}}<br />{{t|LyricsCredits}}<br />{{t|StructuredQuote}}
+| {{t|Ruby/rt}}<br />{{t|ref}}<br />{{t|WIP}}
+|}
+Questions? Ask on the [[Utaite Wiki talk:Tutorial|tutorial's talk page]].
