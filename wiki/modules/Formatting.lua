@@ -149,7 +149,7 @@ function p.main(frame)
 		local yieldargs = {}
 		local pre = main[1]
 		local t_prefix = lib.split(pre, ':')[1]
-		if not lib.inArray({'User', 'U', 'Project', 'Genshin Impact Wiki'}, t_prefix) then
+		if not lib.inArray({'User', 'U', 'Project', 'Utaite Wiki'}, t_prefix) then
 			pre = 'Template:' .. pre
 		end
 		out:wikitext(

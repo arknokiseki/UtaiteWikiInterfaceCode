@@ -374,6 +374,17 @@ describe('the page', () => {
     expect(app.picked.map((r: Row) => r.title)).toEqual(['A']);
   });
 
+  it('gets all warnings ticked in two clicks, but only once they are shown alone', async () => {
+    await checked('Odd\nA\nOdd 2', tool({ warningsSelected: false }));
+    expect(app.picked.map((r: Row) => r.title)).toEqual(['A']);
+    await click(/^Show the 2 with a warning$/);
+    expect(document.querySelectorAll('tbody tr')).toHaveLength(2);
+    expect(button(/^Show the 2 with a warning$/)).toBeFalsy();
+    const all = Array.from(document.querySelectorAll('label')).filter((l) => /^Select all shown/.test(l.textContent!))[0].querySelector('input')!;
+    all.checked = true; all.dispatchEvent(new Event('change')); await settle();
+    expect(app.picked.map((r: Row) => r.title)).toEqual(['Odd', 'A', 'Odd 2']);
+  });
+
   it('shows HTML from a list or an error as text', async () => {
     const evil = '<img src=x onerror=alert(1)>';
     work = async () => { throw new Error(evil); };

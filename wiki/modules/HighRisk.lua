@@ -161,7 +161,7 @@ function p.main(frame)
 	local protection = frame:preprocess('{{PROTECTIONLEVEL:edit|' .. templatePage .. '}}')
 	
 	if protection == 'sysop' then
-		text = text .. ' The tested changes can then be added to this page in one single edit by an [[Genshin Impact Wiki:User Rights#Administrator|administrator]] or a [[Genshin Impact Wiki:User Rights#Content Moderator|content moderator]].'
+		text = text .. ' The tested changes can then be added to this page in one single edit by an [[Help:User rights#Administrators (Sysops)|administrator]] or a [[Help:User rights#Content Moderators|content moderator]].'
 	else
 		text = text .. ' The tested changes can then be added to this page in one single edit.'
 		if isHighRisk then

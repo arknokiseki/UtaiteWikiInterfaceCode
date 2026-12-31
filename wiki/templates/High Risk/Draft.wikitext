@@ -46,8 +46,8 @@
 -->To avoid large-scale disruption{{#ifexpr:{{#var:totalpages}} > 10000|&nbsp;and unnecessary server load}}, any changes to this {{#var:namespace}} {{#if:{{#var:highrisk}}|<u>must</u>|should}} be tested in its {{Exists|{{#var:templatepage}}/Draft|[[{{#var:templatepage}}/Draft|sandbox]]|sandbox}} or {{Exists|{{#var:templatepage}}/testcases|[[{{#var:templatepage}}/testcases|testcase]]|testcases}} subpages<!--
 -->{{#ifeq:{{NAMESPACE}}|Module|.|, or in your own [[Special:MyPage|user space]].}}<!--
 --> {{#ifeq:{{PROTECTIONLEVEL:edit|{{#var:templatepage}}}}|sysop<!--
-   -->|The tested changes can then be added to this page in one single edit by an [[Genshin Impact Wiki:User Rights#Administrator|administrator]] or a [[Genshin Impact Wiki:User Rights#Content Moderator|content moderator]].<!--
+   -->|The tested changes can then be added to this page in one single edit by an [[Help:User rights#Administrators (Sysops)|administrator]] or a [[Help:User rights#Content Moderators|content moderator]].<!--
    -->|The tested changes can then be added to this page in one single edit. {{#if:{{#var:highrisk}}|<strong>This page must be fully protected.</strong>}}<!--
 -->}} {{#if:{{#var:system}}|The following MediaWiki pages use this {{#var:namespace}}: {{#var:system}}}}
-|comment = Please consider discussing any changes in the [https://discord.gg/genshinwiki wiki's Discord].
+|comment = Please consider discussing any changes in the [https://discord.gg/jAw6ytcVKA wiki's Discord].
 }}{{Namespace|template={{#ifeq:{{{nocat}}}|1||{{#if:{{#ifeq:{{SUBPAGENAME}}|Draft|1}}{{#ifeq:{{SUBPAGENAME}}|doc|1}}{{#ifeq:{{SUBPAGENAME}}|testcases|1}}||[[Category:High-Risk Templates]]}}}}|module={{#ifeq:{{{nocat}}}|1||{{#if:{{#ifeq:{{SUBPAGENAME}}|Draft|1}}{{#ifeq:{{SUBPAGENAME}}|doc|1}}{{#ifeq:{{SUBPAGENAME}}|testcases|1}}||[[Category:High-Risk Modules]]}}}}}}|}}</includeonly><noinclude>{{Documentation|type=Notice}}</noinclude>

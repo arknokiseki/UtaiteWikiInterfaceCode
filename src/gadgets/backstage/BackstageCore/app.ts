@@ -60,6 +60,8 @@ const Rows = {
       // Only what is drawn: "all shown" must be true
       return this.matching.slice(0, this.limit).filter((row: Row) => row.state === 'ready' || (warnings && row.state === 'warning'));
     },
+    /** Rows with a warning, when they have to be looked at before they can be ticked together */
+    warned(this: any): number { return this.pick && this.careful && this.current !== 'warning' ? this.rows.filter((row: Row) => row.state === 'warning').length : 0; },
     heads(this: any): string { return this.noun[0].toUpperCase() + this.noun.slice(1); },
     allPicked(this: any): boolean { return this.pickable.length > 0 && this.pickable.every((row: Row) => row.selected); },
   },
@@ -74,6 +76,7 @@ const Rows = {
     <div class="bs-filter">
       <cdx-checkbox v-if="pick && pickable.length" inline :model-value="allPicked" @update:model-value="pickAll">{{ careful && current !== 'warning' ? 'Select all without a warning' : 'Select all shown' }}</cdx-checkbox>
       <cdx-select v-if="filters.length > 2" :selected="current" @update:selected="show = $event" :menu-items="filters" aria-label="Show rows"></cdx-select>
+      <cdx-button v-if="warned" type="button" @click="show = 'warning'">Show the {{ warned }} with a warning</cdx-button>
     </div>
     <div class="bs-table" tabindex="0" role="region" :aria-label="heads + 's'">
       <table>
