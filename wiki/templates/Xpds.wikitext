@@ -12,7 +12,7 @@ Examples:
 ----
 {{tlx|xpds|#expr:1/7}} gives: {{xpds|#expr:1/7}}
 ----
-{{tlx|xpds|2x|[[abc]] }} gives: {{xpds|2x|[[abc]] }}
+{{tlx|xpds|2x|[[abc]] |let_parse=1}} gives: {{xpds|2x|[[abc]] }}
 ----
 {{tlx|xpds|{{#expr:7-5}}x|{{#expr:1/7}} }} gives: {{xpds|{{#expr:7-5}}x|{{#expr:1/7}} }}
 ----

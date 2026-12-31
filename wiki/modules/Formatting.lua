@@ -35,12 +35,16 @@ function p.main(frame)
 	local var  = FP({'variable', 'v'}) ~= nil
 	local esc  = FP({'nowiki', 'nw'}) and nw or (function(a)return a end)
 	local infobox = FP({'_infobox'}) ~= nil or main[1]:find('Infobox')
+	-- How the name of a template shows. Parser functions such as #if have no page
+	local nolink = FP({'_nolink_'}) ~= nil or main[1]:find('^%s*#') ~= nil
+	local subst = FP({'_subst_'}) ~= nil and 'subst:' or ''
+	local plain = FP({'_plain_'}) ~= nil
 	local content -- for actual render storage
 	local final = mw.html.create()
 	local out  = final:tag('span')
 		:addClass(table.concat({
 			'custom-formatting-code',
-			code and '' or 'custom-formatting-plain',
+			(code and not plain) and '' or 'custom-formatting-plain',
 			spc=='block' and ('code-block' .. lib.ternary(infobox,'-table','')) or ''
 		}, ' '))
 	
@@ -151,7 +155,10 @@ function p.main(frame)
 		out:wikitext(
 			nw(_d.prefix),
 			nw(_d['open']),
-			'[[', pre, '|', main[2]:gsub(' ','&nbsp;'), ']]'
+			subst,
+			nolink and '' or '[[' .. pre .. '|',
+			(main[2]:gsub(' ','&nbsp;')),
+			nolink and '' or ']]'
 		)
 		
 		--template call with params
@@ -284,16 +291,29 @@ function p.checkParams(args)
 	return false
 end
 
+--plain text, but with ''italics'' and '''bold'''. To show the quote marks, use <nowiki>
+function p.quotes(str)
+	-- What stands for <nowiki> here has to stay as it is
+	local kept = {}
+	str = str:gsub('\127\'"`UNIQ.-QINU`"\'\127', function(marker)
+		kept[#kept + 1] = marker
+		return '\127' .. #kept .. '\127'
+	end)
+	str = mw.text.nowiki(str)
+	str = str:gsub("&#39;&#39;&#39;(.-)&#39;&#39;&#39;", '<b>%1</b>')
+	str = str:gsub("&#39;&#39;(.-)&#39;&#39;", '<i>%1</i>')
+	return (str:gsub('\127(%d+)\127', function(i) return kept[tonumber(i)] end))
+end
+
 --helper function to allow new line format in template calls in block format, as directly allowing makes the <code> container break
 function p.NewLineAllow(str, parse)
 	local container = mw.html.create()
-	local nw = mw.text.nowiki
 	
 	if str:find('[\n\r]') then
 		str = str:gsub('[\n\r]', '¤¤¤'):gsub('¤¤¤$', '')
 		local splitstr = mw.text.split(str, '¤¤¤', true )
 		for i,v in ipairs(splitstr) do
-			if not parse then v = nw(v) end
+			if not parse then v = p.quotes(v) end
 			container:wikitext(v)
 			if i ~= #splitstr then
 				container:wikitext('<br>')
@@ -301,7 +321,7 @@ function p.NewLineAllow(str, parse)
 		end
 		return tostring(container)
 	else
-		if not parse then str = nw(str) end
+		if not parse then str = p.quotes(str) end
 		return str
 	end
 end

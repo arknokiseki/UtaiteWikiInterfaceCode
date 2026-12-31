@@ -66,9 +66,6 @@ Creates a formatted link to the documentation of a magic word.
 * {{tlx|Magic word|code{{=}}1|#language|{{tlx|Magic word|PAGELANGUAGE|nowrapper{{=}}1}}}} &rarr; <br
 />{{Magic word|code=1|#language|{{Magic word|PAGELANGUAGE|nowrapper=1}}}}
 
-== See also ==
-{{tl-nav}}
-
 <includeonly>{{Sandbox other||
 <!-- Categories below this line; interwikis at Wikidata -->
 [[Category:Internal link templates]]

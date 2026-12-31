@@ -13,7 +13,7 @@ This template is for giving examples of [[w:Wikipedia:Template messages|template
 #&nbsp;&nbsp;{{tlx|para|title|&lt;var&gt;book title&lt;/var&gt;}}
 #:renders as
 #:{{para|title|<var>book title</var>}}
-#&nbsp;&nbsp;{{tlx|para|3=section|2=<span style="font-size: 1pt;">&nbsp;</span>}}
+#&nbsp;&nbsp;{{tlx|para||section}}
 #:renders as
 #:{{para||section}}
 #:(for unnamed parameters in the example code; note the empty first parameter in the {{tlx|para}} template)
@@ -53,9 +53,6 @@ When using literal, pre-specified values, simply provide the value (appearance a
 	}
 }
 </templatedata>
-== See also ==
-* {{tl|ApiParam}} &ndash; for documenting API parameters
-{{tl-nav}}
 <includeonly>{{Sandbox other||
 <!-- Categories below this line; interwikis at Wikidata -->
 [[Category:Typing-aid templates{{#translation:}}]]

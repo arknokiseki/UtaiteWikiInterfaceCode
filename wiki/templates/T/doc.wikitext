@@ -11,6 +11,10 @@ See [[#Template Data|Template Data]] for extra functions.<br>
 * {{F|block}} &mdash; display the template code in block formatting
 * {{F|NC}} &mdash; display the template code outside <<nowiki/>code> formatting
 * {{F|let_parse}} &mdash; allow parsing of input as to allow for custom placed {{F|<nowiki><nowiki></nowiki>}} tags
+* {{F|_nolink_}} &mdash; the name of the template without a link. Names that start with <code>#</code>, such as <code>#if</code>, never have one
+* {{F|_subst_}} &mdash; <code>subst:</code> in front of the name
+* {{F|_plain_}} &mdash; as normal text, without the look of code
+* <code><nowiki>''italics''</nowiki></code> and <code><nowiki>'''bold'''</nowiki></code> work inside values. To show the quote marks themselves, put the value in {{F|<nowiki><nowiki></nowiki>}}
 * {{F|_Y_}} &mdash; include to automatically display the expected input with the parameters given
 ** {{F|no_joint}} &mdash; remove the '''yield:''' text from the string that joins the fake template call and the yield (removed by default on [[:Category:Infobox Templates|Infobox Templates]])
 ** {{F|_Ybr_}} &mdash; same functionality but adds a forced line break after the ''yields:'' for those templates that require to be on a line of their own.
@@ -25,6 +29,12 @@ See [[#Template Data|Template Data]] for extra functions.<br>
 ;With Parameter
 {{T|T|sl|amazon}} yields: {{T|sl|amazon}}<br>
 {{T|T|yt|abc1234}} yields: {{T|yt|abc1234}}
+
+;Without A Link, With subst, As Normal Text
+{{T|T|sl|amazon|p3=_nolink_=1}} yields: {{T|sl|amazon|_nolink_=1}}<br>
+{{T|T|#invoke:Formatting|main}} yields: {{T|#invoke:Formatting|main}}<br>
+{{T|T|sl|amazon|p3=_subst_=1}} yields: {{T|sl|amazon|_subst_=1}}<br>
+{{T|T|sl|amazon|p3=_plain_=1}} yields: {{T|sl|amazon|_plain_=1}}
 
 ;With Multiple Parameters
 {{T|T|p1=sl|p2=p1=amazon|p3=p2=12345}} yields: {{T|sl|p1=amazon|p2=12345}}<br>

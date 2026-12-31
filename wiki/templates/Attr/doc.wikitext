@@ -2,7 +2,7 @@
 <!-- Add categories where indicated at the bottom of this page and interwikis at Wikidata -->
 == Usage ==
 === Examples ===
-* {{tlx|tag|ref|open|params{{=}}{{tlx|attr|group|"note"}}}} → {{tag|ref|open|params={{attr|group|"note"}}}}
+* {{tlx|tag|ref|open|params{{=}}{{tlx|attr|group|"note"}}|let_parse=1}} → {{tag|ref|open|params={{attr|group|"note"}}}}
 
 == TemplateData ==
 {{TemplateData header}}

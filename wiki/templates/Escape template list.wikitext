@@ -12,7 +12,7 @@
 {{!}} {{#tag:code|{{#tag:nowiki|{{!}}}}}}
 {{!}} {{Htmlir|{{&}}#124;}}
 {{!}}- style="vertical-align: top;"
-{{!}} {{tl2|nowrap=1|{{=}}}} '''(m)'''
+{{!}} {{tl|1={{=}}}} '''(m)'''
 {{!}} {{#tag:code|{{#tag:nowiki|{{=}}}}}}
 {{!}} {{Htmlir|{{&}}#61;}}
 {{Escape template list/Table Cell|!!}}

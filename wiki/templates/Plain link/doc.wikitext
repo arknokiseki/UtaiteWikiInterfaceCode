@@ -16,8 +16,8 @@ Do not leave a space before the start of the URL, it confuses the <nowiki>[</now
 If you leave the "scheme" (http: or https:) off the start of the URL parameter, the hyperlink will use the current page's protocol.
 
 If your url or link title contains an equals sign <code>=</code> you must use named parameters or <code>{{Tl|{{=}}}}</code>:
-* <code>{{Tlx|Plainlink|<b>url{{=}}</b><nowiki>http://en.wikipedia.org/w/index.php?title=Equals_sign&oldid=282228764</nowiki>|<b>name{{=}}</b>"{{=}}"}}</code> gives {{Plain link|url=http://en.wikipedia.org/w/index.php?title=Equals_sign&oldid=282228764|name="="}}
-* <code>{{Tlx|Plainlink|<nowiki>http://en.wikipedia.org/w/index.php?title</nowiki>{{Tl|{{=}}}}Equals_sign&oldid{{Tl|{{=}}}}282228764|"{{Tl|{{=}}}}"}}</code> gives {{Plain link|http://en.wikipedia.org/w/index.php?title{{=}}Equals_sign&oldid{{=}}282228764|"{{=}}"}}
+* <code>{{Tlx|Plainlink|url{{=}}<nowiki>http://en.wikipedia.org/w/index.php?title=Equals_sign&oldid=282228764</nowiki>|name{{=}}"{{=}}"}}</code> gives {{Plain link|url=http://en.wikipedia.org/w/index.php?title=Equals_sign&oldid=282228764|name="="}}
+* <code>{{Tlx|Plainlink|<nowiki>http://en.wikipedia.org/w/index.php?title{{=}}Equals_sign&oldid{{=}}282228764|"{{=}}"</nowiki>}}</code> gives {{Plain link|http://en.wikipedia.org/w/index.php?title{{=}}Equals_sign&oldid{{=}}282228764|"{{=}}"}}
 
 == TemplateData ==
 {{TemplateData header}}

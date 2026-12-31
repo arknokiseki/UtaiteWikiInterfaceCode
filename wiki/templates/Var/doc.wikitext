@@ -14,7 +14,7 @@ which renders as:
 
 Note that on the screen or in print, this renders as simple italicization, as does <code><nowiki>''username''</nowiki></code> (using pairs of apostrophes) or {{tag|i|content=username}} (using HTML), yet it carries more semantic meaning than either of these methods.
 
-At times, you may wish to use a serif font.  This is especially true when attempting to render single-letter variables like "I" (upper-case "i") and "l" (lower-case "L"), since they are nearly indistinguishable (if at all).  In such situations, use the {{tlx|varserif}} template instead of {{tnull|var}}, to make them more distinguishable, like these serif examples: {{varserif|I}}, {{varserif|l}}.
+At times, you may wish to use a serif font.  This is especially true when attempting to render single-letter variables like "I" (upper-case "i") and "l" (lower-case "L"), since they are nearly indistinguishable (if at all).  In such situations, use the {{tlx|varserif}} template instead of {{tl|var}}, to make them more distinguishable, like these serif examples: {{varserif|I}}, {{varserif|l}}.
 
 ; More examples:
 <div style="background:#FFFFFF;">

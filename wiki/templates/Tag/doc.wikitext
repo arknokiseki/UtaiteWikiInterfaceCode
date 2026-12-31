@@ -141,7 +141,7 @@ __NOTOC__
 * {{tlx|tag|span|open|content{{=}}hello}} → {{tag|span|open|content=hello}}
 * {{tlx|tag|span|close|content{{=}}hello}} → {{tag|span|close|content=hello}}
 * {{tlx|tag|span|pair|content{{=}}hello}} → {{tag|span|pair|content=hello}}
-* {{tlx|tag|ref|open|params{{=}}{{tlx|attr|group|"note"}}}} → {{tag|ref|open|params={{attr|group|"note"}}}}
+* {{tlx|tag|ref|open|params{{=}}{{tlx|attr|group|"note"}}|let_parse=1}} → {{tag|ref|open|params={{attr|group|"note"}}}}
 * {{tlx|tag|references|single}} → {{tag|references|single}}
 * {{tlx|tag|br|single}} → {{tag|br|single}}
 

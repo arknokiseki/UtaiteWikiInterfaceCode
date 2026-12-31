@@ -6,7 +6,7 @@ This template replaces numeric variables (similar to those used in MediaWiki mes
 == Examples ==
 * {{tlx|tmpl|2=0=Text with $1 in the middle.|3=replacement}}
 {{tmpl|0=Text with $1 in the middle.|replacement}}
-* {{tlx|1=tmpl|2=0= &amp;lt;$1 name=$3>$2&amp;lt;/$1> |3=tag|4=content|5=value}}
+* {{tlx|1=tmpl|2=0= &amp;lt;$1 name=$3>$2&amp;lt;/$1> |3=tag|4=content|5=value|let_parse=1}}
 {{tmpl|0= &lt;$1 name=$3>$2&lt;/$1> |tag|content|value}}
 <includeonly>{{Sandbox other||
 <!-- Categories below this line; interwikis at Wikidata -->

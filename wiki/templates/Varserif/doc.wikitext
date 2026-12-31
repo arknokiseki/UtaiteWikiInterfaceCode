@@ -24,7 +24,7 @@ which renders as:
 : <code><nowiki>{{varserif|l}}</nowiki></code> = {{varserif|l}}
 : <code><nowiki>{{varserif|1}}</nowiki></code> = {{varserif|1}}
 
-Please note that {{tnull|varserif}} is not a panacea; its treatment of the numeral "1" is easily mistaken for the letter "l" (lower-case "L") in many serif fonts.
+Please note that {{tl|varserif}} is not a panacea; its treatment of the numeral "1" is easily mistaken for the letter "l" (lower-case "L") in many serif fonts.
 
 ; Recommended usage:
 : <code><nowiki>{{varserif|I}}</nowiki></code> = {{varserif|I}}

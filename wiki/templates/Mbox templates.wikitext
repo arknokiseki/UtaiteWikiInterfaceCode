@@ -2,13 +2,12 @@
 | image = [[File:OOjs UI icon puzzle-ltr.svg|22px|link=]]
 | header = Message box templates
 | text = {{flatlist|1=
-* {{tll|ambox}}
-* {{tll|cmbox}}
-* {{tll|fmbox}}
-* {{tll|imbox}}
-* {{tll|nmbox}}
-* {{tll|ombox}}
-* {{tll|tmbox}}
+* {{tl|ambox}}
+* {{tl|cmbox}}
+* {{tl|imbox}}
+* {{tl|nmbox}}
+* {{tl|ombox}}
+* {{tl|tmbox}}
 }}
 }}</onlyinclude>
 [[Category:Navigation templates]]
