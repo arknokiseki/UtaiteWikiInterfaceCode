@@ -108,7 +108,8 @@ const bot = await Mwn.init({
 console.log(`${WRITE ? 'Saving to' : 'Dry run on'} ${new URL(process.env.WIKI_API_URL!).host}`);
 const pages: [string, SeasonData, SeasonData | null, number?][] = [];
 for (const data of all) {
-  const page = `${SEASONS.find((s) => s.slug === data.season)!.page}/data.json`;
+  // In the Module namespace a page with this ending is JSON by itself; elsewhere the live wiki refuses it to bots
+  const page = `Module:${SEASONS.find((s) => s.slug === data.season)!.page}/data.json`;
   const revision = await bot.read(page, { rvprop: ['ids', 'content'] }).then((r) => (r.missing ? undefined : r.revisions?.[0]));
   const live: SeasonData | null = revision ? JSON.parse(revision.content!) : null;
   pages.push([page, keepEdits(data, live), live, revision?.revid]);

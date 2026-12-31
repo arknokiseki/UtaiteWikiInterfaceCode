@@ -244,3 +244,5 @@ To undo: take the menu link out and turn the redirects back. Nothing old is dele
 - **A later import** stops if the wiki has rows that it doesn't know (`--remove` takes them out), keeps the accounts of
   videos deleted since, and never overwrites an edit made in the meantime.
 - **After publishing data,** `deploy-utaodo.ts --step=refresh` rebuilds the pages.
+- **The data is in the Module namespace,** `Module:Utaodo Collection/2026/Autumn/data.json`. The live wiki refused JSON pages
+  among the articles to the bot, although it has the right. In this namespace they are JSON by themselves.
