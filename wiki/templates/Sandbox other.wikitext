@@ -1,3 +1,0 @@
-{{#switch:{{SUBPAGENAME}}|sandbox|doc={{{1|}}}|#default={{{2|}}}}}<noinclude>
-{{documentation}}
-</noinclude>
