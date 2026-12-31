@@ -1,0 +1,7 @@
+Pages with a {{tl|Gallery}} that leaves something out:
+
+* A caption has no picture. There is a <code>|</code> too many, or the file name is missing.
+* A caption has a <code>=</code> in it, so MediaWiki takes it for the name of a parameter. Use names: <code>caption4=...</code> for the caption of <code>image4</code>, or write <code><nowiki>{{=}}</nowiki></code> instead of the sign.
+* The template doesn't know a parameter, such as <code>position</code> or <code>captionalign</code>. Those come from Fandom and do nothing here, so take them out.
+
+__HIDDENCAT__

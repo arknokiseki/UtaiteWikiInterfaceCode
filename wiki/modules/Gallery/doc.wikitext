@@ -1,0 +1,7 @@
+This module draws {{tl|Gallery}}, {{tl|Gallery/nolink}} and {{tl|Gallery/CustomFormat}}. How to use them is in [[Template:Gallery]], the look is in [[Template:Gallery/styles.css]].
+
+* <code><nowiki>{{#invoke:Gallery|main}}</nowiki></code> reads the parameters of the template it is in.
+* <code>nolink=yes</code>: the pictures don't open.
+* <code>raw=yes</code>: ready wikitext instead of file names.
+
+A page with a gallery that leaves something out goes into [[:Category:Galleries to check]].

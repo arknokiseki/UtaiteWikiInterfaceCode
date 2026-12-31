@@ -1,0 +1,39 @@
+/* The galleries of Module:Gallery. */
+.ugallery {
+	overflow: auto;
+	margin-bottom: 3px;
+	border: 1px solid #ccc;
+}
+
+.ugallery__items {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 10px;
+	margin: 0.7em 5px;
+	font-size: 85%;
+	line-height: 1.5;
+	text-align: center;
+}
+
+.ugallery__item {
+	width: 142px;
+}
+
+/* Wider than the item only for a wide picture in Gallery/CustomFormat */
+.ugallery__frame {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	width: min-content;
+	min-width: 100%;
+	min-height: 162px;
+	padding: 10px;
+	background-color: #c3e6f9;
+}
+
+.ugallery__caption {
+	overflow-wrap: break-word;
+	color: var( --primary-color, inherit );
+}

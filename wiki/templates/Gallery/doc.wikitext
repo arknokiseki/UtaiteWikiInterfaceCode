@@ -1,4 +1,48 @@
-<pre>{{Gallery|placeholder.png|Singername as seen on Twitter.<br>Illust. by MACCO}}</pre>
-...results in:
-{{Gallery|placeholder.png|Singername as seen on Twitter.<br>Illust. by MACCO}}
+Pictures with captions, in a box that scrolls when there are many. There can be as many pictures as you like.
+
+== How to use it ==
+Write the file names and the captions in turn, without <code>File:</code>:
+<pre>{{Gallery
+|placeholder.png|Singername as seen on Twitter.<br>Illust. by MACCO
+|template doc.png|Second picture
+}}</pre>
+{{Gallery
+|placeholder.png|Singername as seen on Twitter.<br>Illust. by MACCO
+|template doc.png|Second picture
+}}
+
+A picture without a caption still needs its <code>|</code> when another picture follows: <code><nowiki>{{Gallery|One.png||Two.png|Caption}}</nowiki></code>
+
+=== With names ===
+The same with names. The pictures are in the order of their numbers, and numbers may be missing.
+<pre>{{Gallery
+|image1=placeholder.png
+|caption1=Singername as seen on [https://example.com/?user=1 Twitter]
+|image2=template doc.png
+|caption2=Second picture
+}}</pre>
+Use names when a caption has a <code>=</code> in it, such as in the address of a link. Without names, MediaWiki takes the part before the <code>=</code> for the name of a parameter, and the caption is lost.
+
+If a gallery has both, the pictures without names come first.
+
+== Parameters ==
+{| class="wikitable"
+! Parameter !! What it does
+|-
+| <code>1</code>, <code>3</code>, <code>5</code>… or <code>image1</code>, <code>image2</code>… || File names
+|-
+| <code>2</code>, <code>4</code>, <code>6</code>… or <code>caption1</code>, <code>caption2</code>… || Captions
+|-
+| <code>noscroll</code> || <code>true</code> shows all pictures at once, without scrolling
+|-
+| <code>height</code> || How high the box can get before it scrolls. The default is <code>230</code>.
+|-
+| <code>height-unit</code> || <code>px</code> (default), <code>vh</code>, <code>em</code> or <code>rem</code>
+|}
+
+== See also ==
+* [[Template:Gallery/nolink]]: the pictures don't open when somebody clicks them
+* [[Template:Gallery/CustomFormat]]: ready wikitext instead of file names
+* [[:Category:Galleries to check]]: pages with a gallery that leaves something out
+* [[Module:Gallery]]: draws the galleries
 <includeonly>[[Category:Templates]]</includeonly><noinclude>[[Category:Template documentation]]</noinclude>
