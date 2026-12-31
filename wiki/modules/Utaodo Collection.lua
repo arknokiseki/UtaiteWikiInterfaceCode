@@ -2,7 +2,8 @@
 -- Module:Utaodo Collection
 --
 -- The rankings of Utaodo Collection (until Spring 2025: Utattemita Collection).
---   {{Utaodo Collection season}}    the page of a season, from its /data.json  (p.season)
+--   {{Utaodo Collection season}}    the page of a season (p.season), from its data in
+--                                   Module:Utaodo Collection/2026/Autumn/data.json
 --   {{Utaodo Collection seasons}}   all seasons with their winners            (p.seasons)
 --   {{Utaodo Collection results}}   the results of one utaite                 (p.results)
 --
@@ -259,7 +260,8 @@ end
 
 function p.season(frame)
 	rebuildHourly()
-	local page = mw.title.getCurrentTitle().prefixedText .. '/data.json'
+	-- In the Module namespace a page with this ending is JSON by itself
+	local page = 'Module:' .. mw.title.getCurrentTitle().prefixedText .. '/data.json'
 	local content = mw.title.new(page):getContent()
 	local ok, data = pcall(mw.text.jsonDecode, content or '')
 	if not content or not ok or type(data) ~= 'table' or type(data.rankings) ~= 'table' then return broken(page) end

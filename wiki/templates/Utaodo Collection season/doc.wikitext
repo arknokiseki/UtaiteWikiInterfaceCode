@@ -1,5 +1,5 @@
 {{Documentation/Header}}
-The page of one season of [[Utaodo Collection]]: dates, winners, and every ranking in a tab. It has no parameters and reads the page's own <code>/data.json</code>.
+The page of one season of [[Utaodo Collection]]: dates, winners, and every ranking in a tab. It has no parameters. The data is on a page with the same name in the Module namespace, such as [[Module:Utaodo Collection/2026/Autumn/data.json]].
 <pre>
 {{Utaodo Collection season}}
 </pre>
@@ -7,7 +7,7 @@ The page of one season of [[Utaodo Collection]]: dates, winners, and every ranki
 ==Good to know==
 * A name links to an article when the article's infobox has the singer's Nico Nico account. Nobody has to add the link: it appears after an hour at most, or after a purge.
 * A name alone never links, because many singers have the same name.
-* To link somebody whose account isn't known, add <code>"article": "Page name"</code> to their row in <code>/data.json</code>.
+* To link somebody whose account isn't known, add <code>"article": "Page name"</code> to their row in the data.
 * <code>"title_romaji"</code> and <code>"uploader_romaji"</code> in a row show below the Japanese text. Both are optional, and a new import keeps them.
 * If two articles have the same account, the name doesn't link, and the page is in [[:Category:Utaodo Collection pages with accounts to check]].
 

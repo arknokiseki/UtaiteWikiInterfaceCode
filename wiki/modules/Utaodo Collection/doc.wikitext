@@ -1,6 +1,6 @@
 The rankings of [[Utaodo Collection]].
 
-* {{T|Utaodo Collection season}} shows a season from its <code>/data.json</code> with <code>season</code>, and saves every place in [[Bucket:Utaodo results]].
+* {{T|Utaodo Collection season}} shows a season from its data, such as [[Module:Utaodo Collection/2026/Autumn/data.json]], with <code>season</code>, and saves every place in [[Bucket:Utaodo results]].
 * {{T|Utaodo Collection seasons}} shows all seasons with <code>seasons</code>.
 * {{T|Utaodo Collection results}} shows the results of an article with <code>results</code>. Its documentation lists the articles that don't have it yet with <code>missing</code>.
 
