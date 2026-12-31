@@ -61,7 +61,7 @@ To suppress all categories, use {{para|nocat|true}}. (As well as "true", the val
 			"description": "Full name of the style page. More pages: 2, 3...",
 			"type": "wiki-page-name",
 			"required": true,
-			"example": "Template:Note/styles.css"
+			"example": "Template:Box/styles.css"
 		},
 		"category": {
 			"label": "Category",

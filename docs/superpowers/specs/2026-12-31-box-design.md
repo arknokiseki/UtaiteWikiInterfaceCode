@@ -1,6 +1,6 @@
 # One box for licenses, notices and notes
 
-Date: 2026-12-31. Status: approved with the mockup (local wiki, `User:Admin/Box pitch`).
+Date: 2026-12-31. Status: live since 2026-12-31.
 
 ## Why
 
