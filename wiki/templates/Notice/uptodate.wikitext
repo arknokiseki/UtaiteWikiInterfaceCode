@@ -1,1 +1,1 @@
-{{Box|type=success|title=Up to date|text=The information on this page is up to date!|foot={{{details|}}}}}
+{{Box|type=success|title=Up to date|tag={{#if:{{{date|}}}|Checked {{{date}}}}}|text=The information on this page is up to date!|foot={{{details|}}}}}

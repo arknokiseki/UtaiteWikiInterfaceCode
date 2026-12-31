@@ -1,6 +1,7 @@
 -- The licenses and kinds of media for Module:License. Data only.
 --
 -- licenses: title, tag, icon, type (color) and text, as in Module:Box.
+--           button: a button that opens the editor
 --           cc = { version, conditions } makes the text of a Creative Commons license
 -- media:    icon and label. text: what the box says when it shows alone
 return {
@@ -16,7 +17,7 @@ return {
 		permission = { type = 'success', icon = 'handshake', title = 'Used with permission', text = 'This file is copyrighted. The copyright holder has given permission for its use.' },
 		free = { type = 'success', icon = 'circle-check', title = 'Free license', text = 'This file is licensed under a free license.' },
 		wikimedia = { type = 'info', icon = 'globe', title = 'From Wikimedia', text = 'This file was originally uploaded on Wikipedia or another Wikimedia project.' },
-		none = { type = 'danger', icon = 'circle-question', title = 'No license', text = 'This file does not have information on its copyright status.' },
+		none = { type = 'danger', icon = 'circle-question', title = 'No license', text = 'This file does not have information on its copyright status.', button = 'Add a license' },
 	},
 	media = {
 		avatar = { icon = 'circle-user', label = 'Official avatar' },

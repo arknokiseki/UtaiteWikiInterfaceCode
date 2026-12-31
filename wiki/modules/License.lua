@@ -74,7 +74,9 @@ function p._media(id)
 end
 
 function p.main(frame)
-	return require('Module:Box').box(frame, p._args(frame.args[1], frame.args))
+	local args = p._args(frame.args[1], frame.args)
+	if args.button then args.link = tostring(mw.title.getCurrentTitle():fullUrl('action=edit')) end
+	return require('Module:Box').box(frame, args)
 end
 
 function p.media(frame)

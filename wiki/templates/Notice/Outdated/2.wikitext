@@ -1,1 +1,1 @@
-{{Box|type=warning|icon=clock-rotate-left|title=Outdated|text=The information {{{scope|on this page}}} may no longer be right.|foot={{{details|}}}|button=Update this page|link={{fullurl:{{FULLPAGENAME}}|action=edit}}}}
+{{Box|type=warning|icon=clock-rotate-left|title=Outdated|tag={{#if:{{{date|}}}|Checked {{{date}}}}}|text=The information {{{scope|on this page}}} may no longer be right.|foot={{{details|}}}|button=Update this page|link={{fullurl:{{FULLPAGENAME}}|action=edit}}}}
