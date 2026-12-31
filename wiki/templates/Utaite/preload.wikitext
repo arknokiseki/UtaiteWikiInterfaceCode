@@ -78,10 +78,10 @@
 
 {{#ev:youtube|youtubevideoid|300|inline|UtaiteName's Cover of Song Name (Original Producer Name)}}
 <!--?or
-{{#ev:nico|sm12345678|300|inline|UtaiteName's Cover of Song Name (Original Producer Name)}}
+{{#ev:niconico|sm12345678|300|inline|UtaiteName's Cover of Song Name (Original Producer Name)}}
 
 --><!--or both
-<div style="text-align=center">{{#ev:youtube|youtubevideoid|300|inline|UtaiteName's Cover of Song Name (Original Producer Name)}}&nbsp;&nbsp;{{#ev:nico|sm12345678|300|inline|UtaiteName's Cover of Song Name (Original Producer Name)}}</div>-->
+<div style="text-align:center">{{#ev:youtube|youtubevideoid|300|inline|UtaiteName's Cover of Song Name (Original Producer Name)}}&nbsp;&nbsp;{{#ev:niconico|sm12345678|300|inline|UtaiteName's Cover of Song Name (Original Producer Name)}}</div>-->
 
 ==Profile==
 '''Romaji''' ('''Kanji''') is an {{NNDict|Utaite}}.

@@ -137,7 +137,7 @@ __notoc__
 <!-- End of name fields-->
 |Image= 
 |Years= 20XX-20XX/present
-|Status= <div>{{Active|group=true}} or {{Inactive|group=true}} or {{UtaiteGroup/Disbanded}}</div>
+|Status= <div>{{Active|groups=true}} or {{Inactive|groups=true}} or {{UtaiteGroup/Disbanded}}</div>
 <!--Optional Parameter-->
 |Agency=
 |Fanmark=
