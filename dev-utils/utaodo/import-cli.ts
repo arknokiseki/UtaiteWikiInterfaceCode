@@ -13,7 +13,7 @@ import dns from 'node:dns';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { lookUp } from './accounts.ts';
 import { findVideos, keepEdits, problems, problemsOfOthers, removed, seasonsLua, type SeasonData } from './build.ts';
-import { awardsFromCsv, clean, parseCsv, rowsFromCsv, rowsFromSite, winnersFromCsv, type Award, type Row, type Winner } from './read.ts';
+import { awardsFromCsv, parseCsv, rowsFromCsv, rowsFromSite, winnersFromCsv, type Award, type Row, type Winner } from './read.ts';
 import { SEASONS, type RankingInfo, type SeasonInfo } from './seasons.ts';
 
 const option = (name: string) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
@@ -40,10 +40,8 @@ async function cached(name: string, url: string): Promise<string> {
   return readFileSync(file, 'utf8');
 }
 
-const liveData = async (name: string): Promise<Record<string, string>[]> => JSON.parse(await cached(`live-${name.replace(/\W+/g, '-')}.json`,
-  `https://utaite.wiki/w/index.php?${new URLSearchParams({ title: `Festival/Utattemita Collection/2024/Fall/${name}/data.json`, action: 'raw' })}`));
-
 const PAST = parseCsv(readFileSync('dev-utils/utaodo/rankings-2022-2024.csv', 'utf8'));
+const ROMAJI = parseCsv(readFileSync('dev-utils/utaodo/romaji-2024-autumn.csv', 'utf8'));
 const WINNERS = parseCsv(readFileSync('dev-utils/utaodo/winners.csv', 'utf8'));
 
 async function read(season: SeasonInfo, { id, from }: RankingInfo): Promise<Row[]> {
@@ -51,14 +49,10 @@ async function read(season: SeasonInfo, { id, from }: RankingInfo): Promise<Row[
   if (from === 'csv') return rowsFromCsv(parseCsv(readFileSync(`${TOOL}/${season.slug}/${id}.csv`, 'utf8')));
   const rows = rowsFromCsv(PAST.filter((r) => r.season === season.slug && r.ranking === id));
   if (season.slug !== '2024-autumn' || id !== 'top100') return rows;
-  // Editors romanized this one ranking on the wiki
-  const [names, titles] = [await liveData('top100'), await liveData('top100/en')];
+  // Editors had romanized this one ranking on the old pages of the wiki
   return rows.map((row) => {
-    const same = (r: Record<string, string>): boolean => r.video_id === row.video;
-    const name = clean(names.find(same)?.ufu);
-    const title = clean(titles.find(same)?.song_title);
-    const romaji = /[\u3040-\u30ff\u4e00-\u9fff]/.test(title) ? '' : title;
-    return { ...row, ...(name && name !== row.uploader ? { uploader_romaji: name } : {}), ...(romaji ? { title_romaji: romaji } : {}) };
+    const romaji = ROMAJI.find((r) => r.video_id === row.video);
+    return { ...row, ...(romaji?.uploader_rom && { uploader_romaji: romaji.uploader_rom }), ...(romaji?.title_rom && { title_romaji: romaji.title_rom }) };
   });
 }
 
