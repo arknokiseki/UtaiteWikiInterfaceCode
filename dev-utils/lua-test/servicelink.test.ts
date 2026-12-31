@@ -80,6 +80,15 @@ describe('Module:ServiceLink', () => {
     [['amazon', 'X'], { 'gift: MAD': 'KAN' }, '[[File:amazon logo.png|120px|link=http://www.amazon.co.jp/dp/X|class=skin-invert|Amazon]] CHECK'],
     [['actfamily'], { pid: '48' }, ' CHECK'],
     [['amazon', 'Limited'], { 'B00X?tag': 'foo' }, '[[File:amazon logo.png|120px|link=http://www.amazon.co.jp/dp/B00X?tag=foo|class=skin-invert|Amazon (Limited)]]'],
+    // closed sites: no link, the old address on hover
+    [['three', '1', 'CD'], {}, '[[File:three logo.png|120px|link=|THREE! (CD), closed. Old link: http&#58;//www.lagoa.jp/shopdetail/1]]'],
+    [['three', '1'], { style: 'icon' }, '[[File:three.png|12px|link=|THREE!, closed. Old link: http&#58;//www.lagoa.jp/shopdetail/1]]&nbsp;'],
+    [['tm', '1', 'a "b"'], {}, '[[File:tm.png|16px|link=|TmBox (a "b"), closed. Old link: http&#58;//tmbox.net/pl/1]] '
+      + '<abbr title="TmBox (a &quot;b&quot;), closed. Old link: http&#58;//tmbox.net/pl/1">TmBox</abbr> <small>(a "b")</small> '],
+    [['other shop', 'http://Bunkyodojoy.com/x', 'Shop'], { style: 'icon' }, '[[File:World.png|12px|link=|Shop, closed. Old link: http&#58;//Bunkyodojoy.com/x]]&nbsp;'],
+    [['three', 'https://web.archive.org/web/2015/http://www.lagoa.jp/1'], {}, '[[File:three logo.png|120px|link=https://web.archive.org/web/2015/http://www.lagoa.jp/1|THREE!]]'],
+    // a white logo
+    [['stapola', 'X'], {}, '[[File:stapola logo.png|120px|link=https://shop.starpola.com/products/X|class=logo-white|Starlight PolaRis Official Store]]'],
     // characters that end a link
     [['00', 'http://a.jp/x[1]"', 'A'], {}, '[[File:World.png|16px|link=http://a.jp/x%5B1%5D%22|A]] [http://a.jp/x%5B1%5D%22 A] '],
     [['00', 'http://a.jp/x', 'Shop [JP]'], {}, '[[File:World.png|16px|link=http://a.jp/x|Shop &#91;JP&#93;]] [http://a.jp/x Shop &#91;JP&#93;] '],

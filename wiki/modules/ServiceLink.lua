@@ -38,14 +38,16 @@ local function domain(url)
 	return ((url:match('^%a*:?//([^/?#]+)') or url):gsub('^www%.', ''))
 end
 
---- Look-up table for a list of sites: code in lower case → site.
+--- Look-up tables for a list of sites: code in lower case → site, and the domains of
+-- the sites that are gone.
 function p._index(list)
-	local index = {}
+	local index, closed = {}, {}
 	for _, site in ipairs(list.sites) do
 		index[site.key] = site
 		for _, name in ipairs(site.names or {}) do index[name] = site end
+		if site.closed then closed[domain(site.url)] = true end
 	end
-	return index
+	return index, closed
 end
 
 --- The address and the name for booth, where the third parameter is the store.
@@ -58,8 +60,8 @@ local function booth(site, id, store)
 end
 
 --- Reads the parameters. Nil when there is nothing to show.
--- @return { site?, name?, url?, note?, style, check }, or { raw } for a finished link
-function p._read(args, index)
+-- @return { site?, name?, url?, note?, style, check, closed? }, or { raw } for a finished link
+function p._read(args, index, closed)
 	local code, id, third, fourth = trim(args[1]), trim(args[2]), trim(args[3]), trim(args[4])
 	local style = trim(args.style):lower()
 	local check = false
@@ -110,6 +112,8 @@ function p._read(args, index)
 
 	if not link.name then return check and { check = true } or nil end
 	link.url = link.url and link.url:gsub('%s', '%%20'):gsub('["<>%[%]]', ENCODED) or nil
+	-- By the address, not the code: {{ServiceLink|other shop|address}} can lead there too
+	link.closed = link.url and closed and closed[domain(link.url):lower()] or nil
 	-- Brackets in a name would end the link around it
 	link.name = link.name:gsub('%[', '&#91;'):gsub('%]', '&#93;')
 	local shown = {}
@@ -130,6 +134,14 @@ local function iconFile(site)
 	return site.icon or site.key .. '.png'
 end
 
+--- The class that keeps a logo of one dark or white colour readable in every theme.
+-- skin-invert: Citizen applies invert(1) hue-rotate(180deg) in the dark themes only, so
+-- a dark wordmark turns light while the accent colour keeps its hue. logo-white is the
+-- same in the light theme, from citizen-templates.less.
+local function logoClass(site)
+	return site.invert and '|class=skin-invert' or site.white and '|class=logo-white' or ''
+end
+
 local function icon(site, url, hover)
 	return string.format('[[File:%s|12px|link=%s|%s]]&nbsp;', iconFile(site), url, hover)
 end
@@ -140,18 +152,24 @@ function p._draw(link)
 	if not link.name then return '' end
 	local site, name, url = link.site, link.name, link.url or ''
 	local hover = link.note and name .. ' (' .. link.note .. ')' or name
+	if link.closed then
+		-- No link: such an address shows an error, or belongs to somebody else by now
+		hover = hover .. ', closed. Old link: ' .. mw.text.nowiki(url)
+		url = ''
+	end
 
 	local logo = link.style == 'logo' and logoFile(site)
 	if logo then
-		-- skin-invert: Citizen applies invert(1) hue-rotate(180deg) in the dark themes only,
-		-- so a dark wordmark turns light while the accent colour keeps its hue
-		return string.format('[[File:%s|120px|link=%s%s|%s]]', logo, url, site.invert and '|class=skin-invert' or '', hover)
+		return string.format('[[File:%s|120px|link=%s%s|%s]]', logo, url, logoClass(site), hover)
 	end
 	if link.style == 'icon' then
 		return icon(site, url, hover)
 	end
-	return string.format('[[File:%s|16px|link=%s|%s]] %s %s', iconFile(site), url, name,
-		url ~= '' and '[' .. url .. ' ' .. name .. ']' or name,
+	local text = url ~= '' and '[' .. url .. ' ' .. name .. ']' or name
+	if link.closed then
+		text = '<abbr title="' .. hover:gsub('"', '&quot;') .. '">' .. name .. '</abbr>'
+	end
+	return string.format('[[File:%s|16px|link=%s|%s]] %s %s', iconFile(site), url, link.closed and hover or name, text,
 		link.note and '<small>(' .. link.note .. ')</small> ' or '')
 end
 
@@ -174,7 +192,7 @@ function p._logosToIcons(text)
 	return (text:gsub('%[%[File:([^|%]]+)|120px|link=([^|%]]*)([^%]]*)%]%]', function(file, url, rest)
 		local site = find(file, url)
 		if not site then return nil end
-		return icon(site, url, (rest:gsub('^|class=skin%-invert', ''):gsub('^|', '')))
+		return icon(site, url, (rest:gsub('^|class=[%w%-]+', ''):gsub('^|', '')))
 	end))
 end
 
@@ -198,8 +216,8 @@ function p.sites(frame)
 				or string.format(site.url, 'ID')
 			local logo = logoFile(site)
 			rows[#rows + 1] = string.format('| %s || %s || %s || %s || [[File:%s|16px|link=]]',
-				table.concat(codes, ', '), site.name, mw.text.nowiki(address),
-				logo and '[[File:' .. logo .. '|120px|link=' .. (site.invert and '|class=skin-invert' or '') .. ']]' or '–',
+				table.concat(codes, ', '), site.name .. (site.closed and ' (closed)' or ''), mw.text.nowiki(address),
+				logo and '[[File:' .. logo .. '|120px|link=' .. logoClass(site) .. ']]' or '–',
 				iconFile(site))
 		end
 	end

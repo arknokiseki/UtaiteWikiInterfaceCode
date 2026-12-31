@@ -42,6 +42,7 @@ If the wiki needs a site often, add it to [[Module:ServiceLink/sites]].
 
 === Notes ===
 * A site without a logo shows its icon and name instead.
+* A site that has closed keeps its logo, but without a link. Its old address shows when the reader points at it. Such sites have <code>closed = true</code> in [[Module:ServiceLink/sites]].
 * Pages with a link that doesn't work are in [[:Category:Service links to check]].
 
 == Shops ==
