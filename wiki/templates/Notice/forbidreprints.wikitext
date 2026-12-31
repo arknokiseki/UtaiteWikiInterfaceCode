@@ -6,7 +6,7 @@
 |headermt=20px
 |image={{{image|Sou Sotto Blue.png}}}|link=|
 |imgwidth=100px
-|header=<i class="fas fa-ban fa-fade" style="color: rgb(255, 60, 119);"></i> DO NOT REPRINT
+|header=<i class="fa-solid fa-ban fa-fade" style="color: rgb(255, 60, 119);"></i> DO NOT REPRINT
 |info='''{{#ifeq:{{NAMESPACENUMBER}}|10|UtaiteName|{{ROOTPAGENAME}}}}''' has explicitly stated that reposting their content is '''NOT ALLOWED'''{{{ref|}}}. Please respect the artist's wishes by: <br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;• Only watching their content on official channels<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;• Not reuploading their covers/original songs<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;• Not creating unauthorized reprints/compilations.<br />
 '''Official Channels:''' {{#if:{{{YtC|}}}|{{YtC|{{{YtC}}}}}|}}{{#if:{{{Nnd|}}}|{{Nicovideo|{{{Nnd}}}|{{ROOTPAGENAME}}'s Nicovideo User Page|user|IconWidth=15px}}||}}{{#if:{{{YtC|}}}||{{#if:{{{Nnd|}}}||No Channel Exist.}}}}}}</div></includeonly><noinclude> 
 ==Usage== 

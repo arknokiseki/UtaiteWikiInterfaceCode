@@ -1,6 +1,6 @@
 <includeonly>{{Notice
 |tone=rgb(234, 158, 36);
-|icon=<i class="fas fa-ban fa-fade" style="color: rgb(234, 158, 36);"></i>
+|icon=<i class="fa-solid fa-ban fa-fade" style="color: rgb(234, 158, 36);"></i>
 |header=Deprecated
 |info=This {{#switch: {{NAMESPACE}}
   | Template = template
