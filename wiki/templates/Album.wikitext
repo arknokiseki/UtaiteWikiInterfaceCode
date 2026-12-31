@@ -4,7 +4,7 @@
 |album_display = {{#invoke:Sanitize|strip_links|{{#if:{{{albumtitle|}}}|{{{albumtitle|}}}|{{{at|}}}}}}}
 |album_label = {{FULLPAGENAMEE}}
 |release_text = {{#if:{{{datereleased|}}}|{{{datereleased|}}}|{{{date|}}}}}
-|release_date = {{#if:{{{datereleased|}}}|{{{datereleased|}}}|{{{date|}}}}}
+|release_date = {{#invoke:Album|isodate|date={{#if:{{{datereleased|}}}|{{{datereleased|}}}|{{{date|}}}}}}}
 |year = {{#invoke:Album|year|date={{#if:{{{datereleased|}}}|{{{datereleased|}}}|{{{date|}}}}}}}
 |year-type = int
 |cover_image = {{{image|}}}

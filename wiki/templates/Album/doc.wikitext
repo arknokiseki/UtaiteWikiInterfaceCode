@@ -53,7 +53,7 @@ Each album is also listed in the page's table of contents (under the nearest hea
 |-
 | singers || Featured artists on the album || No || <code>Artist A, Artist B</code>
 |-
-| datereleased || Release date of the album || Yes || <code>July 07, 2024</code>
+| datereleased || Release date of the album, shown as typed. With several dates, put the earliest first: [[List of Collaboration Albums]] uses the first one. Dates in numbers are read as day/month/year || Yes || <code>July 07, 2024</code>, <code>July 07, 2024 (Comiket 104)</code>, <code>07/07/2024</code>
 |-
 | label || Record label or publisher || No || <code>Universal Music</code>
 |-

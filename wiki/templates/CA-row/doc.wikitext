@@ -42,9 +42,9 @@ The <code>select</code> aliases must match the parameter names below — renamin
 |-
 | <code>label</code> || <code>page_name</code> || The label page the album belongs to. Empty or <code>N/A</code> renders as "Misc. Albums". || Misc. Albums
 |-
-| <code>date</code> || <code>release_date</code> || Normalized release date, displayed as <code>Y.m.d</code>. '''Takes precedence over <code>release</code>.''' || –
+| <code>date</code> || <code>release_date</code> || Release date as <code>2019-08-02</code>, displayed as <code>2019.08.02</code>. {{T|Album}} saves the first date it finds in <code>datereleased</code>. '''Takes precedence over <code>release</code>.''' || –
 |-
-| <code>release</code> || <code>release_text</code> || Raw release text. Shown only when <code>date</code> is empty. || –
+| <code>release</code> || <code>release_text</code> || Release text as typed on the page. Used only when <code>date</code> is empty or can't be read. || –
 |-
 | <code>image</code> || <code>cover_image</code> || Cover image filename, shown at 100&nbsp;px. || Template doc.png
 |}

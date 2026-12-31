@@ -1017,17 +1017,91 @@ end
 
 --- The first year in a release date. It is written for readers, so there can be an event or a
 --- second date behind it: "December 31, 2015 (Comiket 89) / January 07, 2016". Empty without one.
+-- Also returns the text before and after that year.
 function p._year(date)
 	date = tostring(date or ''):gsub('%[?%a+://%S*', '')
-	for year in date:gmatch('%f[%d]%d%d%d%d%f[%D]') do
-		if tonumber(year) >= 1950 and tonumber(year) < 2100 then return year end
+	for before, year, after in date:gmatch('()%f[%d](%d%d%d%d)%f[%D]()') do
+		if tonumber(year) >= 1950 and tonumber(year) < 2100 then
+			return year, date:sub(1, before - 1), date:sub(after)
+		end
 	end
 	return ''
 end
 
+local MONTHS = {
+	'january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september',
+	'october', 'november', 'december',
+}
+local MONTH_DAYS = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 }
+
+--- The number of a month by its name, which may be cut short ("Dec", "Sept").
+local function monthNumber(name)
+	name = (name or ''):lower()
+	if #name < 3 then return nil end
+	for i, month in ipairs(MONTHS) do
+		if month:sub(1, #name) == name then return i end
+	end
+end
+
+--- The first release date as "2019-08-02", for the list of collab albums: that form sorts
+-- as text. Several dates and events are fine, the ones behind the first are left out.
+-- Only "2019-08" or "2019" when there is no more to read, and empty without a year.
+-- Numbers with the year last are day/month/year (19/01/2019), unless that is no date.
+function p._isoDate(date)
+	date = tostring(date or ''):gsub('<[^>]*>', ' '):gsub('&nbsp;', ' '):gsub('\194\160', ' ')
+	local year, before, after = p._year(date)
+	if year == '' then return '' end
+
+	local function iso(month, day)
+		month, day = tonumber(month), tonumber(day)
+		if not month or month < 1 or month > 12 then return nil end
+		if not day then return string.format('%s-%02d', year, month) end
+		-- Every fourth year is a leap year in the years _year accepts, 2000 included
+		local last = (month == 2 and tonumber(year) % 4 == 0) and 29 or MONTH_DAYS[month]
+		if day < 1 or day > last then return nil end
+		return string.format('%s-%02d-%02d', year, month, day)
+	end
+
+	-- 2016.08.05, 2016-8-5, 2016/08/05, 2016年8月5日
+	local month, day = after:match('^%s*[-./]%s*(%d%d?)%s*[-./]%s*(%d%d?)%f[%D]')
+	if not month then month, day = after:match('^%s*年%s*(%d%d?)%s*月%s*(%d%d?)%s*日') end
+	if month and iso(month, day) then return iso(month, day) end
+	-- 19/01/2019
+	day, month = before:match('%f[%d](%d%d?)%s*[-./]%s*(%d%d?)%s*[-./]%s*$')
+	if day then return iso(month, day) or iso(day, month) or year end
+	-- August 2, 2019 and August 2nd 2019
+	month, day = before:match('(%a+)%.?%s*(%d%d?)%a*%s*,?%s*$')
+	if monthNumber(month) then return iso(monthNumber(month), day) or iso(monthNumber(month)) end
+	-- 2 August 2019
+	day, month = before:match('%f[%d](%d%d?)%a*%s+(%a+)%.?%s*,?%s*$')
+	if monthNumber(month) then return iso(monthNumber(month), day) or iso(monthNumber(month)) end
+	-- August 2019, 2019年8月
+	month = monthNumber(before:match('(%a+)%.?%s*,?%s*$')) or after:match('^%s*年%s*(%d%d?)%s*月')
+	return iso(month) or year
+end
+
 --- {{#invoke:Album|year|date=...}}, for the Bucket table in Template:Album
 function p.year(frame)
-	return p._year(frame.args.date)
+	return (p._year(frame.args.date))
+end
+
+--- {{#invoke:Album|isodate|date=...}}, for the Bucket table in Template:Album
+function p.isodate(frame)
+	return p._isoDate(frame.args.date)
+end
+
+--- The date in a row of the collab albums list (Template:CA-row): "2019.08.02", or the text
+-- of the page when there is no date to read in it.
+function p._listDate(date, release)
+	local iso = p._isoDate(date)
+	if iso == '' then iso = p._isoDate(release) end
+	if iso == '' then return p._clean(release) ~= '' and p._clean(release) or p._clean(date) end
+	return (iso:gsub('-', '.'))
+end
+
+--- {{#invoke:Album|listdate|date=...|release=...}}
+function p.listdate(frame)
+	return p._listDate(frame.args.date, frame.args.release)
 end
 
 --- The date is shown as it was written. Without a year in it, the album is saved without one, so

@@ -105,19 +105,32 @@ const TARGETS: Target[] = [
     page: 'Module:Album',
     file: 'wiki/modules/Album.lua',
     mode: 'replace',
-    summary: 'Album: SoundCloud crossfades (crossfadesc, short: xfdsc), xfdyt and xfdnnd as short names; all crossfade players share one tab',
+    summary: 'Album: read the first release date in any common format, for the list of collab albums',
+  },
+  // Before Template:Album: it reads the old form of the saved dates as well as the new one
+  {
+    page: 'Template:CA-row/doc',
+    file: 'wiki/templates/CA-row/doc.wikitext',
+    mode: 'replace',
+    summary: 'Document the date column',
+  },
+  {
+    page: 'Template:CA-row',
+    file: 'wiki/templates/CA-row.wikitext',
+    mode: 'replace',
+    summary: 'Read the release date with Module:Album, so that events and day/month/year work',
   },
   {
     page: 'Template:Album/doc',
     file: 'wiki/templates/Album/doc.wikitext',
     mode: 'replace',
-    summary: 'Document crossfadesc (xfdsc) and the shared Crossfade tab',
+    summary: 'Document which release dates can be read',
   },
   {
     page: 'Template:Album',
     file: 'wiki/templates/Album.wikitext',
     mode: 'replace',
-    summary: 'Read the short names at= and date= for the collab albums index',
+    summary: 'Save the release date as 2019-08-02 for the list of collab albums',
   },
   {
     page: 'Template:Album/preload',
