@@ -54,7 +54,31 @@ To suppress all categorisation, use {{para|nocat|true}}. (As well as "true", the
 
 == TemplateData ==
 {{TemplateData header}}
-{{#invoke:TNT|doc|Lua banner}}
+<templatedata>
+{
+	"description": "Says which modules a template uses. For documentation pages.",
+	"format": "inline",
+	"params": {
+		"1": {
+			"label": "Module",
+			"description": "Name of the module, with or without Module: in front. More modules: 2, 3...",
+			"type": "string",
+			"required": true,
+			"example": "Module:SNS"
+		},
+		"category": {
+			"label": "Category",
+			"description": "Another category than the usual one.",
+			"type": "string"
+		},
+		"nocat": {
+			"label": "No category",
+			"description": "yes to add no category.",
+			"type": "boolean"
+		}
+	}
+}
+</templatedata>
 
 == See also ==
 * [[Wikipedia:Lua]]

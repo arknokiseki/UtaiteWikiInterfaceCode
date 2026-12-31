@@ -51,7 +51,36 @@ To suppress all categories, use {{para|nocat|true}}. (As well as "true", the val
 
 == TemplateData ==
 {{TemplateData header}}
-{{#invoke:TNT|doc|Uses TemplateStyles}}
+<templatedata>
+{
+	"description": "Says which style pages a template uses. For documentation pages.",
+	"format": "inline",
+	"params": {
+		"1": {
+			"label": "Style page",
+			"description": "Full name of the style page. More pages: 2, 3...",
+			"type": "wiki-page-name",
+			"required": true,
+			"example": "Template:Note/styles.css"
+		},
+		"category": {
+			"label": "Category",
+			"description": "Another category than the usual one.",
+			"type": "string"
+		},
+		"nocat": {
+			"label": "No category",
+			"description": "yes to add no category.",
+			"type": "boolean"
+		},
+		"noprotcat": {
+			"label": "No protection category",
+			"description": "yes to skip the category for style pages with a different protection.",
+			"type": "boolean"
+		}
+	}
+}
+</templatedata>
 
 == See also ==
 * {{tl|Lua}}

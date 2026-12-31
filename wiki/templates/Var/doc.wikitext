@@ -41,7 +41,46 @@ renders as:
 
 == TemplateData ==
 {{TemplateData header}}
-{{#invoke:TNT|doc|var}}
+<templatedata>
+{
+	"description": "Marks a variable, such as x in a formula or a value to fill in.",
+	"format": "inline",
+	"params": {
+		"1": {
+			"label": "Text",
+			"description": "The name of the variable.",
+			"type": "content",
+			"required": true,
+			"example": "x"
+		},
+		"class": {
+			"label": "Class",
+			"description": "CSS class.",
+			"type": "string"
+		},
+		"id": {
+			"label": "ID",
+			"description": "ID for links to this place.",
+			"type": "string"
+		},
+		"style": {
+			"label": "Style",
+			"description": "CSS.",
+			"type": "string"
+		},
+		"lang": {
+			"label": "Language",
+			"description": "Language code of the text.",
+			"type": "string"
+		},
+		"title": {
+			"label": "Hover text",
+			"description": "Shows when the reader points at the variable.",
+			"type": "string"
+		}
+	}
+}
+</templatedata>
 <includeonly>{{Sandbox other||
 <!-- Categories below this line; interwikis at Wikidata -->
 [[Category:Semantic markup templates]]

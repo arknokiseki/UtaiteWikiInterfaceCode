@@ -111,10 +111,6 @@ One way to detect subpages that cannot be safe language codes is to check if the
 
 == See also ==
 * {{ll|Manual:PAGENAMEE encoding}}
-* {{tl|TNT}}
-* {{tl|LL}}
-* {{tl|BCP47}}
-* {{tl|dir}}
 <includeonly>
 [[Category:Internationalization templates{{#translation:}}]]
 </includeonly>

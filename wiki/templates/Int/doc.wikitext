@@ -16,76 +16,37 @@ Not to be confused with the {{magic word|code=1|nowrap=1|int|<nowiki/>}} {{ll|He
 
 == TemplateData ==
 {{TemplateData header|Localized Interface Message}}
-{{#invoke:TNT|doc|int}}
-<!--
 <templatedata>
 {
-	"description": {
-		"en": "This template renders a MediaWiki message in the page language. Not to be confused with the {{int:}} magic word, which uses the user interface language instead.",
-		"cs": "Tato šablona vykreslí zprávu MediaWiki v jazyce stránky. Nezaměňujte s kouzelným slovem {{int:}}, které místo toho používá jazyk uživatelského rozhraní.",
-		"tr": "Bu şablon, sayfa dilinde bir MediaWiki mesajı oluşturur. Bunun yerine kullanıcı arayüzü dilini kullanan {{int:}} sihirli kelimesi ile karıştırılmamalıdır."
-	},
+	"description": "Shows a message of the interface in the language of the page. The magic word {{int:}} uses the language of the reader instead.",
 	"format": "inline",
 	"params": {
 		"1": {
-			"label": {
-				"en": "i18n string",
-				"cs": "Řetězec i18n",
-				"tr": "Ululsarasılaştırma"
-			},
-			"description": {
-				"en": "The i18n string, found using qqx.",
-				"cs": "Řetězec i18n nalezený pomocí qqx.",
-				"tr": "qqx kullanılarak bulunan ulusarasılaştırma dizesi."
-			},
-			"example": {
-				"en": "rcfilters-filter-patrolled-label",
-				"cs": "rcfilters-filter-patrolled-label",
-				"tr": "rcfilters-filter-patrolled-label"
-			},
-			"type": "line",
-			"required": true
+			"label": "Message",
+			"description": "Name of the message, without MediaWiki: in front.",
+			"type": "string",
+			"required": true,
+			"example": "vector-view-history"
 		},
 		"2": {
-			"label": {
-				"en": "Parameters",
-				"cs": "Parametry",
-				"tr": "Değer"
-			},
-			"example": {
-				"en": "Notification-link-text-expand-notice-count can display a count",
-				"cs": "Oznámení-odkaz-text-rozbalit-počet-oznámení může zobrazit počet",
-				"tr": "Notification-link-text-expand-notice-count bir sayı gösterebilir"
-			},
-			"description": {
-				"en": "Value of an included parameter (counter, message...)",
-				"cs": "Hodnota zahrnutého parametru (počítadlo, zpráva...)",
-				"tr": "Dahil edilen bir parametrenin değeri (sayaç, mesaj...)"
-			},
+			"label": "First value",
+			"description": "Goes in place of $1 in the message. More values: 3, 4...",
 			"type": "string"
 		},
 		"lang": {
-			"label": {
-				"en": "Language",
-				"cs": "Jazyk",
-				"tr": "Dil"
-			},
-			"description": {
-				"en": "Language to use in the message. Should be used only in exceptional cases, as the template automatically guesses the language to use when used on translated pages.",
-				"cs": "Jazyk, který se má použít ve zprávě. Měl by být použit pouze ve výjimečných případech, protože šablona automaticky odhadne jazyk, který se má použít, když je použit na přeložených stránkách.",
-				"tr": "Mesajda kullanılacak dil. Şablon çevrilmiş sayfalarda kullanıldığında kullanılacak dili otomatik olarak tahmin ettiğinden, yalnızca istisnai durumlarda kullanılmalıdır."
-			},
-			"example": {
-				"en": "de",
-				"cs": "de",
-				"tr": "de"
-			},
-			"type": "line"
+			"label": "Language",
+			"description": "Language code, to use another language than that of the page.",
+			"type": "string",
+			"example": "de"
+		},
+		"missing": {
+			"label": "If missing",
+			"description": "Shows when the message does not exist.",
+			"type": "string"
 		}
 	}
 }
 </templatedata>
--->
 <includeonly>{{Sandbox other||
 <!-- Categories below this line; interwikis at Wikidata -->
 [[Category:Internationalization templates{{#translation:}}]]
