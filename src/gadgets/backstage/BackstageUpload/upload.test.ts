@@ -117,7 +117,7 @@ describe('check and upload', () => {
     expect(rows[1].notes).toEqual(['License: OFFICIAL avatars', 'Source: S']);
     for (const row of rows) expect(await run(row, cards, all)).toEqual({ message: 'Uploaded' });
     expect(sent[0][0]).toBe(store.a.blob);
-    expect(sent[0][1]).toEqual({ filename: 'One.webp', comment: 'Source: https://a.example/1 (Backstage)', text: pageText('https://a.example/1', 'All', 'Self') });
+    expect(sent[0][1]).toEqual({ filename: 'One.webp', comment: 'Source: https://a.example/1 (via Backstage)', text: pageText('https://a.example/1', 'All', 'Self') });
     expect(sent[1][1].text).toBe(pageText('S', 'D', 'Official Avatars'));
     // Never on the first try: the wiki's warnings are the last guard
     expect(sent.some(([, p]) => 'ignorewarnings' in p)).toBe(false);
@@ -182,7 +182,7 @@ describe('check and upload', () => {
     const [row] = await check(cards);
     answer = { result: 'Warning', filekey: 'f1', warnings: { exists: 'Cover.webp' } };
     expect(await run(row, cards, { note: 'Sharper' })).toEqual({ message: 'Replaced' });
-    expect(written).toEqual([expect.objectContaining({ action: 'upload', filekey: 'f1', ignorewarnings: true, filename: 'Cover.webp', comment: 'Sharper (Backstage)' })]);
+    expect(written).toEqual([expect.objectContaining({ action: 'upload', filekey: 'f1', ignorewarnings: true, filename: 'Cover.webp', comment: 'Sharper (via Backstage)' })]);
     files['File:Cover.webp'] = { sha1: 'newer', timestamp: 't2' };
     await expect(run(row, cards)).rejects.toThrow(/changed since the check/);
     delete files['File:Cover.webp'];

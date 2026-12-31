@@ -107,8 +107,8 @@ describe('Delete pages', () => {
     expect(await tool.run(row(), form(), api)).toEqual({ message: 'Deleted', undo: { talk: null } });
     expect(await tool.run(row(), form({ talk: true }), api)).toEqual({ message: 'Deleted', undo: { talk: { title: 'Talk:A', revid: 21 } } });
     expect(writes).toEqual([
-      { action: 'delete', title: 'A', reason: 'spam (Backstage)', deletetalk: false },
-      { action: 'delete', title: 'A', reason: 'spam (Backstage)', deletetalk: true },
+      { action: 'delete', title: 'A', reason: 'spam (via Backstage)', deletetalk: false },
+      { action: 'delete', title: 'A', reason: 'spam (via Backstage)', deletetalk: true },
     ]);
   });
 
@@ -144,7 +144,7 @@ describe('Delete pages', () => {
     const gone = row({ result: { undo: { talk: { title: 'Talk:A', revid: 21 } } } });
     history = { A: [10, 4], 'Talk:A': [21] };
     await tool.undo!(gone, api);
-    expect(writes).toEqual([{ action: 'undelete', title: 'A', undeletetalk: true, reason: 'Undid a deletion (Backstage)' }]);
+    expect(writes).toEqual([{ action: 'undelete', title: 'A', undeletetalk: true, reason: 'Undid a deletion (via Backstage)' }]);
     pages = { A: { rev: 50 } };
     await expect(tool.undo!(gone, api)).rejects.toThrow('by hand');
     // The very same version: a big page is deleted in the background

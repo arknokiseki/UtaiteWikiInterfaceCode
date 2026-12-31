@@ -148,7 +148,7 @@ export function createTool(titles: Titles): Tool {
         talk = { title: now.associatedpage, revid: answer.query.pages[0].lastrevid };
       }
 
-      const reason = `${String(form.note).trim()} (Backstage)`;
+      const reason = `${String(form.note).trim()} (via Backstage)`;
       const answer = await api.write({ action: 'delete', title: row.title, reason, deletetalk: !!talk });
       if (answer.dryRun) return { message: 'Would be deleted' };
       const result: RowResult = {
@@ -181,7 +181,7 @@ export function createTool(titles: Titles): Tool {
         if (there.query.pages[0].lastrevid === talk.revid) throw new Error(waiting);
         withTalk = !!there.query.pages[0].missing && await newestDeleted(talk.title, api) === talk.revid;
       }
-      await api.write({ action: 'undelete', title: row.title, undeletetalk: withTalk, reason: 'Undid a deletion (Backstage)' });
+      await api.write({ action: 'undelete', title: row.title, undeletetalk: withTalk, reason: 'Undid a deletion (via Backstage)' });
       return { message: 'Restored', partial: talk && !withTalk ? ['Its talk page was used again since, so that was left alone'] : undefined };
     },
   };

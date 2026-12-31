@@ -210,7 +210,7 @@ export function createTool(store: Store, prepare: Prepare): Tool {
       const said = String(form.note || '').trim() || (source && `Source: ${source}`) || (replace ? 'New version' : 'New file');
       const params = {
         filename: row.title.slice(row.title.indexOf(':') + 1),
-        comment: `${said.length > 400 ? said.slice(0, 400) + '…' : said} (Backstage)`,
+        comment: `${said.length > 400 ? said.slice(0, 400) + '…' : said} (via Backstage)`,
         text: pageText(source, settled(card, form, 'description'), settled(card, form, 'license')),
       };
       let { upload } = await api.upload(content.blob, params);

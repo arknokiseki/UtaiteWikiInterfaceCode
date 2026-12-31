@@ -350,7 +350,7 @@ export function createTool(titles: Titles): Tool {
       }
       const taken = await idsOf(goals, api);
 
-      const reason = `${String(form.note).trim()} (Backstage)`;
+      const reason = `${String(form.note).trim()} (via Backstage)`;
       const answer = await api.write({
         action: 'move', from: row.title, to, reason, movetalk: !!form.talk, movesubpages: bySubpages(row, form), noredirect: quiet(form, api),
       });
@@ -396,7 +396,7 @@ export function createTool(titles: Titles): Tool {
       };
       const at = await where([undo.pageid].concat(undo.along.map((m) => m.pageid)).filter(Boolean));
       const failed: string[] = [];
-      const reason = 'Undid a move (Backstage)';
+      const reason = 'Undid a move (via Backstage)';
       const noredirect = api.can('suppressredirect');
       let left = false;
 
