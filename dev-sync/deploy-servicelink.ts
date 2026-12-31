@@ -44,7 +44,7 @@ const STEPS: Record<string, { summary: string; pages: [page: string, file: strin
       ['Module:ServiceLink/doc', 'wiki/modules/ServiceLink/doc.wikitext'],
       ['Module:ServiceLink/sites/doc', 'wiki/modules/ServiceLink/sites/doc.wikitext'],
       ['Module:SNS/doc', 'wiki/modules/SNS/doc.wikitext'],
-      ...['External/doc', 'SongBox/doc', 'SongPage/Preload', 'Archive/SongPage/Preload', 'Album/doc', 'Album/preload', 'UtaiteUnit/preload'].map(template),
+      ...['Album/doc', 'Album/preload', 'UtaiteUnit/preload'].map(template),
     ],
   },
 };

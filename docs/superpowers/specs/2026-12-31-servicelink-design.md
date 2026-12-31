@@ -97,7 +97,7 @@ The old templates ignore `style`, so these edits go out first and change nothing
 2. Publish `Module:ServiceLink/sites`, then `Module:ServiceLink`, `Template:ServiceLink` and the documentation. `LType2` already runs on this module, so its links get the new code at this step.
 3. Add `style` to the pages above.
 4. Turn the four old templates into redirects. About 300 pages of album cards change from icons to logos here.
-5. Check. `Template:External` stays: `Module:Views` takes the names of the sites from it.
+5. Check. `Template:External` was deleted later the same day, with `Module:Views` and `{{SongBox}}`, the last pages that needed it.
 
 ## Checks
 
