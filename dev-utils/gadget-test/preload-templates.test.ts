@@ -1,4 +1,6 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
+// Makes this file a module. Without it, `g` and `wait` clash with those of other test files.
+export {};
 const g = globalThis as any;
 const wait = () => new Promise((r) => setTimeout(r, 10));
 
