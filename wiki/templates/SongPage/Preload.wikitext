@@ -7,7 +7,7 @@
   |#views     = {{v|nn|9021}}, {{v|yt|10045}}
   |singer   = [[Template:SongBox|Original Vocaloid/Human Singer(s)]]
   |producer = Producer name (music, lyrics)<br />[[Template:SongBox|Illustrator name]] (illustration)<br />[[Template:SongBox|Video editor name]] (video)
-  |link     = {{LL|nn|1}}{{LL|yt|1}}
+  |link     = {{ServiceLink|nn|1|style=text}}{{ServiceLink|yt|1|style=text}}
   |description = Template documentation
 }}
 

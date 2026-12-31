@@ -1,3 +1,5 @@
+'''For links, use {{tl|ServiceLink}}.''' This template is still here for [[Module:Views]], which takes the names of the sites from it.
+
 ==Description==
 This is the core template (with [[Help:Extensions|variables]]) for linking song uploads.
 
@@ -6,7 +8,7 @@ This is the core template (with [[Help:Extensions|variables]]) for linking song 
 Example:
 
 *{{t|LL|abbr|URL|Comment}}
-*{{LL|yt|ARj92WMUoow|Official}}
+*{{LL|yt|ARj92WMUoow|Official|style=text}}
 
 If certain links disrupt the template then use:
 

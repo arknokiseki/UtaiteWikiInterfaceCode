@@ -1,0 +1,70 @@
+A link to one item on another site, such as an album, a product or a video, shown as a logo or an icon.
+
+<code><nowiki>{{l}}</nowiki></code>, <code><nowiki>{{sl}}</nowiki></code>, <code><nowiki>{{LL}}</nowiki></code> and <code><nowiki>{{LType2}}</nowiki></code> are short names for this template. {{tl|Ll}}, with a small second L, is something else: a link to a help page on mediawiki.org.
+
+For the accounts of a person, use {{tl|SNS}}.
+
+== Usage ==
+{| class="wikitable"
+! Look !! For !! Code !! Result
+|-
+| Logo || Album cards. This is the default. || <code><nowiki>{{ServiceLink|spotify|3y5m8YvNm0yGHYoi4ada4V}}</nowiki></code> || {{ServiceLink|spotify|3y5m8YvNm0yGHYoi4ada4V}}
+|-
+| Small icon || Song lists and text || <code><nowiki>{{ServiceLink|spotify-track|0VFkmOFKbMOiNqflT8w9Go|style=icon}}</nowiki></code> || {{ServiceLink|spotify-track|0VFkmOFKbMOiNqflT8w9Go|style=icon}}
+|-
+| Icon and name || Tables and infoboxes || <code><nowiki>{{ServiceLink|nn|sm15350853|Official|style=text}}</nowiki></code> || {{ServiceLink|nn|sm15350853|Official|style=text}}
+|}
+
+== Parameters ==
+{| class="wikitable"
+! Parameter !! Meaning
+|-
+| <code>1</code> || Code of the site, from the tables below. Capitals don't matter.
+|-
+| <code>2</code> || ID of the item: the part of its address where the tables say ID. A whole address works too.
+|-
+| <code>3</code> || A note, such as "Limited Edition". It shows when the reader points at the link, or after the name with <code>style=text</code>.
+* For <code>booth</code>: the name of the store.
+* For <code>00</code>: the name to show.
+|-
+| <code>4</code> || The note for <code>booth</code> and <code>00</code>.
+|-
+| <code>style</code> || <code>logo</code> (default), <code>icon</code> or <code>text</code>
+|}
+
+=== Booth ===
+For <nowiki>https://relu.booth.pm/items/2592696</nowiki>, write <code><nowiki>{{ServiceLink|booth|2592696|relu|Limited Edition CD}}</nowiki></code>: {{ServiceLink|booth|2592696|relu|Limited Edition CD}}
+
+=== A site that isn't in the tables ===
+Give the address and a name: <code><nowiki>{{ServiceLink|00|https://example.com/item|Name of the shop|Limited Edition CD}}</nowiki></code> shows {{ServiceLink|00|https://example.com/item|Name of the shop|Limited Edition CD}}
+
+If the wiki needs a site often, add it to [[Module:ServiceLink/sites]].
+
+=== Notes ===
+* A site without a logo shows its icon and name instead.
+* Pages with a link that doesn't work are in [[:Category:Service links to check]].
+
+== Shops ==
+{{#invoke:ServiceLink|sites|shop}}
+
+== Music ==
+{{#invoke:ServiceLink|sites|music}}
+
+== Videos and other links ==
+{{#invoke:ServiceLink|sites|video}}
+
+== TemplateData ==
+<templatedata>
+{
+	"description": "A link to an album, a product or a video on another site, as a logo or an icon.",
+	"format": "inline",
+	"params": {
+		"1": { "label": "Site", "description": "Code of the site, such as spotify, amazon or nn.", "type": "string", "required": true, "example": "spotify" },
+		"2": { "label": "ID or address", "description": "ID of the item, or its whole address.", "type": "string", "required": true },
+		"3": { "label": "Note", "description": "A note, such as Limited Edition. For booth: the name of the store. For 00: the name to show.", "type": "string" },
+		"4": { "label": "Note for booth and 00", "description": "The note, when the third parameter is a store or a name.", "type": "string" },
+		"style": { "label": "Look", "description": "logo for album cards, icon for song lists, text for an icon with the name.", "type": "string", "suggestedvalues": [ "logo", "icon", "text" ], "default": "logo" }
+	}
+}
+</templatedata>
+<includeonly>[[Category:Assistant templates]]</includeonly><noinclude>[[Category:Template documentation|{{PAGENAME}}]]</noinclude>

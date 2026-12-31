@@ -55,7 +55,7 @@
   |#views     = {{v|nn|1}}
   |singer   = [[Template:SongBox|Singer(s)]]
   |producer = {{color|#278dbe|Producer}} (music, lyrics)<br />[[Template:SongBox|Illustrator name]] (illustration)<br />[[Template:SongBox|Video editor name]] (video)
-  |link     = {{LL|nn|1}}
+  |link     = {{ServiceLink|nn|1|style=text}}
   |description = Template documentation
 }}
 </pre><br />
@@ -74,7 +74,7 @@
   |#views     = {{v|nn|1}}
   |singer   = [[Template:SongBox|Singer(s)]]
   |producer = {{color|#278dbe|Producer}} (music, lyrics)<br />[[Template:SongBox|Illustrator name]] (illustration)<br />[[Template:SongBox|Video editor name]] (video)
-  |link     = {{LL|nn|1}}
+  |link     = {{ServiceLink|nn|1|style=text}}
   |description = Template documentation
 }}
 {{WikiaLicense|VocaloidLyrics|Template:Infobox Song}} (modified by utaite fandom community)

@@ -146,13 +146,13 @@ The older forms still work: <code>track1title</code>&hellip; parameters, and <co
 {| class="wikitable"
 ! Section !! Parameter !! Description !! Example
 |-
-| International Shops || shops || Links to international stores || <code><nowiki>{{LType2|amazon|149104}}</nowiki></code>
+| International Shops || shops || Links to international stores || <code><nowiki>{{ServiceLink|amazon|149104}}</nowiki></code>
 |-
-| Japan Only || jpshops || Links to Japanese stores || <code><nowiki>{{LType2|amazon|149104}}</nowiki></code>
+| Japan Only || jpshops || Links to Japanese stores || <code><nowiki>{{ServiceLink|amazon|149104}}</nowiki></code>
 |-
 | Downloads || download, download2 || Free download links, shown in the '''Shops & Downloads''' tab || <code><nowiki>https://example.bandcamp.com/album/name</nowiki></code>
 |-
-| Streaming Services || streams || Links to streaming platforms || <code><nowiki>{{LType2|spotify|3y5m8YvNm0yGHYoi4ada4V}}</nowiki></code>
+| Streaming Services || streams || Links to streaming platforms || <code><nowiki>{{ServiceLink|spotify|3y5m8YvNm0yGHYoi4ada4V}}</nowiki></code>
 |}
 
 === Categories ===
@@ -260,5 +260,5 @@ Output:
 
 == See Also ==
 * [[Module:Album]] - Renders this template
-* [[Template:LType2]] - Shop and streaming links
+* [[Template:ServiceLink]] - Shop and streaming links
 * [[Template:Gallery]] - For the gallery parameter

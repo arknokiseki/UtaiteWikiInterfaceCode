@@ -1,6 +1,6 @@
 This module reads the social accounts of an infobox: it understands the names of the fields, cleans the values, sorts the accounts, shows each once and draws the icons. The sites are in [[Module:SNS/sites]].
 
-It knows nothing about utaite, so that other infoboxes can use it too.
+It knows nothing about utaite, so that other infoboxes can use it too. For one album, product or video, see [[Module:ServiceLink]].
 
 == Functions ==
 === users ===
