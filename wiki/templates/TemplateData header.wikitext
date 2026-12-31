@@ -26,14 +26,13 @@ Inserts a brief header for the template data section.
 Adds the /doc subpage to [[Category:TemplateData documentation]] and the template page to [[Category:Templates using TemplateData]].
 
 == Usage ==
-{{#tag:syntaxhighlight|
-==TemplateData== or ==Parameters== or ==Usage==
-{{((}}TemplateData header{{))}}
-{{^(}}templatedata{{)^}}{
+<pre>
+== TemplateData ==
+{{TemplateData header}}
+<templatedata>{
 ...
-}{{^(}}/templatedata{{)^}}
-|lang=html
-}}
+}</templatedata>
+</pre>
 
 {{TemplateData header|Template name}}
 Use <code><nowiki>{{TemplateData header|noheader=1}}</nowiki></code> to omit the first sentence of the header text.

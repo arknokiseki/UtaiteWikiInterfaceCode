@@ -1,5 +1,4 @@
 {{Used in system}}
-{{Module rating|g}}
 {{cascade-protected template|page=module}}
 {{Lua|Module:If preview|noprotcat=yes}}
 

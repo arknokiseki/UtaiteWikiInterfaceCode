@@ -4,7 +4,7 @@
 {{Lua|Module:Int}}
 
 This template renders a MediaWiki message in the page language.
-Not to be confused with the {{magic word|code=1|nowrap=1|int|<nowiki/>}} {{ll|Help:Magic words#int|magic word}}, which uses the user interface language instead. 
+Not to be confused with the <code><nowiki>{{int:}}</nowiki></code> {{ll|Help:Magic words#int|magic word}}, which uses the user interface language instead. 
 
 == Examples ==
 {{Tbullet|nl=1|int|vector-view-history}}

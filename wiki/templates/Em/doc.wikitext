@@ -22,7 +22,7 @@ Advanced HTML values can be passed through the template to the HTML code:
 * {{para|title}} takes text, which cannot be marked up in any way, and displays it as a pop-up "tooltip" (in most browsers) when the cursor hovers over the span
 
 ===Use cases===
-{{See also|en:w:Wikipedia:WikiProject Usability/Scannability}}
+{{hatnote|See also: [[:en:w:Wikipedia:WikiProject Usability/Scannability]]}}
 This template is made to [[:wikt:emphasis|mildly emphasize]] an important word or phrase in a passage, in a way that is (unlike simply italicizing it) [[:en:w:Semantic markup|semantically meaningful markup]]. With this technique, the emphasized text stands out from the rest of the nearby text in most if not all visual browsers and some text-to-speech screen readers (which usually ignore purely typographic italicization), without strongly affecting scannability. It can also be parsed by user agents and other software as definitively indicating emphasis, not just some typographic boldface effect for appearance's sake. It should therefore only be used sparingly in articles, to highlight something being stressed (e.g., to represent strong vocal emphasis). Example:
 
 * "<code><nowiki>Contrary to reports, she was {{em|not}} dead after all.</nowiki></code>"<br />"Contrary to reports, she was {{em|not}} dead after all."

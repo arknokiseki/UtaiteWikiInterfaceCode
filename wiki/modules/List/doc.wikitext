@@ -1,4 +1,3 @@
-{{module rating|beta}}
 {{lua|Module:Arguments|Module:TableTools}}
 {{uses TemplateStyles|Template:Plainlist/styles.css|Template:Flatlist/styles.css}}
 This module outputs various kinds of lists. At present, it supports bulleted lists, unbulleted lists, horizontal lists, ordered lists (numbered or alphabetical), and horizontal ordered lists. It allows for easy css styling of the list or of the individual list items.

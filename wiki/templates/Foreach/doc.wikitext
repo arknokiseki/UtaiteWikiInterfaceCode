@@ -10,10 +10,6 @@ Coming here to use this template in a new page, or put it somewhere it has not b
 ;Create comma delimited links to each hook in a list:
 {{tlx|foreach|hook|delim{{=}}, |ParserBeforePreprocess|ParserAfterTidy}} → {{foreach|hook|delim=,|ParserBeforePreprocess|ParserAfterTidy}}
 
-Compare:
-
-{{xpds|fe|hook|, |ParserBeforePreprocess|ParserAfterTidy}}
-
 == Usage ==
 {{tlx|foreach|delim{{=}}''delim''|''templatename''|''item1''|''item2''...}}
 

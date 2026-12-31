@@ -16,7 +16,7 @@ The template does not automatically create links of any kind. Links and other de
 
 == Usage ==
 
- {{((}}hatnote{{!}}''text''{{))}}
+ &#123;&#123;hatnote&#124;''text''&#125;&#125;
 
 == Parameters ==
 
@@ -31,11 +31,7 @@ This template accepts the following parameters:
 
 The HTML code produced by this template looks like this:
 
-* <code>{{#tag:syntaxhighlight|{{^(}}div role="note" class="hatnote"{{)^}}|lang=html|inline=1|style=
-    border:0
-}}''hatnote text''{{#tag:syntaxhighlight|{{^(}}/div{{)^}}|lang=html|inline=1|style=
-    border:0
-}}</code>
+* <code><nowiki><div role="note" class="hatnote"></nowiki>''hatnote text''<nowiki></div></nowiki></code>
 
 {{TemplateData header|noheader=1}}
 <templatedata>

@@ -1,4 +1,3 @@
-{{Module rating|release}}
 <!-- Add categories where indicated at the bottom of this page and interwikis at Wikidata -->
 This module allows wikitext to read values from data modules.
 
