@@ -130,13 +130,13 @@ const TARGETS: Target[] = [
     page: 'Template:Collab Album/preload',
     file: 'wiki/templates/Collab Album/preload.wikitext',
     mode: 'replace',
-    summary: 'Add crossfadesc',
+    summary: 'Use the short parameter names',
   },
   {
     page: 'Template:UtaiteUnit/preload',
     file: 'wiki/templates/UtaiteUnit/preload.wikitext',
     mode: 'replace',
-    summary: 'Add crossfadesc',
+    summary: 'Use the short parameter names',
   },
   {
     page: 'Template:Album/doc',
@@ -154,7 +154,7 @@ const TARGETS: Target[] = [
     page: 'Template:Album/preload',
     file: 'wiki/templates/Album/preload.wikitext',
     mode: 'replace',
-    summary: 'Add crossfadesc',
+    summary: 'Use the short parameter names',
   },
   {
     page: 'Category:Units with Albums or Singles',
