@@ -19,7 +19,7 @@ Citizen puts the reader's theme on `<html>` as `skin-theme-clientpref-<value>`:
 - **Palettes:** `src/gadgets/styling/citizen/citizen-vars.less`. Edit the `.uw-palette-*()` mixins, not the selectors at the end of the file.
 - **Dark and light rules:** always write them through the file-local `.uw-dark({ … })` / `.uw-light({ … })` helpers, never as a bare `.skin-theme-clientpref-night` rule. The helper is copied into each file on purpose: a cross-gadget `@import` breaks the build.
 - **Splash screen:** `src/mediawiki/Citizen.less`.
-- **Template styles:** Message box, Nmbox and Note under `wiki/` list the theme classes by hand. So does `Template:Utaite Wiki/Styles.css`, which exists only on the wiki.
+- **Template styles:** Box and Nmbox under `wiki/` list the theme classes by hand. So does `Template:Utaite Wiki/Styles.css`, which exists only on the wiki.
 - **Theme picker:** `MediaWiki:Citizen-preferences.json`, which also exists only on the wiki. Its `options` array replaces the built-in list, so list every theme. `MediaWiki:Theme-definitions` has no effect on Citizen.
 
 ### Adding a theme

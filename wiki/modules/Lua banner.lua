@@ -1,7 +1,7 @@
 local yesno = require('Module:Yesno')
 local mList = require('Module:List')
 local mTableTools = require('Module:TableTools')
-local mMessageBox = require('Module:Message box')
+local mBox = require('Module:Box')
 
 local p = {}
 
@@ -57,14 +57,12 @@ function p.renderBox(modules, cfg, args)
 		local moduleList = mList.makeList('bulleted', moduleLinks)
 		boxArgs.text = format('header') .. '\n' .. moduleList
 	end
-	boxArgs.type = 'notice'
-	boxArgs.small = true
-	boxArgs.image = string.format(
-		'[[File:Lua-logo-nolabel.svg|30px|alt=%s|link=%s]]',
+	boxArgs.icon = string.format(
+		'[[File:Lua-logo-nolabel.svg|24px|alt=%s|link=%s]]',
 		format('logo_alt'),
 		format('logo_link')
 	)
-	return mMessageBox.main('mbox', boxArgs)
+	return mBox.box(mw.getCurrentFrame(), boxArgs)
 end
 
 function p.renderTrackingCategories(args, modules, titleObj, cfg)

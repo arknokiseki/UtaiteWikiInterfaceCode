@@ -1,0 +1,3 @@
+<includeonly>{{Box|type=warning|icon=gear spin|title=Under maintenance|text={{#if:{{{info|}}}|{{{info}}}|This {{{1|content}}} is currently being updated. We apologize for any inconvenience.}}}}</includeonly><noinclude>
+{{doc}}
+</noinclude>

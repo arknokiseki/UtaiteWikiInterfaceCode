@@ -1,1 +1,1 @@
-{{Notice|image=STOP2_モノクロ.png|imgwidth=60px|tone=#E5FFAA|header=Page Under Maintenance|contentfontsize=1.01em|info=This page is currently under construction. <br/>We apologize for any inconvenience and appreciate your patience.|width=100%}}<includeonly>{{Main other|[[Category:Maintenance due to Lacking Content Pages]]}}</includeonly>
+{{Box|type=info|image=STOP2_モノクロ.png|title=Under construction|text=This page is still being built. Sorry for the trouble, and thank you for waiting.}}<includeonly>{{Main other|[[Category:Maintenance due to Lacking Content Pages]]}}</includeonly>

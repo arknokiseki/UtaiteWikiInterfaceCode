@@ -1,7 +1,6 @@
 <noinclude></noinclude>{{#switch:
 | =
-{{ombox
-| type = content
+{{Box|type=danger|icon=gears
 | text = 
 {{#switch:{{lcfirst:{{NAMESPACE}}}}
 |module='''<!--T:1--> This module is used {{#if:{{{1|}}}|{{{1}}}|in system messages}}.'''

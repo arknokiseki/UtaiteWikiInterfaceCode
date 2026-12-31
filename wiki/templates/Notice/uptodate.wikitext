@@ -1,1 +1,1 @@
-{{Notice|header=Up-to-date Content|border=green|style={{{style|}}}|mt={{{mt|10px}}}|width={{{width|100%}}}|info=The information contained in this page is up to date!<br />{{{details|}}}}}
+{{Box|type=success|title=Up to date|tag={{#if:{{{date|}}}|Checked {{{date}}}}}|text=The information on this page is up to date!|foot={{{details|}}}}}

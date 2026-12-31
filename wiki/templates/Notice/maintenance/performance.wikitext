@@ -1,11 +1,1 @@
-{{Notice
-|image=STOP2 モノクロ.png
-|tone=rgb(255, 212, 59);
-|icon=<i class="fas fa-person-digging fa-fade" style="color: rgb(255, 212, 59);"></i>
-|header=Page Under Maintenance
-|contentfontsize=1.01em
-|info=This page is temporarily unavailable due to maintenance work required to address performance issues caused by a high volume of content. <br/>We apologize for any inconvenience and appreciate your patience during this time.
-|width=100%
-|border=yellow
-|style=
-}}<includeonly>{{Main other|[[Category:Maintenance due to Performance Pages]]}}</includeonly>
+{{Box|type=warning|image=STOP2 モノクロ.png|title=Page under maintenance|text=This page is temporarily unavailable while we work on performance issues caused by {{{reason|a high volume of content}}}. Sorry for the trouble, and thank you for waiting. {{{additionalinfo|}}}|button=Recent changes|link=Special:RecentChanges}}<includeonly>{{Main other|[[Category:Pages Under Maintenance due to Performance]]}}</includeonly>

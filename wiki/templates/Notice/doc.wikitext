@@ -1,77 +1,32 @@
-;Description
-:A simple notice box.
-;Syntax
-{{t|Notice|v1=tone=color (hex)|v2=icon=|v3=header=|v4=info=|v5=image=|v6=width=|block=1}}
-;Parameters
+A notice at the top of a page. It is a {{tl|Box}} with the older names of the parameters.
+
+== Usage ==
+<pre>{{Notice|tone=warning|icon=person-digging|header=Under maintenance|info=Some things may look broken for a while.}}</pre>
+{{Notice|tone=warning|icon=person-digging|header=Under maintenance|info=Some things may look broken for a while.}}
+
+<pre>{{Notice|tone=info|image=Template doc.png|header=With a picture|info=A picture instead of the icon.}}</pre>
+{{Notice|tone=info|image=Template doc.png|header=With a picture|info=A picture instead of the icon.}}
+
+== Parameters ==
 {| class="wikitable"
-! Parameter !! Description !! Default/Example
+! Parameter !! Meaning
 |-
-| '''header''' (''Optional'')
-| Sets the header text of the notice box.
-| Default: ''Header text''
+| <code>header</code> || The title
 |-
-| '''info''' (''Optional'')
-| Adds additional information or content within the notice box.
-| Default: ''Explanation''
+| <code>info</code> || The text
 |-
-| '''image''' (''Optional'')
-| Adds an image to the notice box, displayed on the left.
-| Example: `image=Example.png`
+| <code>tone</code> || <code>green</code> (default), <code>info</code>, <code>warning</code>, <code>danger</code>, <code>neutral</code> or <code>ai</code>. The color follows the theme.
 |-
-| '''tone''' (''Optional'')
-| Specifies the color of the left border and background shade.
-| Example: `tone=#8e44ad`
-| Default: ''Green (#228b22)''
+| <code>icon</code> || Name of a free Font Awesome icon, also with an effect: <code>gear spin</code>. See [[Template:Box#Icons]].
 |-
-| '''style''' (''Optional'')
-| Additional inline CSS for custom styling.
-| Example: `style=font-weight: bold;`
+| <code>image</code> || A file instead of the icon
 |}
-<!--;Sample output
-:<code><nowiki>{{Notice|header=Notice box|info=Does not use the {{Ambox}} template and could be considered a simpler alternative, since it doesn't have a CSS dependency.}}</nowiki></code>
-::gives...
-:{{Notice|header=Notice box|info=Does not use the <nowiki>{{Ambox}}</nowiki> template and could be considered a simpler alternative, since it doesn't have a CSS dependency.}}
--->
-===with icon===
-;''Sample Usage''
-<pre>
-{{Notice
-| tone   = #8e44ad
-| icon   = <i class="fas fa-cog fa-spin"></i>
-| header = Notice Box Example
-| info   = This is a simple and lightweight notice box without dependencies like {{T|Ambox}}.
-| width  = 100%
-}}
-</pre>
-;''Sample Output''
-:{{Notice
-| tone   = #8e44ad
-| icon   = <i class="fas fa-cog fa-spin"></i>
-| header = Notice Box Example
-| info   = This is a simple and lightweight notice box without dependencies like {{T|Ambox}}.
-| width  = 100%
-}}
 
-<br clear="all" />
+For anything else, such as a button or a header strip, use {{tl|Box}}.
 
-===with image===
-;''Sample Usage''
-<pre>
-{{Notice
-| tone   = #1ef4ad
-| image = Template doc.png
-| header = Notice Box Example
-| info   = This is a simple and lightweight notice box without dependencies like {{T|Ambox}}.
-| width  = 100%
-}}
-</pre>
-;''Sample Output''
-:{{Notice
-| tone   = #1ef4ad
-| image = Template doc.png
-| header = Notice Box Example
-| info   = This is a simple and lightweight notice box without dependencies like {{T|Ambox}}.
-| width  = 100%
-}}
-
+== Ready-made notices ==
+* {{tl|Notice/forbidreprints}}: the artist does not allow reprints
+* {{tl|Notice/Outdated}}, {{tl|Notice/Outdated/2}} and {{tl|Notice/uptodate}}. The last two take <code>date</code> for when the page was checked.
+* {{tl|Notice/maintenance}}, {{tl|Maintenance}}, {{tl|Notice/maintenance/performance}} and {{tl|Notice/maintenance/tobeadded}}
+* {{tl|Notice/missingcontent}}, {{tl|Notice/deprecated}}, {{tl|Notice/important}} and {{tl|Notice/AI}}
 <includeonly>[[Category:Article management templates]][[Category:General wiki templates]]</includeonly><noinclude>[[Category:Template documentation|{{PAGENAME}}]]</noinclude>

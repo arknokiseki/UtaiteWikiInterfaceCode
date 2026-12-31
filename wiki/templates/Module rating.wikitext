@@ -1,16 +1,16 @@
-<noinclude></noinclude><includeonly>{{Module other|{{ombox
- | type      = notice
- | image     = {{#switch: {{{1|}}}
-   | pre-alpha | prealpha | pa = [[File:OOjs UI icon text-style.svg|40x40px|link=]]
-   | alpha | a                 = [[File:OOjs UI icon bold-a.svg|40x40px|link=]]
-   | beta | b                  = [[File:OOjs UI icon bold-b.svg|40x40px|link=]]
-   | release | r | general | g = [[File:OOjs UI icon check-constructive.svg|40x40px|link=]]
-   | protected | protect | p   = [[File:{{#if:{{CASCADINGSOURCES:{{FULLPAGENAME}}}}|Cascade-protection-shackle.svg|{{#ifeq:{{PROTECTIONLEVEL:edit}}|sysop|Full-protection-shackle-red.svg|Semi-protection-shackle-no-text.svg}}}}|40x40px|link=]]
-   | semiprotected | semiprotect | semi = [[File:Semi-protection-shackle.svg|40x40px|link=]]
-   | #default = [[File:OOjs UI icon alert-destructive.svg|40x40px|link=]]
+<noinclude></noinclude><includeonly>{{Module other|{{Box
+ | type = {{#switch: {{{1|}}}
+   | pre-alpha | prealpha | pa = danger
+   | alpha | a = warning
+   | beta | b = info
+   | release | r | general | g = success
+   | protected | protect | p | semiprotected | semiprotect | semi = neutral
+   | #default = danger
   }}
- | style     = 
- | textstyle = 
+ | icon = {{#switch: {{{1|}}}
+   | pre-alpha | prealpha | pa | alpha | a | beta | b = flask
+   | protected | protect | p | semiprotected | semiprotect | semi = lock
+  }}
  | text      = {{#switch: {{{1|}}}
    | pre-alpha | prealpha | pa = <!--T:1--> This module is rated as [[Special:MyLanguage/Category:Modules in pre-alpha development|pre-alpha]]. <!--T:2--> It is unfinished, and may or may not be in active development. <!--T:3--> It should not be used from article namespace pages. <!--T:4--> Modules remain pre-alpha until the original editor (or someone who takes one over if it is abandoned for some time) is satisfied with the basic structure.<!--
    -->{{#ifexpr:

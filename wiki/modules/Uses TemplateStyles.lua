@@ -3,7 +3,7 @@ require("strict");
 local yesno = require('Module:Yesno')
 local mList = require('Module:List')
 local mTableTools = require('Module:TableTools')
-local mMessageBox = require('Module:Message box')
+local mBox = require('Module:Box')
 -- TNT Dependency removed
 
 local p = {}
@@ -75,10 +75,8 @@ function p.renderBox(tStyles)
 			mw.title.getCurrentTitle():inNamespaces(828,829) and 'header-module' or 'header-template') ..
 			'\n' .. tStylesList
 	end
-	boxArgs.type = 'notice'
-	boxArgs.small = true
-	boxArgs.image = string.format('[[File:Farm-Fresh css add.svg|32px|alt=%s]]', format('logo-alt'))
-	return mMessageBox.main('mbox', boxArgs)
+	boxArgs.icon = string.format('[[File:Farm-Fresh css add.svg|24px|alt=%s]]', format('logo-alt'))
+	return mBox.box(mw.getCurrentFrame(), boxArgs)
 end
 
 function p.renderTrackingCategories(args, tStyles, titleObj)
