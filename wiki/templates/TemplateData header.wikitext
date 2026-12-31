@@ -7,7 +7,7 @@
 			|{{#ifeq:{{FULLPAGENAME}}|{{transclude|{{{docpage}}}}}|0|1}}
 			|not{{IsDocSubpage|false=0}}
 		}}
-		|{{Navbar|{{{docpage|{{BASEPAGENAME}}/doc}}}|plain=1|brackets=1|style=float:{{dir|{{PAGELANGUAGE}}|left|right}};}}
+		|<span class="plainlinks" style="float:right;">[{{fullurl:{{transclude|{{{docpage|{{BASEPAGENAME}}/doc}}}}}|action=edit}} edit]</span>
 	}}
 }}
 {{#if:{{{noheader|}}}||This is the [[mw:Special:MyLanguage/Help:TemplateData|TemplateData]] documentation for this template used by [[mw:Special:MyLanguage/VisualEditor|VisualEditor]] and other tools.}}

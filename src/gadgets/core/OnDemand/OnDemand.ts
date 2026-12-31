@@ -85,6 +85,11 @@
         if ($content.find('.js-group-gallery').length) load('GroupGallery');
     });
 
+    // {{Navbox}} on phones, where sections are folded
+    mw.hook('wikipage.content').add(function ($content: any) {
+        if ($content.find('.unav').length) load('Navbox');
+    });
+
     // Names on the season pages of Utaodo Collection, for people signed in
     if (mw.config.get('wgUserName')) {
         mw.hook('wikipage.content').add(function ($content: any) {

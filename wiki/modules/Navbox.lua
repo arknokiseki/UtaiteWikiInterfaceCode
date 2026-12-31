@@ -1,549 +1,271 @@
+-- Module:Navbox
 --
--- This module implements {{Navbox}}
+-- {{Navbox}}: links between pages that belong together, at the end of a page.
+-- {{Navbar}}: previous, up, next, for pages in a row that have no navbox.
 --
+--   {{Navbox|name=STPR|title=STPR groups|icon=crown|view=faces
+--   |group1=[[Strawberry Prince]]
+--   |list1=
+--   * Stpri Riinu.png; [[Rinu]]; #d52426
+--   }}
+--
+-- One entry per line: * picture; [[link]]; small text; #color. Only the link is needed.
+-- The look is in Template:Navbox/styles.css. On phones, the gadget Navbox moves a box out
+-- of the last section, which is folded there. Nothing is required at load time, so that
+-- dev-utils/lua-test can load this file.
 
 local p = {}
 
-local navbar = require('Module:Navbar')._navbar
-local getArgs -- lazily initialized
+local STYLES = '<templatestyles src="Template:Navbox/styles.css" />'
+local VIEWS = { chips = true, faces = true, covers = true, plain = true }
 
-local args
-local border
-local listnums
-local ODD_EVEN_MARKER = '\127_ODDEVEN_\127'
-local RESTART_MARKER = '\127_ODDEVEN0_\127'
-local REGEX_MARKER = '\127_ODDEVEN(%d?)_\127'
-
-local function striped(wikitext)
-	-- Return wikitext with markers replaced for odd/even striping.
-	-- Child (subgroup) navboxes are flagged with a category that is removed
-	-- by parent navboxes. The result is that the category shows all pages
-	-- where a child navbox is not contained in a parent navbox.
-	local orphanCat = '[[Category:Navbox orphans]]'
-	if border == 'subgroup' and args.orphan ~= 'yes' then
-		-- No change; striping occurs in outermost navbox.
-		return wikitext .. orphanCat
-	end
-	local first, second = 'odd', 'even'
-	if args.evenodd then
-		if args.evenodd == 'swap' then
-			first, second = second, first
-		else
-			first = args.evenodd
-			second = first
-		end
-	end
-	local changer
-	if first == second then
-		changer = first
-	else
-		local index = 0
-		changer = function (code)
-			if code == '0' then
-				-- Current occurrence is for a group before a nested table.
-				-- Set it to first as a valid although pointless class.
-				-- The next occurrence will be the first row after a title
-				-- in a subgroup and will also be first.
-				index = 0
-				return first
-			end
-			index = index + 1
-			return index % 2 == 1 and first or second
-		end
-	end
-	local regex = orphanCat:gsub('([%[%]])', '%%%1')
-	return (wikitext:gsub(regex, ''):gsub(REGEX_MARKER, changer))  -- () omits gsub count
+local function trim(s)
+	return mw.text.trim(tostring(s or ''))
 end
 
-local function processItem(item, nowrapitems)
-	if item:sub(1, 2) == '{|' then
-		-- Applying nowrap to lines in a table does not make sense.
-		-- Add newlines to compensate for trim of x in |parm=x in a template.
-		return '\n' .. item ..'\n'
+local function flag(v)
+	v = trim(v):lower()
+	return v ~= '' and v ~= 'no' and v ~= 'false' and v ~= '0'
+end
+
+local function icon(name, default)
+	name = trim(name)
+	return require('Module:Box')._icon(name ~= '' and name or default)
+end
+
+local function file(name)
+	return (trim(name):gsub('^[Ff]ile:', ''):gsub('^[Ii]mage:', ''))
+end
+
+--- Only names and #codes, so that nothing else gets into the style attribute.
+local function color(c)
+	c = trim(c)
+	return (c:find('^#%x+$') or c:find('^%a+$')) and c or nil
+end
+
+local function style(name, value)
+	return value and ' style="--unav-' .. name .. ':' .. value .. '"' or ''
+end
+
+local function div(class, content)
+	return content ~= '' and '<div class="' .. class .. '">' .. content .. '</div>' or ''
+end
+
+--- Lists only work at the start of a line.
+local function block(s)
+	return s:find('^[*#:;{]') and '\n' .. s .. '\n' or s
+end
+
+local function note(text)
+	return text and text ~= '' and '<span class="unav__note">' .. text .. '</span>' or ''
+end
+
+--- The words of a wikitext without its links and tags.
+local function plain(s)
+	return trim(s:gsub('%[%[[^%]|]*|([^%]]*)%]%]', '%1'):gsub('%[%[:?([^%]]*)%]%]', '%1'):gsub('<[^>]*>', ''))
+end
+
+--- The page of the first link in a text, and what it is called there.
+local function target(text)
+	local page, label = text:match('%[%[:?([^%]|]+)|?([^%]]*)%]%]')
+	if not page then return end
+	page = trim((page:gsub('_', ' '):gsub('#.*$', '')))
+	if page == '' then return end
+	return page, label ~= '' and label or page
+end
+
+--- The DisplayTitle extension swaps a label like "Spring" for the full title of the page when
+--- it is the name of the subpage. An invisible word joiner keeps what the editor wrote.
+local function links(text)
+	return (text:gsub('%[%[([^%]|]+)|([^%]]+)%]%]', function(page, label)
+		if page:match('/([^/]+)$') == label then label = label .. '&#8288;' end
+		return '[[' .. page .. '|' .. label .. ']]'
+	end))
+end
+
+--- Is this entry the page itself ("here"), or the page above it ("above")?
+local function place(page, current)
+	if not page then return end
+	page = mw.ustring.upper(mw.ustring.sub(page, 1, 1)) .. mw.ustring.sub(page, 2)
+	if page == current then return 'here' end
+	if current:sub(1, #page + 1) == page .. '/' then return 'above' end
+end
+
+--- One line of a list: picture; text with the link; small text; #color
+local function entry(line)
+	local item = {}
+	local image, rest = line:match('^([^%[%]{}<>;|]+%.%a%a%a%a?)%s*;%s*(.*)$')
+	if image then item.image, line = file(image), rest end
+	-- Only what comes after the last link can be a small text or a color
+	local head, tail = line:match('^(.*%]%])%s*;(.*)$')
+	if head and not tail:find('%]%]') then
+		line, tail = head, trim(tail)
+		local before, code = tail:match('^(.-);?%s*(#%x%x%x%x?%x?%x?)$')
+		if code then item.color, tail = code, trim(before) end
+		if tail ~= '' then item.note = tail end
 	end
-	if nowrapitems == 'yes' then
-		local lines = {}
-		for line in (item .. '\n'):gmatch('([^\n]*)\n') do
-			local prefix, content = line:match('^([*:;#]+)%s*(.*)')
-			if prefix and not content:match('^<span class="nowrap">') then
-				line = prefix .. '<span class="nowrap">' .. content .. '</span>'
-			end
-			table.insert(lines, line)
-		end
-		item = table.concat(lines, '\n')
-	end
-	if item:match('^[*:;#]') then
-		return '\n' .. item ..'\n'
-	end
+	item.text = trim(line)
+	item.page, item.label = target(item.text)
 	return item
 end
 
--- Separate function so that we can evaluate properly whether hlist should
--- be added by the module
-local function has_navbar()
-	return args.navbar ~= 'off' and args.navbar ~= 'plain' and not
-		(not args.name and mw.getCurrentFrame():getParent():getTitle():gsub('/sandbox$', '') == 'Template:Navbox')
+local function entries(list)
+	list = trim(list)
+	-- [[A]] ・ [[B]] on one line works too
+	if not list:find('\n') then list = list:gsub('%s*・%s*', '\n'):gsub('%s+·%s+', '\n'):gsub('%s+•%s+', '\n') end
+	local out = {}
+	for line in (list .. '\n'):gmatch('(.-)\n') do
+		line = trim((line:gsub('^%s*%*+', '')))
+		if line ~= '' then out[#out + 1] = entry(line) end
+	end
+	return out
 end
 
-local function renderNavBar(titleCell)
-
-	if has_navbar() then
-		titleCell:wikitext(navbar{
-			args.name,
-			-- we depend on this being mini = 1 when the navbox module decides
-			-- to add hlist templatestyles. we also depend on navbar outputting
-			-- a copy of the hlist templatestyles.
-			mini = 1,
-			fontstyle = (args.basestyle or '') .. ';' .. (args.titlestyle or '') .. ';background:transparent !important;border:none;box-shadow:none; padding:0;'
-		})
-	end
-
+-- The link of the name covers the whole entry, so the picture needs none
+local function picture(image, width)
+	return image and image ~= '' and '<span class="unav__pic">[[File:' .. image .. '|' .. width .. 'px|link=|alt=]]</span>' or ''
 end
 
---
---   Title row
---
-local function renderTitleRow(tbl)
-	if not args.title then return end
-
-	local titleRow = tbl:tag('tr')
-
-	if args.titlegroup then
-		titleRow
-			:tag('th')
-				:attr('scope', 'row')
-				:addClass('navbox-group')
-				:addClass(args.titlegroupclass)
-				:cssText(args.basestyle)
-				:cssText(args.groupstyle)
-				:cssText(args.titlegroupstyle)
-				:wikitext(args.titlegroup)
+local function listOf(items, view, current)
+	local out = {}
+	for _, item in ipairs(items) do
+		out[#out + 1] = '<li class="unav__item' .. (place(item.page, current) and ' unav__item--here' or '') .. '"' .. style('ring', item.color) .. '>'
+			.. picture(item.image, view == 'covers' and 220 or 64) .. '<span class="unav__name">' .. links(item.text) .. '</span>' .. note(item.note) .. '</li>'
 	end
-
-	local titleCell = titleRow:tag('th'):attr('scope', 'col')
-
-	if args.titlegroup then
-		titleCell
-			:addClass('navbox-title1')
-	end
-
-	local titleColspan = 2
-	if args.imageleft then titleColspan = titleColspan + 1 end
-	if args.image then titleColspan = titleColspan + 1 end
-	if args.titlegroup then titleColspan = titleColspan - 1 end
-
-	titleCell
-		:cssText(args.basestyle)
-		:cssText(args.titlestyle)
-		:addClass('navbox-title')
-		:attr('colspan', titleColspan)
-
-	renderNavBar(titleCell)
-
-	titleCell
-		:tag('div')
-			-- id for aria-labelledby attribute
-			:attr('id', mw.uri.anchorEncode(args.title))
-			:addClass(args.titleclass)
-			:css('font-size', '114%')
-			:css('margin', '0 4em')
-			:wikitext(processItem(args.title))
+	return '<ul class="unav__list unav__list--' .. view .. '">' .. table.concat(out) .. '</ul>'
 end
 
---
---   Above/Below rows
---
-
-local function getAboveBelowColspan()
-	local ret = 2
-	if args.imageleft then ret = ret + 1 end
-	if args.image then ret = ret + 1 end
-	return ret
+local function step(item, way)
+	local open = '<span class="unav__step unav__step--' .. way .. '">'
+	if not item then return open .. '</span>' end
+	local words = '<span class="unav__steptext">' .. note(way == 'prev' and 'Previous' or 'Next')
+		.. (item.page and links('[[:' .. item.page .. '|' .. item.label .. ']]') or item.text) .. '</span>'
+	local pic = picture(item.image, 64)
+	if way == 'prev' then return open .. icon('chevron-left') .. pic .. words .. '</span>' end
+	return open .. words .. pic .. icon('chevron-right') .. '</span>'
 end
 
-local function renderAboveRow(tbl)
-	if not args.above then return end
-
-	tbl:tag('tr')
-		:tag('td')
-			:addClass('navbox-abovebelow')
-			:addClass(args.aboveclass)
-			:cssText(args.basestyle)
-			:cssText(args.abovestyle)
-			:attr('colspan', getAboveBelowColspan())
-			:tag('div')
-				-- id for aria-labelledby attribute, if no title
-				:attr('id', args.title and nil or mw.uri.anchorEncode(args.above))
-				:wikitext(processItem(args.above, args.nowrapitems))
-end
-
-local function renderBelowRow(tbl)
-	if not args.below then return end
-
-	tbl:tag('tr')
-		:tag('td')
-			:addClass('navbox-abovebelow')
-			:addClass(args.belowclass)
-			:cssText(args.basestyle)
-			:cssText(args.belowstyle)
-			:attr('colspan', getAboveBelowColspan())
-			:tag('div')
-				:wikitext(processItem(args.below, args.nowrapitems))
-end
-
---
---   List rows
---
-local function renderListRow(tbl, index, listnum)
-	local row = tbl:tag('tr')
-
-	if index == 1 and args.imageleft then
-		row
-			:tag('td')
-				:addClass('navbox-image')
-				:addClass(args.imageclass)
-				:css('width', '1px')               -- Minimize width
-				:css('padding', '0px 2px 0px 0px')
-				:cssText(args.imageleftstyle)
-				:attr('rowspan', #listnums)
-				:tag('div')
-					:wikitext(processItem(args.imageleft))
-	end
-
-	if args['group' .. listnum] then
-		local groupCell = row:tag('th')
-
-		-- id for aria-labelledby attribute, if lone group with no title or above
-		if listnum == 1 and not (args.title or args.above or args.group2) then
-			groupCell
-				:attr('id', mw.uri.anchorEncode(args.group1))
-		end
-
-		groupCell
-			:attr('scope', 'row')
-			:addClass('navbox-group')
-			:addClass(args.groupclass)
-			:cssText(args.basestyle)
-			:css('width', args.groupwidth or '1%') -- If groupwidth not specified, minimize width
-
-		groupCell
-			:cssText(args.groupstyle)
-			:cssText(args['group' .. listnum .. 'style'])
-			:wikitext(args['group' .. listnum])
-	end
-
-	local listCell = row:tag('td')
-
-	if args['group' .. listnum] then
-		listCell
-			:addClass('navbox-list1')
-	else
-		listCell:attr('colspan', 2)
-	end
-
-	if not args.groupwidth then
-		listCell:css('width', '100%')
-	end
-
-	local rowstyle  -- usually nil so cssText(rowstyle) usually adds nothing
-	if index % 2 == 1 then
-		rowstyle = args.oddstyle
-	else
-		rowstyle = args.evenstyle
-	end
-
-	local listText = args['list' .. listnum]
-	local oddEven = ODD_EVEN_MARKER
-	if listText:sub(1, 12) == '</div><table' then
-		-- Assume list text is for a subgroup navbox so no automatic striping for this row.
-		oddEven = listText:find('<th[^>]*"navbox%-title"') and RESTART_MARKER or 'odd'
-	end
-	listCell
-		:css('padding', '0px')
-		:cssText(args.liststyle)
-		:cssText(rowstyle)
-		:cssText(args['list' .. listnum .. 'style'])
-		:addClass('navbox-list')
-		:addClass('navbox-' .. oddEven)
-		:addClass(args.listclass)
-		:addClass(args['list' .. listnum .. 'class'])
-		:tag('div')
-			:css('padding', (index == 1 and args.list1padding) or args.listpadding or '0em 0.25em')
-			:wikitext(processItem(listText, args.nowrapitems))
-
-	if index == 1 and args.image then
-		row
-			:tag('td')
-				:addClass('navbox-image')
-				:addClass(args.imageclass)
-				:css('width', '1px')               -- Minimize width
-				:css('padding', '0px 0px 0px 2px')
-				:cssText(args.imagestyle)
-				:attr('rowspan', #listnums)
-				:tag('div')
-					:wikitext(processItem(args.image))
-	end
-end
-
-
---
---   Tracking categories
---
-
-local function needsHorizontalLists()
-	if border == 'subgroup' or args.tracking == 'no' then
-		return false
-	end
-	local listClasses = {
-		['plainlist'] = true, ['hlist'] = true, ['hlist hnum'] = true,
-		['hlist hwrap'] = true, ['hlist vcard'] = true, ['vcard hlist'] = true,
-		['hlist vevent'] = true,
-	}
-	return not (listClasses[args.listclass] or listClasses[args.bodyclass])
-end
-
--- there are a lot of list classes in the wild, so we have a function to find
--- them and add their TemplateStyles
-local function addListStyles()
-	local frame = mw.getCurrentFrame()
-	-- TODO?: Should maybe take a table of classes for e.g. hnum, hwrap as above
-	-- I'm going to do the stupid thing first though
-	-- Also not sure hnum and hwrap are going to live in the same TemplateStyles
-	-- as hlist
-	local function _addListStyles(htmlclass, templatestyles)
-		local class_args = { -- rough order of probability of use
-			'bodyclass', 'listclass', 'aboveclass', 'belowclass', 'titleclass',
-			'navboxclass', 'groupclass', 'titlegroupclass', 'imageclass'
-		}
-		local patterns = {
-			'^' .. htmlclass .. '$',
-			'%s' .. htmlclass .. '$',
-			'^' .. htmlclass .. '%s',
-			'%s' .. htmlclass .. '%s'
-		}
-		
-		local found = false
-		for _, arg in ipairs(class_args) do
-			for _, pattern in ipairs(patterns) do
-				if mw.ustring.find(args[arg] or '', pattern) then
-					found = true
-					break
-				end
+--- The neighbors of this page in the lists. Labels that appear more than once ("Spring")
+--- get the name of their group in front.
+local function pager(groups, current)
+	local all, count = {}, {}
+	for _, group in ipairs(groups) do
+		for _, item in ipairs(group.items) do
+			if item.page then
+				all[#all + 1] = { item = item, group = group.name }
+				count[item.label] = (count[item.label] or 0) + 1
 			end
-			if found then break end
-		end
-		if found then
-			return frame:extensionTag{
-				name = 'templatestyles', args = { src = templatestyles }
-			}
-		else
-			return ''
 		end
 	end
-	
-	local hlist_styles = ''
-	-- navbar always has mini = 1, so here (on this wiki) we can assume that
-	-- we don't need to output hlist styles in navbox again.
-	if not has_navbar() then
-		hlist_styles = _addListStyles('hlist', 'Flatlist/styles.css')
+	local function named(entryOf)
+		if not entryOf then return end
+		local item, name = entryOf.item, plain(entryOf.group)
+		local label = count[item.label] > 1 and name ~= '' and name .. ' ' .. item.label or item.label
+		return { page = item.page, label = label, image = item.image }
 	end
-	local plainlist_styles = _addListStyles('plainlist', 'Plainlist/styles.css')
-	
-	return hlist_styles .. plainlist_styles
-end
-
-local function hasBackgroundColors()
-	for _, key in ipairs({'titlestyle', 'groupstyle', 'basestyle', 'abovestyle', 'belowstyle'}) do
-		if tostring(args[key]):find('background', 1, true) then
-			return true
+	for i, one in ipairs(all) do
+		if place(one.item.page, current) == 'here' and #all > 1 then
+			return '<div class="unav__pager">' .. step(named(all[i - 1]), 'prev') .. step(named(all[i + 1]), 'next') .. '</div>'
 		end
 	end
+	return ''
 end
 
-local function hasBorders()
-	for _, key in ipairs({'groupstyle', 'basestyle', 'abovestyle', 'belowstyle'}) do
-		if tostring(args[key]):find('border', 1, true) then
-			return true
-		end
+local function groupsOf(args)
+	local numbers, out = {}, {}
+	for name, value in pairs(args) do
+		local n = tostring(name):match('^list(%d+)$')
+		if n and trim(value) ~= '' then numbers[#numbers + 1] = tonumber(n) end
 	end
+	table.sort(numbers)
+	for _, n in ipairs(numbers) do
+		local view = trim(args['view' .. n]) ~= '' and trim(args['view' .. n]) or trim(args.view)
+		out[#out + 1] = { name = trim(args['group' .. n]), note = trim(args['note' .. n]), image = file(args['image' .. n]), color = color(args['color' .. n]),
+			view = VIEWS[view:lower()] and view:lower() or 'chips', items = entries(args['list' .. n]) }
+	end
+	return out
 end
 
-local function isIllegible()
-	-- require('Module:Color contrast') absent on mediawiki.org
-	return false
+local function row(group, current)
+	local label = ''
+	if group.name ~= '' then
+		local here = place((target(group.name)), current)
+		label = '<div class="unav__label' .. (here and ' unav__label--here' or '') .. '">' .. picture(group.image, 64)
+			.. '<span>' .. links(group.name) .. note(group.note) .. '</span></div>'
+	end
+	return '<div class="unav__row' .. (label == '' and ' unav__row--wide' or '') .. '"' .. style('tone', group.color) .. '>'
+		.. label .. listOf(group.items, group.view, current) .. '</div>'
 end
 
-local function getTrackingCategories()
-	local cats = {}
-	if needsHorizontalLists() then table.insert(cats, 'Navigational boxes without horizontal lists') end
-	if hasBackgroundColors() then table.insert(cats, 'Navboxes using background colours') end
-	if isIllegible() then table.insert(cats, 'Potentially illegible navboxes') end
-	if hasBorders() then table.insert(cats, 'Navboxes using borders') end
-	return cats
+--- The small pencil: opens the template of the box.
+local function pencil(name)
+	name = trim(name)
+	if name == '' then return '' end
+	local title = mw.title.new(name, 'Template')
+	return title and '<span class="unav__edit plainlinks">[' .. title:fullUrl('action=edit') .. ' ' .. icon('pen')
+		.. '<span class="unav__hidden">Edit this box</span>]</span>' or ''
 end
 
-local function renderTrackingCategories(builder)
-	local title = mw.title.getCurrentTitle()
-	if title.namespace ~= 10 then return end -- not in template space
-	local subpage = title.subpageText
-	if subpage == 'doc' or subpage == 'sandbox' or subpage == 'testcases' then return end
+--- The HTML of a navbox, without its styles. The class navigation-not-searchable keeps the
+--- entries out of the search: otherwise a name would be found on every page with the box.
+--- Empty when it has no lists.
+function p._render(args, current)
+	local groups = groupsOf(args)
+	if #groups == 0 then return '' end
+	local rows = {}
+	for i, group in ipairs(groups) do rows[i] = row(group, current) end
 
-	for _, cat in ipairs(getTrackingCategories()) do
-		builder:wikitext('[[Category:' .. cat .. ']]')
+	local look, title, image = trim(args.style):lower(), trim(args.title), file(args.image)
+	local compact = look == 'compact'
+	local class = 'unav' .. ((look == 'header' or compact) and ' unav--' .. look or '')
+		.. (not compact and trim(args.layout):lower() == 'columns' and ' unav--columns' or '')
+		.. (compact and '' or ' mw-collapsible' .. (trim(args.state):lower() == 'collapsed' and ' mw-collapsed' or ''))
+	local mark = ''
+	if image ~= '' then mark = '<span class="unav__mark unav__mark--image">[[File:' .. image .. '|80px|link=|alt=]]</span>'
+	elseif trim(args.icon) ~= 'none' then mark = '<span class="unav__mark">' .. icon(args.icon, 'layer-group') .. '</span>' end
+	-- "# songs" counts the entries by itself
+	local total = 0
+	for _, group in ipairs(groups) do total = total + #group.items end
+	local tag = trim(args.tag):gsub('^#%f[%s]', tostring(total))
+	tag = tag ~= '' and '<span class="unav__tag">' .. tag .. '</span>' or ''
+
+	local name = plain(title)
+	local open = '<div class="' .. class .. ' noprint navigation-not-searchable" role="navigation" aria-label="' .. mw.text.encode(name ~= '' and name or 'Related pages') .. '"' .. style('tone', color(args.color)) .. '>'
+	local head = mark .. '<span class="unav__title">' .. title .. '</span>'
+	if compact then
+		return open .. '<div class="unav__head">' .. head .. '</div>' .. table.concat(rows) .. pencil(args.name) .. '</div>'
 	end
+	-- MediaWiki's own collapsing: the toggle and the content have to be children of the box
+	return open .. '<div class="unav__head">' .. head .. tag .. pencil(args.name) .. '</div>'
+		.. '<div class="mw-collapsible-toggle unav__toggle" role="button" title="Show or hide">' .. icon('chevron-down') .. '</div>'
+		.. (flag(args.pager) and pager(groups, current) or '')
+		.. '<div class="mw-collapsible-content unav__body">' .. div('unav__text', block(trim(args.above)))
+		.. '<div class="unav__rows">' .. table.concat(rows) .. '</div>' .. div('unav__text', block(trim(args.below))) .. '</div></div>'
 end
 
---
---   Main navbox tables
---
-local function renderMainTable()
-	local tbl = mw.html.create('table')
-		:addClass('nowraplinks')
-		:addClass(args.bodyclass)
-
-	if args.title and (args.state ~= 'plain' and args.state ~= 'off') then
-		if args.state == 'collapsed' then args.state = 'mw-collapsed' end
-		tbl
-			:addClass('mw-collapsible')
-			:addClass(args.state or 'autocollapse')
-	end
-
-	tbl:css('border-spacing', 0)
-	if border == 'subgroup' or border == 'none' then
-		tbl
-			:addClass('navbox-subgroup')
-			:cssText(args.bodystyle)
-			:cssText(args.style)
-	else  -- regular navbox - bodystyle and style will be applied to the wrapper table
-		tbl
-			:addClass('navbox-inner')
-			:css('background', 'transparent')
-			:css('color', 'inherit')
-	end
-	tbl:cssText(args.innerstyle)
-
-	renderTitleRow(tbl)
-	renderAboveRow(tbl)
-	for i, listnum in ipairs(listnums) do
-		renderListRow(tbl, i, listnum)
-	end
-	renderBelowRow(tbl)
-
-	return tbl
+--- The HTML of a navbar, without its styles.
+function p._bar(args)
+	local function one(v) return trim(v) ~= '' and entries(v)[1] or nil end
+	local prev, up, next = one(args.prev), trim(args.up), one(args.next)
+	if not prev and up == '' and not next then return '' end
+	local middle = up ~= '' and '<span class="unav__up">' .. icon(args.icon, 'layer-group') .. '<span>' .. links(up) .. note(trim(args.note)) .. '</span></span>' or ''
+	return '<div class="unav unav--bar noprint navigation-not-searchable" role="navigation" aria-label="Previous and next"' .. style('tone', color(args.color)) .. '><div class="unav__pager">'
+		.. step(prev, 'prev') .. middle .. step(next, 'next') .. '</div></div>'
 end
 
-function p._navbox(navboxArgs)
-	args = navboxArgs
-	listnums = {}
-
-	for k, _ in pairs(args) do
-		if type(k) == 'string' then
-			local listnum = k:match('^list(%d+)$')
-			if listnum then table.insert(listnums, tonumber(listnum)) end
-		end
-	end
-	table.sort(listnums)
-
-	border = mw.text.trim(args.border or args[1] or '')
-	if border == 'child' then
-		border = 'subgroup'
-	end
-
-	-- render the main body of the navbox
-	local tbl = renderMainTable()
-	
-	-- get templatestyles
-	local frame = mw.getCurrentFrame()
-	local base_templatestyles = frame:extensionTag{
-		name = 'templatestyles', args = { src = 'Module:Navbox/styles.css' }
-	}
-	local templatestyles = ''
-	if args.templatestyles and args.templatestyles ~= '' then
-		templatestyles = frame:extensionTag{
-			name = 'templatestyles', args = { src = args.templatestyles }
-		}
-	end
-	
-	local res = mw.html.create()
-	-- 'navbox-styles' exists for two reasons:
-	--  1. To wrap the styles to work around phab: T200206 more elegantly. Instead
-	--	   of combinatorial rules, this ends up being linear number of CSS rules.
-	--  2. To allow MobileFrontend to rip the styles out with 'nomobile' such that
-	--     they are not dumped into the mobile view.
-	res:tag('div')
-		:addClass('navbox-styles')
-		:addClass('nomobile')
-		:wikitext(base_templatestyles .. templatestyles)
-		:done()
-	
-	-- render the appropriate wrapper around the navbox, depending on the border param
-	if border == 'none' then
-		local nav = res:tag('div')
-			:attr('role', 'navigation')
-			:wikitext(addListStyles())
-			:node(tbl)
-		-- aria-labelledby title, otherwise above, otherwise lone group
-		if args.title or args.above or (args.group1 and not args.group2) then
-			nav:attr('aria-labelledby', mw.uri.anchorEncode(args.title or args.above or args.group1))
-		else
-			nav:attr('aria-label', 'Navbox')
-		end
-	elseif border == 'subgroup' then
-		-- We assume that this navbox is being rendered in a list cell of a
-		-- parent navbox, and is therefore inside a div with padding:0em 0.25em.
-		-- We start with a </div> to avoid the padding being applied, and at the
-		-- end add a <div> to balance out the parent's </div>
-		res
-			:wikitext('</div>')
-			:wikitext(addListStyles())
-			:node(tbl)
-			:wikitext('<div>')
-	else
-		local nav = res:tag('div')
-			:attr('role', 'navigation')
-			:addClass('navbox')
-			:addClass(args.navboxclass)
-			:cssText(args.bodystyle)
-			:cssText(args.style)
-			:css('padding', '3px')
-			:wikitext(addListStyles())
-			:node(tbl)
-		-- aria-labelledby title, otherwise above, otherwise lone group
-		if args.title or args.above or (args.group1 and not args.group2) then
-			nav:attr('aria-labelledby', mw.uri.anchorEncode(args.title or args.above or args.group1))
-		else
-			nav:attr('aria-label', 'Navbox')
-		end
-	end
-
-	if (args.nocat or 'false'):lower() == 'false' then
-		renderTrackingCategories(res)
-	end
-
-	return striped(tostring(res))
+local function out(frame, html)
+	return html ~= '' and frame:preprocess(STYLES) .. html or ''
 end
 
 function p.navbox(frame)
-	if not getArgs then
-		getArgs = require('Module:Arguments').getArgs
-	end
-	args = getArgs(frame, {wrappers = {'Template:Navbox', 'Template:Navbox subgroup'}})
-	if frame.args.border then
-		-- This allows Template:Navbox_subgroup to use {{#invoke:Navbox|navbox|border=...}}.
-		args.border = frame.args.border
-	end
+	local args = frame:getParent().args
+	-- here= is for examples in the documentation
+	local here = trim(args.here)
+	return out(frame, p._render(args, here ~= '' and here or mw.title.getCurrentTitle().prefixedText))
+end
 
-	-- Read the arguments in the order they'll be output in, to make references number in the right order.
-	local _
-	_ = args.title
-	_ = args.above
-	for i = 1, 20 do
-		_ = args["group" .. tostring(i)]
-		_ = args["list" .. tostring(i)]
-	end
-	_ = args.below
-
-	return p._navbox(args)
+function p.navbar(frame)
+	return out(frame, p._bar(frame:getParent().args))
 end
 
 return p

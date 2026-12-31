@@ -1,2 +1,3 @@
-<includeonly><templatestyles src="Utaodo Collection/styles.css" />{{#invoke:Utaodo Collection|season|link={{{link|}}}}}</includeonly><noinclude>{{documentation}}
+<includeonly><templatestyles src="Utaodo Collection/styles.css" />{{#invoke:Utaodo Collection|season|link={{{link|}}}}}
+{{Utaodo Collection navbox}}</includeonly><noinclude>{{documentation}}
 [[Category:Templates Used in Main Content]]</noinclude>

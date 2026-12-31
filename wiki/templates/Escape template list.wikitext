@@ -1,8 +1,6 @@
 <onlyinclude>{{#switch:
 | =
 {{(!}} class="wikitable" style="text-align: center;"
-<includeonly>
-{{!}}+ {{Navbar|Escape template list|text=<!--T:1--> This table:|style=float: {{dir|{{pagelang}}|left|right}};}}</includeonly>
 {{!}}-
 ! scope="col" style="width:  9.5em;" {{!}} {{nowrap|1=<!--T:2--> Template call}}<br/><!--T:3--> (m for magic word)
 ! scope="col" style="width:  9.0em;" {{!}} <!--T:4--> Output (delayed interpretation as wikitext)

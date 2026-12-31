@@ -1,0 +1,9 @@
+All releases of [[UraShimaSakataSen]], with covers, and the previous and next one.
+
+It goes on the pages of the releases, between <code><nowiki><noinclude></nowiki></code> and <code><nowiki></noinclude></nowiki></code>, because they are also shown on [[UraShimaSakataSen/Discography]]. Add a new release at the end of the list.
+
+== Syntax ==
+{{T|UraShimaSakataSen navbox}}
+
+Made with {{tl|Navbox}}.
+<includeonly>[[Category:Navboxes]]</includeonly>

@@ -51,13 +51,16 @@ mw = {
     find = string.find,
     sub = string.sub,
     lower = string.lower,
+    upper = string.upper,
   },
   title = {
     -- Every page exists, unless _PAGES says otherwise: { [name] = title table or false }
-    new = function(name)
+    new = function(name, ns)
+      local full = ns and not name:find(':') and ns .. ':' .. name or name
+      local function fullUrl(_, query) return 'https://utaite.wiki/w/index.php?title=' .. full .. '&' .. query end
       local known = _PAGES and _PAGES[name]
       if known == false then return { exists = false, isRedirect = false, prefixedText = name } end
-      return known or { exists = true, isRedirect = false, prefixedText = name }
+      return known or { exists = true, isRedirect = false, prefixedText = name, fullUrl = fullUrl }
     end,
     getCurrentTitle = function()
       return {

@@ -1,0 +1,20 @@
+{{Navbox
+|name=UraShimaSakataSen navbox|style={{{style|}}}|state={{{state|}}}|view=covers|pager=1
+|title=[[UraShimaSakataSen]] discography|icon=compact-disc spin|color=#e0457b|tag=# releases
+|list1=
+* USSS - Hajimari no Aizu.png; [[UraShimaSakataSen/Discography/Hajimari No Aizu|Hajimari No Aizu]]; 2015
+* CRUISE TICKET regular.png; [[UraShimaSakataSen/Discography/Cruise Ticket|Cruise Ticket]]; 2016
+* Memory Log.png; [[UraShimaSakataSen/Discography/Memory Log|Memory Log]]; 2016
+* SMGO.png; [[UraShimaSakataSen/Discography/SHOW MUST GO ON!!|SHOW MUST GO ON!!]]; 2017
+* FourTheC.png; [[UraShimaSakataSen/Discography/Four the C|Four the C]]; 2017
+* venus usss.png; [[UraShimaSakataSen/Discography/V-enus|V-enus]]; 2018
+* USSS shuffle.png; [[UraShimaSakataSen/Discography/$HUFFLE|$HUFFLE]]; 2019
+* USSS Ashita.png; [[UraShimaSakataSen/Discography/Ashita e no Bye Bye|Ashita e no Bye Bye]]; 2019
+* USSS gotcha.png; [[UraShimaSakataSen/Discography/Gotcha!!|Gotcha!!]]; 2019
+* USSS Rainbow regular.png; [[UraShimaSakataSen/Discography/RAINBOW|RAINBOW]]; 2020
+* Urashimasakatasenloev.png; [[UraShimaSakataSen/Discography/L∞VE|L∞VE]]; 2021
+* USSS toni9ht regular.png; [[UraShimaSakataSen/Discography/Toni9ht|Toni9ht]]; 2022
+* Usss_shiny_normal.png; [[UraShimaSakataSen/Discography/SHINY|SHINY]]; 2023
+* Plusss.png; [[UraShimaSakataSen/Discography/Plusss|Plusss]]; 2023
+|below=[[UraShimaSakataSen/Songs|All songs]] · [[UraShimaSakataSen/Discography|All releases on one page]]
+}}<noinclude>{{Documentation}}</noinclude>
