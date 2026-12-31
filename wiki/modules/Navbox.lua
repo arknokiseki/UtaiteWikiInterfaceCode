@@ -206,7 +206,9 @@ local function pencil(name)
 		.. '<span class="unav__hidden">Edit this box</span>]</span>' or ''
 end
 
---- The HTML of a navbox, without its styles. Empty when it has no lists.
+--- The HTML of a navbox, without its styles. The class navigation-not-searchable keeps the
+--- entries out of the search: otherwise a name would be found on every page with the box.
+--- Empty when it has no lists.
 function p._render(args, current)
 	local groups = groupsOf(args)
 	if #groups == 0 then return '' end
@@ -228,7 +230,7 @@ function p._render(args, current)
 	tag = tag ~= '' and '<span class="unav__tag">' .. tag .. '</span>' or ''
 
 	local name = plain(title)
-	local open = '<div class="' .. class .. ' noprint" role="navigation" aria-label="' .. mw.text.encode(name ~= '' and name or 'Related pages') .. '"' .. style('tone', color(args.color)) .. '>'
+	local open = '<div class="' .. class .. ' noprint navigation-not-searchable" role="navigation" aria-label="' .. mw.text.encode(name ~= '' and name or 'Related pages') .. '"' .. style('tone', color(args.color)) .. '>'
 	local head = mark .. '<span class="unav__title">' .. title .. '</span>'
 	if compact then
 		return open .. '<div class="unav__head">' .. head .. '</div>' .. table.concat(rows) .. pencil(args.name) .. '</div>'
@@ -247,7 +249,7 @@ function p._bar(args)
 	local prev, up, next = one(args.prev), trim(args.up), one(args.next)
 	if not prev and up == '' and not next then return '' end
 	local middle = up ~= '' and '<span class="unav__up">' .. icon(args.icon, 'layer-group') .. '<span>' .. links(up) .. note(trim(args.note)) .. '</span></span>' or ''
-	return '<div class="unav unav--bar noprint" role="navigation" aria-label="Previous and next"' .. style('tone', color(args.color)) .. '><div class="unav__pager">'
+	return '<div class="unav unav--bar noprint navigation-not-searchable" role="navigation" aria-label="Previous and next"' .. style('tone', color(args.color)) .. '><div class="unav__pager">'
 		.. step(prev, 'prev') .. middle .. step(next, 'next') .. '</div></div>'
 end
 

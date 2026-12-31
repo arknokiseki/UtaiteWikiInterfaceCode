@@ -15,7 +15,7 @@ describe('Module:Navbox', () => {
   });
   it('is a card that can be closed', () => {
     const html = box({ title: 'A', list1: '* [[B]]' });
-    expect(html).toContain('<div class="unav mw-collapsible noprint" role="navigation" aria-label="A">');
+    expect(html).toContain('<div class="unav mw-collapsible noprint navigation-not-searchable" role="navigation" aria-label="A">');
     expect(html).toMatch(/<\/div><div class="mw-collapsible-toggle unav__toggle" role="button"/);
     expect(html).toContain('<div class="mw-collapsible-content unav__body">');
     expect(html).toContain('fa-layer-group');
@@ -28,7 +28,7 @@ describe('Module:Navbox', () => {
     }
   });
   it.each([
-    ['header', 'unav unav--header mw-collapsible noprint'], ['compact', 'unav unav--compact noprint'], ['nonsense', 'unav mw-collapsible noprint'], [' Header ', 'unav unav--header mw-collapsible noprint'],
+    ['header', 'unav unav--header mw-collapsible noprint navigation-not-searchable'], ['compact', 'unav unav--compact noprint navigation-not-searchable'], ['nonsense', 'unav mw-collapsible noprint navigation-not-searchable'], [' Header ', 'unav unav--header mw-collapsible noprint navigation-not-searchable'],
   ])('style=%s', (style, cls) => expect(box({ style, list1: '[[A]]' })).toContain(`class="${cls}"`));
   it('starts closed with state=collapsed', () => expect(box({ state: 'collapsed', list1: '[[A]]' })).toContain('mw-collapsible mw-collapsed'));
   it('puts groups side by side with layout=columns, but not in one line', () => {
