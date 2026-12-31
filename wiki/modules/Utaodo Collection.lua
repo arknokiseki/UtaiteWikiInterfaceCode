@@ -126,6 +126,11 @@ end
 -- Cells and tables
 --------------------------------------------------------------------------------
 
+--- The cells of a singer and a video, for the editor and the styles.
+local function cells(row, accounts)
+	return '| class="udc-singer" | ' .. p._singer(row, accounts) .. '\n| class="udc-video" | ' .. p._video(row)
+end
+
 --- The start of a table row; the editor reads whose it is.
 local function rowStart(row)
 	local video, user = row.video or '', row.user or ''
@@ -154,7 +159,7 @@ function p._table(ranking, accounts)
 ! Singer
 ! Video]==] }
 	for _, row in ipairs(ranking.rows) do
-		out[#out + 1] = string.format('%s\n| %d\n| %s\n| %s', rowStart(row), row.rank, p._singer(row, accounts), p._video(row))
+		out[#out + 1] = string.format('%s\n| %d\n%s', rowStart(row), row.rank, cells(row, accounts))
 	end
 	return table.concat(out, '\n') .. '\n|}'
 end
@@ -162,7 +167,7 @@ end
 function p._awards(awards, accounts)
 	local out = { '{| class="wikitable dataTable udc-table"\n! Award\n! Prize\n! Singer\n! Song' }
 	for _, row in ipairs(awards) do
-		out[#out + 1] = string.format('%s\n| %s\n| %s\n| %s\n| %s', rowStart(row), text(row.award), text(row.tier), p._singer(row, accounts), p._video(row))
+		out[#out + 1] = string.format('%s\n| %s\n| %s\n%s', rowStart(row), text(row.award), text(row.tier), cells(row, accounts))
 	end
 	return table.concat(out, '\n') .. '\n|}'
 end
@@ -202,7 +207,7 @@ function p._winners(data, accounts, songs)
 			local lines = #winners + (ranking.prize and 1 or 0)
 			local label = i > 1 and '' or string.format('! scope="row"%s | %s%s\n', lines > 1 and ' rowspan="' .. lines .. '"' or '',
 				ranking.label, ranking.winners and sub('chosen by the producer') or '')
-			out[#out + 1] = string.format('%s\n%s| %s\n| %s', rowStart(row), label, p._singer(row, accounts), p._video(row))
+			out[#out + 1] = rowStart(row) .. '\n' .. label .. cells(row, accounts)
 		end
 		local prize = #winners > 0 and ranking.prize
 		if prize then

@@ -6,6 +6,11 @@
 	line-height: 1.4;
 }
 
+/* The cards on phones put blocks into the line; this one stays below the name */
+.udc-table .udc-sub {
+	display: block !important;
+}
+
 /* ---------- a season ---------- */
 
 .udc-head {
@@ -50,6 +55,10 @@
 
 .udc-winners td:nth-child( 2 ) {
 	width: 30%;
+}
+
+.udc-prize {
+	color: var(--color-subtle, #54595d);
 }
 
 .udc-table td {

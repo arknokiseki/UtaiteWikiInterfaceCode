@@ -39,10 +39,12 @@ const STEPS: Record<string, () => [page: string, change: Change][]> = {
     ['Bucket:Utaodo results', file('wiki/buckets/Utaodo results.json')],
     ['Category:Utaodo Collection pages with accounts to check', file('wiki/categories/Utaodo Collection pages with accounts to check.wikitext')],
     ['Module:Utaodo Collection/seasons', file('wiki/modules/Utaodo Collection/seasons.lua')],
+    // Editors fill this one in: only created, never overwritten
+    ['Module:Utaodo Collection/names.json', (now) => now ?? readFileSync('wiki/modules/Utaodo Collection/names.json', 'utf8')],
     ['Module:Utaodo Collection/doc', file('wiki/modules/Utaodo Collection/doc.wikitext')],
     ['Module:Utaodo Collection', file('wiki/modules/Utaodo Collection.lua')],
     ['Template:Utaodo Collection/styles.css', file('wiki/templates/Utaodo Collection/styles.css.css')],
-    ...['season', 'seasons', 'results'].flatMap((name) => template(`${MAIN} ${name}`)),
+    ...['season', 'seasons', 'results', 'wanted'].flatMap((name) => template(`${MAIN} ${name}`)),
   ],
   pages: () => [
     ...SEASONS.map(({ page }): [string, Change] => [page, newSeason]),

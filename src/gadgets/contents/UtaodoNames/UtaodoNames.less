@@ -1,0 +1,107 @@
+/* The button above the rankings, the pencils and the dialog of UtaodoNames.ts */
+
+.udn-button {
+    min-height: 36px;
+    padding: 0 14px;
+    font: inherit;
+    font-weight: 600;
+    color: var(--color-base, #202122);
+    background: var(--color-surface-2, #f8f9fa);
+    border: 1px solid var(--border-color-base, #a2a9b1);
+    border-radius: 8px;
+    cursor: pointer;
+
+    &:disabled { opacity: 0.6; cursor: default; }
+}
+
+.udn-button--primary,
+.udn-toggle[aria-pressed='true'] {
+    color: var(--color-inverted-fixed, #fff);
+    background: var(--color-progressive, #36c);
+    border-color: transparent;
+}
+
+.js-utaodo-names { display: flex; justify-content: flex-end; }
+
+/* Always at the same place, however long the name is */
+.udn-on .udc-table .udc-singer {
+    position: relative;
+    padding-right: 52px !important;
+}
+
+.udn-pencil {
+    display: none;
+    position: absolute;
+    top: 50%;
+    right: 8px;
+    transform: translateY(-50%);
+    min-width: 36px;
+    min-height: 36px;
+    padding: 0;
+    font-size: 1rem;
+    line-height: 1;
+    color: var(--color-progressive, #36c);
+    background: transparent;
+    border: 1px solid var(--border-color-base, #a2a9b1);
+    border-radius: 6px;
+    cursor: pointer;
+
+    .udn-on & { display: inline-block; }
+    &:disabled { opacity: 0.5; }
+}
+
+.udn-dialog {
+    width: min(480px, calc(100vw - 32px));
+    max-height: calc(100vh - 32px);
+    padding: 20px;
+    overflow: auto;
+    box-sizing: border-box;
+    color: var(--color-base, #202122);
+    background: var(--color-surface-1, #fff);
+    border: 1px solid var(--border-color-base, #a2a9b1);
+    border-radius: 12px;
+
+    &::backdrop { background: rgba(0, 0, 0, 0.5); }
+}
+
+.udn-title {
+    margin: 0 0 12px;
+    padding: 0;
+    font-size: 1.125rem;
+    border: 0;
+    overflow-wrap: anywhere;
+}
+
+.udn-places { font-size: 0.875rem; font-weight: 400; color: var(--color-subtle, #54595d); }
+
+.udn-field {
+    margin-bottom: 12px;
+
+    label { display: block; margin-bottom: 4px; font-weight: 600; }
+
+    input {
+        width: 100%;
+        min-height: 40px;
+        padding: 0 10px;
+        box-sizing: border-box;
+        font: inherit;
+        color: inherit;
+        background: var(--color-surface-2, #f8f9fa);
+        border: 1px solid var(--border-color-base, #a2a9b1);
+        border-radius: 8px;
+    }
+}
+
+.udn-hint { margin: 4px 0 0; font-size: 0.8125rem; color: var(--color-subtle, #54595d); overflow-wrap: anywhere; }
+/* The line for somebody who already links */
+.udn-title + .udn-hint { margin-bottom: 12px; }
+.udn-message { margin: 8px 0; color: var(--color-error, #d33); }
+.udn-message:empty { display: none; }
+.udn-buttons { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+
+.udn-button:focus-visible,
+.udn-pencil:focus-visible,
+.udn-field input:focus-visible {
+    outline: 2px solid var(--color-progressive, #36c);
+    outline-offset: 2px;
+}

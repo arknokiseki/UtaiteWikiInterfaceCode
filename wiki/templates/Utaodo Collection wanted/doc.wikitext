@@ -1,0 +1,17 @@
+{{Documentation/Header}}
+Singers who often rank in [[Utaodo Collection]], but have no article yet. Those in most seasons first.
+<pre>
+{{Utaodo Collection wanted}}
+{{Utaodo Collection wanted|7}}
+</pre>
+
+{| class="wikitable"
+! Parameter !! Description
+|-
+| <code>1</code> || In how many seasons at least. Default: 5
+|}
+
+==Good to know==
+* A singer is an account on Nico Nico, whatever their name was at the time. Places without a known account aren't counted.
+* Somebody leaves the list, after an hour at most, when their account is in the infobox of an article.
+* "Wins" are first places, and producer categories where the producer chose them.

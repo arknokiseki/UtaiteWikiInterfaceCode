@@ -41,7 +41,7 @@ describe('what every page has to load', () => {
   it('OnDemand asks only for gadgets that exist', () => {
     const source = readFileSync('src/gadgets/core/OnDemand/OnDemand.ts', 'utf8');
     const asked = [...source.matchAll(/load\('(\w+)'\)|using\('ext\.gadget\.(\w+)'\)/g)].map((m) => m[1] || m[2]);
-    expect(asked.sort()).toEqual(['AccountFinder', 'BackstageCore', 'BirthdayCalendar', 'GroupGallery', 'SonglistCRUD', 'docsbrowser', 'sandbox']);
+    expect(asked.sort()).toEqual(['AccountFinder', 'BackstageCore', 'BirthdayCalendar', 'GroupGallery', 'SonglistCRUD', 'UtaodoNames', 'docsbrowser', 'sandbox']);
     expect(asked.filter((n) => !byName.has(n))).toEqual([]);
   });
 

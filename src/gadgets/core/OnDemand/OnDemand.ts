@@ -83,6 +83,13 @@
     mw.hook('wikipage.content').add(function ($content: any) {
         if ($content.find('.js-group-gallery').length) load('GroupGallery');
     });
+
+    // Names on the season pages of Utaodo Collection, for people signed in
+    if (mw.config.get('wgUserName')) {
+        mw.hook('wikipage.content').add(function ($content: any) {
+            if ($content.find('.js-utaodo-names').length) load('UtaodoNames');
+        });
+    }
 })(mediaWiki);
 
 export {};

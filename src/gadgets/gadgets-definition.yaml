@@ -359,6 +359,19 @@ gadgets:
         hidden: true
         dependencies:
           - mediawiki.storage
+    UtaodoNames:
+      description: "Romanized names and titles on the season pages of Utaodo Collection: a pencil per row, saved in Module:Utaodo Collection/names.json."
+      comment: "Loaded by OnDemand, for people signed in, on pages with a .js-utaodo-names box."
+      authors:
+        - Ark
+      code:
+        - UtaodoNames.ts
+        - UtaodoNames.less
+      resourceLoader:
+        hidden: true
+        dependencies:
+          - mediawiki.api
+          - mediawiki.util
     BirthdayCalendar:
       description: "Opens the birthday calendar in a dialog, one month at a time, from the link in {{MP-Birthdays}}."
       comment: "Loaded by OnDemand, on pages with a .js-birthday-calendar link."
