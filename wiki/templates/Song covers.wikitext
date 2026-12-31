@@ -29,7 +29,7 @@
 <data source="singer1"><format><center><!--
 -->{{#if:{{{box1|}}}|[https://www.box.com/s/{{{box1}}} box]|<!--
 
- -->{{#if:{{{url1|}}}|[{{{url1}}}]|<!--
+ -->{{#if:{{{url1|}}}|{{#ifeq:{{#sub:{{{url1}}}|0|4}}|http|[{{{url1}}}]|{{{url1}}}}}|<!--
 
   -->{{#if:{{{cd1|}}}|[[<!--
 -->{{#ifeq:{{#pos:{{{cd1}}}|#}}|0|<!--
@@ -37,7 +37,7 @@
  -->{{{cd1}}}<!--
 -->}}|album]]|<!--
 
-   -->{{#if:{{{koe1|}}}|[http://koebu.com/koe/{{{koe1}}} koebu]|<!--
+   -->{{#if:{{{koe1|}}}|{{Koebu|{{{koe1}}}}} koebu|<!--
 
     -->{{#if:{{{sc1|}}}|[https://w.soundcloud.com/player/?url=https://api.soundcloud.com/tracks/{{{sc1}}} SoundCloud]|<!--
 
@@ -103,7 +103,7 @@
 <data source="singer2"><format><center><!--
 -->{{#if:{{{box2|}}}|[https://www.box.com/s/{{{box2}}} box]|<!--
 
- -->{{#if:{{{url2|}}}|[{{{url2}}}]|<!--
+ -->{{#if:{{{url2|}}}|{{#ifeq:{{#sub:{{{url2}}}|0|4}}|http|[{{{url2}}}]|{{{url2}}}}}|<!--
 
   -->{{#if:{{{cd2|}}}|[[<!--
 -->{{#ifeq:{{#pos:{{{cd2}}}|#}}|0|<!--
@@ -111,7 +111,7 @@
  -->{{{cd2}}}<!--
 -->}}|album]]|<!--
 
-   -->{{#if:{{{koe2|}}}|[http://koebu.com/koe/{{{koe2}}} koebu]|<!--
+   -->{{#if:{{{koe2|}}}|{{Koebu|{{{koe2}}}}} koebu|<!--
 
     -->{{#if:{{{sc2|}}}|[https://w.soundcloud.com/player/?url=https://api.soundcloud.com/tracks/{{{sc2}}} SoundCloud]|<!--
 
@@ -177,7 +177,7 @@
 <data source="singer3"><format><center><!--
 -->{{#if:{{{box3|}}}|[https://www.box.com/s/{{{box3}}} box]|<!--
 
- -->{{#if:{{{url3|}}}|[{{{url3}}}]|<!--
+ -->{{#if:{{{url3|}}}|{{#ifeq:{{#sub:{{{url3}}}|0|4}}|http|[{{{url3}}}]|{{{url3}}}}}|<!--
 
   -->{{#if:{{{cd3|}}}|[[<!--
 -->{{#ifeq:{{#pos:{{{cd3}}}|#}}|0|<!--
@@ -185,7 +185,7 @@
  -->{{{cd3}}}<!--
 -->}}|album]]|<!--
 
-   -->{{#if:{{{koe3|}}}|[http://koebu.com/koe/{{{koe3}}} koebu]|<!--
+   -->{{#if:{{{koe3|}}}|{{Koebu|{{{koe3}}}}} koebu|<!--
 
     -->{{#if:{{{sc3|}}}|[https://w.soundcloud.com/player/?url=https://api.soundcloud.com/tracks/{{{sc3}}} SoundCloud]|<!--
 
@@ -251,7 +251,7 @@
 <data source="singer4"><format><center><!--
 -->{{#if:{{{box4|}}}|[https://www.box.com/s/{{{box4}}} box]|<!--
 
- -->{{#if:{{{url4|}}}|[{{{url4}}}]|<!--
+ -->{{#if:{{{url4|}}}|{{#ifeq:{{#sub:{{{url4}}}|0|4}}|http|[{{{url4}}}]|{{{url4}}}}}|<!--
 
   -->{{#if:{{{cd4|}}}|[[<!--
 -->{{#ifeq:{{#pos:{{{cd4}}}|#}}|0|<!--
@@ -259,7 +259,7 @@
  -->{{{cd4}}}<!--
 -->}}|album]]|<!--
 
-   -->{{#if:{{{koe4|}}}|[http://koebu.com/koe/{{{koe4}}} koebu]|<!--
+   -->{{#if:{{{koe4|}}}|{{Koebu|{{{koe4}}}}} koebu|<!--
 
     -->{{#if:{{{sc4|}}}|[https://w.soundcloud.com/player/?url=https://api.soundcloud.com/tracks/{{{sc4}}} SoundCloud]|<!--
 
@@ -325,7 +325,7 @@
 <data source="singer5"><format><center><!--
 -->{{#if:{{{box5|}}}|[https://www.box.com/s/{{{box5}}} box]|<!--
 
- -->{{#if:{{{url5|}}}|[{{{url5}}}]|<!--
+ -->{{#if:{{{url5|}}}|{{#ifeq:{{#sub:{{{url5}}}|0|4}}|http|[{{{url5}}}]|{{{url5}}}}}|<!--
 
   -->{{#if:{{{cd5|}}}|[[<!--
 -->{{#ifeq:{{#pos:{{{cd5}}}|#}}|0|<!--
@@ -333,7 +333,7 @@
  -->{{{cd5}}}<!--
 -->}}|album]]|<!--
 
-   -->{{#if:{{{koe5|}}}|[http://koebu.com/koe/{{{koe5}}} koebu]|<!--
+   -->{{#if:{{{koe5|}}}|{{Koebu|{{{koe5}}}}} koebu|<!--
 
     -->{{#if:{{{sc5|}}}|[https://w.soundcloud.com/player/?url=https://api.soundcloud.com/tracks/{{{sc5}}} SoundCloud]|<!--
 
