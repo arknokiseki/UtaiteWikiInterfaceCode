@@ -5,7 +5,7 @@
 |album_label = {{FULLPAGENAMEE}}
 |release_text = {{{datereleased|}}}
 |release_date = {{{datereleased|}}}
-|year = {{#if:{{{datereleased|}}}|{{#time: Y | {{{datereleased}}} }}|}}
+|year = {{#invoke:Album|year|date={{{datereleased|}}}}}
 |year-type = int
 |cover_image = {{{image|}}}
 }}|unit=|#default=[[Category:Singers with Albums or Singles]]}}|}}</includeonly><noinclude>{{Archived|info=Use [[Template:Album]] instead.}}

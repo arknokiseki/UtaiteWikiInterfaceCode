@@ -5,7 +5,7 @@
 |album_label = {{FULLPAGENAMEE}}
 |release_text = {{#if:{{{datereleased|}}}|{{{datereleased|}}}|{{{date|}}}}}
 |release_date = {{#if:{{{datereleased|}}}|{{{datereleased|}}}|{{{date|}}}}}
-|year = {{#if:{{#if:{{{datereleased|}}}|{{{datereleased|}}}|{{{date|}}}}}|{{#time: Y | {{#if:{{{datereleased|}}}|{{{datereleased|}}}|{{{date|}}}}} }}|}}
+|year = {{#invoke:Album|year|date={{#if:{{{datereleased|}}}|{{{datereleased|}}}|{{{date|}}}}}}}
 |year-type = int
 |cover_image = {{{image|}}}
 }}|unit=[[Category:Units with Albums or Singles]]|#default=[[Category:Singers with Albums or Singles]]}}{{#if:{{{imagealt3|}}}|[[Category:AlbumType2-imagealt3]]|}}|}}</includeonly><noinclude>{{documentation}}

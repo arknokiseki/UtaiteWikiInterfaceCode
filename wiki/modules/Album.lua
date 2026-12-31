@@ -988,6 +988,21 @@ local function renderLegacyDesign(frame, args)
 end
 
 --- Entry point. The only frame-aware function.
+--- The first year in a release date. It is written for readers, so there can be an event or a
+--- second date behind it: "December 31, 2015 (Comiket 89) / January 07, 2016". Empty without one.
+function p._year(date)
+	date = tostring(date or ''):gsub('%[?%a+://%S*', '')
+	for year in date:gmatch('%f[%d]%d%d%d%d%f[%D]') do
+		if tonumber(year) >= 1950 and tonumber(year) < 2100 then return year end
+	end
+	return ''
+end
+
+--- {{#invoke:Album|year|date=...}}, for the Bucket table in Template:Album
+function p.year(frame)
+	return p._year(frame.args.date)
+end
+
 function p.main(frame)
   local args = require('Module:Arguments').getArgs(frame)
   if string.lower(p._clean(args.variant)) == 'legacy' then
