@@ -1,0 +1,9 @@
+The seasons of [[Utaodo Collection]], with the previous and next one.
+
+It goes on every season page, through {{tl|Utaodo Collection season}}. Add new seasons to the list here.
+
+== Syntax ==
+{{T|Utaodo Collection navbox}}
+
+Made with {{tl|Navbox}}.
+<includeonly>[[Category:Navboxes]]</includeonly>

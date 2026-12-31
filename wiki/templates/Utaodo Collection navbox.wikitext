@@ -1,0 +1,19 @@
+{{Navbox
+|name=Utaodo Collection navbox|state={{{state|}}}|layout=columns|pager=1
+|title=[[Utaodo Collection]]|icon=calendar-days|color=#2f8f5b
+|group1=2022|list1=
+* [[Utaodo Collection/2022/Spring|Spring]]
+* [[Utaodo Collection/2022/Autumn|Autumn]]
+|group2=2023|list2=
+* [[Utaodo Collection/2023/Spring|Spring]]
+* [[Utaodo Collection/2023/Autumn|Autumn]]
+|group3=2024|list3=
+* [[Utaodo Collection/2024/Spring|Spring]]
+* [[Utaodo Collection/2024/Autumn|Autumn]]
+|group4=2025|list4=
+* [[Utaodo Collection/2025/Spring|Spring]]
+* [[Utaodo Collection/2025/Autumn|Autumn]]
+|group5=2026|list5=
+* [[Utaodo Collection/2026/Spring|Spring]]
+* [[Utaodo Collection/2026/Autumn|Autumn]]
+}}<noinclude>{{Documentation}}</noinclude>

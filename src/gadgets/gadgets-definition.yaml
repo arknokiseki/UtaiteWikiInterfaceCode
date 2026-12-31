@@ -359,6 +359,17 @@ gadgets:
         hidden: true
         dependencies:
           - mediawiki.storage
+    Navbox:
+      description: "{{Navbox}} on phones: shows the boxes at the end of an article below its folded sections, and scrolls covers to the current page."
+      comment: "Loaded by OnDemand, on pages with a navbox."
+      authors:
+        - Ark
+      code:
+        - Navbox.ts
+      resourceLoader:
+        hidden: true
+        dependencies:
+          - jquery
     UtaodoNames:
       description: "Romanized names and titles on the season pages of Utaodo Collection: a pencil per row, saved in Module:Utaodo Collection/names.json."
       comment: "Loaded by OnDemand, for people signed in, on pages with a .js-utaodo-names box."

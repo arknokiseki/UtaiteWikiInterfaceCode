@@ -1,0 +1,194 @@
+/* The boxes of Module:Navbox. Colors are Citizen's own tokens, so every theme works. */
+.unav {
+	--unav-tone: var( --color-progressive, #36c );
+	position: relative;
+	clear: both;
+	box-sizing: border-box;
+	margin: 1rem 0;
+	border: 1px solid var( --border-color-base, #a2a9b1 );
+	border-radius: 12px;
+	background-color: var( --color-surface-1, #f8f9fa );
+	color: var( --color-base, #202122 );
+	font-size: 0.875rem;
+	line-height: 1.5;
+	text-align: start;
+	overflow: hidden;
+}
+.unav a { text-decoration: none; }
+.unav a:hover { text-decoration: underline; }
+.unav p { margin: 0; }
+.unav img { display: block; }
+
+/* Head */
+.unav__head { position: relative; display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; }
+.unav__mark {
+	position: relative;
+	display: flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 2.25rem;
+	height: 2.25rem;
+	border-radius: 10px;
+	color: var( --unav-tone );
+	font-size: 1rem;
+	overflow: hidden;
+}
+.unav__mark::before,
+.unav--header > .unav__head::before {
+	content: "";
+	position: absolute;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	background-color: var( --unav-tone );
+	opacity: 0.13;
+}
+.unav__mark--image::before { content: none; }
+.unav__mark--image img { width: 2.25rem; height: 2.25rem; object-fit: cover; }
+.unav__title { position: relative; min-width: 0; overflow-wrap: anywhere; color: var( --color-emphasized, #101418 ); font-size: 1rem; font-weight: 600; line-height: 1.4; }
+.unav__title a { color: inherit; }
+.unav__tag { position: relative; padding: 0 0.5rem; border: 1px solid var( --border-color-base, #a2a9b1 ); border-radius: 6px; color: var( --color-subtle, #54595d ); font-size: 0.75rem; line-height: 1.6; white-space: nowrap; }
+.unav__edit { position: relative; margin-inline-start: auto; }
+.unav__edit a,
+.unav__toggle {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 2rem;
+	height: 2rem;
+	border-radius: 8px;
+	color: var( --color-subtle, #54595d );
+	font-size: 0.8125rem;
+	cursor: pointer;
+}
+.unav .unav__toggle { position: absolute; top: 0.875rem; right: 1rem; float: none; }
+.unav--header .unav__toggle { top: 0.5rem; }
+.client-nojs .unav .unav__toggle { display: none; }
+.unav.mw-collapsible > .unav__head { min-height: 2.25rem; padding-inline-end: 3.5rem; }
+.unav--header.mw-collapsible > .unav__head { min-height: 2rem; }
+.unav__edit a:hover,
+.unav__toggle:hover { background-color: var( --color-surface-2, #eaecf0 ); color: var( --color-emphasized, #101418 ); text-decoration: none; }
+.unav__toggle i { transition: transform 0.2s; }
+.unav__toggle i { transform: rotate( 180deg ); }
+.unav.mw-collapsed .unav__toggle i { transform: none; }
+@media ( prefers-reduced-motion: reduce ) { .unav__toggle i { transition: none; } }
+
+/* Rows */
+.unav__row {
+	display: grid;
+	grid-template-columns: 11rem minmax( 0, 1fr );
+	gap: 0.5rem 1rem;
+	align-items: center;
+	padding: 0.4375rem 1rem;
+}
+.unav__rows { padding: 0.375rem 0; border-top: 1px solid var( --border-color-base, #a2a9b1 ); }
+.unav__row--wide { grid-template-columns: minmax( 0, 1fr ); }
+.unav__label { display: flex; align-items: center; gap: 0.625rem; color: var( --color-emphasized, #101418 ); font-weight: 600; line-height: 1.35; }
+.unav__label a { color: inherit; }
+.unav__label--here a,
+.unav__label--here .mw-selflink { box-shadow: 0 2px 0 var( --unav-tone ); }
+.unav__label .unav__pic { flex: none; }
+.unav__label .unav__pic img { width: 1.75rem; height: 1.75rem; object-fit: contain; }
+.unav__note { display: block; color: var( --color-subtle, #54595d ); font-size: 0.75rem; font-weight: 400; line-height: 1.4; }
+.unav__text { padding: 0.625rem 1rem; border-top: 1px solid var( --border-color-base, #a2a9b1 ); color: var( --color-subtle, #54595d ); }
+
+/* For screen readers only */
+.unav__hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect( 0, 0, 0, 0 ); white-space: nowrap; }
+
+/* Lists */
+.unav .unav__list { display: flex; flex-wrap: wrap; gap: 0.375rem; margin: 0; padding: 0; list-style: none; }
+.unav .unav__item { position: relative; margin: 0; padding: 0; }
+.unav__item--here { color: var( --color-emphasized, #101418 ); font-weight: 600; }
+
+.unav__list--chips > .unav__item,
+.unav__list--faces > .unav__item {
+	display: flex;
+	align-items: center;
+	border: 1px solid var( --border-color-subtle, #c8ccd1 );
+	border-radius: 999px;
+	background-color: var( --color-surface-2, #eaecf0 );
+	line-height: 1.375rem;
+	overflow: hidden;
+}
+.unav__list--chips .unav__name a,
+.unav__list--chips .unav__name .mw-selflink,
+.unav__list--faces .unav__name a,
+.unav__list--faces .unav__name .mw-selflink { display: block; padding: 0.1875rem 0.75rem; color: var( --color-emphasized, #101418 ); }
+.unav__list--faces .unav__name a,
+.unav__list--faces .unav__name .mw-selflink { padding-inline-start: 0.5rem; }
+.unav__list--chips .unav__name a.new,
+.unav__list--faces .unav__name a.new { color: var( --color-link-red, #d73333 ); }
+.unav__list--chips .unav__note,
+.unav__list--faces .unav__note { padding-inline-end: 0.75rem; margin-inline-start: -0.375rem; }
+.unav__list--chips > .unav__item:hover,
+.unav__list--faces > .unav__item:hover { border-color: var( --unav-tone ); }
+.unav__list--chips > .unav__item--here,
+.unav__list--faces > .unav__item--here { border-color: var( --unav-tone ); }
+.unav__list--chips > .unav__item--here::before,
+.unav__list--faces > .unav__item--here::before { content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; background-color: var( --unav-tone ); opacity: 0.16; pointer-events: none; }
+
+.unav__list--faces .unav__pic { flex: none; margin: 3px; border-radius: 999px; box-shadow: 0 0 0 2px var( --unav-ring, transparent ), 0 0 0 3px var( --border-color-base, #a2a9b1 ); overflow: hidden; }
+.unav__list--faces .unav__pic img { width: 1.625rem; height: 1.625rem; object-fit: cover; object-position: top; transform: scale( 1.7 ); transform-origin: 50% 8%; }
+
+.unav .unav__list--covers { display: grid; grid-template-columns: repeat( auto-fill, minmax( 6.25rem, 1fr ) ); gap: 0.875rem 0.75rem; }
+.unav__list--covers .unav__pic { display: block; margin-bottom: 0.375rem; border-radius: 8px; overflow: hidden; }
+.unav__list--covers .unav__pic img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
+.unav__list--covers .unav__name { display: block; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.unav__list--covers .unav__name a { color: var( --color-emphasized, #101418 ); }
+.unav__list--covers .unav__item--here .unav__pic { box-shadow: 0 0 0 2px var( --color-surface-1, #f8f9fa ), 0 0 0 4px var( --unav-tone ); }
+
+.unav .unav__list--plain { gap: 0.5rem 0.75rem; align-items: center; }
+
+/* The link of the name covers its picture and small text too */
+.unav__step { position: relative; }
+.unav__list--faces .unav__name a:only-of-type::after,
+.unav__list--covers .unav__name a:only-of-type::after,
+.unav__step a:only-of-type::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; }
+
+/* Header strip */
+.unav--header > .unav__head { justify-content: flex-start; padding: 0.5rem 1rem; }
+.unav--header > .unav__head > .unav__mark::before { content: none; }
+.unav--header > .unav__head > .unav__mark:not( .unav__mark--image ) { width: auto; }
+
+/* Columns */
+.unav--columns .unav__rows { display: grid; grid-template-columns: repeat( auto-fit, minmax( 6rem, 1fr ) ); gap: 0.75rem; padding: 0.875rem 1rem; border-top: 1px solid var( --border-color-base, #a2a9b1 ); }
+.unav--columns .unav__row { display: block; padding: 0; border: 0; }
+.unav--columns .unav__label { margin-bottom: 0.375rem; }
+.unav--columns .unav__list { flex-direction: column; align-items: stretch; }
+
+/* Previous and next */
+.unav__pager { display: grid; grid-template-columns: minmax( 0, 1fr ) minmax( 0, 1fr ); border-top: 1px solid var( --border-color-base, #a2a9b1 ); }
+.unav__step { display: flex; align-items: center; gap: 0.75rem; padding: 0.625rem 1rem; color: var( --color-subtle, #54595d ); }
+.unav__step--next { justify-content: flex-end; text-align: end; }
+.unav__step + .unav__step { border-inline-start: 1px solid var( --border-color-base, #a2a9b1 ); }
+.unav__step a { color: var( --color-emphasized, #101418 ); font-weight: 600; }
+.unav__step .unav__pic img { width: 2.25rem; height: 2.25rem; border-radius: 6px; object-fit: cover; }
+.unav__steptext { min-width: 0; line-height: 1.35; }
+.unav--bar .unav__pager { grid-template-columns: minmax( 0, 1fr ) auto minmax( 0, 1fr ); border-top: 0; }
+.unav__up { display: flex; align-items: center; gap: 0.625rem; padding: 0.625rem 1.25rem; border-inline: 1px solid var( --border-color-base, #a2a9b1 ); line-height: 1.35; }
+.unav__up > i { color: var( --unav-tone ); }
+.unav__up a { color: var( --color-emphasized, #101418 ); font-weight: 600; }
+
+/* One line */
+.unav--compact { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem 0.875rem; padding: 0.5rem 0.5rem 0.5rem 1rem; }
+.unav--compact .unav__head { padding: 0; gap: 0.5rem; }
+.unav--compact .unav__mark { width: auto; height: auto; font-size: 0.875rem; }
+.unav--compact .unav__mark::before { content: none; }
+.unav--compact .unav__title { font-size: 0.875rem; }
+.unav--compact .unav__row { flex: 1 1 20rem; padding: 0; border: 0; }
+
+@media ( max-width: 640px ) {
+	.unav__tag { display: none; }
+	.unav__row { grid-template-columns: minmax( 0, 1fr ); }
+	.unav .unav__list--covers { display: flex; flex-wrap: nowrap; margin: 0 -1rem; padding: 4px 1rem 0.375rem; overflow-x: auto; }
+	.unav__list--covers > .unav__item { flex: 0 0 6.25rem; }
+	.unav--columns .unav__rows { grid-template-columns: repeat( 2, minmax( 0, 1fr ) ); }
+	.unav__step { padding: 0.625rem 0.75rem; gap: 0.5rem; }
+	.unav--compact .unav__row { flex-basis: 100%; order: 3; padding-inline-end: 0.5rem; }
+	.unav--compact { justify-content: space-between; }
+	.unav--bar .unav__pager { grid-template-columns: minmax( 0, 1fr ) minmax( 0, 1fr ); }
+	.unav--bar .unav__up { grid-column: 1 / -1; grid-row: 1; justify-content: center; border-inline: 0; border-bottom: 1px solid var( --border-color-base, #a2a9b1 ); }
+}

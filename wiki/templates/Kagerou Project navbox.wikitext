@@ -1,0 +1,16 @@
+{{Navbox|name=Kagerou Project navbox|style={{{style|}}}|state={{{state|}}}|title=Kagerou Project songs|icon=music|color=#c8372d|tag=# songs
+|list1=
+* [[Ayano no Koufuku Riron]]
+* [[Children Record]]
+* [[Daze]]
+* [[Headphone Actor]]
+* [[Kagerou Days]]
+* [[Kisaragi Attention]]
+* [[Konoha no Sekai Jijou]]
+* [[Lost Time Memory]]
+* [[Otsukimi Recital]]
+* [[Souzou Forest]]
+* [[Summertime Record]]
+* [[Yobanashi Deceive]]
+* [[Yuukei Yesterday]]
+}}<noinclude>{{Documentation}}</noinclude>

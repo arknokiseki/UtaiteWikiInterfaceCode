@@ -201,7 +201,6 @@ This template uses the <code>.hlist</code> [[w:Cascading Style Sheets|CSS]] clas
 * {{tlx|Hlist}} – Uses [[Module:List]]
 * {{ll|Help:Lists}}
 
-{{navbox lists}}
 <includeonly>{{Sandbox other||
 <!-- Categories below this line; interwikis at Wikidata -->
 [[Category:Typing-aid templates{{#translation:}}]]

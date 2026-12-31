@@ -1,0 +1,9 @@
+The songs of the Kagerou Project that have a page.
+
+It goes at the end of the pages of the songs. 
+
+== Syntax ==
+{{T|Kagerou Project navbox}}
+
+Made with {{tl|Navbox}}.
+<includeonly>[[Category:Navboxes]]</includeonly>
