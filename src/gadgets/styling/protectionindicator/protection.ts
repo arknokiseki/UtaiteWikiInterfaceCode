@@ -26,8 +26,18 @@ export function formatExpiry(expiry: string): string {
     return isNaN(date.getTime()) ? expiry : formatTime(date);
 }
 
-/** The user in the protection log; the API leaves the name out when it is hidden. */
-export function userLink(user: string | undefined, getUrl: (title: string) => string, escape: (s: string) => string): string {
-    if (!user) return '(username hidden)';
-    return '<a href="' + escape(getUrl('User:' + user)) + '">' + escape(user) + '</a>';
+export interface Protection {
+    action: string;
+    level: string;
+    expiry: string;
+    cascading: boolean;
+}
+
+/** One entry per lock: the API repeats a cascading protection for every page it comes from. */
+export function parseProtections(items: { type: string; level: string; expiry: string; source?: string }[] | undefined): Protection[] {
+    const seen = new Set<string>();
+    return (items || []).filter(item => {
+        const key = [item.type, item.level, !!item.source].join('|');
+        return !seen.has(key) && !!seen.add(key);
+    }).map(item => ({ action: item.type, level: item.level, expiry: item.expiry, cascading: !!item.source }));
 }

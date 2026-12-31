@@ -1,4 +1,4 @@
-import { mayBeProtected, formatExpiry, userLink } from './protection.js';
+import { mayBeProtected, formatExpiry, parseProtections } from './protection.js';
 
 describe('mayBeProtected', () => {
   test('an unprotected article needs no lookup', () => {
@@ -20,8 +20,11 @@ test('formatExpiry', () => {
   expect(formatExpiry('soon')).toBe('soon');
 });
 
-test('userLink copes with a hidden user', () => {
-  const html = { escape: (s: string) => s.replace(/</g, '&lt;') };
-  expect(userLink('A<b', (t) => '/wiki/' + t, html.escape)).toBe('<a href="/wiki/User:A&lt;b">A&lt;b</a>');
-  expect(userLink(undefined, (t) => t, html.escape)).toBe('(username hidden)');
+test('parseProtections gives one entry per lock', () => {
+  const edit = { type: 'edit', level: 'sysop', expiry: 'infinity' };
+  expect(parseProtections(undefined)).toEqual([]);
+  expect(parseProtections([edit, { ...edit, source: 'A' }, { ...edit, source: 'B' }])).toEqual([
+    { action: 'edit', level: 'sysop', expiry: 'infinity', cascading: false },
+    { action: 'edit', level: 'sysop', expiry: 'infinity', cascading: true },
+  ]);
 });

@@ -1,466 +1,133 @@
 /**
- * Protection Indicators Gadget
- * Displays lock icons with details about page protection levels using OOUI.
+ * A lock next to the page title for each protection, with the details in a Codex popover.
+ * The ProtectionIndicator extension draws its own locks on most pages; this covers the
+ * pages it leaves out, such as the main page.
  */
 
-import { mayBeProtected, formatExpiry, formatTime, userLink } from './protection.js';
+import { mayBeProtected, formatExpiry, formatTime, parseProtections } from './protection.js';
+import type { Protection } from './protection.js';
 
-// --- Type Definitions ---
+declare const mw: any;
 
-interface ProtectionConfig {
-    showLogInPopup: boolean;
-    showIconsOnMainPage: boolean;
-    popupWidth: number;
-    popupWidthMobile: number;
-    debug: boolean;
-}
-
-interface ProtectionItem {
-    type: string;
-    level: string;
-    expiry: string;
-    source?: string;
-}
-
-interface ProtectionData {
-    action: string;
-    level: string;
-    expiry: string;
-    isCascading: boolean;
-    isFlaggedRevs: boolean;
-    source: string | null;
-}
-
-interface ApiPageInfo {
-    protection?: ProtectionItem[];
-    [key: string]: unknown;
-}
-
-interface ApiProtectionResponse {
-    query?: {
-        pages?: Record<string, ApiPageInfo>;
-    };
-}
-
-interface ApiLogItem {
+interface LogEntry {
     user?: string;
     timestamp: string;
-    comment: string;
+    comment?: string;
 }
 
-interface ApiLogResponse {
-    query?: {
-        logevents?: ApiLogItem[];
-    };
-}
-
-// OOUI Type Definitions (Partial)
-interface OOUIWidget {
-    $element: JQuery;
-    toggle: (visible: boolean) => void;
-    isVisible: () => boolean;
-}
-
-interface IconWidgetConfig {
-    icon: string;
-    title: string;
-    classes: string[];
-}
-
-interface PopupWidgetConfig {
-    $content: JQuery;
-    padded: boolean;
-    anchor: boolean;
-    autoClose: boolean;
-    width: number;
-    classes: string[];
-}
-
-declare const OO: {
-    ui: {
-        IconWidget: new (config: IconWidgetConfig) => OOUIWidget;
-        PopupWidget: new (config: PopupWidgetConfig) => OOUIWidget;
-    };
-};
-
-// --- Global Declarations ---
-
-declare const mw: {
-    config: {
-        get: <T>(key?: string) => T;
-    };
-    util: {
-        getUrl: (title: string) => string;
-    };
-    html: {
-        escape: (text: string) => string;
-    };
-    Api: new () => {
-        get: (params: Record<string, unknown>) => JQuery.Promise<unknown>;
-    };
-    loader: {
-        using: (modules: string[]) => JQuery.Promise<void>;
-    };
-};
-
-declare const mediaWiki: typeof mw;
-
-// --- Implementation ---
-
-(function (mw: typeof mediaWiki, $: JQueryStatic): void {
+(function (): void {
     'use strict';
 
-    if (document.body.classList.contains('mw-mf') || window.innerWidth < 768) {
-        return;
-    }
-
-    const config: ProtectionConfig = {
-        showLogInPopup: true,
-        showIconsOnMainPage: true,
-        popupWidth: 600,
-        popupWidthMobile: 320,
-        debug: false
-    };
-
-    function getCurrentPageTitle(): string {
-        return mw.config.get<string>('wgPageName');
-    }
-
-    function getCurrentNamespace(): number {
-        return mw.config.get<number>('wgNamespaceNumber');
-    }
-
-    function isMainPage(): boolean {
-        return mw.config.get<boolean>('wgIsMainPage');
-    }
-
-    function shouldShowIndicators(): boolean {
-        const namespace = getCurrentNamespace();
-        const action = mw.config.get<string>('wgAction');
-
-        if (namespace === -1) return false;
-        if (action !== 'view') return false;
-        if (!config.showIconsOnMainPage && isMainPage()) return false;
-
-        return mayBeProtected(mw.config.get<Record<string, unknown>>(), namespace);
-    }
-
-    function fetchProtectionData(callback: (err: unknown, data: ApiProtectionResponse | null) => void): void {
-        const pageTitle = getCurrentPageTitle();
-        const api = new mw.Api();
-
-        api.get({
-            action: 'query',
-            format: 'json',
-            prop: 'info',
-            inprop: 'protection',
-            titles: pageTitle
-        }).then(function (data: unknown) {
-            callback(null, data as ApiProtectionResponse);
-        }).catch(function (error: unknown) {
-            callback(error, null);
-        });
-    }
-
-    function fetchProtectionLog(callback: (err: unknown, data: ApiLogResponse | null) => void): void {
-        const pageTitle = getCurrentPageTitle();
-        const api = new mw.Api();
-
-        api.get({
-            action: 'query',
-            format: 'json',
-            list: 'logevents',
-            letype: 'protect',
-            letitle: pageTitle,
-            lelimit: 1,
-            leprop: 'user|timestamp|comment|details'
-        }).then(function (data: unknown) {
-            callback(null, data as ApiLogResponse);
-        }).catch(function () {
-            callback(null, null);
-        });
-    }
-
-    function parseProtectionData(apiData: ApiProtectionResponse): ProtectionData[] {
-        const protections: ProtectionData[] = [];
-
-        if (!apiData.query || !apiData.query.pages) {
-            return protections;
-        }
-
-        const pages = apiData.query.pages;
-        const pageId = Object.keys(pages)[0];
-        const page = pages[pageId];
-
-        if (!page.protection || page.protection.length === 0) {
-            return protections;
-        }
-
-        const seen: Record<string, boolean> = {};
-
-        page.protection.forEach(function (prot: ProtectionItem) {
-            const key = prot.type + '-' + prot.level + '-' + (prot.source ? 'cascade' : 'normal');
-
-            if (!seen[key]) {
-                seen[key] = true;
-                protections.push({
-                    action: prot.type,
-                    level: prot.level,
-                    expiry: prot.expiry,
-                    isCascading: !!prot.source,
-                    isFlaggedRevs: false,
-                    source: prot.source || null
-                });
-            }
-        });
-
-        return protections;
-    }
-
-    function formatLogData(logData: ApiLogResponse): string {
-        if (!logData.query || !logData.query.logevents || logData.query.logevents.length === 0) {
-            return '<p style="font-size: 0.9em; color: #666; margin: 5px 0;">No recent log entries.</p>';
-        }
-
-        const log = logData.query.logevents[0];
-        const formattedDate = formatTime(new Date(log.timestamp));
-
-        let html = '<div style="font-size: 0.9em; margin-top: 5px; line-height: 1.6;">';
-        html += '<span style="color: #666;">' + formattedDate + '</span> ';
-        html += userLink(log.user, mw.util.getUrl, mw.html.escape) + ' ';
-
-        if (log.comment) {
-            html += '<span style="color: #666;">(<em>' + mw.html.escape(log.comment) + '</em>)</span>';
-        }
-
-        html += '</div>';
-        return html;
-    }
-
-    function generateExplanation(protection: ProtectionData, logData: ApiLogResponse | null): string {
-        const action = protection.action;
-        const level = protection.level;
-        const expiry = protection.expiry;
-        const isCascading = protection.isCascading;
-
-        const timestamp = formatExpiry(expiry);
-        let message = '';
-
-        if (isCascading) {
-            message = '<p><strong>Cascading Protection</strong></p>';
-            message += '<p>This page is protected from <strong>' + action +
-                '</strong> because it is transcluded on a cascading protected page.</p>';
-            message += '<p>Only users with <strong>' + level + '</strong> rights can ' +
-                action + ' this page.</p>';
-        } else {
-            if (timestamp !== 'infinite') {
-                message = '<p><strong>Page Protection</strong></p>';
-                message += '<p>This page is protected from <strong>' + action + '</strong>. ' +
-                    'Only users with <strong>' + level + '</strong> rights can ' +
-                    action + ' this page until <strong>' + timestamp + '</strong>.</p>';
-            } else {
-                message = '<p><strong>Page Protection</strong></p>';
-                message += '<p>This page is protected from <strong>' + action + '</strong>. ' +
-                    'Only users with <strong>' + level + '</strong> rights can ' +
-                    action + ' this page.</p>';
-            }
-        }
-
-        if (config.showLogInPopup && logData) {
-            message += '<div class="protectionindicator-log">';
-            message += '<hr style="margin: 10px 0; border: none; border-top: 1px solid #ccc;">';
-            message += '<p style="margin: 5px 0; font-weight: bold;">Protection log:</p>';
-            message += formatLogData(logData);
-            message += '</div>';
-        }
-
-        return message;
-    }
-
-    function createLockIcon(protection: ProtectionData, explanation: string): OOUIWidget {
-        const classes = ['protectionindicator-icon'];
-
-        if (protection.isCascading) {
-            classes.push('protectionindicator-cascading');
-        }
-
-        classes.push('protectionindicator-' + protection.level + '-' + protection.action);
-
-        const icon = new OO.ui.IconWidget({
-            icon: 'lock',
-            title: 'Protected page - click for details',
-            classes: classes
-        });
-
-        icon.$element.data('protection-explanation', explanation);
-        icon.$element.data('protection-data', protection);
-
-        icon.$element.css({
-            cursor: 'pointer',
-            opacity: '0.8',
-            transition: 'opacity 0.2s'
-        });
-
-        icon.$element.on('mouseenter', function () {
-            icon.$element.css('opacity', '1');
-        });
-
-        icon.$element.on('mouseleave', function () {
-            icon.$element.css('opacity', '0.8');
-        });
-
-        return icon;
-    }
-
-    function createPopupWidget(content: string, _$anchor: JQuery): OOUIWidget {
-        return new OO.ui.PopupWidget({
-            $content: $(content),
-            padded: true,
-            anchor: true,
-            autoClose: true,
-            width: window.innerWidth > 600 ? config.popupWidth : config.popupWidthMobile,
-            classes: ['protectionindicator-popup']
-        });
-    }
-
-    let lockCount = 0;
-
-    function initProtectionIndicator(protection: ProtectionData, $container: JQuery, logData: ApiLogResponse | null): void {
-        const explanation = generateExplanation(protection, logData);
-        const icon = createLockIcon(protection, explanation);
-        let popup: OOUIWidget | null = null;
-        // Per lock: closing one popup must not stop the next one from closing.
-        const outside = 'click.protectionindicator-' + (++lockCount);
-
-        function show(widget: OOUIWidget): void {
-            widget.toggle(true);
-            setTimeout(function () {
-                $(document).off(outside).on(outside, function (evt) {
-                    if (!$(evt.target).closest(icon.$element[0]).length &&
-                        !$(evt.target).closest(widget.$element[0]).length) {
-                        hide(widget);
-                    }
-                });
-            }, 10);
-        }
-
-        function hide(widget: OOUIWidget): void {
-            widget.toggle(false);
-            $(document).off(outside);
-        }
-
-        icon.$element.on('click', function (e) {
-            e.preventDefault();
-            e.stopPropagation();
-
-            // Close others
-            $('.protectionindicator-popup').each(function () {
-                const widget = $(this).data('ooui-widget');
-                if (widget && widget !== popup) {
-                    widget.toggle(false);
-                }
-            });
-
-            if (!popup) {
-                popup = createPopupWidget(explanation, icon.$element);
-                popup.$element.data('ooui-widget', popup);
-                icon.$element.after(popup.$element);
-                show(popup);
-            } else if (popup.isVisible()) {
-                hide(popup);
-            } else {
-                show(popup);
-            }
-        });
-
-        $container.append(icon.$element);
-    }
-
-    function injectStyles(): void {
-        if ($('#protectionindicator-styles').length > 0) return;
-
-        const css = `
-            .protectionindicator-icon { margin-left: 5px; display: inline-block; }
-            .protectionindicator-popup { z-index: 1000; }
-            .protectionindicator-popup .oo-ui-popupWidget-popup { max-height: 400px; overflow-y: auto; }
-            .protectionindicator-log { margin-top: 10px; }
-            .mw-indicators { z-index: 1; }
-        `;
-
-        $('<style>')
-            .attr('id', 'protectionindicator-styles')
-            .text(css)
-            .appendTo('head');
-    }
-
-    function displayIndicators(protections: ProtectionData[], logData: ApiLogResponse | null): void {
-        if ($('.protectionindicator-icon').length > 0) return;
-
-        injectStyles();
-
-        let $container = $('#mw-indicator-protectionindicator, .mw-indicators').first();
-
-        if ($container.length === 0) {
-            $container = $('<div>')
-                .attr('id', 'mw-indicator-protectionindicator')
-                .addClass('mw-indicator')
-                .css({
-                    'float': 'right',
-                    'margin-left': '0.5em',
-                    'line-height': '0'
-                });
-
-            const $heading = $('#firstHeading, .firstHeading, h1').first();
-            if ($heading.length > 0) {
-                const $indicators = $heading.find('.mw-indicators');
-                if ($indicators.length > 0) {
-                    $indicators.prepend($container);
-                } else {
-                    $heading.prepend($container);
-                }
-            } else {
-                return;
-            }
-        }
-
-        protections.forEach(function (prot) {
-            initProtectionIndicator(prot, $container, logData);
-        });
-    }
+    // Cached gadgets can run before <body> exists, so nothing touches the page before this
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    else init();
 
     function init(): void {
-        if (!shouldShowIndicators()) return;
-        if ($('.suppressProtectionIndicator, #suppressProtectionIndicator').length > 0) return;
+        if (document.body.classList.contains('mw-mf') || window.innerWidth < 768) return;
 
-        mw.loader.using(['mediawiki.util', 'mediawiki.api']).then(function () {
-            fetchProtectionData(function (err, data) {
-                if (err || !data) return;
+        const namespace: number = mw.config.get('wgNamespaceNumber');
+        if (namespace === -1 || mw.config.get('wgAction') !== 'view') return;
+        if (!mayBeProtected(mw.config.get(), namespace)) return;
+        // The second one is the extension's own lock
+        if (document.querySelector('.suppressProtectionIndicator, #suppressProtectionIndicator, .protectionindicator-icon')) return;
 
-                const protections = parseProtectionData(data);
-                if (protections.length === 0) return;
+        const box = document.querySelector('.mw-indicators');
+        if (!box) return;
 
-                if (config.showLogInPopup) {
-                    fetchProtectionLog(function (_logErr, logData) {
-                        draw(protections, logData);
-                    });
-                } else {
-                    draw(protections, null);
-                }
-            });
-        });
+        ask({ prop: 'info', inprop: 'protection', titles: mw.config.get('wgPageName') }).then(query => {
+            parseProtections(query.pages[0].protection).forEach(protection => box.append(createLock(protection)));
+        }, () => { /* no locks, then */ });
     }
 
-    // OOUI is about 300 KB, so it is loaded only once there is a lock to draw.
-    function draw(protections: ProtectionData[], logData: ApiLogResponse | null): void {
-        mw.loader.using([
-            'oojs-ui-core',
-            'oojs-ui-widgets',
-            'oojs-ui.styles.icons-moderation'
-        ]).then(function () {
-            displayIndicators(protections, logData);
-        });
+    function ask(params: Record<string, unknown>): Promise<any> {
+        return Promise.resolve(mw.loader.using('mediawiki.api'))
+            .then(() => new mw.Api().get({ action: 'query', formatversion: 2, ...params }))
+            .then((data: any) => data.query);
     }
 
-    $(init);
+    let log: Promise<LogEntry | null> | undefined;
 
-})(mediaWiki, jQuery);
+    /** The newest entry in the page's protection log, asked for once. The popover does without it if that fails. */
+    function lastLogEntry(): Promise<LogEntry | null> {
+        log = log || ask({
+            list: 'logevents', letype: 'protect', letitle: mw.config.get('wgPageName'), lelimit: 1, leprop: 'user|timestamp|comment'
+        }).then(query => query.logevents[0] || null, () => null);
+        return log;
+    }
+
+    function createLock(protection: Protection): HTMLElement {
+        const lock = document.createElement('button');
+        lock.type = 'button';
+        lock.className = 'uw-lock';
+        lock.title = 'Protected page - click for details';
+        lock.setAttribute('aria-label', 'Protected from ' + protection.action + ', show details');
+        lock.setAttribute('aria-expanded', 'false');
+
+        let toggle: (() => void) | undefined;
+        let loading = false;
+
+        // Vue and Codex are over 100 KB, so they wait for the first click
+        lock.addEventListener('click', () => {
+            if (toggle) { toggle(); return; }
+            if (loading) return;
+            loading = true;
+            Promise.all([mw.loader.using(['vue', '@wikimedia/codex', 'mediawiki.util']), lastLogEntry()]).then(([load, entry]) => {
+                toggle = mountPopover(load('vue'), load('@wikimedia/codex').CdxPopover, lock, protection, entry);
+                toggle();
+            }).catch(e => { mw.log.warn('ProtectionIndicator: the popover did not load', e); }).then(() => { loading = false; });
+        });
+
+        return lock;
+    }
+
+    /** Returns the function that opens and closes it. */
+    function mountPopover(Vue: any, CdxPopover: any, lock: HTMLElement, protection: Protection, entry: LogEntry | null): () => void {
+        const h = Vue.h;
+        const open = Vue.ref(false);
+        const setOpen = (value: boolean): void => {
+            open.value = value;
+            lock.setAttribute('aria-expanded', String(value));
+        };
+
+        const app = Vue.createMwApp({
+            render: () => h(CdxPopover, {
+                class: 'uw-lock-popover',
+                anchor: lock,
+                open: open.value,
+                title: protection.cascading ? 'Cascading Protection' : 'Page Protection',
+                useCloseButton: true,
+                placement: 'bottom-start',
+                'onUpdate:open': setOpen
+            }, { default: () => [...explain(h, protection), ...describeLog(h, entry)] })
+        });
+        app.mount(document.createElement('div'));
+
+        return () => setOpen(!open.value);
+    }
+
+    function explain(h: any, { action, level, expiry, cascading }: Protection): unknown[] {
+        const until = formatExpiry(expiry);
+        const only = ['Only users with ', h('strong', level), ' rights can ' + action + ' this page'];
+        if (cascading) {
+            return [
+                h('p', ['This page is protected from ', h('strong', action), ' because it is transcluded on a cascading protected page.']),
+                h('p', [...only, '.'])
+            ];
+        }
+        return [h('p', [
+            'This page is protected from ', h('strong', action), '. ', ...only,
+            ...(until === 'infinite' ? [] : [' until ', h('strong', until)]), '.'
+        ])];
+    }
+
+    function describeLog(h: any, entry: LogEntry | null): unknown[] {
+        // The API leaves the name out when it is hidden
+        const user = entry && (entry.user ? h('a', { href: mw.util.getUrl('User:' + entry.user) }, entry.user) : '(username hidden)');
+        return [h('div', { class: 'uw-lock-popover__log' }, [
+            h('p', [h('strong', 'Protection log:')]),
+            h('p', entry
+                ? [formatTime(new Date(entry.timestamp)) + ' ', user, ...(entry.comment ? [' (', h('em', entry.comment), ')'] : [])]
+                : 'No recent log entries.')
+        ])];
+    }
+})();
