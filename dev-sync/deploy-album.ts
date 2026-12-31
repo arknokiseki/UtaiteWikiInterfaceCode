@@ -112,13 +112,31 @@ const TARGETS: Target[] = [
     page: 'Template:CA-row/doc',
     file: 'wiki/templates/CA-row/doc.wikitext',
     mode: 'replace',
-    summary: 'Document the date column',
+    summary: 'The rows come from Template:Album now, not Template:CA',
   },
   {
     page: 'Template:CA-row',
     file: 'wiki/templates/CA-row.wikitext',
     mode: 'replace',
-    summary: 'Read the release date with Module:Album, so that events and day/month/year work',
+    summary: 'Show its own documentation',
+  },
+  {
+    page: 'Template:CA/doc',
+    file: 'wiki/templates/CA/doc.wikitext',
+    mode: 'replace',
+    summary: 'No longer used: Template:Album does this with type=collab',
+  },
+  {
+    page: 'Template:Collab Album/preload',
+    file: 'wiki/templates/Collab Album/preload.wikitext',
+    mode: 'replace',
+    summary: 'Add crossfadesc',
+  },
+  {
+    page: 'Template:UtaiteUnit/preload',
+    file: 'wiki/templates/UtaiteUnit/preload.wikitext',
+    mode: 'replace',
+    summary: 'Add crossfadesc',
   },
   {
     page: 'Template:Album/doc',

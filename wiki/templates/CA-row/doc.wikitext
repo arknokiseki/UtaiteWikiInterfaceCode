@@ -7,10 +7,10 @@ It also emits raw table-row markup (it begins with <code>|-</code>), so it only 
 
 == How the data gets there ==
 The pair works as a Bucket write/read cycle:
-* {{T|CA}} sits on an album label page and '''writes''' a row into <code>collab_albums</code> via <code><nowiki>{{#invoke:Bucket|put}}</nowiki></code>.
+* <code><nowiki>{{Album|type=collab}}</nowiki></code> sits on an article and '''writes''' a row into <code>collab_albums</code> via <code><nowiki>{{#invoke:Bucket|put}}</nowiki></code>.
 * {{T|CA-row}} '''reads''' those rows back on [[List of Collaboration Albums]] and formats each one.
 
-So adding an album means editing the label page with {{T|CA}} — never this template, and never the list page.
+So adding an album means adding {{T|Album}} with <code>type=collab</code> to the article of its label, group or singer — never editing this template, and never the list page. {{T|CA}} did this before and is no longer used.
 
 == Usage ==
 The list page opens a wikitable, runs the query, then closes it:
@@ -20,7 +20,7 @@ The list page opens a wikitable, runs the query, then closes it:
 {{#invoke:Bucket|get
 |collab_albums
 |select = album_name as name, album_display as display, page_name as label, release_text as release, release_date as date, cover_image as image
-|where = year < 2011
+|where = album_name != ""
 |group by = image, date
 |order by = date ASC
 |limit = 1000
@@ -40,7 +40,7 @@ The <code>select</code> aliases must match the parameter names below — renamin
 |-
 | <code>display</code> || <code>album_display</code> || Text shown for the album. Falls back to <code>name</code>. || <code>name</code>
 |-
-| <code>label</code> || <code>page_name</code> || The label page the album belongs to. Empty or <code>N/A</code> renders as "Misc. Albums". || Misc. Albums
+| <code>label</code> || <code>page_name</code> || The page the album is on. Empty or <code>N/A</code> renders as "Misc. Albums". || Misc. Albums
 |-
 | <code>date</code> || <code>release_date</code> || Release date as <code>2019-08-02</code>, displayed as <code>2019.08.02</code>. {{T|Album}} saves the first date it finds in <code>datereleased</code>. '''Takes precedence over <code>release</code>.''' || –
 |-
@@ -56,5 +56,5 @@ Each call renders three cells:
 # '''Label/Producer''' — a link to the label page
 
 == See also ==
-* {{T|CA}} — writes album rows into the Bucket table
+* {{T|Album}} — writes album rows into the Bucket table, with <code>type=collab</code>
 * {{T|Track}} — the equivalent row template for album tracklists

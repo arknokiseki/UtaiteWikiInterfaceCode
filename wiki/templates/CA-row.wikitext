@@ -8,4 +8,4 @@
 '''{{#invoke:Album|listdate|date={{{date|}}}|release={{{release|}}}}}'''
 |style="text-align:center; border: 1px solid #ccc; border-top:none"|
 [[{{#switch: {{{label|}}} | N/A = Misc. Albums | = Misc. Albums | #default = {{{label}}}}}]]
-</includeonly><noinclude>{{Documentation|content={{CA/doc}}}}</noinclude>
+</includeonly><noinclude>{{documentation}}</noinclude>

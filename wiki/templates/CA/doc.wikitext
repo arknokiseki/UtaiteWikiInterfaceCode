@@ -1,5 +1,16 @@
-<pre>{{CA|Albumname|Anchorname|Lable|2010.12.31|placeholder.png}}</pre>
-...results in:<br/>
+'''This template is no longer used.''' It was the way to add an album to [[List of Collaboration Albums]] by hand. Use {{T|Album}} with <code>type=collab</code> on the article instead: the album is then added to the list by itself.
 
-{{CA|Albumname|Anchorname|Lable|2010.12.31|Template doc.png}}
+<pre>
+{{Album|type=collab
+|albumtitle=Album Name
+|image=placeholder.png
+|datereleased=December 31, 2010
+|t1title=Song Title
+}}
+</pre>
+
+See {{T|CA-row}} for how the list is made.
+
+== Old usage ==
+<pre>{{CA|Albumname|Anchorname|Label|2010.12.31|placeholder.png}}</pre>
 <includeonly>[[Category:Assistant templates]]</includeonly><noinclude>[[Category:Template documentation]]</noinclude>
