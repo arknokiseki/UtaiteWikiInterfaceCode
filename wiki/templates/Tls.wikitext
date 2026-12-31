@@ -1,2 +1,0 @@
-<onlyinclude>{{((}}{{ll|Help:Substitution|subst}}:[[Template:{{{1}}}|{{{1}}}]]{{))}}</onlyinclude>
-{{Documentation}}
