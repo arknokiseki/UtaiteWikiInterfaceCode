@@ -14,7 +14,7 @@ const WRITE = process.argv.includes('--write');
 const PURGE = process.argv.includes('--purge');
 
 const TARGETS: { page: string; file: string; summary: string }[] = [
-  { page: 'Module:SonglistFromJson', file: 'wiki/modules/SonglistFromJson.lua', summary: 'Song list: classic view rows, year counts, owner hidden from featured artists' },
+  { page: 'Module:SonglistFromJson', file: 'wiki/modules/SonglistFromJson.lua', summary: 'Song list: keep link templates such as {{VW}} in featured artists' },
   { page: 'Template:SonglistTable', file: 'wiki/templates/SonglistTable.wikitext', summary: 'Song list: list and table views' },
 ];
 

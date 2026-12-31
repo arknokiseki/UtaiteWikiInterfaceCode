@@ -1,4 +1,6 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
+import { ARTIST_CASES } from '../songlist-artist-cases.ts';
+
 const g = globalThis as any;
 
 beforeAll(() => {
@@ -121,5 +123,11 @@ describe('SonglistSchema artists', () => {
   // The same rule as sanitiseArtist() in Module:SonglistFromJson: a pipe survives only inside a link.
   it('drops {{!}} outside links and keeps it inside, like the Lua module', () => {
     expect(g.SonglistSchema.sanitizeValue('featured_artists', ['A{{!}}B', '[[A{{!}}B]]'], {}).value).toEqual(['AB', '[[A|B]]']);
+  });
+  it.each(ARTIST_CASES)('%s, like the Lua module', (_name, value, clean) => {
+    expect(g.SonglistSchema.sanitizeValue('featured_artists', [value], {}).value).toEqual([clean]);
+  });
+  it.each(ARTIST_CASES)('%s, and cleaning it again changes nothing', (_name, _value, clean) => {
+    expect(g.SonglistSchema.sanitiseArtist(clean)).toBe(clean);
   });
 });

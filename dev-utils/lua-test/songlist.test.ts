@@ -1,4 +1,5 @@
 import { loadLuaModule, type LuaModule } from './lua-harness.ts';
+import { ARTIST_CASES } from '../songlist-artist-cases.ts';
 
 const MODULE = 'wiki/modules/SonglistFromJson.lua';
 
@@ -141,5 +142,17 @@ describe('Module:SonglistFromJson YouTube offset', () => {
   });
   it('leaves the link alone without an offset', () => {
     expect(item({ title: 'A', youtube_id: 'a-b_CvXq3rO', youtube_timestamp: '0s' })).toContain('[https://youtu.be/a-b_CvXq3rO icon]');
+  });
+});
+
+describe('Module:SonglistFromJson featured artists', () => {
+  it.each(ARTIST_CASES)('%s', (_name, value, clean) => {
+    const m = loadLuaModule(MODULE);
+    expect(m.eval(`M._sanitiseArtist(${JSON.stringify(value)})`)).toBe(clean);
+  });
+  it('puts a kept template inside {{feat}}', () => {
+    const m = loadLuaModule(MODULE);
+    expect(m.eval(`M._buildMobileItem(${FRAME}, ${toLua({ title: 'A', featured_artists: ['{{VW|IA}}'] })}, 1, "X")`))
+      .toContain('{{feat|{{VW|IA}}}}');
   });
 });

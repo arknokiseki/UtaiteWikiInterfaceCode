@@ -216,31 +216,59 @@
     }
     function isBlank(v: any) { return v === null || v === undefined || v === ''; }
 
+    // Templates a featured artist may use: each one only makes a link. Lowercase,
+    // redirects included. Module:SonglistFromJson has the same list; change both.
+    const LINK_TEMPLATES = ('vw vocaloid vlw vocaloidlyrics vtw vyw vtuberw virtualyoutuber jpop kpop ulw ' +
+        'svw synthv dvw deepvocal psw prosekawiki sekai ow odow odorite cw cevio ' +
+        'wp wp_ja wp:ja th ytc twitter nndict ytb').split(' ');
+
+    function templateKey(name: string) {
+        return name.trim().replace(/ /g, '_').toLowerCase();
+    }
+
+    // The next link template at or after pos. Its values hold no braces or
+    // brackets, so it cannot carry another template or swallow its own end.
+    function findLinkTemplate(s: string, pos: number) {
+        const re = /\{\{([^|{}[\]]+)\|[^{}[\]]*\}\}/g;
+        re.lastIndex = pos;
+        let m;
+        while ((m = re.exec(s)) !== null) {
+            if (LINK_TEMPLATES.indexOf(templateKey(m[1])) !== -1) return m;
+            re.lastIndex = m.index + 1;
+        }
+        return null;
+    }
+
     /**
      * Strip characters that would break out of a wikitext template call, while
-     * preserving [[wikilinks]] and their internal pipe, also when it is written
-     * {{!}}. Port of sanitiseArtist() in Module:SonglistFromJson, step for step:
-     * these values are interpolated into {{feat|...}} server-side.
+     * preserving LINK_TEMPLATES, [[wikilinks]] and their internal pipe, also when
+     * it is written {{!}}. Port of sanitiseArtist() in Module:SonglistFromJson, step
+     * for step: these values are interpolated into {{feat|...}} server-side.
      */
     function sanitiseArtist(str: any) {
         let s = String(str === null || str === undefined ? '' : str);
         s = s.replace(/\{\{!\}\}/g, '|');   // before the brace strip below
-        s = s.replace(/[{}]/g, '');
+        s = s.replace(/\{\{([^|{}]+)\|([^{}]*)\}\}/g, function (all, name, value) {
+            const key = templateKey(name);
+            return key === 'feat' || key === 'featuring' ? value : all;
+        });
 
         const out = [];
         let pos = 0;
         while (pos < s.length) {
             const rest = s.slice(pos);
-            let m = rest.match(/\[\[.*?\]\]/);
-            if (!m) { m = rest.match(/\[[^\]]*\]/); }
-            if (!m) {
-                out.push(rest.replace(/\|/g, ''));
+            const link = rest.match(/\[\[.*?\]\]/) || rest.match(/\[[^\]]*\]/);
+            const tpl = findLinkTemplate(s, pos);
+            const isTemplate = !!tpl && (!link || tpl.index < pos + link.index!);
+            if (!isTemplate && !link) {
+                out.push(rest.replace(/[|{}]/g, ''));
                 break;
             }
-            const start = pos + m.index!;
-            out.push(s.slice(pos, start).replace(/\|/g, ''));
-            out.push(s.substr(start, m[0].length));
-            pos = start + m[0].length;
+            const start = isTemplate ? tpl!.index : pos + link!.index!;
+            const span = isTemplate ? tpl![0] : link![0];
+            out.push(s.slice(pos, start).replace(/[|{}]/g, ''));
+            out.push(isTemplate ? span : span.replace(/[{}]/g, ''));
+            pos = start + span.length;
         }
         return out.join('');
     }

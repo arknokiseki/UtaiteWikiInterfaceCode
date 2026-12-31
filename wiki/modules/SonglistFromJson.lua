@@ -57,28 +57,58 @@ local function safeSiteList( list )
     return table.concat( out, ',' )
 end
 
+--- Templates a featured artist may use: each one only makes a link. Lowercase,
+--- redirects included. SonglistSchema has the same list; change both.
+local LINK_TEMPLATES = {}
+for name in ( 'vw vocaloid vlw vocaloidlyrics vtw vyw vtuberw virtualyoutuber jpop kpop ulw '
+    .. 'svw synthv dvw deepvocal psw prosekawiki sekai ow odow odorite cw cevio '
+    .. 'wp wp_ja wp:ja th ytc twitter nndict ytb' ):gmatch( '%S+' ) do
+    LINK_TEMPLATES[ name ] = true
+end
+
+local function templateKey( name )
+    return ( name:match( '^%s*(.-)%s*$' ):gsub( ' ', '_' ):lower() )
+end
+
+--- The next link template at or after pos. Its values hold no braces or
+--- brackets, so it cannot carry another template or swallow its own end.
+local function findLinkTemplate( s, pos )
+    while true do
+        local b, e, name = s:find( '{{([^|{}%[%]]+)|[^{}%[%]]*}}', pos )
+        if not b then return nil end
+        if LINK_TEMPLATES[ templateKey( name ) ] then return b, e end
+        pos = b + 1
+    end
+end
+
 --- Sanitise a single artist value for safe use inside {{feat|...}}.
---- Normalises legacy {{!}}, strips { } to block template injection,
+--- Normalises legacy {{!}}, takes the name out of a {{feat|...}} of its own,
+--- keeps LINK_TEMPLATES, strips every other { } to block template injection,
 --- and removes bare | that sit outside [[ ]] / [ ] bracket spans.
+--- Mirrored by sanitiseArtist() in SonglistSchema.
 local function sanitiseArtist( s )
     s = tostring( s )
     s = s:gsub( '{{!}}', '|' )
-    s = s:gsub( '[{}]', '' )
+    s = s:gsub( '{{([^|{}]+)|([^{}]*)}}', function( name, value )
+        local key = templateKey( name )
+        if key == 'feat' or key == 'featuring' then return value end
+    end )
     local safe = {}
     local pos, len = 1, #s
     while pos <= len do
         local b, e = s:find( '%[%[.-%]%]', pos )
         if not b then b, e = s:find( '%b[]', pos ) end
-        if b then
-            if b > pos then
-                table.insert( safe, ( s:sub( pos, b - 1 ):gsub( '|', '' ) ) )
-            end
-            table.insert( safe, s:sub( b, e ) )
-            pos = e + 1
-        else
-            table.insert( safe, ( s:sub( pos ):gsub( '|', '' ) ) )
-            pos = len + 1
+        local tb, te = findLinkTemplate( s, pos )
+        local isTemplate = tb and ( not b or tb < b )
+        if isTemplate then b, e = tb, te end
+        if not b then
+            table.insert( safe, ( s:sub( pos ):gsub( '[|{}]', '' ) ) )
+            break
         end
+        table.insert( safe, ( s:sub( pos, b - 1 ):gsub( '[|{}]', '' ) ) )
+        local span = s:sub( b, e )
+        table.insert( safe, isTemplate and span or ( span:gsub( '[{}]', '' ) ) )
+        pos = e + 1
     end
     return table.concat( safe )
 end
@@ -606,5 +636,6 @@ p._buildMobileItem = buildMobileItem
 p._isOwnerArtist   = isOwnerArtist
 p._ownerOf         = ownerOf
 p._renderList      = renderList
+p._sanitiseArtist  = sanitiseArtist
 
 return p
