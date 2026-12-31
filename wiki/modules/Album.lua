@@ -36,6 +36,27 @@ local FIELD_TYPOS = {
   arrange = 'arranger', arrangement = 'arranger', compsoser = 'composer',
   notes = 'info', note = 'info', singer = 'utaite', singers = 'utaite',
 }
+-- Every per-track field, after typo repair.
+local KNOWN_FIELDS = {
+  title = true, info = true, utaite = true, lyricist = true, composer = true,
+  arranger = true, group = true, length = true, otherprod = true, n = true,
+  bonus = true, hidden = true,
+}
+
+--- Repairs the field part of a per-track key, which may start with a track
+-- suffix letter ("btitle" in trac14btitle). The whole of it is read as a field
+-- first, so "arranger" is never suffix "a" plus "rranger"; no field is a letter
+-- followed by another field, so the two readings never compete.
+local function repairField(rest)
+  local field = FIELD_TYPOS[rest] or rest
+  if KNOWN_FIELDS[field] then return field end
+  local suffix, tail = string.match(rest, '^(%l)(%l+)$')
+  if suffix then
+    local f = FIELD_TYPOS[tail] or tail
+    if KNOWN_FIELDS[f] then return suffix .. f end
+  end
+  return field
+end
 
 --- Maps a known misspelling to its canonical parameter name.
 function p._canonical(key)
@@ -44,8 +65,7 @@ function p._canonical(key)
 
   local stem, num, field = string.match(lower, '^(%a+)(%d+)(%a+)$')
   if stem and TRACK_STEMS[stem] then
-    field = FIELD_TYPOS[field] or field
-    return 'track' .. num .. field
+    return 'track' .. num .. repairField(field)
   end
 
   return key
@@ -120,7 +140,8 @@ local function flag(v)
   return v ~= '' and v ~= 'false' and v ~= 'no' and v ~= 'n' and v ~= '0'
 end
 
---- Reads one track's fields for index `idx` under a given prefix.
+--- Reads one track's fields for index `idx` (a string: "14", or "14b" for a
+-- suffixed track) under a given prefix.
 local function readTrack(norm, prefix, idx)
   -- |t<N>n= overrides the displayed number (e.g. "B", "18-A"); the index still
   -- decides the order. It does not count towards `any`, nor do the flags.
@@ -165,23 +186,29 @@ function p._collectTracks(args)
 
   -- Scan for the highest populated index rather than stopping at the first
   -- gap; Template:Album's stop-at-gap behaviour silently drops later tracks.
+  -- A letter after the number (t14btitle) places a track after 14 and before
+  -- 15 without renumbering the rest; unsuffixed comes first, then a, b, ...
   local indices, seen = {}, {}
   for key in pairs(norm) do
     if type(key) == 'string' then
-      local prefix, idx = string.match(key, '^(t)(%d+)title$')
-      if not prefix then prefix, idx = string.match(key, '^(track)(%d+)title$') end
-      if prefix and not seen[prefix .. idx] then
-        seen[prefix .. idx] = true
-        indices[#indices + 1] = { prefix = prefix, idx = tonumber(idx) }
+      local prefix, idx, sub = string.match(key, '^(t)(%d+)(%l?)title$')
+      if not prefix then prefix, idx, sub = string.match(key, '^(track)(%d+)(%l?)title$') end
+      if prefix and not seen[prefix .. idx .. sub] then
+        seen[prefix .. idx .. sub] = true
+        local num = tonumber(idx)
+        indices[#indices + 1] = { prefix = prefix, idx = num, sub = sub, key = tostring(num) .. sub }
       end
     end
   end
 
-  table.sort(indices, function(a, b) return a.idx < b.idx end)
+  table.sort(indices, function(a, b)
+    if a.idx ~= b.idx then return a.idx < b.idx end
+    return a.sub < b.sub
+  end)
 
   local tracks = {}
   for _, entry in ipairs(indices) do
-    local track, any = readTrack(norm, entry.prefix, entry.idx)
+    local track, any = readTrack(norm, entry.prefix, entry.key)
     if any then tracks[#tracks + 1] = track end
   end
   return tracks
@@ -417,6 +444,34 @@ function p._renderTracklist(tracks, opts)
   return table.concat(parts)
 end
 
+--- Reduces an image value to a bare filename. Editors write "File:X.png" and
+-- "[[File:X.png|thumb|left]]" as well as "X.png"; the old template's infobox
+-- accepted every form, and [[File:File:X.png]] renders nothing.
+local function fileName(v)
+  v = p._clean(v)
+  v = string.match(v, '^%[%[%s*(.-)%s*%]%]$') or v
+  v = mw.text.trim(string.match(v, '^([^|]*)'))
+  v = v:gsub('^[Ff][Ii][Ll][Ee]%s*:%s*', ''):gsub('^[Ii][Mm][Aa][Gg][Ee]%s*:%s*', '')
+  return v
+end
+
+--- The bare video id in a crossfade value, or '' when there is none.
+-- Editors paste ids with URL leftovers ("abc&feature=youtu.be", "v=abc", whole
+-- URLs) or a trailing invisible direction mark; the old template only linked
+-- the value, which tolerated them, but an embed shows nothing unless given the
+-- id alone. Values with no id in them (a playlist URL, "???") give no tab.
+local function youtubeId(v)
+  v = p._clean(v)
+  local id = string.match(v, '[?&=]v=([%w_-]+)') or string.match(v, 'youtu%.be/([%w_-]+)')
+    or string.match(v, '^v=([%w_-]+)') or string.match(v, '^([%w_-]+)')
+  return (id and #id == 11) and id or ''
+end
+
+local function niconicoId(v)
+  v = p._clean(v)
+  return string.match(v, '(%l%l%d+)') or string.match(v, '^(%d+)') or ''
+end
+
 -- Covers are effectively always 1:1. An explicit pixel width is used instead
 -- of |thumb| because thumb size follows each reader's own preference, which
 -- is why the current desktop cover can be cropped by overflow:hidden.
@@ -455,9 +510,7 @@ end
 --- A heading per album so the table of contents lists it. It is kept out of
 -- sight (the card shows the styled title) and nested inside the album's div,
 -- so skins that fold top-level headings into mobile sections leave it alone.
-function p._anchor(args)
-  args = args or {}
-  if flag(args.notoc) then return '' end
+local function headingText(args)
   local text = p._clean(args.toctitle)
   if text == '' then
     for _, key in ipairs({ 'albumtitle', 'officialjaptitle', 'officialromtitle', 'officialengtitle' }) do
@@ -466,17 +519,52 @@ function p._anchor(args)
     end
     text = p._plainTitle(text)
   end
+  return text
+end
+
+function p._anchor(args)
+  args = args or {}
+  if flag(args.notoc) then return '' end
+  local text = headingText(args)
   if text == '' then return '' end
   local level = tonumber(p._clean(args.headinglevel)) or 3
   if level < 2 or level > 6 or level % 1 ~= 0 then level = 3 end
   return '<h' .. level .. ' class="album-anchor">' .. text .. '</h' .. level .. '>'
 end
 
+local function encodeId(text)
+  return mw.uri and mw.uri.anchorEncode and mw.uri.anchorEncode(text) or text
+end
+
+--- The legacy design's link anchors, as empty spans: the raw title up to '~',
+-- up to '(', and whole. Links written against it (#Title for "Title (Limited)")
+-- keep landing. An id the heading already carries is skipped; with notoc there
+-- is no heading, so the whole title is kept as well.
+function p._aliasAnchors(args)
+  args = args or {}
+  local raw = p._clean(args.albumtitle)
+  if raw == '' then return '' end
+  local taken = {}
+  if p._anchor(args) ~= '' then taken[encodeId(headingText(args))] = true end
+  local out = {}
+  for _, ch in ipairs({ '~', '(', '' }) do
+    local text = raw
+    local at = (ch ~= '') and mw.ustring.find(raw, ch, 1, true)
+    if at and at > 1 then text = mw.ustring.sub(raw, 1, at - 1) end
+    local id = encodeId(text)
+    if id ~= '' and not taken[id] then
+      taken[id] = true
+      out[#out + 1] = '<span id="' .. id:gsub('"', '&quot;') .. '"></span>'
+    end
+  end
+  return table.concat(out)
+end
+
 --- Renders the cover box and the metadata grid.
 function p._renderCard(args)
   args = args or {}
 
-  local image = p._clean(args.image)
+  local image = fileName(args.image)
   if image == '' then image = 'Template doc.png' end
   local link = p._clean(args.imagelink)
   local linkPart = (link ~= '') and ('|link=' .. link) or ''
@@ -495,6 +583,9 @@ function p._renderCard(args)
     local v = p._clean(args[key])
     if v ~= '' and v ~= displayTitle(args) then sub[#sub + 1] = v end
   end
+  -- A short tagline from the old Template:Album ("with CircusP").
+  local descr = p._clean(args.albumdescr)
+  if descr ~= '' then sub[#sub + 1] = descr end
 
   return '<div class="album-row">'
     .. '<div class="album-cover">' .. cover .. '</div>'
@@ -558,14 +649,18 @@ function p._build(args, root, expand)
   local covers = {}
   local seen = {}
   local function addCover(file, caption)
-    file = p._clean(file):gsub('^[Ff]ile:', ''):gsub('^[Ii]mage:', '')
+    file = fileName(file)
     if file ~= '' and not seen[file] then
       seen[file] = true
-      covers[#covers + 1] = file .. '|' .. caption
+      -- Numbered positions, so a filename holding "=" stays a value.
+      local n = #covers * 2
+      covers[#covers + 1] = '|' .. (n + 1) .. '=' .. file .. '|' .. (n + 2) .. '=' .. caption
     end
   end
+  -- The old Template:Album's alternates (image3, image4, image5) included,
+  -- in its order.
   local alts = {}
-  for _, key in ipairs({ 'imagealt', 'imagealt1', 'imagealt2', 'imagealt3', 'imagealt4' }) do
+  for _, key in ipairs({ 'imagealt', 'imagealt1', 'imagealt2', 'image3', 'imagealt3', 'image4', 'imagealt4', 'image5' }) do
     if p._clean(args[key]) ~= '' then alts[#alts + 1] = args[key] end
   end
   if #alts > 0 then
@@ -573,23 +668,36 @@ function p._build(args, root, expand)
     for i, file in ipairs(alts) do addCover(file, 'Alternate cover ' .. i) end
   end
 
+  -- |gallery= is always a {{Gallery|file|caption|...}} call; drawing the covers
+  -- with the same template gives the tab one look instead of two.
   local gallery = p._clean(args.gallery)
   if (gallery ~= '' or #covers > 0) and p._clean(args.suppressacg) ~= 'true' then
     local art = gallery
     if #covers > 0 then
-      art = art .. expand('<gallery mode="packed" heights="180">\n' .. table.concat(covers, '\n') .. '\n</gallery>')
+      art = art .. expand('{{Gallery' .. table.concat(covers) .. '}}')
     end
     tabs[#tabs + 1] = { label = 'Cover Art', content = '<div class="album-art">' .. art .. '</div>' }
   end
 
+  -- The old Template:Album's download links share the shops tab.
+  local download = p._clean(args.download)
+  if download == '' then download = p._clean(args.downloads) end
+  local download2 = p._clean(args.download2)
+  if download2 ~= '' then
+    download = (download ~= '' and (download .. ' ') or '') .. download2
+  end
+
   local jpshops, shops = p._clean(args.jpshops), p._clean(args.shops)
-  if jpshops ~= '' or shops ~= '' then
+  if jpshops ~= '' or shops ~= '' or download ~= '' then
     local parts = { '<div class="album-shops">' }
     if jpshops ~= '' then
       parts[#parts + 1] = '<h4>Japan Only</h4><div class="shop-links">' .. jpshops .. '</div>'
     end
     if shops ~= '' then
       parts[#parts + 1] = '<h4>International</h4><div class="shop-links">' .. shops .. '</div>'
+    end
+    if download ~= '' then
+      parts[#parts + 1] = '<h4>Downloads</h4><div class="shop-links">' .. download .. '</div>'
     end
     parts[#parts + 1] = '</div>'
     tabs[#tabs + 1] = { label = 'Shops & Downloads', content = table.concat(parts) }
@@ -617,12 +725,12 @@ function p._build(args, root, expand)
     }
   end
 
-  local yt = p._clean(args.crossfadeyt)
+  local yt = youtubeId(args.crossfadeyt)
   if yt ~= '' then
     crossfade('YT Crossfade', 'youtube', yt, p._clean(args.ytxfddesc))
   end
 
-  local nnd = p._clean(args.crossfadennd)
+  local nnd = niconicoId(args.crossfadennd)
   if nnd ~= '' then
     crossfade('NND Crossfade', 'niconico', nnd, p._clean(args.nndxfddesc))
   end
@@ -636,7 +744,7 @@ function p._build(args, root, expand)
   end
 
   return {
-    anchor = p._anchor(args),
+    anchor = p._anchor(args) .. p._aliasAnchors(args),
     card = p._renderCard(args),
     tracklist = tracklist,
     tabs = tabs,

@@ -15,11 +15,14 @@
  *   node --env-file=.env dev-sync/deploy-album.ts
  *   node --env-file=.env dev-sync/deploy-album.ts --write
  *   node --env-file=.env dev-sync/deploy-album.ts --write --only=Module:Album
+ *   node --env-file=.env dev-sync/deploy-album.ts --sandbox --write
  */
 import { Mwn } from 'mwn';
 import { readFile } from 'fs/promises';
 
 const WRITE = process.argv.includes('--write');
+/** --sandbox saves the repo's module and template to sandbox pages instead. */
+const SANDBOX = process.argv.includes('--sandbox');
 /** --only=<page>[,<page>...] limits the run to those pages, to stage a deploy. */
 const ONLY = (process.argv.find((a) => a.startsWith('--only=')) || '').slice('--only='.length)
   .split(',').map((s) => s.trim()).filter(Boolean);
@@ -30,9 +33,65 @@ interface Target {
   /** 'replace' overwrites the page. */
   mode: 'replace';
   summary: string;
+  /** Rewrites the file's text before it is saved. */
+  transform?: (text: string) => string;
 }
 
+const SANDBOX_TEMPLATE = 'User:Arknomahounorobotto/sandbox/Album';
+
+// Scribunto only invokes pages in the Module namespace, so the module sandbox
+// cannot live in user space with the rest.
+const SANDBOX_TARGETS: Target[] = [
+  {
+    page: 'Module:Album/sandbox',
+    file: 'wiki/modules/Album.lua',
+    mode: 'replace',
+    summary: 'Sandbox for merging Template:Album into the main design',
+  },
+  {
+    page: SANDBOX_TEMPLATE,
+    file: 'wiki/templates/Album.wikitext',
+    mode: 'replace',
+    summary: 'Sandbox copy of the merged Template:Album, invoking Module:Album/sandbox',
+    transform: (text) => text
+      .replace('{{#invoke:Album|main}}', '{{#invoke:Album/sandbox|main}}')
+      .replace(/<noinclude>[\s\S]*<\/noinclude>/,
+        '<noinclude>Sandbox copy of the merged [[Template:Album]]; invokes [[Module:Album/sandbox]]. Used by the merge parity check.</noinclude>'),
+  },
+  {
+    page: 'User:Arknomahounorobotto/sandbox/Album/testcases',
+    file: 'wiki/sandbox/album-merge-testcases.wikitext',
+    mode: 'replace',
+    summary: 'Test cases for the Template:Album merge',
+  },
+];
+
 const TARGETS: Target[] = [
+  // What Template:Album was before the merge, first, so that nothing is only in a page history
+  {
+    page: 'Template:Archive/Album/doc',
+    file: 'wiki/templates/Archive/Album/doc.wikitext',
+    mode: 'replace',
+    summary: 'Archive of Template:Album/doc before the merge with AlbumType2',
+  },
+  {
+    page: 'Template:Archive/Album',
+    file: 'wiki/templates/Archive/Album.wikitext',
+    mode: 'replace',
+    summary: 'Archive of Template:Album before the merge with AlbumType2',
+  },
+  {
+    page: 'Template:Archive/Album/preload',
+    file: 'wiki/templates/Archive/Album/preload.wikitext',
+    mode: 'replace',
+    summary: 'Archive of Template:Album/preload before the merge with AlbumType2',
+  },
+  // A doc page goes out before its template: saved the other way round, the template's page
+  // keeps saying that it has no documentation until it is purged.
+  // The merge of Template:Album into the main design, in this order. The
+  // module change is additive (legacy pages look the same), so it goes first;
+  // Template:Album then switches its pages (309 articles and the group categories). Rolling that back is one edit:
+  // put |variant=legacy back into Template:Album.
   {
     // The repo is authoritative for this one: it originated here and every
     // live revision so far was pasted from it. The dry run still reports any
@@ -40,46 +99,49 @@ const TARGETS: Target[] = [
     page: 'Module:Album',
     file: 'wiki/modules/Album.lua',
     mode: 'replace',
-    summary: 'Album: add |variant=legacy (the old Template:Album design, rendered from the module data)',
+    summary: "Album: carry Template:Album's fields into the main design (image3-5, albumdescr, downloads, short-form anchors); t<N><letter> tracks",
+  },
+  {
+    page: 'Template:Album/doc',
+    file: 'wiki/templates/Album/doc.wikitext',
+    mode: 'replace',
+    summary: "AlbumType2's documentation, now this template's, with the merged fields",
+  },
+  {
+    page: 'Template:Album',
+    file: 'wiki/templates/Album.wikitext',
+    mode: 'replace',
+    summary: 'Merge with AlbumType2: main design; type=unit adds Category:Units with Albums or Singles',
+  },
+  {
+    page: 'Template:Album/preload',
+    file: 'wiki/templates/Album/preload.wikitext',
+    mode: 'replace',
+    summary: 'Preload t<N> track parameters (AlbumType2 preload)',
+  },
+  {
+    page: 'Category:Units with Albums or Singles',
+    file: 'wiki/categories/Units with Albums or Singles.wikitext',
+    mode: 'replace',
+    summary: 'Category for {{Album|type=unit}}',
   },
   {
     page: 'Template:AlbumType2/doc',
     file: 'wiki/templates/AlbumType2/doc.wikitext',
     mode: 'replace',
-    summary: 'Document the t<N> track parameters and the new album options',
+    summary: 'Merged into Template:Album/doc',
+  },
+  {
+    page: 'Template:AlbumType2',
+    file: 'wiki/templates/AlbumType2.wikitext',
+    mode: 'replace',
+    summary: 'Merged into Template:Album',
   },
   {
     page: 'Template:AlbumType2/preload',
     file: 'wiki/templates/AlbumType2/preload.wikitext',
     mode: 'replace',
-    summary: 'Preload t<N> track parameters instead of {{Track}}',
-  },
-  // ORDER MATTERS. AlbumType2 must land before Track.
-  //
-  // Module:Album passes pre-migration <tr> output straight through, so the new
-  // template renders correctly while the old {{Track}} is still live. The
-  // reverse is not true: the old AlbumType2 splices whatever |track= holds
-  // into a <table> expecting rows, so records land as visible separator text.
-  // That is exactly how the first attempt broke all 166 pages.
-  {
-    page: 'Template:AlbumType2',
-    file: 'wiki/templates/AlbumType2.wikitext',
-    mode: 'replace',
-    summary: 'Album: render via Module:Album; Bucket collab index unchanged',
-  },
-  {
-    page: 'Template:Track',
-    file: 'wiki/templates/Track.wikitext',
-    mode: 'replace',
-    summary: 'Album: emit delimited records instead of <tr> markup',
-  },
-  // After Module:Album has |variant=legacy live: same look, rendered by the
-  // module (render-checked against the old template on all {{Album}} calls).
-  {
-    page: 'Template:Album',
-    file: 'wiki/templates/Album.wikitext',
-    mode: 'replace',
-    summary: 'Render via Module:Album (legacy design, same look; no 30-track limit). Bucket and category unchanged',
+    summary: 'Merged into Template:Album/preload',
   },
 ];
 
@@ -113,12 +175,12 @@ async function main(): Promise<void> {
   console.log(`logged in as ${process.env.BOT_USERNAME}`);
   console.log(WRITE ? 'MODE: write\n' : 'MODE: dry run (pass --write to save)\n');
 
-  for (const target of TARGETS) {
+  for (const target of SANDBOX ? SANDBOX_TARGETS : TARGETS) {
     if (ONLY.length && !ONLY.includes(target.page)) continue;
     const built = await readFile(target.file, 'utf8');
     const live = (await bot.read(target.page))?.revisions?.[0]?.content ?? '';
 
-    const next = built;
+    const next = target.transform ? target.transform(built) : built;
 
     const liveLines = live.split('\n');
     const nextLines = next.split('\n');

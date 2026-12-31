@@ -13,6 +13,7 @@
  */
 import { readFile, writeFile } from 'fs/promises';
 import { createClient } from './lib/api.ts';
+import { createProgress } from './lib/progress.ts';
 import { extractTrackFacts, compare } from './album-parity.ts';
 
 const UA = 'UtaiteWikiAlbumParity/1.0 (repo tooling; read-only)';
@@ -41,9 +42,8 @@ async function main(): Promise<void> {
   const failures: Failure[] = [];
   const errors: Failure[] = [];
 
-  for (const [i, page] of titles.entries()) {
-    const label = `[${i + 1}/${titles.length}] ${page}`;
-
+  const progress = createProgress(titles.length);
+  for (const page of titles) {
     try {
       const source = await client.query({
         action: 'query',
@@ -82,11 +82,11 @@ async function main(): Promise<void> {
         extractTrackFacts(candidate.parse.text),
       );
       if (diffs.length) failures.push({ page, diffs });
-      console.log(`${label} ${diffs.length ? `DIFF (${diffs.length})` : 'ok'}`);
+      console.log(progress.line(diffs.length ? `DIFF (${diffs.length})` : 'ok', page));
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
       errors.push({ page, diffs: [message] });
-      console.log(`${label} ERROR ${message}`);
+      console.log(progress.line(`ERROR ${message}`, page));
       // A 503 means we are pushing too hard; back off before continuing.
       await sleep(DELAY_MS * 4);
     }

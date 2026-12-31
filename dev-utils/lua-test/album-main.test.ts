@@ -40,7 +40,10 @@ describe('Module:Album assembly', () => {
     const labels = (o: Record<string, string>) =>
       m.eval(`table.concat((function() local t={} for _,x in ipairs(${build(o)}.tabs) do t[#t+1]=x.label end return t end)(), '|')`);
     expect(labels(base)).not.toContain('YT Crossfade');
-    expect(labels({ ...base, crossfadeyt: 'abc123' })).toContain('YT Crossfade');
+    expect(labels({ ...base, crossfadeyt: 'oGOLMXW2E3Y' })).toContain('YT Crossfade');
+    // No video id in it, so there is nothing to embed
+    expect(labels({ ...base, crossfadeyt: '???' })).not.toContain('YT Crossfade');
+    expect(labels({ ...base, crossfadeyt: 'https://www.youtube.com/playlist?list=OLAK5uy_l9AX81oea4' })).not.toContain('YT Crossfade');
   });
 
   it('threads the root name into the utaite fallback', () => {
@@ -70,12 +73,18 @@ describe('Module:Album assembly', () => {
     expect(html).toContain('<<{{#ev:youtube|oGOLMXW2E3Y||inline|}}>>');
   });
 
+  it('finds the video id in a messy crossfade value', () => {
+    for (const v of ['z0cw7x9jno0&feature=youtu.be', 'v=z0cw7x9jno0', 'https://www.youtube.com/watch?v=z0cw7x9jno0&t=31s', 'https://youtu.be/z0cw7x9jno0']) {
+      expect(tabContent({ ...base, crossfadeyt: v }, 'YT Crossfade')).toContain('{{#ev:youtube|z0cw7x9jno0||inline|}}');
+    }
+  });
+
   it('passes the YouTube description through', () => {
     const html = tabContent(
-      { ...base, crossfadeyt: 'abc', ytxfddesc: 'Official crossfade' },
+      { ...base, crossfadeyt: 'oGOLMXW2E3Y', ytxfddesc: 'Official crossfade' },
       'YT Crossfade',
     );
-    expect(html).toContain('{{#ev:youtube|abc||inline|Official crossfade}}');
+    expect(html).toContain('{{#ev:youtube|oGOLMXW2E3Y||inline|Official crossfade}}');
   });
 
   it('embeds the NND crossfade', () => {
@@ -95,7 +104,7 @@ describe('Module:Album assembly', () => {
   });
 
   it('keeps the crossfade heading from the old template', () => {
-    const html = tabContent({ ...base, crossfadeyt: 'abc' }, 'YT Crossfade');
+    const html = tabContent({ ...base, crossfadeyt: 'oGOLMXW2E3Y' }, 'YT Crossfade');
     expect(html).toContain('Crossfade Preview');
   });
 });

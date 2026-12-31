@@ -102,7 +102,7 @@ describe('Module:Album extras', () => {
 
     it('drops ruby readings, links and formatting from the TOC text', () => {
       const title = "<ruby>夢色シグナル<rt>ゆめいろ</rt></ruby> [[Foo|Bar]] [https://x.example Ext] '''B'''";
-      expect(anchor({ ...base, albumtitle: title })).toBe('<h3 class="album-anchor">夢色シグナル Bar Ext B</h3>');
+      expect(anchor({ ...base, albumtitle: title })).toContain('<h3 class="album-anchor">夢色シグナル Bar Ext B</h3>');
     });
 
     it('falls back to the official titles like the card does', () => {
@@ -113,7 +113,8 @@ describe('Module:Album extras', () => {
       expect(anchor({ ...base, toctitle: 'Custom' })).toContain('>Custom<');
       expect(anchor({ ...base, headinglevel: '4' })).toMatch(/^<h4 .*<\/h4>$/);
       expect(anchor({ ...base, headinglevel: '9' })).toMatch(/^<h3 /);
-      expect(anchor({ ...base, notoc: 'yes' })).toBe('');
+      // No heading, but old links to the album still find it
+      expect(anchor({ ...base, albumtitle: 'Foo (Limited)', notoc: 'yes' })).toMatch(/^(<span id="[^"]*"><\/span>)+$/);
     });
 
     it('emits nothing when the album has no title at all', () => {
@@ -126,9 +127,9 @@ describe('Module:Album extras', () => {
       const o = { ...base, image: 'main.png', imagealt: 'alt1.png', imagealt2: 'File:alt2.png' };
       expect(tabLabels(o)).toContain('Cover Art');
       const art = m.eval(`(function() for _,x in ipairs(${build(o)}.tabs) do if x.label=='Cover Art' then return x.content end end end)()`);
-      expect(art).toContain('main.png|Main cover');
-      expect(art).toContain('alt1.png|Alternate cover 1');
-      expect(art).toContain('\nalt2.png|Alternate cover 2');
+      expect(art).toContain('1=main.png|2=Main cover');
+      expect(art).toContain('3=alt1.png|4=Alternate cover 1');
+      expect(art).toContain('5=alt2.png|6=Alternate cover 2');
     });
 
     it('keeps an existing gallery and appends the alternates after it', () => {
