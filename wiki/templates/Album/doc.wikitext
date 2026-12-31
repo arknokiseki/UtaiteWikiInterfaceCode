@@ -33,6 +33,7 @@ Each album is also listed in the page's table of contents (under the nearest hea
 |playlistyt=
 |crossfadeyt=
 |crossfadennd=
+|crossfadesc=
 |notes=
 }}
 </pre>
@@ -130,9 +131,9 @@ Every name below can be used in place of the long one, and both can be mixed in 
 {| class="wikitable"
 ! Track parameter !! Short !! Album parameter !! Short
 |-
-| t''N''title || <code>t''N''t</code> || crossfadeyt || <code>xfdy</code>
+| t''N''title || <code>t''N''t</code> || crossfadeyt || <code>xfdy</code> or <code>xfdyt</code>
 |-
-| t''N''info || <code>t''N''i</code> || crossfadennd || <code>xfdn</code>
+| t''N''info || <code>t''N''i</code> || crossfadennd || <code>xfdn</code> or <code>xfdnnd</code>
 |-
 | t''N''singers / t''N''utaite || <code>t''N''s</code> or <code>t''N''u</code> || albumtitle || <code>at</code>
 |-
@@ -147,6 +148,8 @@ Every name below can be used in place of the long one, and both can be mixed in 
 | t''N''otherprod || <code>t''N''op</code> || albumartist || <code>art</code>
 |-
 | t''N''group || <code>t''N''g</code> || catalognumber || <code>catno</code>
+|-
+| || || crossfadesc (or crossfadesoundcloud) || <code>xfdsc</code>
 |-
 | || || spotifyalbumid || <code>spid</code>
 |-
@@ -176,9 +179,13 @@ They work after a track letter too: <code>t14bt</code> is the title of track 14b
 |-
 | crossfadennd || Niconico crossfade preview ID || Niconico video ID || <code>sm20071610</code>
 |-
+| crossfadesc || SoundCloud crossfade preview || Address of the track or set, or the part after <code>soundcloud.com/</code>. Short links (<code>on.soundcloud.com</code>) don't work || <code><nowiki>https://soundcloud.com/bu2fr6/0zrjktulc2ed</nowiki></code>
+|-
 | ytxfddesc || YouTube crossfade description || Text || <code>Album Crossfade</code>
 |-
 | nndxfddesc || Niconico crossfade description || Text || <code>Album Crossfade</code>
+|-
+| scxfddesc || SoundCloud crossfade description || Text || <code>Album Crossfade</code>
 |}
 
 === Shop Section Types ===
@@ -294,7 +301,7 @@ Output:
 == Notes ==
 * Track titles support line breaks using <nowiki><br /></nowiki>
 * Japanese text can be annotated with readings using <nowiki><ruby></nowiki> tags
-* Crossfade previews are only shown when video IDs are provided
+* The Crossfade tab only appears when a video ID or a SoundCloud address is provided. Several of them share the tab
 * The Shops & Downloads, Streaming and Cover Art tabs only appear when they have content
 
 == See Also ==

@@ -36,14 +36,14 @@ describe('Module:Album assembly', () => {
       .toContain('Cover Art');
   });
 
-  it('adds a YT Crossfade tab only when crossfadeyt is set', () => {
+  it('adds a Crossfade tab only when crossfadeyt is set', () => {
     const labels = (o: Record<string, string>) =>
       m.eval(`table.concat((function() local t={} for _,x in ipairs(${build(o)}.tabs) do t[#t+1]=x.label end return t end)(), '|')`);
-    expect(labels(base)).not.toContain('YT Crossfade');
-    expect(labels({ ...base, crossfadeyt: 'oGOLMXW2E3Y' })).toContain('YT Crossfade');
+    expect(labels(base)).not.toContain('Crossfade');
+    expect(labels({ ...base, crossfadeyt: 'oGOLMXW2E3Y' })).toContain('Crossfade');
     // No video id in it, so there is nothing to embed
-    expect(labels({ ...base, crossfadeyt: '???' })).not.toContain('YT Crossfade');
-    expect(labels({ ...base, crossfadeyt: 'https://www.youtube.com/playlist?list=OLAK5uy_l9AX81oea4' })).not.toContain('YT Crossfade');
+    expect(labels({ ...base, crossfadeyt: '???' })).not.toContain('Crossfade');
+    expect(labels({ ...base, crossfadeyt: 'https://www.youtube.com/playlist?list=OLAK5uy_l9AX81oea4' })).not.toContain('Crossfade');
   });
 
   it('threads the root name into the utaite fallback', () => {
@@ -69,27 +69,60 @@ describe('Module:Album assembly', () => {
     );
 
   it('embeds the YouTube crossfade rather than printing the id', () => {
-    const html = tabContent({ ...base, crossfadeyt: 'oGOLMXW2E3Y' }, 'YT Crossfade');
+    const html = tabContent({ ...base, crossfadeyt: 'oGOLMXW2E3Y' }, 'Crossfade');
     expect(html).toContain('<<{{#ev:youtube|oGOLMXW2E3Y||inline|}}>>');
   });
 
   it('finds the video id in a messy crossfade value', () => {
     for (const v of ['z0cw7x9jno0&feature=youtu.be', 'v=z0cw7x9jno0', 'https://www.youtube.com/watch?v=z0cw7x9jno0&t=31s', 'https://youtu.be/z0cw7x9jno0']) {
-      expect(tabContent({ ...base, crossfadeyt: v }, 'YT Crossfade')).toContain('{{#ev:youtube|z0cw7x9jno0||inline|}}');
+      expect(tabContent({ ...base, crossfadeyt: v }, 'Crossfade')).toContain('{{#ev:youtube|z0cw7x9jno0||inline|}}');
     }
   });
 
   it('passes the YouTube description through', () => {
     const html = tabContent(
       { ...base, crossfadeyt: 'oGOLMXW2E3Y', ytxfddesc: 'Official crossfade' },
-      'YT Crossfade',
+      'Crossfade',
     );
     expect(html).toContain('{{#ev:youtube|oGOLMXW2E3Y||inline|Official crossfade}}');
   });
 
   it('embeds the NND crossfade', () => {
-    const html = tabContent({ ...base, crossfadennd: 'sm12345' }, 'NND Crossfade');
+    const html = tabContent({ ...base, crossfadennd: 'sm12345' }, 'Crossfade');
     expect(html).toContain('<<{{#ev:niconico|sm12345||inline|}}>>');
+  });
+
+  it('embeds the SoundCloud crossfade from any form of its address', () => {
+    const url = 'https://soundcloud.com/bu2fr6/0zrjktulc2ed';
+    for (const v of [url, `${url}/`, `${url}?si=abc&utm_source=clipboard`, 'http://www.soundcloud.com/bu2fr6/0zrjktulc2ed',
+      'https://m.soundcloud.com/bu2fr6/0zrjktulc2ed', 'soundcloud.com/bu2fr6/0zrjktulc2ed', 'bu2fr6/0zrjktulc2ed']) {
+      const o = { ...base, crossfadesc: v, scxfddesc: 'Official' };
+      expect(tabContent(o, 'Crossfade')).toContain(`<<{{#ev:soundcloud|${url}|640x300|inline|Official}}>>`);
+      expect(m.eval(`M._soundcloudCheck(${luaTable(o)})`)).toBe('');
+    }
+    expect(tabContent({ ...base, crossfadesc: 'user/sets/name' }, 'Crossfade')).toContain('|https://soundcloud.com/user/sets/name|');
+    expect(tabContent({ ...base, crossfadesc: 'user/track/s-AbC123' }, 'Crossfade')).toContain('|https://soundcloud.com/user/track/s-AbC123|');
+  });
+
+  it('shows no SoundCloud player without a track, and lists the page', () => {
+    for (const v of ['???', 'https://soundcloud.com/bu2fr6', 'https://on.soundcloud.com/AbCdE', 'https://example.org/a/b', 'a/b|c']) {
+      const o = { ...base, xfdsc: v };
+      expect(tabContent(o, 'Crossfade')).toBe('');
+      expect(m.eval(`M._soundcloudCheck(${luaTable(o)})`)).toBe('[[Category:Albums with unreadable SoundCloud links]]');
+    }
+    expect(m.eval(`M._soundcloudCheck(${luaTable({ ...base, xfdsc: '' })})`)).toBe('');
+  });
+
+  it('puts every crossfade player in one tab, named when there are several', () => {
+    const one = tabContent({ ...base, xfdn: 'sm12345' }, 'Crossfade');
+    expect(one).not.toContain('<h5>');
+    const o = { ...base, xfdy: 'oGOLMXW2E3Y', xfdn: 'sm12345', xfdsc: 'bu2fr6/0zrjktulc2ed' };
+    expect(m.eval(`#${buildX(o)}.tabs`)).toBe('2');
+    const all = tabContent(o, 'Crossfade');
+    expect(all.match(/<h5>\w+<\/h5><<\{\{#ev:\w+/g)).toEqual([
+      '<h5>YouTube</h5><<{{#ev:youtube', '<h5>Niconico</h5><<{{#ev:niconico', '<h5>SoundCloud</h5><<{{#ev:soundcloud',
+    ]);
+    expect(all.match(/Crossfade Preview/g)).toHaveLength(1);
   });
 
   it('embeds the Spotify album, which the first cut dropped', () => {
@@ -117,7 +150,7 @@ describe('Module:Album assembly', () => {
   });
 
   it('keeps the crossfade heading from the old template', () => {
-    const html = tabContent({ ...base, crossfadeyt: 'oGOLMXW2E3Y' }, 'YT Crossfade');
+    const html = tabContent({ ...base, crossfadeyt: 'oGOLMXW2E3Y' }, 'Crossfade');
     expect(html).toContain('Crossfade Preview');
   });
 });

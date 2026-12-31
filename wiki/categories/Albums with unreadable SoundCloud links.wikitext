@@ -1,0 +1,4 @@
+__HIDDENCAT__
+Pages with an {{tl|Album}} whose <code>crossfadesc</code> (<code>xfdsc</code>) is not the address of a SoundCloud track or set, so no player is shown.
+
+To fix: open the crossfade on SoundCloud and copy the full address, for example <code><nowiki>https://soundcloud.com/bu2fr6/0zrjktulc2ed</nowiki></code>. Short links (<code>on.soundcloud.com</code>) and links to a profile don't work.

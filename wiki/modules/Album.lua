@@ -18,7 +18,10 @@ end
 -- in step.
 local ALBUM_SHORT = {
   xfdy  = 'crossfadeyt',
+  xfdyt = 'crossfadeyt',
   xfdn  = 'crossfadennd',
+  xfdnnd = 'crossfadennd',
+  xfdsc = 'crossfadesc',
   at    = 'albumtitle',
   ojt   = 'officialjaptitle',
   ort   = 'officialromtitle',
@@ -37,6 +40,7 @@ local ALBUM_TYPOS = {
   cossradenndid    = 'crossfadennd',
   crossdafenndid   = 'crossfadennd',
   crossfadend      = 'crossfadennd',
+  crossfadesoundcloud = 'crossfadesc',
   daterealeased    = 'datereleased',
   releasedate      = 'datereleased',
   albumartist      = 'albumartist',
@@ -524,6 +528,24 @@ local function niconicoId(v)
   return string.match(v, '(%l%l%d+)') or string.match(v, '^(%d+)') or ''
 end
 
+--- The full address of a SoundCloud track or set, or '' when there is none.
+-- The player only takes "https://soundcloud.com/user/track", so other ways to
+-- write it (m., www., http, no address at all: "user/track") are brought to
+-- that. A profile has nothing to play, and an on.soundcloud.com short link
+-- cannot be followed from here.
+local function soundcloudUrl(v)
+  v = p._clean(v):gsub('[?#].*$', '')
+  local path = string.match(v, '^https?://(.+)$') or v
+  path = path:gsub('^www%.', ''):gsub('^m%.', ''):gsub('^soundcloud%.com/', ''):gsub('/+$', '')
+  local parts = mw.text.split(path, '/', true)
+  if #parts < 2 or #parts > 5 then return '' end
+  for i, part in ipairs(parts) do
+    -- A dot in the first part is another site's domain
+    if not string.match(part, i == 1 and '^[%w_-]+$' or '^[%w_.-]+$') then return '' end
+  end
+  return 'https://soundcloud.com/' .. path
+end
+
 -- Covers are effectively always 1:1. An explicit pixel width is used instead
 -- of |thumb| because thumb size follows each reader's own preference, which
 -- is why the current desktop cover can be cropped by overflow:hidden.
@@ -769,26 +791,32 @@ function p._build(args, root, expand)
     tabs[#tabs + 1] = { label = 'Streaming', content = table.concat(parts) }
   end
 
-  --- Renders one crossfade tab through the given embed service.
-  local function crossfade(label, service, id, description)
-    tabs[#tabs + 1] = {
+  -- One tab for every crossfade player the album has.
+  local players = {}
+  local function crossfade(label, service, id, description, size)
+    if id == '' then return end
+    players[#players + 1] = {
       label = label,
-      content = '<div class="album-crossfade">'
-        .. '<h4>Crossfade Preview</h4>'
-        .. '<p>Listen to a preview of the entire album below:</p>'
-        .. expand('{{#ev:' .. service .. '|' .. id .. '||inline|' .. description .. '}}')
-        .. '</div>',
+      embed = expand('{{#ev:' .. service .. '|' .. id .. '|' .. (size or '') .. '|inline|' .. p._clean(description) .. '}}'),
     }
   end
+  crossfade('YouTube', 'youtube', youtubeId(args.crossfadeyt), args.ytxfddesc)
+  crossfade('Niconico', 'niconico', niconicoId(args.crossfadennd), args.nndxfddesc)
+  -- EmbedVideo's own height for SoundCloud (496) is far too tall for one track
+  crossfade('SoundCloud', 'soundcloud', soundcloudUrl(args.crossfadesc), args.scxfddesc, '640x300')
 
-  local yt = youtubeId(args.crossfadeyt)
-  if yt ~= '' then
-    crossfade('YT Crossfade', 'youtube', yt, p._clean(args.ytxfddesc))
-  end
-
-  local nnd = niconicoId(args.crossfadennd)
-  if nnd ~= '' then
-    crossfade('NND Crossfade', 'niconico', nnd, p._clean(args.nndxfddesc))
+  if #players > 0 then
+    local parts = {
+      '<div class="album-crossfade"><h4>Crossfade Preview</h4>',
+      '<p>Listen to a preview of the entire album below:</p>',
+    }
+    for _, player in ipairs(players) do
+      -- A single player says by itself where it is from
+      if #players > 1 then parts[#parts + 1] = '<h5>' .. player.label .. '</h5>' end
+      parts[#parts + 1] = player.embed
+    end
+    parts[#parts + 1] = '</div>'
+    tabs[#tabs + 1] = { label = 'Crossfade', content = table.concat(parts) }
   end
 
   -- Free text above and below the tabs. The newline after the opening tag
@@ -1009,11 +1037,17 @@ function p._dateCheck(args)
 	return date ~= '' and p._year(date) == '' and '[[Category:Albums with unreadable dates]]' or ''
 end
 
+--- A SoundCloud crossfade that cannot be played gives no tab, so the page goes into a category.
+function p._soundcloudCheck(args)
+	local v = p._clean(normaliseArgs(args or {}).crossfadesc)
+	return v ~= '' and soundcloudUrl(v) == '' and '[[Category:Albums with unreadable SoundCloud links]]' or ''
+end
+
 --- Entry point.
 function p.main(frame)
   local args = require('Module:Arguments').getArgs(frame)
   local title = mw.title.getCurrentTitle()
-  local check = title.namespace == 0 and p._dateCheck(args) or ''
+  local check = title.namespace == 0 and (p._dateCheck(args) .. p._soundcloudCheck(args)) or ''
   if string.lower(p._clean(args.variant)) == 'legacy' then
     return renderLegacyDesign(frame, args) .. check
   end

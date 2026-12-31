@@ -93,19 +93,25 @@ const TARGETS: Target[] = [
   // Template:Album then switches its pages (309 articles and the group categories). Rolling that back is one edit:
   // put |variant=legacy back into Template:Album.
   {
+    page: 'Category:Albums with unreadable SoundCloud links',
+    file: 'wiki/categories/Albums with unreadable SoundCloud links.wikitext',
+    mode: 'replace',
+    summary: 'Tracking category for the crossfadesc parameter of Template:Album',
+  },
+  {
     // The repo is authoritative for this one: it originated here and every
     // live revision so far was pasted from it. The dry run still reports any
     // line that would be lost, which would reveal an edit made on-wiki.
     page: 'Module:Album',
     file: 'wiki/modules/Album.lua',
     mode: 'replace',
-    summary: 'Album: short parameter names (t1t, xfdy, ...); older album-level spellings are read again',
+    summary: 'Album: SoundCloud crossfades (crossfadesc, short: xfdsc), xfdyt and xfdnnd as short names; all crossfade players share one tab',
   },
   {
     page: 'Template:Album/doc',
     file: 'wiki/templates/Album/doc.wikitext',
     mode: 'replace',
-    summary: 'Document the short parameter names',
+    summary: 'Document crossfadesc (xfdsc) and the shared Crossfade tab',
   },
   {
     page: 'Template:Album',
@@ -117,7 +123,7 @@ const TARGETS: Target[] = [
     page: 'Template:Album/preload',
     file: 'wiki/templates/Album/preload.wikitext',
     mode: 'replace',
-    summary: 'Add playlistyt',
+    summary: 'Add crossfadesc',
   },
   {
     page: 'Category:Units with Albums or Singles',

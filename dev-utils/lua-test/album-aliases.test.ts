@@ -11,7 +11,7 @@ const TRACK_SHORT: Record<string, string> = {
   a: 'arranger', g: 'group', len: 'length', op: 'otherprod',
 };
 const ALBUM_SHORT: Record<string, string> = {
-  xfdy: 'crossfadeyt', xfdn: 'crossfadennd', at: 'albumtitle', ojt: 'officialjaptitle',
+  xfdy: 'crossfadeyt', xfdyt: 'crossfadeyt', xfdn: 'crossfadennd', xfdnnd: 'crossfadennd', xfdsc: 'crossfadesc', at: 'albumtitle', ojt: 'officialjaptitle',
   ort: 'officialromtitle', oet: 'officialengtitle', date: 'datereleased', art: 'albumartist',
   catno: 'catalognumber', spid: 'spotifyalbumid', plyt: 'playlistyt',
 };
@@ -81,17 +81,23 @@ describe('Module:Album short parameter names', () => {
       at: 'My Album', date: 'July 7, 2024', art: 'Painter', catno: 'LGIN-1', ort: 'Romaji',
       xfdy: '7oYbEQ1_pjg', xfdn: 'sm20071610', spid: '3y5m8YvNm0yGHYoi4ada4V',
     });
-    for (const s of ['My Album', 'July 7, 2024', 'Painter', 'LGIN-1', 'Romaji', 'YT Crossfade',
-      '7oYbEQ1_pjg', 'NND Crossfade', 'sm20071610', '3y5m8YvNm0yGHYoi4ada4V']) {
+    for (const s of ['My Album', 'July 7, 2024', 'Painter', 'LGIN-1', 'Romaji', '>Crossfade Preview<',
+      '7oYbEQ1_pjg', 'sm20071610', '3y5m8YvNm0yGHYoi4ada4V']) {
       expect(out).toContain(s);
     }
+  });
+
+  it.each(['crossfadesc', 'crossfadesoundcloud', 'crossfadeSoundCloud', 'xfdsc'])('reads the SoundCloud crossfade from %s', (name) => {
+    const out = html({ at: 'A', [name]: 'https://soundcloud.com/bu2fr6/0zrjktulc2ed' });
+    expect(out).toContain('>Crossfade Preview<');
+    expect(out).toContain('https://soundcloud.com/bu2fr6/0zrjktulc2ed');
   });
 
   it('reads the older album spellings live pages still use', () => {
     const out = html({
       albumtitle: 'A', crossfadeYTID: '7oYbEQ1_pjg', crossfadeNNDID: 'sm20071610', albumArtist: 'Painter',
     });
-    for (const s of ['YT Crossfade', 'NND Crossfade', 'Painter']) expect(out).toContain(s);
+    for (const s of ['7oYbEQ1_pjg', 'sm20071610', 'Painter']) expect(out).toContain(s);
   });
 
   it('reads short names in the legacy design too', () => {
