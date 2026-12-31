@@ -235,13 +235,19 @@
         const showAll = el('button', 'sle-link', 'Show all');
         showAll.type = 'button';
         showAll.hidden = true;
+        const summary = el('input', 'sle-input sle-summary');
+        summary.type = 'text';
+        summary.maxLength = root.SonglistEditModel.SUMMARY_MAX;
+        summary.title = 'Edit summary';
+        summary.setAttribute('aria-label', 'Edit summary');
+        let shownSummary = '';   // the default last put in the box
         const discardBtn = el('button', 'sle-btn', 'Discard');
         discardBtn.type = 'button';
         const reviewBtn = el('button', 'sle-btn', 'Review');
         reviewBtn.type = 'button';
         const commitBtn = el('button', 'sle-btn sle-btn--primary', 'Commit');
         commitBtn.type = 'button';
-        bar.append(barText, showAll, el('span', 'sle-spacer'), discardBtn, reviewBtn, commitBtn);
+        bar.append(barText, showAll, summary, discardBtn, reviewBtn, commitBtn);
 
         container.textContent = '';
         const scroller = el('div', 'sle-grid-scroll');   // sideways scroll when the space beside the infobox is narrow
@@ -503,6 +509,17 @@
         }
 
         // ── bars ──────────────────────────────────────────────────────
+        // Keeps the default summary up to date until the editor writes their own.
+        // An emptied box is only filled again once they leave it.
+        function updateSummary() {
+            const text = model.defaultSummary();
+            const left = summary.value.trim() === '' && document.activeElement !== summary;
+            summary.placeholder = text;
+            if (!left && summary.value !== shownSummary) return;
+            shownSummary = text;
+            summary.value = text;
+        }
+
         function updateBars() {
             const nSel = Object.keys(selected).length;
             bulk.hidden = nSel === 0;
@@ -524,6 +541,7 @@
                 (hidden ? ' · ' + hidden + ' hidden by the current filter' : '') +
                 (draftOk ? ' · draft saved on this device' : ' · draft can\'t be saved on this device');
             showAll.hidden = hidden === 0;
+            updateSummary();
             const errors = ctx.blockers().length;
             commitBtn.disabled = saving || errors > 0;
             commitBtn.textContent = saving ? 'Saving…' : 'Commit';
@@ -622,6 +640,10 @@
         });
         showAll.addEventListener('click', resetView);
         clearBtn.addEventListener('click', function () { resetView(); search.focus(); });   // the button is gone now
+        summary.addEventListener('input', function () {
+            model.setSummary(summary.value === shownSummary ? '' : summary.value);
+        });
+        summary.addEventListener('blur', updateSummary);
         discardBtn.addEventListener('click', function () { ctx.onAction('discard'); });
         reviewBtn.addEventListener('click', function () { ctx.onAction('review'); });
         commitBtn.addEventListener('click', function () { ctx.onAction('commit'); });

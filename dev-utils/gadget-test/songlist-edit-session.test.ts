@@ -28,14 +28,16 @@ async function setup() {
   const wiki = {
     songs: [{ title: 'Kilmer', youtube_id: 'N2oCvXq3rOc', song_type: 'cover', upload_date: '2020-05-05', sort_index: 1 }] as any[],
     writes: 0,
+    summaries: [] as string[],
     failNext: false,
     toasts: [] as string[],
     replies: [] as Array<() => void>,
   };
   g.SonglistCRUDApi = {
     readJson: () => Promise.resolve({ songs: JSON.parse(JSON.stringify(wiki.songs)), timestamp: 't1', curtimestamp: 't2' }),
-    writeJson: (_p: string, songs: any[]) => {
+    writeJson: (_p: string, songs: any[], summary: string) => {
       wiki.writes++;
+      wiki.summaries.push(summary);
       wiki.songs = JSON.parse(JSON.stringify(songs));
       const fail = wiki.failNext;
       wiki.failNext = false;
@@ -170,5 +172,42 @@ describe('SonglistEdit left while it is still loading', () => {
     expect(document.querySelector('.sle-dialog')).toBeNull();
     expect(block.querySelector('.songlist-view-edit')).toBeNull();
     expect(Object.keys(localStorage)).toHaveLength(1);
+  });
+});
+
+describe('SonglistEdit custom summary', () => {
+  const write = (block: HTMLElement, text: string) => {
+    const box = block.querySelector('.sle-summary') as HTMLInputElement;
+    box.value = text;
+    box.dispatchEvent(new Event('input', { bubbles: true }));
+  };
+
+  it('is saved with the edit, named in the message, and gone for the next one', async () => {
+    const { block, wiki, button, reply } = await setup();
+    write(block, 'from the 2026 stream');
+    button('Commit').click();
+    await tick();
+    await reply();
+    expect(wiki.summaries).toEqual(['[SonglistCRUD] from the 2026 stream']);
+    expect(wiki.toasts).toContain('Saved: from the 2026 stream');
+    expect((block.querySelector('.sle-summary') as HTMLInputElement).value).not.toBe('from the 2026 stream');
+  });
+  it('is used by the Commit in Review too', async () => {
+    const { block, wiki, button } = await setup();
+    write(block, 'checked');
+    button('Review').click();
+    (document.querySelector('.sle-dialog [data-id="commit"]') as HTMLElement).click();
+    await tick();
+    await tick();
+    expect(wiki.summaries).toEqual(['[SonglistCRUD] checked']);
+  });
+  it('is still there after a failed save', async () => {
+    const { block, wiki, button, reply } = await setup();
+    write(block, 'keep me');
+    wiki.failNext = true;
+    button('Commit').click();
+    await tick();
+    await reply();
+    expect((block.querySelector('.sle-summary') as HTMLInputElement).value).toBe('keep me');
   });
 });

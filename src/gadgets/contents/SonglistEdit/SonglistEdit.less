@@ -216,6 +216,7 @@
     bottom: 0;
     z-index: 5;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 0.5em;
     margin-top: 0.5em;
@@ -224,8 +225,12 @@
     border-radius: 6px;
     background: var(--background-color-base, #fff);
 
-    .sle-spacer { flex: 1; }
+    .sle-summary { flex: 1 1 8em; min-width: 0; padding: 0.25em 0.5em; }
 }
+
+/* Citizen keeps 80px free at the bottom when it scrolls to something. The bar sits in that
+   space, so each letter typed in the summary scrolled the page further down. */
+html:has(.sle-summary:focus) { scroll-padding-bottom: 0; }
 
 /* ── dialogs ── */
 .sle-overlay {

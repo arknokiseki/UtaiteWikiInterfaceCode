@@ -185,3 +185,58 @@ describe('SonglistEditGrid focusCell', () => {
     expect(actions).toEqual([['details', 'b0', 'deleted_sites']]);
   });
 });
+
+describe('SonglistEditGrid summary box', () => {
+  const box = (c: HTMLElement) => c.querySelector('.sle-summary') as HTMLInputElement;
+  const type = (c: HTMLElement, text: string) => {
+    box(c).focus();
+    box(c).value = text;
+    box(c).dispatchEvent(new Event('input', { bubbles: true }));
+  };
+
+  it('starts with the default summary and follows the changes', () => {
+    const { c } = setup();
+    edit(c, 'b0', 'title', 'Kilmer!');
+    expect(box(c).value).toBe('1 changed (Kilmer!)');
+    edit(c, 'b2', 'title', 'Ori!');
+    expect(box(c).value).toBe('2 changed (Kilmer!, Ori!)');
+  });
+  it('keeps what the editor typed when more songs change', () => {
+    const { c, m } = setup();
+    edit(c, 'b0', 'title', 'Kilmer!');
+    type(c, 'typo fixes');
+    edit(c, 'b1', 'title', 'Your!');
+    expect(box(c).value).toBe('typo fixes');
+    expect(m.summary()).toBe('[SonglistCRUD] typo fixes');
+  });
+  it('stays empty while the editor is in it, then shows the default again', () => {
+    const { c, m, grid } = setup();
+    edit(c, 'b0', 'title', 'Kilmer!');
+    type(c, '');
+    grid.setDraftState(true);
+    expect(box(c).value).toBe('');
+    box(c).blur();
+    expect(box(c).value).toBe('1 changed (Kilmer!)');
+    expect(m.summary()).toBe('[SonglistCRUD] 1 changed (Kilmer!)');
+  });
+  it('updates an untouched default even when the box has the focus', () => {
+    const { c, m, grid } = setup();
+    edit(c, 'b0', 'title', 'Kilmer!');
+    box(c).focus();
+    m.set('b1', 'title', 'Your!');
+    grid.setDraftState(true);
+    expect(box(c).value).toBe('2 changed (Kilmer!, Your!)');
+  });
+  it('shows a hostile title or text as plain text', () => {
+    const { c } = setup();
+    edit(c, 'b0', 'title', '"><img src=x onerror=alert(1)>');
+    expect(box(c).value).toContain('"><img');
+    type(c, '"><script>alert(1)</script>');
+    expect(c.querySelector('.sle-commitbar img, .sle-commitbar script')).toBeNull();
+  });
+  it('has a name for screen readers and a length limit', () => {
+    const { c } = setup();
+    expect(box(c).getAttribute('aria-label')).toBe('Edit summary');
+    expect(box(c).maxLength).toBe(485);
+  });
+});

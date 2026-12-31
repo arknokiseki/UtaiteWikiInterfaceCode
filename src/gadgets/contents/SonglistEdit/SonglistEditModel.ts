@@ -15,6 +15,23 @@
     const SEP = String.fromCharCode(31);
     const FP_FIELDS = ['title', 'youtube_id', 'niconico_id', 'upload_date', 'version'];
 
+    // Starts every summary, so an edit made here can be told apart in the history.
+    const SUMMARY_TAG = '[SonglistCRUD] ';
+    const SUMMARY_MAX = 500 - SUMMARY_TAG.length;   // the wiki stores 500 characters
+
+    // One line of plain text: no control characters, no marks that turn the text
+    // around in the history, no half emoji (it can't be sent). HTML needs nothing
+    // here: the summary is only ever shown as text, and the wiki escapes it.
+    function cleanSummary(text: any): string {
+        const s = String(text === null || text === undefined ? '' : text)
+            .replace(/[\u0000-\u001F\u007F-\u009F\u2028\u2029]/g, ' ')
+            .replace(/[\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, '')
+            .replace(/[\uD800-\uDFFF]/gu, '')
+            .replace(/\s+/g, ' ')
+            .trim();
+        return Array.from(s).slice(0, SUMMARY_MAX).join('').trim();
+    }
+
     function clone(x: any) {
         return x === undefined ? undefined : JSON.parse(JSON.stringify(x));
     }
@@ -52,6 +69,7 @@
         const placement: Record<string, string> = {};
         const listeners: Array<() => void> = [];
         let newCount = 0;
+        let ownSummary = '';
 
         function changed() {
             listeners.slice().forEach(function (fn) { fn(); });
@@ -199,7 +217,7 @@
             return out;
         }
 
-        function summary() {
+        function defaultSummary() {
             const c = counts();
             const parts = [];
             if (c.added) parts.push(c.added + ' added');
@@ -210,8 +228,17 @@
                 const t = String(l.title);
                 return t.length > 40 ? t.slice(0, 39) + '…' : t;   // mark the cut so it does not read as a typo
             });
-            return '[SonglistCRUD] ' + parts.join(', ') +
-                ' (' + names.join(', ') + (lines.length > 3 ? ', …' : '') + ')';
+            return cleanSummary(parts.join(', ') +
+                ' (' + names.join(', ') + (lines.length > 3 ? ', …' : '') + ')');
+        }
+
+        // The editor's own summary; empty text goes back to the default.
+        function setSummary(text: any) {
+            ownSummary = cleanSummary(text);
+        }
+
+        function summary() {
+            return SUMMARY_TAG + (ownSummary || defaultSummary());
         }
 
         function toDraft(baseTimestamp: any) {
@@ -273,7 +300,8 @@
             setError: setError, errorOf: errorOf, allErrors: allErrors,
             addRow: addRow, remove: remove, restore: restore, revertRow: revertRow,
             setPlacement: setPlacement, placements: placements,
-            counts: counts, isDirty: isDirty, diffLines: diffLines, summary: summary,
+            counts: counts, isDirty: isDirty, diffLines: diffLines,
+            summary: summary, defaultSummary: defaultSummary, setSummary: setSummary,
             toDraft: toDraft, applyDraft: applyDraft, on: on,
         };
     }
@@ -384,7 +412,7 @@
         return { songs: songs, conflicts: conflicts, lostPlacements: lostPlacements };
     }
 
-    root.SonglistEditModel = { createModel: createModel, merge: merge, fingerprint: fingerprint, same: same };
+    root.SonglistEditModel = { createModel: createModel, merge: merge, fingerprint: fingerprint, same: same, SUMMARY_MAX: SUMMARY_MAX };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 export {};

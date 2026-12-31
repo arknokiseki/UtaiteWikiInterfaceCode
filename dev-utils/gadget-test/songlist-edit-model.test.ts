@@ -241,3 +241,43 @@ describe('SonglistEditModel merge', () => {
 
 // Makes this file a module, so its top-level names stay out of the other tests.
 export {};
+
+describe('SonglistEditModel custom summary', () => {
+  const summaryOf = (text: string) => {
+    const m = M().createModel([{ title: 'Kilmer' }]);
+    m.set('b0', 'version', 'acoustic');
+    m.setSummary(text);
+    return m.summary();
+  };
+  const DEFAULT = '[SonglistCRUD] 1 changed (Kilmer)';
+
+  it('uses the text, always behind the tool tag', () => {
+    expect(summaryOf('fix the VW link')).toBe('[SonglistCRUD] fix the VW link');
+  });
+  it.each(['', '   ', '\n\t', '\u202E'])('falls back to the default for %j', (text) => {
+    expect(summaryOf(text)).toBe(DEFAULT);
+  });
+  it('gives the default without the tag, for the text box', () => {
+    const m = M().createModel([{ title: 'Kilmer' }]);
+    m.set('b0', 'version', 'acoustic');
+    m.setSummary('mine');
+    expect(m.defaultSummary()).toBe('1 changed (Kilmer)');
+  });
+  it('turns line breaks and control characters into one space', () => {
+    expect(summaryOf('a\r\nb\u0000c\u2028d')).toBe('[SonglistCRUD] a b c d');
+  });
+  it('drops the marks that turn text around', () => {
+    expect(summaryOf('ab\u202Ecd\u2066e')).toBe('[SonglistCRUD] abcde');
+  });
+  it('drops half an emoji, which could not be sent', () => {
+    expect(summaryOf('ok \uD83D')).toBe('[SonglistCRUD] ok');
+  });
+  it('stays within the 500 characters the wiki stores', () => {
+    const out = summaryOf('🎵'.repeat(600));
+    expect(Array.from(out)).toHaveLength(500);
+    expect(() => encodeURIComponent(out)).not.toThrow();
+  });
+  it('leaves HTML as it was typed: it is only ever shown as text', () => {
+    expect(summaryOf('<img src=x onerror=alert(1)>')).toBe('[SonglistCRUD] <img src=x onerror=alert(1)>');
+  });
+});
