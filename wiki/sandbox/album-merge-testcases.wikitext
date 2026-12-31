@@ -1,0 +1,43 @@
+Test cases for the Template:Album merge. Each album renders through [[User:Arknomahounorobotto/sandbox/Album]], which invokes [[Module:Album/sandbox]].
+
+== Track suffixes ==
+Expected order: 14, 14-A (t14an override), 14b, 15. Aliases: Suffix_Test, Suffix_Test_~Order~.
+{{User:Arknomahounorobotto/sandbox/Album
+|albumtitle=Suffix Test ~Order~ (Limited)
+|datereleased=2026-10-08
+|t15title=Fifteen
+|t14btitle=Fourteen B
+|t14butaite=Singer B
+|t14bcomposer=Composer B
+|t14title=Fourteen
+|t14atitle=Fourteen A
+|t14an=14-A
+}}
+
+== Legacy keys with notoc ==
+Expected order: 1, 1b (utaite "Typo Singer" via trac1bsinger), 2 with an Arranger column. No heading; aliases: Legacy_Keys, Legacy_Keys_(Disc).
+{{User:Arknomahounorobotto/sandbox/Album
+|albumtitle=Legacy Keys (Disc)
+|notoc=true
+|track1title=One
+|track1btitle=One B
+|trac1bsinger=Typo Singer
+|track2title=Two
+|track2arranger=Arranger Two
+}}
+
+== Old Template:Album fields ==
+Expected: subtitle "Ekusutora · with Vocaloid"; Cover Art tab with the page gallery, then Main cover + 2 alternates (imagealt, image3) in the same Gallery style; Shops & Downloads tab holding only Downloads, two links.
+{{User:Arknomahounorobotto/sandbox/Album
+|albumtitle=Extras Test
+|officialromtitle=Ekusutora
+|albumdescr=with [[Vocaloid]]
+|type=unit
+|image=Pmaru loveholic.png
+|imagealt=Pmaru loveholic limited.png
+|image3=Pmaru sunny.png
+|gallery={{Gallery|Pmaru sunny voice drama.png|Page gallery item}}
+|download=https://example.org/download-one
+|download2=https://example.org/download-two
+|t1title=Only Track
+}}
