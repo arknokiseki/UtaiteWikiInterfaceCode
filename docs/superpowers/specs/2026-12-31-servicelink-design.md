@@ -1,6 +1,6 @@
 # One template for icon and logo links
 
-Date: 2026-12-31. Status: approved.
+Date: 2026-12-31. Status: live since 2026-12-31.
 
 ## Why
 
@@ -110,3 +110,11 @@ The old templates ignore `style`, so these edits go out first and change nothing
 - `{{yt}}`, `{{nnd}}` and `{{bb}}`, the icons in song lists (about 1,900 pages). They could use the module later.
 - New logo or icon files.
 - Repairing dead shop links.
+
+## Result
+
+- 4,952 different links were compared before publishing. No working address was lost; about 100 broken or hidden ones work again.
+- Pages edited: the 11 above, and `Dasoku/Discography`, where missing braces would have sent two links to the wrong shop.
+- The older `toranoana2`, `7net2`, `gamers2` and `awa-track` use the pictures of the same shop.
+- Also accepted: `www.` addresses, addresses in square brackets, and ids with `?name=value`.
+- `lagoa.jp` (THREE!) answers "410 Gone". Its links are kept, as `LType2` had them.
