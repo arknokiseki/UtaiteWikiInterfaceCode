@@ -1,11 +1,12 @@
 /** Puts the rows of a season together, checks them, and writes the list of seasons. */
-import type { Award, Row, Winner } from './read.ts';
+import type { Award, Prize, Row, Winner } from './read.ts';
 import type { SeasonInfo } from './seasons.ts';
 
 export interface Ranking {
   id: string; label: string; rows: Row[];
   /** Only where the producer chooses them. Otherwise the winner is the one with rank 1. */
   winners?: Winner[];
+  prize?: Prize;
 }
 export interface SeasonData {
   season: string; name: string; label: string; start?: string; end?: string; url?: string;
@@ -55,28 +56,14 @@ export function problemsOfOthers(rows: (Winner | Award)[]): string[] {
   });
 }
 
-const EDITS = ['uploader_romaji', 'title_romaji', 'article'] as const;
-
-/** What editors filled in on the wiki wins over the import. */
-export function keepEdits(fresh: SeasonData, live: SeasonData | null): SeasonData {
-  if (!live) return fresh;
-  const merge = <T extends Winner>(row: T, old: T | undefined): T => ({
-    // Once a video is deleted, only the wiki still knows its account
-    ...row, ...(!row.user && old?.user ? { user: old.user } : {}),
-    ...Object.fromEntries(EDITS.filter((field) => old?.[field]).map((field) => [field, old![field]])),
-  });
-  const same = (a: Award) => (b: Award): boolean => a.award === b.award && a.tier === b.tier && a.uploader === b.uploader && a.title === b.title;
+/** Once a video is deleted, only the wiki still knows its account. */
+export function keepAccounts(fresh: SeasonData, live: SeasonData | null): SeasonData {
+  const known = new Map(live ? [...live.rankings.flatMap((r) => [...r.rows, ...(r.winners ?? [])]), ...live.awards].filter((x) => x.video && x.user).map((x) => [x.video, x.user!]) : []);
+  const keep = <T extends Winner>(row: T): T => (!row.user && known.has(row.video) ? { ...row, user: known.get(row.video) } : row);
   return {
     ...fresh,
-    rankings: fresh.rankings.map((ranking) => {
-      const old = live.rankings.find((r) => r.id === ranking.id)?.rows ?? [];
-      const known = live.rankings.find((r) => r.id === ranking.id)?.winners ?? [];
-      const rows = ranking.rows.map((row) => merge(row, old.find((o) => o.video === row.video)));
-      // A winner with a place gets what was filled in there
-      const winners = ranking.winners?.map((w) => merge(merge(w, known.find((o) => o.video === w.video)), rows.find((o) => o.video === w.video)));
-      return { ...ranking, rows, ...(winners && { winners }) };
-    }),
-    awards: fresh.awards.map((award) => merge(award, live.awards?.find(same(award)))),
+    rankings: fresh.rankings.map((r) => ({ ...r, rows: r.rows.map(keep), ...(r.winners && { winners: r.winners.map(keep) }) })),
+    awards: fresh.awards.map(keep),
   };
 }
 

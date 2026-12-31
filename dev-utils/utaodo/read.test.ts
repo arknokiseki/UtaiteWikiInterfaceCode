@@ -20,7 +20,7 @@ const SITE_SAMPLE = `<section class="winner is-uta"><a class="ranking-card" href
 describe('CSV files of the earlier tool', () => {
   it('older files keep the Japanese name in uploader_rom', () => expect(csv({ rank: '2', video_id: 'sm40378252', uploader_rom: 'あらき' })).toEqual(
     { rank: 2, video: 'sm40378252', uploader: 'あらき', title: 'T' }));
-  it('newer files have both', () => expect(csv({ uploader_raw: 'あ', uploader_rom: 'A', title_rom: 'R' })).toMatchObject({ uploader: 'あ', uploader_romaji: 'A', title_romaji: 'R' }));
+  it('newer files: the Japanese name counts', () => expect(csv({ uploader_raw: 'あ', uploader_rom: 'A', title_rom: 'R' })).toEqual({ rank: 1, video: 'sm1', uploader: 'あ', title: 'T' }));
   it('an account if the source has one', () => expect(csv({ uploader_raw: 'A', account: '5' }).user).toBe('5'));
   it('names that the site skipped', () => {
     expect(csv({ video_id: 'sm42112643', uploader_raw: '投稿者名取得をスキップしました' }).uploader).toBe('KqI');
@@ -35,10 +35,10 @@ describe('CSV files of the earlier tool', () => {
 });
 
 describe('winners', () => {
-  const rows = [{ rank: 38, video: 'sm5', uploader: 'うに茶', title: 'T', title_romaji: 'R' }];
+  const rows = [{ rank: 38, video: 'sm5', uploader: 'うに茶', title: 'T' }];
   it('as in the ranking, or as written if they have no place', () => expect(winnersFromCsv(
     [{ video_id: 'sm5', uploader_raw: '', title_raw: '' }, { video_id: 'sm6', uploader_raw: 'Kili', title_raw: 'U' }], rows)).toEqual(
-    [{ video: 'sm5', uploader: 'うに茶', title: 'T', title_romaji: 'R' }, { video: 'sm6', uploader: 'Kili', title: 'U' }]));
+    [{ video: 'sm5', uploader: 'うに茶', title: 'T' }, { video: 'sm6', uploader: 'Kili', title: 'U' }]));
 });
 
 describe('official site', () => {

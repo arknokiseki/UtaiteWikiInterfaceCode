@@ -4,9 +4,6 @@ export interface Row {
   rank: number; video: string; uploader: string; title: string;
   /** Nico Nico account of the uploader */
   user?: string;
-  uploader_romaji?: string; title_romaji?: string;
-  /** Page name, for somebody whose account isn't in an infobox */
-  article?: string;
 }
 /** A winner whom the producer chose; not everybody of them is in the ranking */
 export type Winner = Omit<Row, 'rank'>;
@@ -55,6 +52,9 @@ export function parseCsv(text: string): Record<string, string>[] {
   return rows.map((row) => Object.fromEntries(head.map((name, i) => [name, row[i] ?? ''])));
 }
 
+/** The song that a producer wrote for the winner */
+export interface Prize { video: string; title: string }
+
 export function winnersFromCsv(records: Fields[], rows: Row[]): Winner[] {
   return records.map((record) => {
     const { rank: _, ...ranked } = rows.find((row) => row.video === record.video_id) ?? { rank: 0, video: clean(record.video_id), ...people(record) };
@@ -66,11 +66,8 @@ export function winnersFromCsv(records: Fields[], rows: Row[]): Winner[] {
 function people(record: Fields): Pick<Row, 'uploader' | 'title'> & Partial<Row> {
   const written = clean(record.uploader_raw);
   const raw = written === SKIPPED ? NAMES[clean(record.video_id)] ?? '' : written;
-  const rom = unlink(clean(record.uploader_rom));
-  return {
-    uploader: raw || rom, title: clean(record.title_raw),
-    ...some({ uploader_romaji: raw ? rom : '', title_romaji: clean(record.title_rom) }),
-  };
+  // Romanized names are not read: they are in Module:Utaodo Collection/names.json, by account
+  return { uploader: raw || unlink(clean(record.uploader_rom)), title: clean(record.title_raw) };
 }
 
 export function rowsFromCsv(records: Fields[]): Row[] {

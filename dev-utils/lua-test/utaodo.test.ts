@@ -107,6 +107,59 @@ describe('Module:Utaodo Collection season', () => {
     `(function() local x, y = M._around(${toLua(seasons)}, '${slug}'); return { x and x.slug or '-', y and y.slug or '-' } end)()`)).toEqual(out));
 });
 
+describe('Module:Utaodo Collection names', () => {
+  const names = `{ singers = { ['5'] = { name = 'Arare', article = 'Sou' }, [7] = { name = 'Nana' }, ['8'] = 'broken' }, videos = { sm1 = { title = 'Song' }, sm2 = { name = 'Gone', title = '' } } }`;
+  const named = (row: object) => m.json(`M._applyNames(${toLua(row)}, ${names})`);
+  it('by account, in every place', () => expect(named({ user: '5', video: 'sm9', uploader: 'あられ', title: 'T' }))
+    .toEqual({ user: '5', video: 'sm9', uploader: 'あられ', title: 'T', uploader_romaji: 'Arare', article: 'Sou' }));
+  it('accounts that Lua gets as numbers', () => expect(named({ user: '7', video: 'sm9' })).toMatchObject({ uploader_romaji: 'Nana' }));
+  it('the title by video', () => expect(named({ user: '9', video: 'sm1' })).toEqual({ user: '9', video: 'sm1', title_romaji: 'Song' }));
+  it('a name by video only without an account', () => {
+    expect(named({ video: 'sm2' })).toEqual({ video: 'sm2', uploader_romaji: 'Gone' });
+    expect(named({ user: '9', video: 'sm2' })).toEqual({ user: '9', video: 'sm2' });
+  });
+  it('broken or missing entries change nothing', () => {
+    expect(named({ user: '8', video: '' })).toEqual({ user: '8', video: '' });
+    expect(m.json(`M._applyNames({ user = '5' }, {})`)).toEqual({ user: '5' });
+    expect(m.json(`M._applyNames({ user = '5' }, { singers = 'x', videos = false })`)).toEqual({ user: '5' });
+  });
+  it('rows say whose they are, for the editor', () => {
+    const t = m.eval(`M._table({label='X',rows={{rank=1,video='sm9',user='5',uploader='A',title='T'},{rank=2,video='x" onclick="',user='6 a',uploader='B',title='U'}}}, {})`);
+    expect(t).toContain('|- data-video="sm9" data-user="5"\n');
+    expect(t).not.toContain('onclick');
+    expect(t).not.toContain('6 a');
+  });
+});
+
+describe('Module:Utaodo Collection prize songs', () => {
+  const data = { rankings: [{ label: 'Chinozo', winners: [{ video: 'sm5', uploader: 'さじま', title: 'T' }], rows: [], prize: { video: 'sm46559909', title: 'ヒラリヒラリ' } }] };
+  it('under the winner, linked to the video', () => {
+    const out = m.eval(`M._winners(${toLua(data)}, {}, {})`);
+    expect(out).toContain('rowspan="2" | Chinozo');
+    expect(out).toMatch(/Prize song[\s\S]*\[https:\/\/www\.nicovideo\.jp\/watch\/sm46559909 ヒラリヒラリ\]/);
+  });
+  it('or to the page about it', () => {
+    const out = m.eval(`M._winners(${toLua(data)}, {}, { sm46559909 = 'Chinozo/Songs/Hirari' })`);
+    expect(out).toContain('[[Chinozo/Songs/Hirari|ヒラリヒラリ]]');
+  });
+});
+
+describe('Module:Utaodo Collection wanted', () => {
+  const place = (season: string, account: string | undefined, placeNo: number, more: object = {}) => ({ season, ranking: 'Top 100', place: placeNo, account, singer: `N${account}`, ...more });
+  const wanted = (rows: object[], least = 2, accounts = '{}') => m.json(`M._wanted(${toLua(rows)}, ${accounts}, ${least})`) as any[];
+  it('by seasons, then places', () => {
+    const out = wanted([place('2025-autumn', '1', 9), place('2025-spring', '1', 3, { ranking: 'Rookie' }), place('2025-spring', '1', 30),
+      place('2025-autumn', '2', 1), place('2025-spring', '2', 5, { award: 'Winner' }), place('2025-autumn', '3', 1)]);
+    expect(out.map((x) => [x.row.account, x.seasons, x.places, x.best.place, x.best.ranking, x.wins])).toEqual([['1', 2, 3, 3, 'Rookie', 0], ['2', 2, 2, 1, 'Top 100', 2]]);
+  });
+  it('not those with an article, or without an account', () => {
+    const rows = [place('2025-autumn', '1', 1), place('2025-spring', '1', 1), place('2025-autumn', undefined, 1), place('2025-spring', undefined, 1)];
+    expect(wanted(rows, 2, `{ ['1'] = 'Sou' }`)).toEqual([]);
+    expect(wanted([{ ...rows[0], article: 'Sou' }, rows[1]], 2)).toEqual([]);
+  });
+  it('the newest name', () => expect(wanted([place('2024-spring', '1', 1, { singer: 'Old' }), place('2026-spring', '1', 9, { singer: 'New' }), place('2025-spring', '1', 9)])[0].row.singer).toBe('New'));
+});
+
 describe('Module:Utaodo Collection results', () => {
   const slugs = (rows: object[]) => (m.json(`M._sortResults(${toLua(rows)})`) as any[]).map((r) => `${r.season} ${r.place ?? r.award}`);
   it('newest first, awards last', () => expect(slugs([{ season: '2025-spring', place: 1 }, { season: '2025-autumn', award: 'X' },

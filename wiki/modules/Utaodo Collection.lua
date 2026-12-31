@@ -6,19 +6,23 @@
 --                                   Module:Utaodo Collection/2026/Autumn/data.json
 --   {{Utaodo Collection seasons}}   all seasons with their winners            (p.seasons)
 --   {{Utaodo Collection results}}   the results of one utaite                 (p.results)
+--   {{Utaodo Collection wanted}}    singers who often rank, without article   (p.wanted)
 --
 -- The season pages save every place in Bucket:Utaodo results. Names link to an article
 -- by their Nico Nico account (Bucket:Social accounts), never by the name alone: many
 -- singers have the same one. Names and titles come from strangers, so all of them go
--- through text().
+-- through text(). Romanized names and titles are in Module:Utaodo Collection/names.json,
+-- by account and by video. The gadget UtaodoNames edits it.
 --------------------------------------------------------------------------------
 
 local p = {}
 
 local SEASONS = 'Module:Utaodo Collection/seasons'
+local NAMES = 'Module:Utaodo Collection/names.json'
 local BUCKET = 'utaodo_results'
 local MOST_ROWS = 5000 -- the most Bucket gives at once
 local MOST_RESULTS = 8 -- in an article; the others are folded
+local LEAST_SEASONS = 5 -- to be on the list of singers without an article
 local MAIN = { 'Top 100', 'Rookie', 'Group' } -- the winners in the overview
 
 local function text(s) return mw.text.nowiki(mw.text.trim(s or '')) end
@@ -58,9 +62,13 @@ local pages = {}
 function p._page(name)
 	if not filled(name) then return nil end
 	if pages[name] == nil then
-		local title = mw.title.new(name)
-		if title and title.isRedirect then title = title.redirectTarget end
-		pages[name] = title and title.exists and title.prefixedText or false
+		-- MediaWiki stops a page that asks for too many others; then the name stays text
+		local ok, found = pcall(function()
+			local title = mw.title.new(name)
+			if title and title.isRedirect then title = title.redirectTarget end
+			return title and title.exists and title.prefixedText
+		end)
+		pages[name] = ok and found or false
 	end
 	return pages[name] or nil
 end
@@ -86,8 +94,43 @@ function p._own(rows, page)
 end
 
 --------------------------------------------------------------------------------
+-- Romanized names and titles
+--------------------------------------------------------------------------------
+
+--- What editors filled in, or an empty table.
+local function readNames()
+	local title = mw.title.new(NAMES)
+	local ok, names = pcall(mw.text.jsonDecode, title and title:getContent() or '')
+	return ok and type(names) == 'table' and names or {}
+end
+
+--- Fills in the romanized name, the article and the romanized title of a row. A name
+--- belongs to an account, because two singers can have the same one. Only a row without
+--- an account (its video is gone) has its name by video.
+function p._applyNames(row, names)
+	local function entry(list, key)
+		if type(list) ~= 'table' or not filled(key) then return {} end
+		-- An account comes out of the JSON as a number
+		local found = list[key] or list[tonumber(key)]
+		return type(found) == 'table' and found or {}
+	end
+	local video = entry(names.videos, row.video)
+	local singer = filled(row.user) and entry(names.singers, row.user) or video
+	row.uploader_romaji = filled(singer.name) or row.uploader_romaji
+	row.article = filled(singer.article) or row.article
+	row.title_romaji = filled(video.title) or row.title_romaji
+	return row
+end
+
+--------------------------------------------------------------------------------
 -- Cells and tables
 --------------------------------------------------------------------------------
+
+--- The start of a table row; the editor reads whose it is.
+local function rowStart(row)
+	local video, user = row.video or '', row.user or ''
+	return '|-' .. (video:find('^[sn][mo]%d+$') and ' data-video="' .. video .. '"' or '') .. (user:find('^%d+$') and ' data-user="' .. user .. '"' or '')
+end
 
 function p._singer(row, accounts)
 	local page = p._article(row, accounts)
@@ -111,7 +154,7 @@ function p._table(ranking, accounts)
 ! Singer
 ! Video]==] }
 	for _, row in ipairs(ranking.rows) do
-		out[#out + 1] = string.format('|-\n| %d\n| %s\n| %s', row.rank, p._singer(row, accounts), p._video(row))
+		out[#out + 1] = string.format('%s\n| %d\n| %s\n| %s', rowStart(row), row.rank, p._singer(row, accounts), p._video(row))
 	end
 	return table.concat(out, '\n') .. '\n|}'
 end
@@ -119,7 +162,7 @@ end
 function p._awards(awards, accounts)
 	local out = { '{| class="wikitable dataTable udc-table"\n! Award\n! Prize\n! Singer\n! Song' }
 	for _, row in ipairs(awards) do
-		out[#out + 1] = string.format('|-\n| %s\n| %s\n| %s\n| %s', text(row.award), text(row.tier), p._singer(row, accounts), p._video(row))
+		out[#out + 1] = string.format('%s\n| %s\n| %s\n| %s\n| %s', rowStart(row), text(row.award), text(row.tier), p._singer(row, accounts), p._video(row))
 	end
 	return table.concat(out, '\n') .. '\n|}'
 end
@@ -141,8 +184,10 @@ function p._dates(start, finish)
 	return string.format('%d–%s', d1, to)
 end
 
---- The first place, or in the categories of guest producers those whom they chose.
-function p._winners(data, accounts)
+--- The first place, or in the categories of guest producers those whom they chose, and
+--- the song that the producer wrote for them.
+--- @param songs table video → page, of Bucket:Original songs
+function p._winners(data, accounts, songs)
 	local out = {}
 	for _, ranking in ipairs(data.rankings) do
 		local first, ranked = {}, {}
@@ -154,9 +199,15 @@ function p._winners(data, accounts)
 		for i, winner in ipairs(winners) do
 			-- What editors add to the row in the ranking counts here too
 			local row = ranked[winner.video] or winner
-			local label = i > 1 and '' or string.format('! scope="row"%s | %s%s\n', #winners > 1 and ' rowspan="' .. #winners .. '"' or '',
+			local lines = #winners + (ranking.prize and 1 or 0)
+			local label = i > 1 and '' or string.format('! scope="row"%s | %s%s\n', lines > 1 and ' rowspan="' .. lines .. '"' or '',
 				ranking.label, ranking.winners and sub('chosen by the producer') or '')
-			out[#out + 1] = string.format('|-\n%s| %s\n| %s', label, p._singer(row, accounts), p._video(row))
+			out[#out + 1] = string.format('%s\n%s| %s\n| %s', rowStart(row), label, p._singer(row, accounts), p._video(row))
+		end
+		local prize = #winners > 0 and ranking.prize
+		if prize then
+			local page = songs and songs[prize.video]
+			out[#out + 1] = '|-\n| class="udc-prize" | Prize song\n| ' .. (page and '[[' .. page .. '|' .. text(prize.title) .. ']]' or p._video(prize))
 		end
 	end
 	return '{| class="udc-winners"\n|+ Winners\n' .. table.concat(out, '\n') .. '\n|}'
@@ -255,8 +306,32 @@ local function broken(page)
 	return '<strong class="error">The data of this season is missing or broken: ' .. link(page) .. '</strong>'
 end
 
+--- Does something with every row of a season.
+local function eachRow(data, act)
+	for _, ranking in ipairs(data.rankings) do
+		for _, row in ipairs(ranking.rows) do act(row) end
+		for _, row in ipairs(ranking.winners or {}) do act(row) end
+	end
+	for _, row in ipairs(data.awards or {}) do act(row) end
+end
+
+--- Original song pages by their video.
+local function songPages(data)
+	local out = {}
+	for _, ranking in ipairs(data.rankings) do
+		if ranking.prize then
+			for _, song in ipairs(mw.bucket('original_songs').select('page_name', 'niconico').limit(MOST_ROWS).run()) do
+				if song.niconico then out[song.niconico] = song.page_name end
+			end
+			return out
+		end
+	end
+	return out
+end
+
 local function draw(frame, data, siteLink)
-	local accounts = allAccounts()
+	local accounts, names = allAccounts(), readNames()
+	eachRow(data, function(row) p._applyNames(row, names) end)
 	local tabs = {}
 	for i, ranking in ipairs(data.rankings) do
 		tabs[i] = '|-|' .. ranking.label .. '=\n' .. p._table(ranking, accounts) .. '\n'
@@ -265,7 +340,9 @@ local function draw(frame, data, siteLink)
 
 	return table.concat{
 		-- No headings: on phones the skin folds every section, and the page would look empty
-		header(data, siteLink), '\n', p._winners(data, accounts), '\n', frame:extensionTag('tabber', table.concat(tabs)),
+		header(data, siteLink), '\n', p._winners(data, accounts, songPages(data)),
+		-- The gadget UtaodoNames puts its button here
+		'\n<div class="js-utaodo-names"></div>\n', frame:extensionTag('tabber', table.concat(tabs)),
 		hasShared(data, accounts) and '[[Category:Utaodo Collection pages with accounts to check]]' or '',
 	}
 end
@@ -305,11 +382,11 @@ end
 
 function p.seasons()
 	rebuildHourly()
-	local accounts, first = allAccounts(), {}
+	local accounts, names, first = allAccounts(), readNames(), {}
 	for _, row in ipairs(allRows(function()
 		return mw.bucket(BUCKET).select('season', 'ranking', 'singer', 'account', 'article', 'video', 'title').where('place', 1)
 	end)) do
-		if row.ranking then first[row.season .. '|' .. row.ranking] = fromBucket(row) end
+		if row.ranking then first[row.season .. '|' .. row.ranking] = p._applyNames(fromBucket(row), names) end
 	end
 
 	local out = { '{| class="wikitable udc-seasons"\n! Season !! ' .. table.concat(MAIN, ' !! ') }
@@ -384,7 +461,7 @@ function p._results(rows, seasons)
 		.. '</div>'
 end
 
-local RESULT = { 'season', 'ranking', 'place', 'award', 'tier', 'video', 'title', 'account', 'article' }
+local RESULT = { 'season', 'ranking', 'place', 'award', 'tier', 'video', 'title', 'singer', 'account', 'article' }
 
 function p.results(frame)
 	rebuildHourly()
@@ -408,11 +485,71 @@ function p.results(frame)
 		end
 	end
 
-	local out = p._results(p._mine(rows, page, own), mw.loadData(SEASONS))
+	local mine, names = p._mine(rows, page, own), readNames()
+	for _, row in ipairs(mine) do row.title_romaji = p._applyNames({ video = row.video }, names).title_romaji end
+	local out = p._results(mine, mw.loadData(SEASONS))
 	if out == '' then
 		mw.addWarning('There are no Utaodo Collection results for "' .. text(page) .. '". They are found by the Nico Nico account in the infobox.')
 	end
 	return out
+end
+
+--------------------------------------------------------------------------------
+-- Lists for editors
+--------------------------------------------------------------------------------
+
+--- Singers in at least so many seasons whose account no article has. Those in most
+--- seasons first, then those with most places.
+--- @param rows table rows of Bucket:Utaodo results
+function p._wanted(rows, accounts, least)
+	local of, out = {}, {}
+	for _, row in ipairs(rows) do
+		if row.account and row.ranking then
+			local one = of[row.account]
+			if not one then
+				one = { row = row, seen = {}, seasons = 0, places = 0, wins = 0 }
+				of[row.account] = one
+				out[#out + 1] = one
+			end
+			if not one.seen[row.season] then
+				one.seen[row.season] = true
+				one.seasons = one.seasons + 1
+			end
+			if age(row.season) > age(one.row.season) then one.row = row end
+			if row.place then
+				one.places = one.places + 1
+				if not one.best or row.place < one.best.place then one.best = row end
+			end
+			if row.place == 1 or row.award == 'Winner' then one.wins = one.wins + 1 end
+			if p._article({ user = row.account, article = row.article }, accounts) then one.has = true end
+		end
+	end
+	local found = {}
+	for _, one in ipairs(out) do
+		one.seen = nil
+		if one.seasons >= least and not one.has then found[#found + 1] = one end
+	end
+	table.sort(found, function(a, b)
+		if a.seasons ~= b.seasons then return a.seasons > b.seasons end
+		if a.places ~= b.places then return a.places > b.places end
+		return a.row.account < b.row.account
+	end)
+	return found
+end
+
+--- {{Utaodo Collection wanted|5}}
+function p.wanted(frame)
+	rebuildHourly()
+	local least = tonumber(frame.args[1]) or LEAST_SEASONS
+	local rows = allRows(function() return mw.bucket(BUCKET).select(unpack(RESULT)) end)
+	local accounts, names = allAccounts(), readNames()
+	local out = { '{| class="wikitable dataTable udc-table"\n! Singer\n! class="dt-type-numeric" | Seasons\n! class="dt-type-numeric" | Places\n! Best place\n! class="dt-type-numeric" | Wins' }
+	for _, one in ipairs(p._wanted(rows, accounts, least)) do
+		local best = one.best
+		out[#out + 1] = string.format('|-\n| %s\n| %d\n| %d\n| %s\n| %d', p._singer(p._applyNames(fromBucket(one.row), names), accounts),
+			one.seasons, one.places, best and string.format('#%d %s', best.place, text(best.ranking)) or '', one.wins)
+	end
+	return #out == 1 and 'None.' or table.concat(out, '\n') .. '\n|}'
 end
 
 --- For the documentation: articles that have results, but don't show them.

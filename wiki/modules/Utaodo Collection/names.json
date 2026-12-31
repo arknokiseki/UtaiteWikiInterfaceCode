@@ -1,0 +1,321 @@
+{
+    "singers": {
+        "496180": {
+            "name": "Yuge"
+        },
+        "659255": {
+            "name": "tammy"
+        },
+        "4131495": {
+            "name": "Jeresusu"
+        },
+        "11378551": {
+            "name": "Hagu Ninomiya"
+        },
+        "15055048": {
+            "name": "Riito Arise"
+        },
+        "15055083": {
+            "name": "Nanaho Ise"
+        },
+        "16349739": {
+            "name": "MARIONEttE"
+        },
+        "17079439": {
+            "name": "Tsuki Mikado"
+        },
+        "17757563": {
+            "name": "Luca"
+        },
+        "19144754": {
+            "name": "Natsumea"
+        },
+        "22110825": {
+            "name": "Utau Squat"
+        },
+        "25688174": {
+            "name": "Harukaze"
+        },
+        "26370703": {
+            "name": "Wakka"
+        },
+        "27826216": {
+            "name": "Yosopu"
+        },
+        "28239624": {
+            "name": "Yoji Kageyama"
+        },
+        "28699757": {
+            "name": "Nanari"
+        },
+        "28958070": {
+            "name": "Ikemoto Yohei"
+        },
+        "30723806": {
+            "name": "Powa Yoshizawa"
+        },
+        "38220218": {
+            "name": "Rioki"
+        },
+        "43356357": {
+            "name": "Doonatsu"
+        },
+        "45490162": {
+            "name": "Lah"
+        },
+        "46444788": {
+            "name": "Reta Inari"
+        },
+        "53379884": {
+            "name": "Tamagochan"
+        },
+        "54017033": {
+            "name": "ash"
+        },
+        "58126939": {
+            "name": "Rone"
+        },
+        "60948498": {
+            "name": "Yakapon"
+        },
+        "62492556": {
+            "name": "Aruhaha"
+        },
+        "70915514": {
+            "name": "Hina Chibi"
+        },
+        "81668218": {
+            "name": "Saku"
+        },
+        "85821504": {
+            "name": "Miakun"
+        },
+        "86122971": {
+            "name": "Kanato Kozome"
+        },
+        "86269238": {
+            "name": "Tsutsuyu Ha"
+        },
+        "86562082": {
+            "name": "Neko no Onaka"
+        },
+        "88517077": {
+            "name": "Wataishi"
+        },
+        "89079172": {
+            "name": "Yuena"
+        },
+        "89472356": {
+            "name": "Himeka Miyano"
+        },
+        "91257831": {
+            "name": "um"
+        },
+        "94655212": {
+            "name": "Kumou"
+        },
+        "96290482": {
+            "name": "Dauku"
+        },
+        "116061410": {
+            "name": "Magenta (Utaite)"
+        },
+        "116467552": {
+            "name": "Kioku ni Nokoru."
+        },
+        "117175846": {
+            "name": "Yuzuna"
+        },
+        "117190890": {
+            "name": "Yagate"
+        },
+        "118114922": {
+            "name": "Joen"
+        },
+        "118247815": {
+            "name": "Tsubaki Ibara"
+        },
+        "118522548": {
+            "name": "Obake."
+        },
+        "118746271": {
+            "name": "Ari"
+        },
+        "119549354": {
+            "name": "Sera Yonagi"
+        },
+        "120953677": {
+            "name": "Takerin"
+        },
+        "121931820": {
+            "name": "Phil."
+        },
+        "122090055": {
+            "name": "Kahya"
+        },
+        "122236784": {
+            "name": "Mago."
+        },
+        "122423585": {
+            "name": "Sakasa"
+        },
+        "123277497": {
+            "name": "Ruru"
+        },
+        "123634053": {
+            "name": "Tokitou Mei."
+        },
+        "123656874": {
+            "name": "Memeko"
+        },
+        "123881626": {
+            "name": "Arare"
+        },
+        "123892429": {
+            "name": "Aqua Asahino"
+        },
+        "124157896": {
+            "name": "Aoiro"
+        },
+        "124173055": {
+            "name": "Hiiro"
+        },
+        "124431103": {
+            "name": "Aruto"
+        },
+        "124532695": {
+            "name": "Yuzuriha"
+        },
+        "124544630": {
+            "name": "Bara"
+        },
+        "125018031": {
+            "name": "Shinoya Tachibana"
+        },
+        "125589057": {
+            "name": "Aonisai"
+        },
+        "126268044": {
+            "name": "Nagamin"
+        },
+        "126291090": {
+            "name": "shinsi"
+        },
+        "127591670": {
+            "name": "Hiragi"
+        },
+        "129642377": {
+            "name": "gura!"
+        },
+        "131053108": {
+            "name": "Ryosuke Kojima"
+        },
+        "135030800": {
+            "name": "Keisuke Kuwana"
+        },
+        "139312220": {
+            "name": "Cocoa"
+        }
+    },
+    "videos": {
+        "sm44245815": {
+            "title": "Q／siinamota"
+        },
+        "sm44324666": {
+            "title": "Butter-Fly"
+        },
+        "sm44336617": {
+            "title": "Shinshou Cascade - koyori/Denpol-P"
+        },
+        "sm44339987": {
+            "title": "Gyakusetsu to Fuyuu/BCNO"
+        },
+        "sm44342522": {
+            "title": "Android Girl/DECO*27"
+        },
+        "sm44343069": {
+            "title": "Shuuen Touhikou - Hiiragi Magnetite"
+        },
+        "sm44343380": {
+            "title": "WILDCARD"
+        },
+        "sm44345063": {
+            "title": "ONI/jon-YAKITORI"
+        },
+        "sm44345462": {
+            "title": "COMEDY。/-A4。"
+        },
+        "sm44345621": {
+            "title": "Casino"
+        },
+        "sm44345996": {
+            "title": "Unknown Mother Goose"
+        },
+        "sm44346039": {
+            "title": "Dappou Rock/Neru"
+        },
+        "sm44346165": {
+            "title": "Akuta no Heya wa Sabiiro ni Shizumu"
+        },
+        "sm44346258": {
+            "title": "Anata Kranken"
+        },
+        "sm44346523": {
+            "title": "ODDS&ENDS／ryo(supercell)"
+        },
+        "sm44346709": {
+            "title": "Kyou mo Doko ka de Devilman"
+        },
+        "sm44346885": {
+            "title": "Samsa"
+        },
+        "sm44346990": {
+            "title": "Chimera"
+        },
+        "sm44347007": {
+            "title": "Heaven Dope"
+        },
+        "sm44347373": {
+            "title": "Psi/r-906"
+        },
+        "sm44347741": {
+            "title": "STEREO TYPE"
+        },
+        "sm44348228": {
+            "title": "About me"
+        },
+        "sm44348318": {
+            "title": "Kanashibari ni Attara / Abaraya"
+        },
+        "sm44348986": {
+            "title": "-ERROR"
+        },
+        "sm44349281": {
+            "title": "Cobalt Memories - Harumaki Gohan"
+        },
+        "sm44349500": {
+            "title": "ch4nge/cover"
+        },
+        "sm44350006": {
+            "title": "Unknown Mother Goose / wowaka"
+        },
+        "sm44350210": {
+            "title": "Worst Regret/youman"
+        },
+        "sm44350472": {
+            "title": "Sayonara Dekinaku te Gomen ne"
+        },
+        "sm44350500": {
+            "title": "Leia"
+        },
+        "sm44350527": {
+            "title": "Aishite Aishite Aishite / Kikuo"
+        },
+        "sm44350958": {
+            "title": "Dec."
+        },
+        "sm44353979": {
+            "title": "Otonoke／Creepy Nuts"
+        }
+    }
+}

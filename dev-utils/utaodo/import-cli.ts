@@ -3,8 +3,8 @@
  *
  *   node dev-utils/utaodo/import-cli.ts [--env=.env.local] [--season=2026-autumn] [--write]
  *
- * It reads the sources (seasons.ts), looks up who uploaded each video, keeps what editors filled in
- * on the wiki, and writes utaodo.local/<season>.json and Module:Utaodo Collection/seasons. Then it
+ * It reads the sources (seasons.ts), looks up who uploaded each video, keeps the accounts
+ * that only the wiki still knows, and writes utaodo.local/<season>.json and Module:Utaodo Collection/seasons. Then it
  * shows what differs from the wiki. Only --write saves the data pages. If the wiki has rows that the
  * import doesn't, it stops; --remove takes them out.
  */
@@ -12,7 +12,7 @@ import { Mwn } from 'mwn';
 import dns from 'node:dns';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { lookUp } from './accounts.ts';
-import { findVideos, keepEdits, problems, problemsOfOthers, removed, seasonsLua, type SeasonData } from './build.ts';
+import { findVideos, keepAccounts, problems, problemsOfOthers, removed, seasonsLua, type SeasonData } from './build.ts';
 import { awardsFromCsv, parseCsv, rowsFromCsv, rowsFromSite, winnersFromCsv, type Award, type Row, type Winner } from './read.ts';
 import { SEASONS, type RankingInfo, type SeasonInfo } from './seasons.ts';
 
@@ -41,19 +41,13 @@ async function cached(name: string, url: string): Promise<string> {
 }
 
 const PAST = parseCsv(readFileSync('dev-utils/utaodo/rankings-2022-2024.csv', 'utf8'));
-const ROMAJI = parseCsv(readFileSync('dev-utils/utaodo/romaji-2024-autumn.csv', 'utf8'));
+const PRIZES = parseCsv(readFileSync('dev-utils/utaodo/prizes.csv', 'utf8'));
 const WINNERS = parseCsv(readFileSync('dev-utils/utaodo/winners.csv', 'utf8'));
 
 async function read(season: SeasonInfo, { id, from }: RankingInfo): Promise<Row[]> {
   if (from === 'site') return rowsFromSite(await cached(`${season.slug}-${id}.html`, `${season.url}ranking/${id === 'utaodocollabo' ? id : `uta-${id}`}/`));
   if (from === 'csv') return rowsFromCsv(parseCsv(readFileSync(`${TOOL}/${season.slug}/${id}.csv`, 'utf8')));
-  const rows = rowsFromCsv(PAST.filter((r) => r.season === season.slug && r.ranking === id));
-  if (season.slug !== '2024-autumn' || id !== 'top100') return rows;
-  // Editors had romanized this one ranking on the old pages of the wiki
-  return rows.map((row) => {
-    const romaji = ROMAJI.find((r) => r.video_id === row.video);
-    return { ...row, ...(romaji?.uploader_rom && { uploader_romaji: romaji.uploader_rom }), ...(romaji?.title_rom && { title_romaji: romaji.title_rom }) };
-  });
+  return rowsFromCsv(PAST.filter((r) => r.season === season.slug && r.ranking === id));
 }
 
 function readAwards({ slug }: SeasonInfo): Award[] {
@@ -80,7 +74,8 @@ for (const season of wanted) {
     const rows = (await read(season, info)).sort((a, b) => a.rank - b.rank);
     const winners = winnersFromCsv(WINNERS.filter((w) => w.season === slug && w.ranking === info.id), rows);
     if (info.producer !== winners.length > 0) wrong.push(`${slug} ${info.id}: winners are missing in winners.csv, or should not be there`);
-    const ranking = { id: info.id, label: info.label, ...(info.producer && { winners }), rows };
+    const prize = PRIZES.find((p) => p.season === slug && p.ranking === info.id);
+    const ranking = { id: info.id, label: info.label, ...(info.producer && { winners }), ...(prize && { prize: { video: prize.video_id, title: prize.title } }), rows };
     wrong.push(...problems(ranking, info.expected).map((p) => `${slug} ${info.id}: ${p}`));
     rankings.push(ranking);
   }
@@ -106,21 +101,13 @@ for (const data of all) {
   const page = `Module:${SEASONS.find((s) => s.slug === data.season)!.page}/data.json`;
   const revision = await bot.read(page, { rvprop: ['ids', 'content'] }).then((r) => (r.missing ? undefined : r.revisions?.[0]));
   const live: SeasonData | null = revision ? JSON.parse(revision.content!) : null;
-  pages.push([page, keepEdits(data, live), live, revision?.revid]);
+  pages.push([page, keepAccounts(data, live), live, revision?.revid]);
 }
 
 const gone = pages.flatMap(([page, data, live]) => (live ? removed(data, live).map((row) => `${page}: ${row}`) : []));
 if (gone.length) {
   console.log(`The wiki has ${gone.length} rows that the import doesn't:\n  ${gone.slice(0, 30).join('\n  ')}`);
   if (WRITE && !process.argv.includes('--remove')) throw new Error('Nothing was saved. Add them to the sources, or use --remove');
-}
-
-// A typed article has to exist, or there would be a red link
-const typed = [...new Set(pages.flatMap(([, data]) => everyRow(data)).map((row) => row.article).filter((a): a is string => !!a))];
-for (let i = 0; i < typed.length; i += 50) {
-  const { query }: any = await bot.request({ action: 'query', titles: typed.slice(i, i + 50), formatversion: 2 });
-  const missing = query.pages.filter((p: any) => p.missing || p.invalid).map((p: any) => p.title);
-  if (missing.length) throw new Error(`"article" names pages that don't exist: ${missing.join(', ')}`);
 }
 
 for (const [page, data, live, revid] of pages) {

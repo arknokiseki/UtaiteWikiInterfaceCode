@@ -1,4 +1,4 @@
-import { findVideos, keepEdits, problems, problemsOfOthers, removed, seasonsLua } from './build.ts';
+import { findVideos, keepAccounts, problems, problemsOfOthers, removed, seasonsLua } from './build.ts';
 import { readFileSync } from 'node:fs';
 import { parseCsv, type Row } from './read.ts';
 import { SEASONS } from './seasons.ts';
@@ -27,25 +27,20 @@ describe('awards without a video', () => {
     '%s, %s: %j', (uploader, title, out) => expect(find(uploader, title)).toBe(out));
 });
 
-describe('edits on the wiki', () => {
+describe('what the wiki has', () => {
   const season = (row: object, award: object = {}) => ({
     season: 's', name: 'n', label: 'l', awards: [{ award: 'N', tier: 'T', video: '', uploader: 'A', title: 'T', ...award }],
     rankings: [{ id: 'x', label: 'X', rows: [{ ...r(1), ...row }] }],
   });
-  it('stay after another import', () => {
-    const out = keepEdits(season({ title: 'New', title_romaji: 'Old R' }), season({ article: 'Sou', title_romaji: 'R' }, { article: 'Cocoa' }));
-    expect(out.rankings[0].rows[0]).toMatchObject({ title: 'New', article: 'Sou', title_romaji: 'R' });
-    expect(out.awards[0].article).toBe('Cocoa');
-  });
-  it('a winner gets what was filled in at their place', () => {
-    const won = season({ video: 'sm1' });
-    won.rankings[0] = { ...won.rankings[0], winners: [{ video: 'sm1', uploader: 'A', title: 'T' }] } as any;
-    expect((keepEdits(won, season({ article: 'Sou' })).rankings[0] as any).winners[0].article).toBe('Sou');
-  });
-  it('a value from the import stays if the wiki has none', () => expect(keepEdits(season({ title_romaji: 'R' }), season({})).rankings[0].rows[0].title_romaji).toBe('R'));
   it('the account of a deleted video stays, a new one wins', () => {
-    expect(keepEdits(season({}), season({ user: '5' })).rankings[0].rows[0].user).toBe('5');
-    expect(keepEdits(season({ user: '6' }), season({ user: '5' })).rankings[0].rows[0].user).toBe('6');
+    expect(keepAccounts(season({}), season({ user: '5' })).rankings[0].rows[0].user).toBe('5');
+    expect(keepAccounts(season({ user: '6' }), season({ user: '5' })).rankings[0].rows[0].user).toBe('6');
+  });
+  it('every prize song belongs to a producer category, and has a source', () => {
+    const prizes = parseCsv(readFileSync('dev-utils/utaodo/prizes.csv', 'utf8'));
+    const producers = SEASONS.flatMap((x) => x.rankings.filter((y) => y.producer).map((y) => `${x.slug} ${y.id}`));
+    expect(prizes).toHaveLength(14);
+    for (const p of prizes) expect([producers.includes(`${p.season} ${p.ranking}`), /^sm\d+$/.test(p.video_id), !!p.title, !!p.source]).toEqual([true, true, true, true]);
   });
   it('names what would be removed', () => {
     const live = season({});
@@ -54,7 +49,7 @@ describe('edits on the wiki', () => {
     expect(removed(season({ title: 'New', uploader: 'Corrected' }), season({}))).toEqual([]);
     expect(removed(season({ video: 'sm8' }), season({}))).toEqual(['X: sm1 A']);
   });
-  it('first import', () => expect(keepEdits(season({}), null)).toEqual(season({})));
+  it('first import', () => expect(keepAccounts(season({}), null)).toEqual(season({})));
 });
 
 describe('seasons', () => {
