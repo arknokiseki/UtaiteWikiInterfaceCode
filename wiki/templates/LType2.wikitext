@@ -1,1 +1,1 @@
-<includeonly>{{#invoke:ServiceLink|link}}</includeonly><noinclude>{{documentation}}</noinclude>
+#REDIRECT [[Template:ServiceLink]]

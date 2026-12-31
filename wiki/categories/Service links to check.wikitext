@@ -1,0 +1,6 @@
+Pages with a {{tl|ServiceLink}} (or <code><nowiki>{{l}}</nowiki></code>, <code><nowiki>{{sl}}</nowiki></code>, <code><nowiki>{{LL}}</nowiki></code>, <code><nowiki>{{LType2}}</nowiki></code>) that doesn't work as it is written:
+
+* The site isn't in [[Module:ServiceLink/sites]], and there is only an ID. Give the whole address: <code><nowiki>{{ServiceLink|00|address|name}}</nowiki></code>.
+* A value has a <code>=</code> in it, so MediaWiki takes it for the name of a parameter. Write <code>3=</code> in front of a note, or <code><nowiki>{{=}}</nowiki></code> instead of the sign. Whole addresses are fine.
+
+__HIDDENCAT__

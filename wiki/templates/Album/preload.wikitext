@@ -6,9 +6,9 @@
 |intro = <!--optional: short album info shown above the tabs-->
 |crossfadennd = sm12345678
 |crossfadeyt = ytvideoid
-|jpshops ={{LType2|animate|1234567|n-th Anniversary Edition w/ Bonus: bonus here if exist}}<!--find out more available outlet on https://utaite.wiki/wiki/Template:LType2/doc-->
-|shops = {{LType2|cdjapan|LGIN-1234|n-th Anniversary Edition}}{{LType2|tower|1234567|n-th Anniversary Edition w/ Bonus: bonus here if exist}}
-|streams = <!--{{LType2|spotify|spotifyalbumid}}-->
+|jpshops ={{ServiceLink|animate|1234567|n-th Anniversary Edition w/ Bonus: bonus here if exist}}<!--find out more available outlet on https://utaite.wiki/wiki/Template:ServiceLink-->
+|shops = {{ServiceLink|cdjapan|LGIN-1234|n-th Anniversary Edition}}{{ServiceLink|tower|1234567|n-th Anniversary Edition w/ Bonus: bonus here if exist}}
+|streams = <!--{{ServiceLink|spotify|spotifyalbumid}}-->
 |spotifyalbumid = <!--spotifyalbumid-->
 |playlistyt = <!--ytplaylistid-->
 
@@ -43,9 +43,9 @@ t1otherprod = (extra credits), t1n = (number to show instead of 1). See Template
 |intro = <!--optional: short album info shown above the tabs-->
 |crossfadennd = sm12345678
 |crossfadeyt = ytvideoid
-|jpshops ={{LType2|animate|1234567|n-th Anniversary Edition w/ Bonus: bonus here if exist}}<!--find out more available outlet on https://utaite.wiki/wiki/Template:LType2/doc-->
-|shops = {{LType2|cdjapan|LGIN-1234|n-th Anniversary Edition}}{{LType2|tower|1234567|n-th Anniversary Edition w/ Bonus: bonus here if exist}}
-|streams = <!--{{LType2|spotify|spotifyalbumid}}-->
+|jpshops ={{ServiceLink|animate|1234567|n-th Anniversary Edition w/ Bonus: bonus here if exist}}<!--find out more available outlet on https://utaite.wiki/wiki/Template:ServiceLink-->
+|shops = {{ServiceLink|cdjapan|LGIN-1234|n-th Anniversary Edition}}{{ServiceLink|tower|1234567|n-th Anniversary Edition w/ Bonus: bonus here if exist}}
+|streams = <!--{{ServiceLink|spotify|spotifyalbumid}}-->
 |spotifyalbumid = <!--spotifyalbumid-->
 |playlistyt = <!--ytplaylistid-->
 

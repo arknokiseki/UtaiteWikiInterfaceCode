@@ -1,3 +1,5 @@
+'''{{tl|ServiceLink}} replaces this template.''' Nothing else uses it any more.
+
 ==Description==
 This is the core template (with [[Help:Extensions|variables]]) for linking song uploads.
 
@@ -6,7 +8,7 @@ This is the core template (with [[Help:Extensions|variables]]) for linking song 
 Example:
 
 *{{t|LL|abbr|URL|Comment}}
-*{{LL|yt|ARj92WMUoow|Official}}
+*{{LL|yt|ARj92WMUoow|Official|style=text}}
 
 If certain links disrupt the template then use:
 
