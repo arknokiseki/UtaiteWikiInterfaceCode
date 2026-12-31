@@ -8,7 +8,7 @@ For the accounts of a person, use {{tl|SNS}}.
 {| class="wikitable"
 ! Look !! For !! Code !! Result
 |-
-| Logo || Album cards. This is the default. || <code><nowiki>{{ServiceLink|spotify|3y5m8YvNm0yGHYoi4ada4V}}</nowiki></code> || {{ServiceLink|spotify|3y5m8YvNm0yGHYoi4ada4V}}
+| Logo || Album cards. This is the default. In the info of a track it becomes the small icon by itself. || <code><nowiki>{{ServiceLink|spotify|3y5m8YvNm0yGHYoi4ada4V}}</nowiki></code> || {{ServiceLink|spotify|3y5m8YvNm0yGHYoi4ada4V}}
 |-
 | Small icon || Song lists and text || <code><nowiki>{{ServiceLink|spotify-track|0VFkmOFKbMOiNqflT8w9Go|style=icon}}</nowiki></code> || {{ServiceLink|spotify-track|0VFkmOFKbMOiNqflT8w9Go|style=icon}}
 |-

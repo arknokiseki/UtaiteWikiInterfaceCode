@@ -39,6 +39,7 @@ describe('Module:ServiceLink/sites', () => {
 });
 
 describe('Module:ServiceLink', () => {
+  const { sites } = loadLuaModule(SITES).json('M') as { sites: Site[] };
   const m = loadLuaModule('wiki/modules/ServiceLink.lua', 'M', { modules: { 'Module:ServiceLink/sites': SITES } });
   /** The numbered parameters in a list, and the named ones. */
   const draw = (args: string[], named: Record<string, string> = {}) => m.eval(
@@ -96,6 +97,24 @@ describe('Module:ServiceLink', () => {
     [['itunes', ''], {}, ''], [['google', ''], {}, ''], [['other', ''], {}, ''], [['booth', ''], {}, ''], [[''], {}, ''], [[], { style: 'icon' }, ''],
   ])('%j %j', (args, named, expected) => expect(draw(args, named)).toBe(expected));
 
+  describe('_logosToIcons', () => {
+    const icons = (text: string) => m.eval(`M._logosToIcons(${JSON.stringify(text)})`);
+    it.each([
+      ['spotify-track', 'abc'], ['amazon', 'B01', 'Limited (A)'], ['booth', '4086496', 'store'], ['toranoana2', '1'],
+    ])('%s gives the same as style=icon', (...args) => expect(icons(draw(args))).toBe(draw(args, { style: 'icon' })));
+    it('works for every site that has a logo', () => sites.filter((s) => s.logo !== false).forEach(({ key }) => {
+      const args = [key, '1', 'x'];
+      expect(icons(draw(args))).toBe(draw(args, { style: 'icon' }));
+    }));
+    it('leaves other text, pictures and links alone', () => {
+      const text = `Single [[File:Other.png|120px|link=x|y]] ${draw(['nn', 'sm9'], { style: 'text' })}`;
+      expect(icons(text)).toBe(text);
+    });
+    it('keeps the text around several links', () => {
+      const [a, b] = [['spotify-track', 'a'], ['booth', '2', 'store']];
+      expect(icons(`Single ${draw(a)}, ${draw(b)}!`)).toBe(`Single ${draw(a, { style: 'icon' })}, ${draw(b, { style: 'icon' })}!`);
+    });
+  });
   it('puts the page in a category when something is wrong', () => {
     const link = (args: string) => m.eval(`M.link({ getParent = function() return { args = ${args} } end })`);
     expect(link("{ 'comiczin', '123' }")).toContain('[[Category:Service links to check]]');

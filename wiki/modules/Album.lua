@@ -138,6 +138,12 @@ local function splitPlain(s, sep)
   end
 end
 
+--- Links to other sites are logos in an album card, but small icons beside a track.
+local function withIcons(info)
+  if not info:find('|120px|link=', 1, true) then return info end
+  return require('Module:ServiceLink')._logosToIcons(info)
+end
+
 --- Splits a |track= blob of {{Track}} records into track tables.
 function p._parseRecords(blob)
   local tracks = {}
@@ -150,6 +156,7 @@ function p._parseRecords(blob)
       local value = fields[j] or ''
       track[key] = (key == 'n') and mw.text.trim(value) or p._clean(value)
     end
+    track.info = withIcons(track.info or '')
     if track.title and track.title ~= '' then
       tracks[#tracks + 1] = track
     end
@@ -181,6 +188,7 @@ local function readTrack(norm, prefix, idx)
     track[field] = v
     if v ~= '' then any = true end
   end
+  track.info = withIcons(track.info)
   track.bonus = flag(norm[prefix .. idx .. 'bonus'])
   track.hidden = flag(norm[prefix .. idx .. 'hidden'])
   return track, any

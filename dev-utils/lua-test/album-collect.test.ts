@@ -95,4 +95,17 @@ describe('Module:Album track collection', () => {
     const a = luaTable({ track: '<tr><td>1</td><td>Old</td></tr>' });
     expect(m.eval(`#M._collectTracks(${a})`)).toBe('0');
   });
+
+  it('draws links in the info as small icons', () => {
+    const wiki = loadLuaModule(MODULE, 'M', { modules: {
+      'Module:ServiceLink': 'wiki/modules/ServiceLink.lua', 'Module:ServiceLink/sites': 'wiki/modules/ServiceLink/sites.lua',
+    } });
+    const link = 'link=https://open.spotify.com/intl-ja/track/1|Spotify]]';
+    const logo = `[[File:spotify logo.png|120px|${link}`;
+    const icon = `Single [[File:spotify-track.png|12px|${link}&nbsp;`;
+    const named = luaTable({ t1title: 'A', t1info: `Single ${logo}` });
+    expect(wiki.eval(`M._collectTracks(${named})[1].info`)).toBe(icon);
+    const old = luaTable({ track1title: 'A', track1info: `Single ${logo}` });
+    expect(wiki.eval(`M._collectTracks(${old})[1].info`)).toBe(icon);
+  });
 });

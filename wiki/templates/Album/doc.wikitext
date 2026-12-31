@@ -100,7 +100,7 @@ Tracks are numbered parameters: <code>t1&hellip;</code> for track 1, <code>t2&he
 |-
 | t''N''title || Song title (required for the track to show) || <code>Song Title</code> or <code><nowiki><ruby>星空<rt>ほしぞら</rt></ruby></nowiki></code>
 |-
-| t''N''info || Short extra info after the title || <code>Instrumental</code> or <code><nowiki>{{yt|dQw4w9WgXcQ}}</nowiki></code>
+| t''N''info || Short extra info after the title. Links with [[Template:ServiceLink]] are small icons here || <code>Instrumental</code> or <code><nowiki>{{yt|dQw4w9WgXcQ}}</nowiki></code>
 |-
 | t''N''singers (or t''N''utaite) || Track singers. Defaults to the page's singer when empty || <code>Artist Name</code>
 |-

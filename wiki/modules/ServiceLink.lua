@@ -130,6 +130,10 @@ local function iconFile(site)
 	return site.icon or site.key .. '.png'
 end
 
+local function icon(site, url, hover)
+	return string.format('[[File:%s|12px|link=%s|%s]]&nbsp;', iconFile(site), url, hover)
+end
+
 --- The wikitext of a link from _read.
 function p._draw(link)
 	if link.raw then return link.raw .. ' ' end
@@ -144,11 +148,34 @@ function p._draw(link)
 		return string.format('[[File:%s|120px|link=%s%s|%s]]', logo, url, site.invert and '|class=skin-invert' or '', hover)
 	end
 	if link.style == 'icon' then
-		return string.format('[[File:%s|12px|link=%s|%s]]&nbsp;', iconFile(site), url, hover)
+		return icon(site, url, hover)
 	end
 	return string.format('[[File:%s|16px|link=%s|%s]] %s %s', iconFile(site), url, name,
 		url ~= '' and '[' .. url .. ' ' .. name .. ']' or name,
 		link.note and '<small>(' .. link.note .. ')</small> ' or '')
+end
+
+--- Turns the logos that _draw made into small icons. For places where a logo is
+-- always too big: a template can't see that it is used inside a track of an album.
+function p._logosToIcons(text)
+	if not text:find('|120px|link=', 1, true) then return text end
+	-- Some sites share a logo, such as Spotify's albums and tracks: the address tells which
+	local function find(file, url)
+		local first
+		for _, site in ipairs(mw.loadData(SITES).sites) do
+			if logoFile(site) == file then
+				local front = site.url:match('^(.-)%%s')
+				if url:sub(1, #front) == front then return site end
+				first = first or site
+			end
+		end
+		return first
+	end
+	return (text:gsub('%[%[File:([^|%]]+)|120px|link=([^|%]]*)([^%]]*)%]%]', function(file, url, rest)
+		local site = find(file, url)
+		if not site then return nil end
+		return icon(site, url, (rest:gsub('^|class=skin%-invert', ''):gsub('^|', '')))
+	end))
 end
 
 --- For {{ServiceLink}}.
