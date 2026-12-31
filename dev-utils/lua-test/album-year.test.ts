@@ -1,4 +1,4 @@
-import { loadLuaModule } from './lua-harness.ts';
+import { loadLuaModule, toLua } from './lua-harness.ts';
 
 describe('the year of an album', () => {
   const m = loadLuaModule('wiki/modules/Album.lua');
@@ -10,4 +10,10 @@ describe('the year of an album', () => {
     ['', ''], ['TBA', ''], ['Comiket 89', ''], ['catalogue 0123, 20151231', ''], ['0000', ''],
   ])('%s → %s', (date, year) => expect(m.eval(`M._year(${JSON.stringify(date)})`)).toBe(year));
   it('is empty without a date', () => expect(m.eval('M._year(nil)')).toBe(''));
+  it.each([
+    [{ datereleased: 'April 03, 20091' }, true], [{ date: 'TBA' }, true], [{ releasedate: 'soon' }, true],
+    [{ datereleased: 'December 31, 2015 (Comiket 89)' }, false], [{ date: '19/01/2019' }, false], [{ datereleased: ' ' }, false], [{ date: '-' }, false], [{}, false],
+  ])('%j is listed for editors: %s', (args, listed) => {
+    expect(m.eval(`M._dateCheck(${toLua(args)})`)).toBe(listed ? '[[Category:Albums with unreadable dates]]' : '');
+  });
 });

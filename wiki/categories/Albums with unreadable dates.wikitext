@@ -1,0 +1,4 @@
+__HIDDENCAT__
+Pages with an {{tl|Album}} whose release date has no year that can be read, because of a typo (<code>April 03, 20091</code>) or because the date isn't known yet (<code>TBA</code>). The date is shown as typed, and the year isn't saved.
+
+To fix: write the date with a year of four digits, for example <code>December 31, 2015</code>. Words behind it are fine: <code>December 31, 2015 (Comiket 89)</code>.

@@ -987,7 +987,6 @@ local function renderLegacyDesign(frame, args)
     .. '</div>'
 end
 
---- Entry point. The only frame-aware function.
 --- The first year in a release date. It is written for readers, so there can be an event or a
 --- second date behind it: "December 31, 2015 (Comiket 89) / January 07, 2016". Empty without one.
 function p._year(date)
@@ -1003,12 +1002,22 @@ function p.year(frame)
 	return p._year(frame.args.date)
 end
 
+--- The date is shown as it was written. Without a year in it, the album is saved without one, so
+--- the page goes into a category: readers see nothing wrong, and editors can find it.
+function p._dateCheck(args)
+	local date = p._clean(normaliseArgs(args or {}).datereleased)
+	return date ~= '' and p._year(date) == '' and '[[Category:Albums with unreadable dates]]' or ''
+end
+
+--- Entry point.
 function p.main(frame)
   local args = require('Module:Arguments').getArgs(frame)
+  local title = mw.title.getCurrentTitle()
+  local check = title.namespace == 0 and p._dateCheck(args) or ''
   if string.lower(p._clean(args.variant)) == 'legacy' then
-    return renderLegacyDesign(frame, args)
+    return renderLegacyDesign(frame, args) .. check
   end
-  local root = mw.title.getCurrentTitle().rootText
+  local root = title.rootText
   local built = p._build(args, root, function(wikitext)
     return frame:preprocess(wikitext)
   end)
@@ -1028,7 +1037,7 @@ function p.main(frame)
     .. built.intro
     .. frame:extensionTag('tabber', tabber, { class = 'wds-tabber dev-tabber album-tabs' })
     .. built.notes
-    .. '</div>'
+    .. '</div>' .. check
 end
 
 return p
