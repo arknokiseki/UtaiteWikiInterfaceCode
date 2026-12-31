@@ -69,16 +69,16 @@ const SANDBOX_TARGETS: Target[] = [
 const TARGETS: Target[] = [
   // What Template:Album was before the merge, first, so that nothing is only in a page history
   {
-    page: 'Template:Archive/Album',
-    file: 'wiki/templates/Archive/Album.wikitext',
-    mode: 'replace',
-    summary: 'Archive of Template:Album before the merge with AlbumType2',
-  },
-  {
     page: 'Template:Archive/Album/doc',
     file: 'wiki/templates/Archive/Album/doc.wikitext',
     mode: 'replace',
     summary: 'Archive of Template:Album/doc before the merge with AlbumType2',
+  },
+  {
+    page: 'Template:Archive/Album',
+    file: 'wiki/templates/Archive/Album.wikitext',
+    mode: 'replace',
+    summary: 'Archive of Template:Album before the merge with AlbumType2',
   },
   {
     page: 'Template:Archive/Album/preload',
@@ -86,6 +86,8 @@ const TARGETS: Target[] = [
     mode: 'replace',
     summary: 'Archive of Template:Album/preload before the merge with AlbumType2',
   },
+  // A doc page goes out before its template: saved the other way round, the template's page
+  // keeps saying that it has no documentation until it is purged.
   // The merge of Template:Album into the main design, in this order. The
   // module change is additive (legacy pages look the same), so it goes first;
   // Template:Album then switches its pages (309 articles and the group categories). Rolling that back is one edit:
@@ -100,16 +102,16 @@ const TARGETS: Target[] = [
     summary: "Album: carry Template:Album's fields into the main design (image3-5, albumdescr, downloads, short-form anchors); t<N><letter> tracks",
   },
   {
-    page: 'Template:Album',
-    file: 'wiki/templates/Album.wikitext',
-    mode: 'replace',
-    summary: 'Merge with AlbumType2: main design; type=unit adds Category:Units with Albums or Singles',
-  },
-  {
     page: 'Template:Album/doc',
     file: 'wiki/templates/Album/doc.wikitext',
     mode: 'replace',
     summary: "AlbumType2's documentation, now this template's, with the merged fields",
+  },
+  {
+    page: 'Template:Album',
+    file: 'wiki/templates/Album.wikitext',
+    mode: 'replace',
+    summary: 'Merge with AlbumType2: main design; type=unit adds Category:Units with Albums or Singles',
   },
   {
     page: 'Template:Album/preload',
@@ -124,16 +126,16 @@ const TARGETS: Target[] = [
     summary: 'Category for {{Album|type=unit}}',
   },
   {
-    page: 'Template:AlbumType2',
-    file: 'wiki/templates/AlbumType2.wikitext',
-    mode: 'replace',
-    summary: 'Merged into Template:Album',
-  },
-  {
     page: 'Template:AlbumType2/doc',
     file: 'wiki/templates/AlbumType2/doc.wikitext',
     mode: 'replace',
     summary: 'Merged into Template:Album/doc',
+  },
+  {
+    page: 'Template:AlbumType2',
+    file: 'wiki/templates/AlbumType2.wikitext',
+    mode: 'replace',
+    summary: 'Merged into Template:Album',
   },
   {
     page: 'Template:AlbumType2/preload',
