@@ -57,12 +57,12 @@ local function safeSiteList( list )
     return table.concat( out, ',' )
 end
 
---- Templates a featured artist may use: each one only makes a link. Lowercase,
+--- Templates a featured artist may use: each one only makes a link or ruby text. Lowercase,
 --- redirects included. SonglistSchema has the same list; change both.
 local LINK_TEMPLATES = {}
 for name in ( 'vw vocaloid vlw vocaloidlyrics vtw vyw vtuberw virtualyoutuber jpop kpop ulw '
     .. 'svw synthv dvw deepvocal psw prosekawiki sekai ow odow odorite cw cevio '
-    .. 'wp wp_ja wp:ja th ytc twitter nndict ytb' ):gmatch( '%S+' ) do
+    .. 'wp wp_ja wp:ja th vdb ytc twitter nndict ytb ruby ruby/rt' ):gmatch( '%S+' ) do
     LINK_TEMPLATES[ name ] = true
 end
 
@@ -70,13 +70,18 @@ local function templateKey( name )
     return ( name:match( '^%s*(.-)%s*$' ):gsub( ' ', '_' ):lower() )
 end
 
---- The next link template at or after pos. Its values hold no braces or
---- brackets, so it cannot carry another template or swallow its own end.
+--- The next link template at or after pos. Its values hold no braces, so it
+--- cannot carry another template. Single brackets may be in the values after the
+--- first, as in {{VLW|TEST|[TEST]}}; [[ and ]] may not: an open link would
+--- swallow the end of the template.
 local function findLinkTemplate( s, pos )
     while true do
-        local b, e, name = s:find( '{{([^|{}%[%]]+)|[^{}%[%]]*}}', pos )
+        local b, e, name, rest = s:find( '{{([^|{}%[%]]+)|[^|{}%[%]]*([^{}]*)}}', pos )
         if not b then return nil end
-        if LINK_TEMPLATES[ templateKey( name ) ] then return b, e end
+        if LINK_TEMPLATES[ templateKey( name ) ] and ( rest == '' or rest:sub( 1, 1 ) == '|' )
+            and not rest:find( '[[', 1, true ) and not rest:find( ']]', 1, true ) then
+            return b, e
+        end
         pos = b + 1
     end
 end

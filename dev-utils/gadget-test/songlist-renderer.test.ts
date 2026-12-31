@@ -42,6 +42,11 @@ describe('SonglistRenderer cells', () => {
     expect(html).not.toContain('uw-nicovideo');
   });
 
+  it.each(['http://koebu.com/koe/0c747bf5', '0c747bf5'])('shows closed koebu as its icon with its name and id, and no link: %s', (video_link) => {
+    expect(R().renderLinks({ other_services: [{ service_name: 'koebu', video_link }] }))
+      .toContain('<abbr class="no-external" title="koebu: 0c747bf5"><i class="uw-icon uw-koebu"></i></abbr>');
+  });
+
   it('shows closed TmBox as its logo with its name and id, and no link', () => {
     const html = R().renderLinks({ other_services: [{ service_name: 'TmBox', video_link: 'http://tmbox.net/pl/12"34' }] });
     expect(html).toMatch(/^.*<abbr class="no-external" title="TmBox: 12&quot;34"><svg .*#c9a100.*<\/svg><\/abbr>/);
@@ -131,6 +136,9 @@ describe('SonglistRenderer link templates', () => {
     ['{{NNDict|Serifu}}', '/wiki/Nico_Nico_Dictionary#Serifu', 'serifu'],
     ['{{CD|YMM}}', '/wiki/List_of_Collaboration_Albums#YMM', 'YMM'],
     ['{{AC|Spring|2013}}', '/wiki/Shinsaku_Anime_no_Kyoku_wo_Matomete_Collabo/2013#Spring_2013', '2013 Spring Anikora'],
+    ['{{VDB|843|Kuroda Asin}}', 'https://vocadb.net/Ar/843', 'Kuroda Asin'],
+    ['{{VDB|Ar/843|Kuroda Asin}}', 'https://vocadb.net/Ar/843', 'Kuroda Asin'],
+    ['{{VLW|TEST|[TEST]}}', 'https://vocaloidlyrics.miraheze.org/wiki/TEST', '[TEST]'],
     ['{{YtC|@nishinon}}', 'https://www.youtube.com/@nishinon', ''],
     ['{{YtC|UCabc|Nishi}}', 'https://www.youtube.com/channel/UCabc', ''],
     ['{{YtC|\u202A@KirumaCh\u202C （映像出演のみ）}}', 'https://www.youtube.com/@KirumaCh', '（映像出演のみ） '],
@@ -149,7 +157,11 @@ describe('SonglistRenderer link templates', () => {
     expect(raw).toEqual([]);
   });
 
-  it.each(['Wp', 'Wp ja', 'YtC', 'NNDict', 'CD', 'AC', 'SEKAI', 'Odorite'])('lets no markup out of {{%s}}', (name) => {
+  it('puts ruby text above the name', () => {
+    expect(R().parseWikiMarkup('{{Ruby/rt|Nonolu|ノノル}}')).toBe('<ruby>Nonolu<rt>ノノル</rt></ruby>');
+  });
+
+  it.each(['VDB', 'Ruby/rt', 'Wp', 'Wp ja', 'YtC', 'NNDict', 'CD', 'AC', 'SEKAI', 'Odorite'])('lets no markup out of {{%s}}', (name) => {
     const bad = '"><img src=x onerror=alert(1)>';
     const box = document.createElement('div');
     box.innerHTML = R().parseWikiMarkup(`{{${name}|${bad}|${bad}}}`) + R().parseWikiMarkup(`{{${name}|javascript:alert(1)}}`);

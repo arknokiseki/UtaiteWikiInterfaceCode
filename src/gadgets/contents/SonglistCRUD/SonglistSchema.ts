@@ -216,24 +216,26 @@
     }
     function isBlank(v: any) { return v === null || v === undefined || v === ''; }
 
-    // Templates a featured artist may use: each one only makes a link. Lowercase,
+    // Templates a featured artist may use: each one only makes a link or ruby text. Lowercase,
     // redirects included. Module:SonglistFromJson has the same list; change both.
     const LINK_TEMPLATES = ('vw vocaloid vlw vocaloidlyrics vtw vyw vtuberw virtualyoutuber jpop kpop ulw ' +
         'svw synthv dvw deepvocal psw prosekawiki sekai ow odow odorite cw cevio ' +
-        'wp wp_ja wp:ja th ytc twitter nndict ytb').split(' ');
+        'wp wp_ja wp:ja th vdb ytc twitter nndict ytb ruby ruby/rt').split(' ');
 
     function templateKey(name: string) {
         return name.trim().replace(/ /g, '_').toLowerCase();
     }
 
-    // The next link template at or after pos. Its values hold no braces or
-    // brackets, so it cannot carry another template or swallow its own end.
+    // The next link template at or after pos. Its values hold no braces, so it
+    // cannot carry another template. Single brackets may be in the values after the
+    // first, as in {{VLW|TEST|[TEST]}}; [[ and ]] may not: an open link would
+    // swallow the end of the template.
     function findLinkTemplate(s: string, pos: number) {
-        const re = /\{\{([^|{}[\]]+)\|[^{}[\]]*\}\}/g;
+        const re = /\{\{([^|{}[\]]+)\|[^|{}[\]]*((?:\|[^{}]*)?)\}\}/g;
         re.lastIndex = pos;
         let m;
         while ((m = re.exec(s)) !== null) {
-            if (LINK_TEMPLATES.indexOf(templateKey(m[1])) !== -1) return m;
+            if (LINK_TEMPLATES.indexOf(templateKey(m[1])) !== -1 && !/\[\[|\]\]/.test(m[2])) return m;
             re.lastIndex = m.index + 1;
         }
         return null;

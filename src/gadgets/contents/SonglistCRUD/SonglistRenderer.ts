@@ -60,6 +60,10 @@
         return `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(text)}</a>`;
     }
 
+    function ruby(a1: any, a2: any) {
+        return `<ruby>${escapeHtml(a1)}<rt>${escapeHtml(a2)}</rt></ruby>`;
+    }
+
     function wikipedia(prefix: string) {
         return function (a1: any, a2: any) {
             return link('https://en.wikipedia.org/wiki/' + prefix + wikiPath(a1), a2 || a1);
@@ -75,6 +79,13 @@
         'WP': wikipedia(''),
         'WP JA': wikipedia('ja:'),
         'WP:JA': wikipedia('ja:'),
+        // {{VDB|artist id|name}} → VocaDB. The template adds Ar/ itself; some entries have it too
+        'VDB': function (a1: any, a2: any) {
+            return link('https://vocadb.net/Ar/' + wikiPath(a1).replace(/^Ar\//i, ''), a2 || a1);
+        },
+        // {{Ruby/rt|text|small text above it}}
+        'RUBY/RT': ruby,
+        'RUBY': ruby,
         // {{YtC|@handle or channel id|tooltip}} → YouTube icon. Pasted handles can carry
         // invisible direction marks, and text after the handle belongs to the label.
         'YTC': function (a1: any, a2: any) {
@@ -163,11 +174,15 @@
     // Services whose links are dead: render the icon with no link, and show
     // the video/playlist id on hover instead. Mirrors the {{External}} template
     // with |disabled=true. Value = function extracting the id from video_link.
-    const DISABLED_SERVICES = Object.assign(Object.create(null), {
-        tmbox: (link: any) => {
-            const m = /tmbox\.net\/pl\/([^/?#]+)/i.exec(link || '');
+    function idIn(re: RegExp) {
+        return function (link: any) {
+            const m = re.exec(link || '');
             return m ? m[1] : (link || '');
-        },
+        };
+    }
+    const DISABLED_SERVICES = Object.assign(Object.create(null), {
+        koebu: idIn(/koebu\.com\/koe\/([^/?#]+)/i),
+        tmbox: idIn(/tmbox\.net\/pl\/([^/?#]+)/i),
     });
 
     // Scheme allowlist for anything that becomes an href. escapeHtml() stops a
@@ -194,7 +209,7 @@
             iconHtml = `<i class="uw-icon uw-${info.uw}"></i>`;
         }
 
-        // Defunct service (e.g. TmBox): keep the icon, drop the dead link,
+        // Defunct service (koebu, TmBox): keep the icon, drop the dead link,
         // show the name and the id on hover.
         if (DISABLED_SERVICES[name]) {
             const id = DISABLED_SERVICES[name](rawLink);
@@ -202,9 +217,7 @@
         }
 
         // Not an http(s) url: render the icon unlinked with the value on hover.
-        // Covers javascript:/data: as well as the four koebu rows that store a
-        // bare sha1 id instead of a url -- those were previously emitted as a
-        // broken <a href="ba4c8a...">, so this is also a correctness fix.
+        // Covers javascript:/data: and anything else that is no address.
         if (!SAFE_URL.test(rawLink)) {
             return `<abbr class="no-external" title="${escapeHtml(rawLink)}">${iconHtml}</abbr>`;
         }
