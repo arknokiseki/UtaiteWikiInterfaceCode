@@ -1,0 +1,8 @@
+{{Box|icon=file-circle-plus|title=Starting a new article|text=Check the [[Utaite Wiki:Requirements|requirements]] first; the [[Utaite Wiki:Tutorial|tutorial]] shows how to write it. Fill in as much as you can: blank pages are deleted after 24 hours. New images go to [[Special:Upload|Upload]].|foot=<div style="margin-bottom:0.375rem">Start with a layout:</div><div style="display:flex;flex-wrap:wrap;gap:0.5rem 0"><!--
+--><span class="ubox__button plainlinks">[{{fullurl:{{FULLPAGENAME}}|action=edit&preload=Template:Utaite/preload}} Utaite]</span><!--
+--><span class="ubox__button plainlinks">[{{fullurl:{{FULLPAGENAME}}|action=edit&preload=Template:Youtaite/preload}} Youtaite]</span><!--
+--><span class="ubox__button plainlinks">[{{fullurl:{{FULLPAGENAME}}|action=edit&preload=Template:UtaiteUnit/preload}} Group or unit]</span><!--
+--><span class="ubox__button plainlinks">[{{fullurl:{{FULLPAGENAME}}|action=edit&preload=Template:OriginalSong/preload}} Original song]</span><!--
+--><span class="ubox__button plainlinks">[{{fullurl:{{FULLPAGENAME}}|action=edit&preload=Template:Utattemita/preload}} Famous cover song]</span><!--
+--></div>}}<noinclude>
+{{Box|style=note|text=Shown above the editor for new articles, through [[MediaWiki:Newarticletext]].}}</noinclude>

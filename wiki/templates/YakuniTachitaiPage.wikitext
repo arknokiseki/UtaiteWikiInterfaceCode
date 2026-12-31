@@ -1,8 +1,9 @@
-<h2 class="yakunitatsukamo" style="font-family: 'Arial', sans-serif; text-align: center; font-weight: 600;">These might be helpful...</h2>
-<div class="link-container">
-<div class="link-box">[[Template:Singer/doc|Singer Documentation]]</div>
-<div class="link-box">[[Template:Album/doc|Album Documentation]]</div>
-<div class="link-box">[[Template:Gallery/doc|Gallery Documentation]]</div>
-<div class="link-box">[[Tutorial]]</div>
-<div class="link-box">[[Requirements]]</div>
-</div>
+<includeonly>{{Box|icon=book-open|title=These might be helpful|foot=<div style="display:flex;flex-wrap:wrap;gap:0.5rem 0"><!--
+--><span class="ubox__button">[[Template:Utaite/doc|Utaite template]]</span><!--
+--><span class="ubox__button">[[Template:Album/doc|Album template]]</span><!--
+The box for new articles (MediaWiki:Newarticletext-0) already links to these two
+-->{{#ifexist:{{FULLPAGENAME}}|<span class="ubox__button">[[Utaite Wiki:Tutorial|Tutorial]]</span><span class="ubox__button">[[Utaite Wiki:Requirements|Requirements]]</span>}}<!--
+--></div>{{#if:{{{1|}}}|<div style="margin-top:0.625rem">
+{{{1}}}
+</div>}}}}</includeonly><noinclude>{{YakuniTachitaiPage}}
+Shown above the editor of every article, through [[MediaWiki:Editnotice-0]]. The first parameter goes below the links.</noinclude>
