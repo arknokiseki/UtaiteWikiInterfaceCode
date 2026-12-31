@@ -23,6 +23,7 @@ describe('withNavbox', () => {
     const of = (name: string) => pagesOf(readFileSync(`wiki/templates/${name}.wikitext`, 'utf8'));
     expect(of('STPR navbox')).toHaveLength(24);
     expect(of('STPR navbox').slice(0, 2)).toEqual(['Strawberry Prince', 'Rinu']);
+    expect(of('VOISING navbox')).toHaveLength(26);
     expect(of('UraShimaSakataSen navbox')).toHaveLength(14);
     expect(of('Kagerou Project navbox')).toHaveLength(13);
     expect(of('Utattemita Tours navbox')).toHaveLength(10);

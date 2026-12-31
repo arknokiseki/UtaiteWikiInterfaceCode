@@ -22,7 +22,7 @@ const FORCE = process.argv.includes('--force');
 const BASE = 'e55fcef';
 
 const T = (...names: string[]) => names.map((n) => `Template:${n}`);
-const ARTICLE_BOXES = ['STPR navbox', 'UraShimaSakataSen navbox', 'Utattemita Tours navbox', 'Kagerou Project navbox'];
+const ARTICLE_BOXES = ['STPR navbox', 'VOISING navbox', 'UraShimaSakataSen navbox', 'Utattemita Tours navbox', 'Kagerou Project navbox'];
 const BOXES = [...ARTICLE_BOXES, 'Utaodo Collection navbox'];
 const STEPS: Record<string, { summary: string; pages: string[] }> = {
   code: { summary: 'New navbox and navbar', pages: ['Template:Navbox/styles.css', 'Module:Navbox', ...T('Navbox', 'Navbar')] },

@@ -91,7 +91,7 @@
 .unav__label--here a,
 .unav__label--here .mw-selflink { box-shadow: 0 2px 0 var( --unav-tone ); }
 .unav__label .unav__pic { flex: none; }
-.unav__label .unav__pic img { width: 1.75rem; height: 1.75rem; object-fit: contain; }
+.unav__label .unav__pic img { width: 1.75rem; height: 1.75rem; border-radius: 6px; object-fit: contain; }
 .unav__note { display: block; color: var( --color-subtle, #54595d ); font-size: 0.75rem; font-weight: 400; line-height: 1.4; }
 .unav__text { padding: 0.625rem 1rem; border-top: 1px solid var( --border-color-base, #a2a9b1 ); color: var( --color-subtle, #54595d ); }
 

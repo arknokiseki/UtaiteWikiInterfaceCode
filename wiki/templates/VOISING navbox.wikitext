@@ -1,0 +1,35 @@
+{{Navbox
+|name=VOISING navbox|style={{{style|}}}|state={{{state|}}}|view=faces
+|title=[[Agency:VOISING|VOISING]]|icon=microphone-lines|color=#8a5cf0|tag=# members
+|group1=[[IRREGULAR DICE]]|note1=since 2020|image1=Ireisu-logo.png|color1=#d66597
+|list1=
+* Liura.png; [[Liura]]; #ae3f3f
+* Hotoke03.png; [[-hotoke-|hotoke]]; #8dc6dd
+* Sho03.png; [[Shou]]; #e4dae5
+* Naiko.png; [[Naiko]]; #d66597
+* If.png; [[If]]; #3e4e8b
+* Yusuke03.png; [[Yusuke]]; #746c55
+|group2=[[StarLight PolaRis]]|note2=since 2021|color2=#f37b7a
+|list2=
+* Starpola coe.png; [[Coe.]]; #f37b7a
+* Starpola kuni.png; [[Kuni]]; #e47800
+* Starpola kottaro.png; [[Kottaro]]; #685ccc
+* Starpola you.png; [[Kisaragi You]]; #96ff8b
+|group3=[[Chrono Reverse]]|note3=since 2024|image3=Chronover icon.png|color3=#5b7fd6
+|list3=
+* Kaname01.png; [[Kaname]]; #2e9e4f
+* Remu01.png; [[Amayume Remu]]; #ff8fc0
+* Charlo01.png; [[Charlo]]; #2f7de1
+* Arkhe01.png; [[ARKHE]]; #e00000
+* Shino01.png; [[Shino]]; #8a4fc7
+* Urumiya01.png; [[Urumiya]]; #f08a1d
+|group4=[[BLACK FLAP]]|note4=since 2025|image4=BFIcon.png|color4=#dc143c
+|list4=
+* Yuel1.png; [[Yuel]]; #dc143c
+* Raimu1.png; [[Amarai Raimu]]; #ffd700
+* Hizumi1.png; [[Hizumi]]; #ff69b4
+* Rami1.png; [[Rami]]; #1e90ff
+* Neiro1.png; [[Rindo Neiro]]; #8a2be2
+* Mitsuki1.png; [[Hakka Mitsuki]]; #00ffff
+|below=Co-founded with [[SIXFONIA]], who have been independent since July 2024
+}}<noinclude>{{Documentation}}</noinclude>

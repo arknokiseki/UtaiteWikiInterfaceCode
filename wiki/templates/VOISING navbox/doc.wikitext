@@ -1,0 +1,9 @@
+The groups of [[Agency:VOISING|VOISING]] and their members, with the colors of the members.
+
+It goes at the end of the pages of the groups and members. When a member joins or leaves, change the list here. Members who left are not in it.
+
+== Syntax ==
+{{T|VOISING navbox}}
+
+Made with {{tl|Navbox}}.
+<includeonly>[[Category:Navboxes]]</includeonly>
