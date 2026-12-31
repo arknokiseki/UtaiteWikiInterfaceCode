@@ -196,7 +196,7 @@
 
     // Templates the renderers understand. Anything else in notes warns.
     const KNOWN_NOTE_TEMPLATES = [
-        'UT', 'YTB', 'TWITTER', 'TH', 'YT', 'NND', 'BB',
+        'UT', 'YTB', 'AC', 'CD', 'TWITTER', 'TH', 'YT', 'NND', 'BB',
         'VLW', 'VW', 'VYW', 'VTW', 'JPOP', 'KPOP', 'ULW', 'SVW', 'PSW', 'OW', 'CW', 'DVW'
     ];
 
@@ -382,7 +382,7 @@
                     const found = n.match(/\{\{([^|{}\n]+)/g) || [];
                     found.forEach(function (t) {
                         const name = t.slice(2).trim().toUpperCase();
-                        if (KNOWN_NOTE_TEMPLATES.indexOf(name) === -1 && !warning) {
+                        if (KNOWN_NOTE_TEMPLATES.indexOf(name) === -1 && LINK_TEMPLATES.indexOf(templateKey(name)) === -1 && !warning) {
                             warning = 'Unrecognised template {{' + name + '}} — it will be ' +
                                       'expanded on the page. Double-check it is intentional.';
                         }
@@ -564,6 +564,7 @@
         applyGroupOrder: applyGroupOrder,
         sanitiseArtist: sanitiseArtist,
         KNOWN_NOTE_TEMPLATES: KNOWN_NOTE_TEMPLATES,
+        LINK_TEMPLATES: LINK_TEMPLATES,
         UNKNOWN_DATES: UNKNOWN_DATES,
         BY_KEY: BY_KEY,
         COLUMNS_ALL: COLUMNS_ALL,

@@ -53,6 +53,12 @@ describe('SonglistEditGrid', () => {
     expect(cell(c, 'b0', 'title').textContent).toContain('<img');
   });
 
+  it('shows artists as List view does', () => {
+    const { c } = setup([{ title: 'A', featured_artists: ['{{feat|Kaen}}', '{{Wp|Chata}}'], upload_date: '2020-01-01' }]);
+    const chips = Array.from(cell(c, 'b0', 'featured_artists').querySelectorAll('.sle-chip')).map((x) => x.textContent);
+    expect(chips).toEqual(['Kaen', 'Chata']);
+  });
+
   it('opens an input on focus and saves on Enter', () => {
     const { c, m } = setup();
     edit(c, 'b0', 'title', 'Kilmer!');

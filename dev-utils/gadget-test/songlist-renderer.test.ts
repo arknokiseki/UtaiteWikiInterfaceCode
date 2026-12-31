@@ -113,6 +113,63 @@ describe('SonglistRenderer bold and italic', () => {
   });
 });
 
+describe('SonglistRenderer link templates', () => {
+  // Where each one leads and what it says on the wiki itself.
+  it.each([
+    ['{{Wp|A B|C}}', 'https://en.wikipedia.org/wiki/A_B', 'C'],
+    ['{{wp|Chata}}', 'https://en.wikipedia.org/wiki/Chata', 'Chata'],
+    ['{{Wp|Who?}}', 'https://en.wikipedia.org/wiki/Who%3F', 'Who?'],
+    ['{{Wp ja|津田英佑|Tsuda}}', 'https://en.wikipedia.org/wiki/ja:津田英佑', 'Tsuda'],
+    ['{{Wp_ja|津田英佑}}', 'https://en.wikipedia.org/wiki/ja:津田英佑', '津田英佑'],
+    ['{{Odorite|Miume}}', 'https://odorite.fandom.com/wiki/Miume', 'Miume'],
+    ['{{OdoW|Aoi}}', 'https://odorite.fandom.com/wiki/Aoi', 'Aoi'],
+    ['{{Synthv|GUMI|GUMI SV}}', 'https://synthv.fandom.com/wiki/GUMI', 'GUMI SV'],
+    ['{{cevio|KAFU}}', 'https://cevio.fandom.com/wiki/KAFU', 'KAFU'],
+    ['{{VTuberW|Unnämed}}', 'https://virtualyoutuber.fandom.com/wiki/Unnämed', 'Unnämed'],
+    ['{{PSW|A B}}', 'https://projectsekai.miraheze.org/wiki/A_B', 'A B'],
+    ['{{SEKAI|A B|C}}', 'https://projectsekai.miraheze.org/wiki/A_B', 'C'],
+    ['{{NNDict|Serifu}}', '/wiki/Nico_Nico_Dictionary#Serifu', 'serifu'],
+    ['{{CD|YMM}}', '/wiki/List_of_Collaboration_Albums#YMM', 'YMM'],
+    ['{{AC|Spring|2013}}', '/wiki/Shinsaku_Anime_no_Kyoku_wo_Matomete_Collabo/2013#Spring_2013', '2013 Spring Anikora'],
+    ['{{YtC|@nishinon}}', 'https://www.youtube.com/@nishinon', ''],
+    ['{{YtC|UCabc|Nishi}}', 'https://www.youtube.com/channel/UCabc', ''],
+    ['{{YtC|\u202A@KirumaCh\u202C （映像出演のみ）}}', 'https://www.youtube.com/@KirumaCh', '（映像出演のみ） '],
+    ['{{YtC|@Yuichi-Nakamura（映像出演のみ）}}', 'https://www.youtube.com/@Yuichi-Nakamura', '（映像出演のみ） '],
+  ])('%s', (text, href, shown) => {
+    const box = document.createElement('div');
+    box.innerHTML = R().parseWikiMarkup(text);
+    expect(box.querySelectorAll('a')).toHaveLength(1);
+    expect(box.querySelector('a')!.getAttribute('href')).toBe(href);
+    expect(box.querySelector('a')!.textContent).toBe(shown);
+  });
+
+  it('knows every template the song list keeps for an artist', () => {
+    const raw = g.SonglistSchema.LINK_TEMPLATES.filter((t: string) =>
+      R().parseWikiMarkup(`{{${t}|A}}`).includes('{{'));
+    expect(raw).toEqual([]);
+  });
+
+  it.each(['Wp', 'Wp ja', 'YtC', 'NNDict', 'CD', 'AC', 'SEKAI', 'Odorite'])('lets no markup out of {{%s}}', (name) => {
+    const bad = '"><img src=x onerror=alert(1)>';
+    const box = document.createElement('div');
+    box.innerHTML = R().parseWikiMarkup(`{{${name}|${bad}|${bad}}}`) + R().parseWikiMarkup(`{{${name}|javascript:alert(1)}}`);
+    expect(box.querySelector('img, script, [onerror]')).toBeNull();
+    box.querySelectorAll('a').forEach((a) => expect(a.getAttribute('href')).toMatch(/^(https:\/\/|\/wiki\/)/));
+  });
+});
+
+describe('SonglistRenderer artists, as in List view', () => {
+  it.each([
+    ['{{feat|Kaen}}', 'Kaen'],
+    ['ASK {{Featuring|[[Faneru]]}}', 'ASK <a href="/wiki/Faneru" target="_blank" rel="noopener noreferrer">Faneru</a>'],
+    ['<b>x</b>', '&lt;b&gt;x&lt;/b&gt;'],
+  ])('%s', (artist, html) => {
+    expect(R().artistMarkup(artist)).toBe(html);
+    expect(R().renderDetails({ featured_artists: [artist] }, '')).toContain(`featuring">${html}</span>`);
+    expect(R().renderDetails({ is_original: true, orikyoku_with: [artist] }, '')).toContain(`with">${html}</span>`);
+  });
+});
+
 describe('SonglistRenderer YouTube offset', () => {
   it.each([['314s', '?t=314'], [90, '?t=90'], ['0s', ''], [null, ''], ['1m', '']])('links to %j', (offset, query) => {
     expect(R().renderLinks({ youtube_id: 'N2oCvXq3rOc', youtube_timestamp: offset })).toContain(`href="https://youtu.be/N2oCvXq3rOc${query}"`);

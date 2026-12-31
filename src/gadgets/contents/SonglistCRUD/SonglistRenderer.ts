@@ -23,7 +23,7 @@
     };
 
     // Interwiki registry matching your templates
-    const INTERWIKI_TEMPLATES = {
+    const INTERWIKI_TEMPLATES: Record<string, { server: string, wiki: string }> = {
         'VLW': { server: 'miraheze', wiki: 'vocaloidlyrics' },
         'VW': { server: 'fandom', wiki: 'vocaloid' },
         'VYW': { server: 'fandom', wiki: 'virtualyoutuber' },
@@ -32,17 +32,72 @@
         'KPOP': { server: 'fandom', wiki: 'kpop' },
         'ULW': { server: 'fandom', wiki: 'utaulyrics' },
         'SVW': { server: 'fandom', wiki: 'synthv' },
-        'PSW': { server: 'fandom', wiki: 'vocaloid' },
+        'PSW': { server: 'miraheze', wiki: 'projectsekai' },
         'OW': { server: 'fandom', wiki: 'odorite' },
         'CW': { server: 'fandom', wiki: 'cevio' },
         'DVW': { server: 'fandom', wiki: 'deepvocal' }
     };
+    // Other names of the same templates (redirects on the wiki, or their targets).
+    const SAME_AS: Record<string, string[]> = {
+        'VLW': ['VOCALOIDLYRICS'],
+        'VW': ['VOCALOID'],
+        'VTW': ['VTUBERW', 'VIRTUALYOUTUBER'],
+        'SVW': ['SYNTHV'],
+        'PSW': ['PROSEKAWIKI', 'SEKAI'],
+        'OW': ['ODOW', 'ODORITE'],
+        'CW': ['CEVIO'],
+        'DVW': ['DEEPVOCAL']
+    };
+    Object.keys(SAME_AS).forEach(function (name) {
+        SAME_AS[name].forEach(function (other) { INTERWIKI_TEMPLATES[other] = INTERWIKI_TEMPLATES[name]; });
+    });
+
+    function wikiPath(page: string) {
+        return page.trim().replace(/ /g, '_').replace(/\?/g, '%3F');
+    }
+
+    function link(url: string, text: string) {
+        return `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(text)}</a>`;
+    }
+
+    function wikipedia(prefix: string) {
+        return function (a1: any, a2: any) {
+            return link('https://en.wikipedia.org/wiki/' + prefix + wikiPath(a1), a2 || a1);
+        };
+    }
 
     // Note templates: JS replicas of the server-side {{Twitter}}, {{TH}}, {{UT}}
     // and {{YTB}} templates, so notes render in the client-side desktop table
     // the same way the real parser renders them on mobile. Each receives
     // (arg1, arg2) captured from {{Name|arg1|arg2}}.
     const NOTE_TEMPLATES = {
+        // {{Wp|page|display}}; the page may start with a language, as in jp:
+        'WP': wikipedia(''),
+        'WP JA': wikipedia('ja:'),
+        'WP:JA': wikipedia('ja:'),
+        // {{YtC|@handle or channel id|tooltip}} → YouTube icon. Pasted handles can carry
+        // invisible direction marks, and text after the handle belongs to the label.
+        'YTC': function (a1: any, a2: any) {
+            const m = /^([^\s（(]*)\s*(.*)$/.exec(a1.replace(/[\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, '').trim())!;
+            const url = 'https://www.youtube.com/' + (m[1].indexOf('@') === -1 ? 'channel/' : '') + m[1];
+            return '<abbr title="' + escapeHtml(a2) + '"><a href="' + escapeHtml(url) +
+                '" class="external" target="_blank" rel="noopener noreferrer">' + escapeHtml(m[2] && m[2] + ' ') +
+                '<i class="fa-brands fa-youtube yt-link" style="color:#d20438"></i></a></abbr>';
+        },
+        // {{NNDict|entry|display}} → the entry in our Nico Nico Dictionary page
+        'NNDICT': function (a1: any, a2: any) {
+            return link(mw.util.getUrl('Nico Nico Dictionary#' + a1), a2 || a1.charAt(0).toLowerCase() + a1.slice(1));
+        },
+        // {{CD|album|display}} → the album in our list of collaboration albums
+        'CD': function (a1: any, a2: any) {
+            return link(mw.util.getUrl('List of Collaboration Albums#' + a1), a2 || a1);
+        },
+        // {{AC|season|year}} → (From the [[…Collabo/year#season year|year season Anikora]]) -Band ver.-
+        'AC': function (a1: any, a2: any) {
+            const year = a2 || '';
+            return '(From the ' + link(mw.util.getUrl('Shinsaku Anime no Kyoku wo Matomete Collabo/' + year + '#' + a1 + ' ' + year),
+                year + ' ' + a1 + ' Anikora') + ') -Band ver.-';
+        },
         // {{Twitter|handle|tooltip}} → twitter icon linking to x.com/handle
         'TWITTER': function (a1: any, a2: any) {
             const handle = (a1 || '').trim();
@@ -224,7 +279,7 @@
             match = match.map(function (part) { return part && part.replace(SENTINELS, ''); });
 
             if (match[1]) {
-                const tpl = match[1].toUpperCase();
+                const tpl = match[1].trim().replace(/_/g, ' ').toUpperCase();
                 const arg1 = match[2];
                 const arg2 = match[3];
                 const vid = (VIDEO_TEMPLATES as any)[tpl];
@@ -235,7 +290,7 @@
                     const label = escapeHtml(arg2 || id);
                     result += `<abbr class="no-external" title="${label}"><a href="${url}" target="_blank" rel="noopener noreferrer">${vid.icon}</a></abbr>`;
                 } else if (iw) {
-                    const slug = arg1.replace(/ /g, '_');
+                    const slug = wikiPath(arg1);
                     const display = arg2 || arg1.replace(/-P /g, 'P ');
                     const url = iw.server === 'miraheze' ? `https://${iw.wiki}.miraheze.org/wiki/${slug}` : `https://${iw.wiki}.fandom.com/wiki/${slug}`;
                     const tooltip = `${display} on ${iw.server === 'miraheze' ? "Miraheze's" : "Fandom's"} ${iw.wiki} Wiki`;
@@ -255,6 +310,11 @@
         }
         result += escapeHtml(text.slice(lastIndex));
         return promoteMarks(result);
+    }
+
+    // An artist as List view shows it: the same cleaning, then the same links.
+    function artistMarkup(artist: any) {
+        return parseWikiMarkup((window as any).SonglistSchema.sanitiseArtist(artist));
     }
 
     // ── Deleted / Privated badges ────────────────────────────────────────
@@ -384,7 +444,7 @@
         });
         if (feat.length) {
             out.push('<div class="sl-feat">' + feat.map(function (a: any) {
-                return `<span class="orikyoku-badge__featuring">${parseWikiMarkup(a)}</span>`;
+                return `<span class="orikyoku-badge__featuring">${artistMarkup(a)}</span>`;
             }).join('') + '</div>');
         }
 
@@ -392,7 +452,7 @@
         if (row.is_original) {
             parts.push('<span class="orikyoku-badge">✨Original</span>');
             (row.orikyoku_with || []).forEach(function (w: any) {
-                if (w) parts.push(`<span class="orikyoku-badge__with">${parseWikiMarkup(w)}</span>`);
+                if (w) parts.push(`<span class="orikyoku-badge__with">${artistMarkup(w)}</span>`);
             });
         }
         // Must stay byte-identical to Template:Self cover (see renderMediaBadge).
@@ -475,7 +535,7 @@
                         data: 'featured_artists',
                         render: function (data: any) {
                             if (!data || data.length === 0) return '&ndash;';
-                            return data.map((artist: any) => `<span class="orikyoku-badge__featuring">${parseWikiMarkup(artist)}</span>`).join('');
+                            return data.map((artist: any) => `<span class="orikyoku-badge__featuring">${artistMarkup(artist)}</span>`).join('');
                         }
                     },
                     {
@@ -485,7 +545,7 @@
                             if (row.is_original) {
                                 parts.push('<span class="orikyoku-badge">✨Original</span>');
                                 (row.orikyoku_with || []).forEach(function (w: any) {
-                                    if (w) parts.push(`<span class="orikyoku-badge__with">${parseWikiMarkup(w)}</span>`);
+                                    if (w) parts.push(`<span class="orikyoku-badge__with">${artistMarkup(w)}</span>`);
                                 });
                             }
                             // Must stay byte-identical to Template:Self cover.
@@ -548,6 +608,7 @@
 
     (window as any).SonglistRenderer = {
         parseWikiMarkup: parseWikiMarkup,
+        artistMarkup: artistMarkup,
         renderMediaBadge: renderMediaBadge,
         renderOtherService: renderOtherService,
         isOwnerArtist: isOwnerArtist,

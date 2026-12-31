@@ -51,7 +51,7 @@
         if (f.kind === 'chips') {
             (Array.isArray(value) ? value : []).forEach(function (a: any) {
                 const c = el('span', 'sle-chip');
-                c.innerHTML = root.SonglistRenderer.parseWikiMarkup(String(a));
+                c.innerHTML = root.SonglistRenderer.artistMarkup(a);
                 span.appendChild(c);
             });
             return;
