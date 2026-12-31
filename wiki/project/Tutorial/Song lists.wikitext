@@ -1,0 +1,34 @@
+{{Tutorial/Top|title=Add a song|lead=A new cover is out? Put it in the singer's song list. On a phone, it works [[#On a phone, or without the switch|this way]].}}
+<div class="tut-steps">
+# Open the singer's page and go to the song list. Some singers have it in a '''Songs''' tab.
+# Look above the list for {{Tutorial/Button|list}} {{Tutorial/Button|table}} {{Tutorial/Button|listedit}} and press the last one. Not there? Then it works [[#On a phone, or without the switch|this way]].
+# Press {{Tutorial/Button|addrow}} and fill in the title, the video and the date.
+# Press {{Tutorial/Button|commit}}. Done!
+</div>
+Does the song have [[:Category:Famous Utattemita Songs|its own page]]? Add the cover there too.
+
+{{Tutorial/More|On a phone, or without the switch}}
+Many lists are ordinary text. Press the pencil {{Tutorial/Button|pencil}} next to the heading above the list (on a computer {{Tutorial/Button|source}}) and add a line where its date belongs:
+<syntaxhighlight lang="wikitext" copy>
+# "Song title" {{yt|ytid}}{{nnd|nndid}} (Translation) (2026.12.31)
+</syntaxhighlight>
+Do you only see <code><nowiki>{{SonglistTable}}</nowiki></code> there? Then this list needs the switch, and a computer or tablet.
+{{Tutorial/More end}}
+{{Tutorial/More|What goes in a line}}
+* '''Title:''' romanized, unless there is an official English title. See the [[Utaite Wiki:Romanization Guidelines|romanization guidelines]].
+* '''YouTube:''' <code><nowiki>{{yt|...}}</nowiki></code> with the part after <code>watch?v=</code> in the address.
+* '''Niconico:''' <code><nowiki>{{nnd|...}}</nowiki></code> with the part that starts with <code>sm</code> or <code>nm</code>.
+* '''Translation:''' in brackets, if you know it.
+* '''Version:''' between hyphens, such as <code>-Piano ver.-</code>
+* '''Other singers:''' <code><nowiki>{{feat|[[Soraru]]}}</nowiki></code> for each one. For ten or more, write <code>(12 singers collab)</code>.
+* '''Original song:''' {{T|Orikyoku}} after the date.
+* '''Date:''' the day of the first upload, as <code>2026.12.31</code>
+* '''Video gone:''' {{T|Deleted media}} or {{T|Privated media}}
+Everything else is in the [[Utaite Wiki:Songlist Formatting Guidelines|song list guidelines]].
+{{Tutorial/More end}}
+{{Tutorial/More|Which video to link}}
+* Link the singer's own upload. We no longer encourage reprints, so please don't add new ones.
+* [[:Category:Singers who Forbid Reprints|Some singers forbid reprints]]. Their list starts with <code><nowiki>{{Playlist|notice = forbid|content =</nowiki></code>
+* A list for another site starts with <code>notice = soundcloud</code>, <code>koebu</code> or <code>voiceblog</code>.
+{{Tutorial/More end}}
+{{Tutorial/End|next=Pictures|title=Add a picture}}

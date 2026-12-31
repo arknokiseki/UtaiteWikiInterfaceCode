@@ -1,0 +1,33 @@
+{{Tutorial/Top|title=Add a source|lead=A source shows readers where a fact comes from. Birthdays and trivia always need one.}}
+<div class="tut-steps">
+# Press the pencil {{Tutorial/Button|pencil}} next to the heading above the fact (on a computer {{Tutorial/Button|source}}). Put the cursor right after the fact.
+# Paste this, with your own link and its name:<syntaxhighlight lang="wikitext" copy>
+<ref>[https://example.com Name of the page]</ref>
+</syntaxhighlight>
+</div>
+A small number appears there, and the source shows at the end of the page.
+
+{{Tutorial/More|What counts as a source}}
+'''Good:''' the singer's or company's own website and accounts, their blog, Nicopedia, and serious news sites.
+
+'''Not good:''' gossip sites, rumors and guesses.
+
+'''Private things''' such as real names, addresses, schools and family stay off the wiki. An exact birthdate needs a public post by the singer. See [[Utaite Wiki:Privacy & Doxxing]].
+{{Tutorial/More end}}
+{{Tutorial/More|Use the same source again}}
+Give the source a short name the first time:
+<syntaxhighlight lang="wikitext" copy>
+<ref name="profile">[https://example.com Singer's profile]</ref>
+</syntaxhighlight>
+After that, this is enough:
+<syntaxhighlight lang="wikitext" copy>
+<ref name="profile"/>
+</syntaxhighlight>
+{{Tutorial/More end}}
+{{Tutorial/More|The number shows, but no source}}
+The page has no place for the sources yet. Put <code><nowiki>{{ref}}</nowiki></code> on the last line.
+{{Tutorial/More end}}
+{{Tutorial/More|A fact without a source}}
+Put <code><nowiki>{{cite}}</nowiki></code> after it. Then others know that it still needs one.
+{{Tutorial/More end}}
+{{Tutorial/End|next=Albums|title=Add an album}}

@@ -1,0 +1,67 @@
+{{Tutorial/Top|title=Add an album|lead=Copy the example, fill in what you know, leave out the rest.}}
+<div class="tut-steps">
+# Open the singer's page and find '''Discography'''. It can be a tab.
+# Press the pencil {{Tutorial/Button|pencil}} next to it (on a computer {{Tutorial/Button|source}}) and paste this:<syntaxhighlight lang="wikitext" copy>
+{{Album
+|albumtitle=Title of the album
+|datereleased=December 31, 2026
+|image=Cover of the album.webp
+|t1title=First song
+|t2title=Second song
+}}
+</syntaxhighlight>
+</div>
+Press {{Tutorial/Button|preview}} to check it, then {{Tutorial/Button|save}}. Is one of the songs on the wiki? Add the album version to its page.
+
+{{Tutorial/More|Tracks}}
+The number is the track: <code>t1title</code>, <code>t2title</code> and so on. Each one can have more:
+<syntaxhighlight lang="wikitext" copy>
+|t1title=Song title
+|t1info={{nnd|nndid}} (Translation) -Piano ver.-
+|t1singers=[[Singer1]], [[Singer2]]
+|t1lyricist=
+|t1composer=
+|t1arranger=
+</syntaxhighlight>
+<code>t1info</code> is for notes, such as <code>(Original)</code> or <code>(Anime OP)</code>.
+{{Tutorial/More end}}
+{{Tutorial/More|Artist, label and other singers}}
+<syntaxhighlight lang="wikitext" copy>
+|singers=[[Singer1]], [[Singer2]]
+|label=Name of the label
+|albumartist=Name in romaji (Name in Japanese)
+|type=collab
+</syntaxhighlight>
+* <code>singers</code>: only for an album with others.
+* <code>type</code>: <code>collab</code> for an album with many singers, <code>unit</code> for a unit. Leave it out for a solo album.
+* A collaboration album also goes in the [[List of Collaboration Albums]].
+{{Tutorial/More end}}
+{{Tutorial/More|Shops and streaming}}
+<syntaxhighlight lang="wikitext" copy>
+|shops={{l|cdjapan|NECA-30270|Limited ver.}}
+|jpshops={{l|animate|1234567}}
+|streams={{l|spotify|2JSmvoJYQOrHaPJkhMpLxf}}
+</syntaxhighlight>
+* <code>shops</code> ship abroad, <code>jpshops</code> only within Japan.
+* <code><nowiki>{{l}}</nowiki></code> is a lowercase L. First the shop, then the album's ID there, then a note if you need one. [[Template:ServiceLink|All shops and their IDs]].
+* A shop that isn't listed: <code><nowiki>{{l|00|https://example.com/item|Name of the shop}}</nowiki></code>
+* A logo without a link is a shop that closed. Please leave it on the page.
+{{Tutorial/More end}}
+{{Tutorial/More|Several versions or discs}}
+Always one <code><nowiki>{{Album}}</nowiki></code> for the whole album, not one for each version.
+<syntaxhighlight lang="wikitext" copy>
+|t5title=Song on one version only
+|t5info=(First Press Limited Edition)
+|t6title=Song on the second disc
+|t6group=Bonus CD
+|gallery={{Gallery|Cover 1.webp|Regular Edition|Cover 2.webp|Limited Edition}}
+</syntaxhighlight>
+{{Tutorial/More end}}
+{{Tutorial/More|Preview videos (crossfade)}}
+<syntaxhighlight lang="wikitext" copy>
+|crossfadeyt=ytid
+|crossfadennd=nndid
+</syntaxhighlight>
+{{Tutorial/More end}}
+All fields: [[Template:Album]].
+{{Tutorial/End|next=Utaite pages|title=Start an utaite page}}

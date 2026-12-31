@@ -1,0 +1,26 @@
+The building blocks of the [[Utaite Wiki:Tutorial|tutorial]]. Everything between them is ordinary wikitext.
+
+== The parts ==
+{| class="wikitable"
+! Write !! For
+|-
+| <code><nowiki>{{Tutorial/Top|title=Add a song|lead=One sentence.}}</nowiki></code> || First line of every page. It sets the title and loads the styles.
+|-
+| <code><nowiki><div class="tut-steps"></nowiki></code> with a <code>#</code> list, then <code><nowiki></div></nowiki></code> || The steps
+|-
+| <code><nowiki>{{Tutorial/Button|save}}</nowiki></code> || A picture of a button. Names: <code>edit</code>, <code>pencil</code>, <code>source</code>, <code>viewsource</code>, <code>save</code>, <code>preview</code>, <code>check</code>, <code>list</code>, <code>table</code>, <code>listedit</code>, <code>addrow</code>, <code>commit</code>, <code>review</code>. Anything else is shown as you write it.
+|-
+| <code><nowiki>{{Tutorial/More|Title}}</nowiki></code> and <code><nowiki>{{Tutorial/More end}}</nowiki></code> || Folded details between them, each on its own line. A link to <code>#Title</code> opens them.
+|-
+| <code><nowiki><div class="tut-cards">{{Tutorial/Card|Page|icon|Text}}</div></nowiki></code> || Big links. The icon is the name of a free [https://fontawesome.com/search?ic=free Font Awesome icon].
+|-
+| <code><nowiki>{{Tutorial/End|next=Pictures|title=Add a picture}}</nowiki></code> || Last line of every page: where to ask, all topics and the next page. The first page has <code>home=yes</code>.
+|}
+
+== Rules ==
+* '''Short on top:''' one sentence, at most five steps, an example. Everything else goes into folded details.
+* '''No page longer than three phone screens''' with the details folded.
+* '''No ordinary headings''' in the short part. Phones fold what comes after them. Put them in <code><nowiki><div class="tut-heading"></nowiki></code>, each on its own line.
+* '''No screenshots.''' They go out of date. Use the button template: when a button gets a new name, it changes in one place.
+* '''Say things once.''' All fields of a template belong in its documentation, the numbers for new pages in the [[Utaite Wiki:Requirements|requirements]]. Link to them.
+<includeonly>[[Category:Assistant templates]]</includeonly><noinclude>[[Category:Template documentation|{{PAGENAME}}]]</noinclude>

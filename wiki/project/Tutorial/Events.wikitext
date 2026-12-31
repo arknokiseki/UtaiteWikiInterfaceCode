@@ -1,0 +1,38 @@
+{{Tutorial/Top|title=Anikora and tours|lead=Two kinds of yearly pages with their own layout.}}
+<div class="tut-steps">
+# Open the page of the year, or start it with the name from the details below.
+# Choose '''Anikora''' or '''Utattemita Tour''' in the second preload menu below the editor.
+# Fill it in, press {{Tutorial/Button|preview}}, then {{Tutorial/Button|save}}.
+</div>
+
+{{Tutorial/More|Anikora}}
+* '''Name of the page:''' <code>Shinsaku Anime no Kyoku wo Matomete Collabo/2012</code>, with the year of the upload
+* '''Good example:''' [[Shinsaku Anime no Kyoku wo Matomete Collabo/2012]]
+<syntaxhighlight lang="wikitext" copy>
+{{Anikora
+|season = Spring
+|year   = 2012
+|date   = April 30, 2012
+|nnd    = sm17000000
+|tracks={{Anikora/Track
+|number   = 01
+|title    = Song name {{yt|ytid}}
+|original = Name of the anime OP
+|utaite   = [[Singer1]], [[Singer2]]
+}}}}
+</syntaxhighlight>
+<code>season</code> is Spring, Summer, Autumn or Winter. <code>date</code> and <code>nnd</code> are those of the whole collection.
+{{Tutorial/More end}}
+{{Tutorial/More|Utattemita Tours}}
+* '''Name of the page:''' <code>Utattemita Tours/2010</code>, with the year the tour started
+* '''Good example:''' [[Utattemita Tours/2010]]
+* '''Order:''' the oldest tour first
+* <code>namejap</code> is the name in Japanese, <code>nameeng</code> its translation.
+* <code>date</code> runs from the first song to the last.
+* <code>openingyt</code>, <code>openingnnd</code>, <code>endingyt</code> and <code>endingnnd</code> are the IDs of the opening and ending videos, if there are any.
+* Each song has <code>track1title</code>, <code>track1nnd</code>, <code>track1about</code> (translation), <code>track1original</code> (where the song is from) and <code>track1utaite</code>.
+{{Tutorial/More end}}
+{{Tutorial/More|Festivals}}
+There is no layout for festivals yet. Ask on Discord before you start one.
+{{Tutorial/More end}}
+{{Tutorial/End}}

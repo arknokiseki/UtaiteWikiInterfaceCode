@@ -1,0 +1,69 @@
+{{Tutorial/Top|title=Start an utaite page|lead=Your favorite singer has no page yet? Nobody has got to it. Be the one!}}
+<div class="tut-steps">
+# Check that they meet the '''[[Utaite Wiki:Requirements|requirements]]'''.
+# Type their name here. The layout is filled in for you:<inputbox>
+type=create
+preload=Template:Utaite/preload
+width=25
+placeholder=Name of the singer
+buttonlabel=Start the page
+</inputbox>
+# Fill in what you know. Empty lines don't show, so skip the rest.
+# Press {{Tutorial/Button|preview}}, then {{Tutorial/Button|save}}. Don't save a blank page: those are deleted after 24 hours.
+</div>
+Rather click than type? The [https://arknogu.utaite.wiki/upb/ Utaite Page Builder] writes the infobox for you. To see how a good page looks, open [[Soraru]] or [[Mafumafu]].
+
+{{Tutorial/More|The infobox}}
+<syntaxhighlight lang="wikitext" copy>
+{{Utaite
+|gender = Male
+|status = {{Active}}
+|years = 2020-present
+|officialjapname = 名前
+|officialromajiname = Namae
+|image = Namae avatar.webp
+|officialillustrator = [https://example.com Artist name]
+|yth = example
+|x = example
+}}
+</syntaxhighlight>
+* '''Accounts:''' write the name or paste the whole address. <code>yth</code> is YouTube, <code>x</code> is Twitter, <code>nnd</code> is Niconico.
+* '''Picture:''' a good official one, not a tiny icon. Is it fan art? Then name the artist in <code>otherillustrator</code>.
+* '''Birthday:''' <code>birthday</code> and <code>birthmonth</code> with two digits, and a source in <code>birthref</code>.
+All fields and sites: [[Template:Utaite]].
+{{Tutorial/More end}}
+{{Tutorial/More|Describe the singer}}
+Say what makes this voice different: its range, its tone, a habit. The comments and tags under their videos help. Then add what they are known for, with [[Utaite Wiki:Tutorial/Sources|sources]].
+{{Tutorial/More end}}
+{{Tutorial/More|Groups, projects and collaborations}}
+One line each, under '''Affiliations and Collaboration Projects''':
+<syntaxhighlight lang="wikitext" copy>
+# Member of [[Group name]]
+# ''[[Singer#Album|Album]]'' with [[Singer]] (Released on December 31, 2026)
+# ''{{CD|Album name}}'' (Released on December 31, 2026)
+</syntaxhighlight>
+<code><nowiki>{{CD}}</nowiki></code> links to an album in the [[List of Collaboration Albums]]. Leave out anime soundtracks, and band albums where only one person sings.
+{{Tutorial/More end}}
+{{Tutorial/More|Songs for anime, films and games}}
+Openings, endings and insert songs go right before the discography. Voice acting and mixing don't.
+<syntaxhighlight lang="wikitext" copy>
+==Commercially Featured Works==
+{{Commercially featured
+|"Fast End" with [[Mafumafu]]|January 09, 2016
+|Opening of the TV anime Reikenzan: Hoshikuzu-tachi no Utage
+}}
+</syntaxhighlight>
+{{Tutorial/More end}}
+{{Tutorial/More|Trivia and links}}
+* '''Trivia:''' short facts, each with a [[Utaite Wiki:Tutorial/Sources|source]].
+* '''External links:''' only the singer's official sites and accounts.
+{{Tutorial/More end}}
+{{Tutorial/More|The page isn't finished yet}}
+No problem. Put one of these at the top:
+* <code><nowiki>{{empty}}</nowiki></code>: there is hardly anything yet
+* <code><nowiki>{{WIP}}</nowiki></code>: a lot is missing
+* <code><nowiki>{{WIP|songlist}}</nowiki></code>: only the song list is missing
+* <code><nowiki>{{WIP|description}}</nowiki></code>: only the description is missing
+Is the song list complete? Use <code><nowiki>{{Uptodate|December 31, 2026}}</nowiki></code> with the day you checked.
+{{Tutorial/More end}}
+{{Tutorial/End|next=Group pages|title=Start a group page}}

@@ -1,0 +1,45 @@
+{{Tutorial/Top|title=Start a famous cover song page|lead=A page for a song that many utaite have covered, with a list of the best-known covers.}}
+<div class="tut-steps">
+# Check that the song has enough covers: see the '''[[Utaite Wiki:Requirements|requirements]]'''.
+# Type the title here. The layout is filled in for you:<inputbox>
+type=create
+preload=Template:Utattemita/preload
+width=25
+placeholder=Title of the song
+buttonlabel=Start the page
+</inputbox>
+# Fill in the song's names, video and makers, then press {{Tutorial/Button|save}}.
+# The box at the top now has red links, such as '''Male Utaite'''. Open one to [[#Add the covers|add the covers]].
+# Add the song to the [[List of Songs]].
+</div>
+To see how a good page looks, open [[Kagerou Days]].
+
+{{Tutorial/More|Add the covers}}
+On the new page, choose '''Cover List''' in the preload menu below the editor. One cover looks like this:
+<syntaxhighlight lang="wikitext" copy>
+{{NOUT
+|entries=
+{{NUTE
+|image=Chikyuusaigocover.png
+|singer=Panyo
+|producer=* '''Vocal/Mix:''' [[Panyo]]
+* '''Encode:''' [https://nicovideo.jp/mylist/13525326 kenken]
+|NND=sm18235466
+|YT=
+|description=
+}}
+}}
+</syntaxhighlight>
+Copy everything from <code><nowiki>{{NUTE</nowiki></code> to its <code><nowiki>}}</nowiki></code> for the next cover.
+* '''singer:''' the name of their page, without brackets. For a duet, add <code>|customlink=true</code> and write the links yourself.
+* '''producer:''' everybody who helped, one line each.
+* '''NND''' and '''YT:''' only the video ID, such as <code>sm18235466</code>.
+* '''pagelength:''' how many covers show at once. 25 without it.
+{{Tutorial/More end}}
+{{Tutorial/More|Lyrics}}
+Save the lyrics on a subpage called '''Lyrics'''. Choose '''Lyrics''' in the second preload menu to get the layout. See the [[Utaite Wiki:Romanization Guidelines/Lyrics|guidelines for lyrics]].
+{{Tutorial/More end}}
+{{Tutorial/More|Choruses}}
+Choruses (gasshou) have their own subpage, such as [[SPICE!/chorus]]. They don't count toward the covers that a song needs.
+{{Tutorial/More end}}
+{{Tutorial/End|next=Wikitext}}

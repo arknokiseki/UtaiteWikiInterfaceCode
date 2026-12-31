@@ -1,0 +1,47 @@
+{{Tutorial/Top|title=Start a group page|lead=For groups, duos and collaboration units.}}
+<div class="tut-steps">
+# Check that they meet the '''[[Utaite Wiki:Requirements|requirements]]'''. Groups and duos have their own.
+# Type the name here. The layout is filled in for you:<inputbox>
+type=create
+preload=Template:UtaiteUnit/preload
+width=25
+placeholder=Name of the group
+buttonlabel=Start the page
+</inputbox>
+# Fill in what you know, and delete the lines you don't need.
+# Press {{Tutorial/Button|preview}}, then {{Tutorial/Button|save}}. Don't save a blank page: those are deleted after 24 hours.
+</div>
+To see how a good page looks, open [[SIXFONIA]].
+
+{{Tutorial/More|The infobox}}
+<syntaxhighlight lang="wikitext" copy>
+{{UtaiteUnit
+|Type=group
+|Kanji=成人男性三人組
+|Romaji=Seijin Dansei Sanningumi
+|English=Group of Three Adult Men
+|Image=Seijin Dansei Sannigumi.png
+|Years=2021-present
+|Status=<div>{{Active|groups=true}}</div>
+|Sns=true
+|YouTube=SeijinDansei3
+|YouTubedesc=Official YouTube account
+}}
+</syntaxhighlight>
+* '''Type:''' <code>group</code>, <code>duet</code> or <code>collab</code>.
+* '''Name:''' either <code>Name</code> alone, or <code>Kanji</code>, <code>Romaji</code> and <code>English</code>.
+* '''Status:''' <code><nowiki>{{Active|groups=true}}</nowiki></code>, <code><nowiki>{{Inactive|groups=true}}</nowiki></code> or <code><nowiki>{{UtaiteGroup/Disbanded}}</nowiki></code>. More than a year without a cover counts as inactive.
+* '''Accounts:''' only the name, without <code>@</code>. They need <code>Sns=true</code>.
+All fields: [[Template:UtaiteUnit]].
+{{Tutorial/More end}}
+{{Tutorial/More|Name of the page}}
+Only the name of the group, without "Category:" in front. That was the old way.
+{{Tutorial/More end}}
+{{Tutorial/More|The rest of the page}}
+Songs, albums, pictures and sources work the same as for a singer:
+* [[Utaite Wiki:Tutorial/Song lists|Add a song]]
+* [[Utaite Wiki:Tutorial/Albums|Add an album]]
+* [[Utaite Wiki:Tutorial/Pictures|Add a picture]]
+* [[Utaite Wiki:Tutorial/Utaite pages#The page isn't finished yet|The page isn't finished yet]]
+{{Tutorial/More end}}
+{{Tutorial/End|next=Original Songs|title=Start an original song page}}

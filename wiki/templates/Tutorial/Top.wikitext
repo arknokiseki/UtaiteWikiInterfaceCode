@@ -1,0 +1,1 @@
+<includeonly>__NOEDITSECTION__<templatestyles src="Template:Tutorial/styles.css"/>{{DISPLAYTITLE:{{{title|{{SUBPAGENAME}}}}}}}<div class="tut-lead">{{{lead|}}}</div>{{#ifeq:{{NAMESPACENUMBER}}|4|[[Category:Resource]]}}</includeonly><noinclude>{{documentation|Template:Tutorial/Parts/doc}}</noinclude>

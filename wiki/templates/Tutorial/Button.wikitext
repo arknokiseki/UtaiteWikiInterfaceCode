@@ -1,0 +1,16 @@
+<includeonly><span class="tut-button">{{#switch:{{{1|}}}
+|edit=<i class="fa-solid fa-pen" aria-hidden="true"></i>{{int:skin-view-edit}}
+|pencil=<i class="fa-solid fa-pen" role="img" aria-label="{{int:skin-view-edit}}"></i>
+|source=Edit source
+|viewsource={{int:viewsource}}
+|save={{int:savechanges}}
+|preview={{int:showpreview}}
+|check=Check
+|list=List
+|table=Table
+|listedit=<i class="fa-solid fa-pen" aria-hidden="true"></i>Edit
+|addrow=+ Add row
+|commit=Commit
+|review=Review
+|#default={{{1|}}}
+}}</span></includeonly><noinclude>{{documentation|Template:Tutorial/Parts/doc}}</noinclude>

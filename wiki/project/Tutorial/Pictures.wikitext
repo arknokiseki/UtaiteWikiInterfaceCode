@@ -1,0 +1,45 @@
+{{Tutorial/Top|title=Add a picture|lead=Every picture needs two things: where it's from, and who drew it.}}
+<div class="tut-steps">
+# Check that [[#Which pictures are allowed|the picture is allowed]].
+# Open '''[[Special:BatchUpload|Upload files]]''' and choose it. A JPG becomes WebP by itself.
+# Fill in a clear name, the source and the license. Press {{Tutorial/Button|check}}, then upload it.
+# On the singer's page, press the pencil {{Tutorial/Button|pencil}} next to '''Gallery''' (on a computer {{Tutorial/Button|source}}). Add the picture, a caption and the artist:<syntaxhighlight lang="wikitext" copy>
+{{Gallery
+|Soraru winter live 2026.webp|Soraru's winter live visual.<br>Illust. by [https://example.com Artist name]
+}}
+</syntaxhighlight>
+</div>
+
+{{Tutorial/More|Which pictures are allowed}}
+'''Yes'''
+* Official art, covers, and pictures the singer posted publicly
+* Public concerts, only with permission from the singer or their company
+* Official photoshoots and stills from music videos
+'''No'''
+* Magazine scans and pictures that only come with a CD
+* Photo booth pictures (purikura), mirror selfies, photos of photos
+* Private or inappropriate photos
+* Anything from a singer who doesn't want it shared
+* Fan art without the artist's permission. [[Artist Permission]] lists who allowed it.
+{{Tutorial/More end}}
+{{Tutorial/More|Name, format and license}}
+* '''Name:''' say what it shows. <code>Mafumafu Official Avatar 2024.webp</code> is good, <code>IMG_1234.png</code> is not.
+* '''Format:''' WebP is best, PNG is fine. At most 2000 pixels on the longest side.
+* '''License:''' official art and covers are usually '''Fair Use'''. Say where the picture is from and what it shows.
+* '''Kind of picture:''' the list takes one choice, so choose the license there and write the kind in the description: <code><nowiki>{{Official Avatars}}</nowiki></code>, <code><nowiki>{{Song Avatars}}</nowiki></code>, <code><nowiki>{{Real Life Photos}}</nowiki></code> or <code><nowiki>{{Single and Album Covers}}</nowiki></code>. [[MediaWiki:Licenses|All kinds]].
+* '''Not twice:''' look in [[Special:ListFiles|the file list]] first.
+All rules: [[Utaite Wiki:Licensing & Media]].
+{{Tutorial/More end}}
+{{Tutorial/More|Credit the artist}}
+Put one of these at the end of the caption. The first two write "Illust. by" for you.
+* Listed in [[Avatar Illustrators]]: <code><nowiki>{{AI|Name in the list|Name to show}}</nowiki></code>
+* On pixiv: <code><nowiki>{{pixiv|1149660|Kurono Kuro (くろのくろ)}}</nowiki></code>
+* Anywhere else: <code><nowiki><br>Illust. by [https://example.com Artist name]</nowiki></code>
+An address with <code>=</code> in it breaks the gallery. Write <code><nowiki>{{=}}</nowiki></code> instead of each <code>=</code>.
+
+If somebody draws for our singers often, add them to [[Avatar Illustrators]] with {{T|Illustrators/entry}}. Fan artists don't go there.
+{{Tutorial/More end}}
+{{Tutorial/More|How many pictures}}
+About 12 in a gallery, and at most 3 real-life photos. Not every cover needs one.
+{{Tutorial/More end}}
+{{Tutorial/End|next=Sources|title=Add a source}}

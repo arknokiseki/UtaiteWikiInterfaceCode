@@ -1,0 +1,59 @@
+{{Tutorial/Top|title=Wikitext|lead=The few signs that make links, lists and bold text. These cover almost everything:}}
+{| class="wikitable"
+! Write !! Get
+|-
+| <code><nowiki>[[Soraru]]</nowiki></code> || [[Soraru]]
+|-
+| <code><nowiki>[[Soraru|this singer]]</nowiki></code> || [[Soraru|this singer]]
+|-
+| <code><nowiki>[https://example.com Site]</nowiki></code> || [https://example.com Site]
+|-
+| <code><nowiki>'''bold'''</nowiki></code> || '''bold'''
+|-
+| <code><nowiki>''italic''</nowiki></code> || ''italic''
+|-
+| <code>* one</code> || A list with dots
+|-
+| <code># one</code> || A list with numbers
+|-
+| <code>== Title ==</code> || A new section
+|-
+| <code><nowiki><br></nowiki></code> || A new line
+|}
+Link every utaite, also when the page doesn't exist yet. The red link invites somebody to write it.
+
+{{Tutorial/More|Templates}}
+Text in <code><nowiki>{{ }}</nowiki></code> is a template: a ready-made block. Each line has a name and a value:
+<syntaxhighlight lang="wikitext">
+{{Album
+|albumtitle=Title of the album
+}}
+</syntaxhighlight>
+Change what comes after <code>=</code>, and keep every <code><nowiki>{{</nowiki></code>, <code>|</code> and <code><nowiki>}}</nowiki></code>. How a template works is on its page, such as [[Template:Album]].
+{{Tutorial/More end}}
+{{Tutorial/More|Two editors}}
+On a computer you can have two buttons. {{Tutorial/Button|edit}} shows the page as readers see it, {{Tutorial/Button|source}} shows the wikitext. Phones only have wikitext. Most examples in this tutorial are wikitext.
+{{Tutorial/More end}}
+{{Tutorial/More|Shortcuts for links}}
+* <code><nowiki>{{yt|ytid}}</nowiki></code>, <code><nowiki>{{nnd|nndid}}</nowiki></code>: a video
+* <code><nowiki>{{VW|Page|Text}}</nowiki></code>: VOCALOID Wiki
+* <code><nowiki>{{TH|Album|Text}}</nowiki></code>: an album on the Touhou Wiki
+* <code><nowiki>{{CD|Album|Text}}</nowiki></code>: a [[List of Collaboration Albums|collaboration album]]
+* <code><nowiki>{{AC|Spring|2012}}</nowiki></code>: [[Shinsaku Anime no Kyoku wo Matomete Collabo|Anikora]]
+* <code><nowiki>{{UT|Name in English|2010}}</nowiki></code>: [[Utattemita Tours]]
+* <code><nowiki>{{AI|Name|Text}}</nowiki></code>, <code><nowiki>{{pixiv|ID|Name}}</nowiki></code>: an illustrator
+The text is optional. More: [[Template:Interwiki]].
+{{Tutorial/More end}}
+{{Tutorial/More|Send one name to another page}}
+A page with only this line leads readers on, for example from 96neko to [[96Neko]]:
+<syntaxhighlight lang="wikitext" copy>
+#REDIRECT [[96Neko]]
+</syntaxhighlight>
+{{Tutorial/More end}}
+{{Tutorial/More|Ask to delete a page}}
+Put <code><nowiki>{{delete}}</nowiki></code> at the top of an empty or false page. An administrator looks at it.
+{{Tutorial/More end}}
+{{Tutorial/More|Japanese}}
+These [[User blog:Melonramune/Japanese Translators list|translators]] can help. Please don't paste machine translations.
+{{Tutorial/More end}}
+{{Tutorial/End|next=Events|title=Anikora and tours}}

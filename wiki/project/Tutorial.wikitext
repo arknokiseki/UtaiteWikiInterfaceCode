@@ -1,0 +1,22 @@
+{{Tutorial/Top|title=Tutorial|lead=This wiki is written by fans, and you can join in right now. You can't break anything: every old version is kept.}}
+<div class="tut-heading">
+== Your first edit: fix a typo ==
+</div>
+<div class="tut-steps">
+# <span class="plainlinks">'''[{{fullurl:Special:CreateAccount|returnto=Utaite+Wiki:Tutorial}} Create an account]''' or [{{fullurl:Special:UserLogin|returnto=Utaite+Wiki:Tutorial}} log in].</span> It's free. Without an account, you can only read.
+# Open a page with a typo. Press the pencil {{Tutorial/Button|pencil}} next to the heading above it.
+# Correct the word. Leave everything around it alone, even if it looks like code.
+# Scroll down and press {{Tutorial/Button|save}}. That's it, you're an editor!
+</div>
+No typo in sight? Practice in [[Special:MyPage/sandbox|your own sandbox]].
+
+<div class="tut-heading">
+== What do you want to do? ==
+</div>
+'''Add to a page'''
+<div class="tut-cards">{{Tutorial/Card|Utaite Wiki:Tutorial/Song lists|music|Add a song}}{{Tutorial/Card|Utaite Wiki:Tutorial/Pictures|image|Add a picture}}{{Tutorial/Card|Utaite Wiki:Tutorial/Sources|link|Add a source}}{{Tutorial/Card|Utaite Wiki:Tutorial/Albums|compact-disc|Add an album}}</div>
+'''Start a page'''
+<div class="tut-cards">{{Tutorial/Card|Utaite Wiki:Tutorial/Utaite pages|microphone|Utaite}}{{Tutorial/Card|Utaite Wiki:Tutorial/Group pages|users|Group or unit}}{{Tutorial/Card|Utaite Wiki:Tutorial/Original Songs|star|Original song}}{{Tutorial/Card|Utaite Wiki:Tutorial/Cover songs|fire|Famous cover song}}</div>
+'''Look something up'''
+<div class="tut-cards">{{Tutorial/Card|Utaite Wiki:Tutorial/Wikitext|file-code|Wikitext}}{{Tutorial/Card|Utaite Wiki:Tutorial/Events|calendar-days|Anikora and tours}}{{Tutorial/Card|Utaite Wiki:Requirements|clipboard-check|Who gets a page}}{{Tutorial/Card|Utaite Wiki:Rules and Guidelines|scale-balanced|Rules}}{{Tutorial/Card|Utaite Wiki:Romanization Guidelines|language|Romanization}}{{Tutorial/Card|Utaite Wiki:FAQ|circle-question|FAQ}}</div>
+{{Tutorial/End|home=yes}}
