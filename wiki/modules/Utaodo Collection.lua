@@ -227,11 +227,23 @@ local function hasShared(data, accounts)
 	return any(data.awards or {})
 end
 
-local function header(data)
+--- The link to the official site: |link= of the template, otherwise the one in the data.
+--- The newest season is on the main page of the site until the next one begins.
+function p._site(link, url)
+	local function valid(address)
+		address = mw.text.trim(address or '')
+		return address:find('^https?://[%w./_-]+$') and address
+	end
+	local address = valid(link) or valid(url)
+	return address and '[' .. address .. ' Official site]' or ''
+end
+
+local function header(data, siteLink)
 	local parts = {}
 	local dates = p._dates(data.start, data['end'])
 	if dates ~= '' then parts[1] = dates end
-	if (data.url or ''):find('^https://[%w./-]+$') then parts[#parts + 1] = '[' .. data.url .. ' Official site]' end
+	local site = p._site(siteLink, data.url)
+	if site ~= '' then parts[#parts + 1] = site end
 	local before, after = p._around(mw.loadData(SEASONS), data.season)
 	local near = {}
 	if before then near[1] = '← ' .. link(before.page, before.label) end
@@ -243,7 +255,7 @@ local function broken(page)
 	return '<strong class="error">The data of this season is missing or broken: ' .. link(page) .. '</strong>'
 end
 
-local function draw(frame, data)
+local function draw(frame, data, siteLink)
 	local accounts = allAccounts()
 	local tabs = {}
 	for i, ranking in ipairs(data.rankings) do
@@ -253,7 +265,7 @@ local function draw(frame, data)
 
 	return table.concat{
 		-- No headings: on phones the skin folds every section, and the page would look empty
-		header(data), '\n', p._winners(data, accounts), '\n', frame:extensionTag('tabber', table.concat(tabs)),
+		header(data, siteLink), '\n', p._winners(data, accounts), '\n', frame:extensionTag('tabber', table.concat(tabs)),
 		hasShared(data, accounts) and '[[Category:Utaodo Collection pages with accounts to check]]' or '',
 	}
 end
@@ -266,7 +278,7 @@ function p.season(frame)
 	local ok, data = pcall(mw.text.jsonDecode, content or '')
 	if not content or not ok or type(data) ~= 'table' or type(data.rankings) ~= 'table' then return broken(page) end
 	-- Editors may change the data by hand: a row without a rank must not take the page down
-	local drawn, text = pcall(draw, frame, data)
+	local drawn, text = pcall(draw, frame, data, frame.args.link)
 	if not drawn then return broken(page) end
 	frame:callParserFunction('DISPLAYTITLE', { (data.name or 'Utaodo Collection') .. ' ' .. (data.label or '') })
 	return text .. save(p._bucketRows(data))

@@ -65,6 +65,15 @@ describe('Module:Utaodo Collection season', () => {
     ['2025-12-30', '2026-01-02', '30 December 2025 – 2 January 2026'], ['2025-03-20', undefined, ''], [undefined, undefined, ''],
   ])('dates %j %j', (a, b, out) => expect(m.eval(`M._dates(${toLua(a)}, ${toLua(b)})`)).toBe(out));
 
+  const site = (link: unknown, url: unknown = 'https://utaodo-collection.jp/2026-autumn/') => m.eval(`M._site(${toLua(link)}, ${toLua(url)})`);
+  it('the link of the template wins over the one in the data', () => {
+    expect(site('https://utaodo-collection.jp/')).toBe('[https://utaodo-collection.jp/ Official site]');
+    for (const none of [undefined, '', '  ']) expect(site(none)).toBe('[https://utaodo-collection.jp/2026-autumn/ Official site]');
+    expect(site(undefined, null)).toBe('');
+  });
+  it.each(['javascript:alert(1)', 'https://x.jp/ evil]', '[[File:x.png]]', 'utaodo-collection.jp'])('%j is not a link, the one in the data stays', (link) =>
+    expect(site(link)).toBe('[https://utaodo-collection.jp/2026-autumn/ Official site]'));
+
   it('rows for Bucket', () => expect(m.json(`M._bucketRows(${toLua({ season: '2026-autumn',
     rankings: [{ id: 'top100', label: 'Top 100', rows: [{ rank: 2, video: 'sm1', uploader: 'あ', user: '5', title: 'T' }, { rank: 3, video: 'sm2', uploader: 'え', article: 'glutamine', title: 'V' }] }],
     awards: [{ award: 'NRC賞', tier: '優秀賞', video: '', uploader: 'い', title: 'U' }] })})`)).toEqual([

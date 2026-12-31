@@ -23,6 +23,8 @@ const WRITE = process.argv.includes('--write');
 const MAIN = 'Utaodo Collection';
 
 const file = (path: string): Change => () => readFileSync(path, 'utf8');
+/** A season page that is there stays: editors may have added a link to it. */
+const newSeason: Change = (now) => (now?.includes('{{Utaodo Collection season') ? now : readFileSync('wiki/pages/season.wikitext', 'utf8'));
 const redirect = (target: string): Change => () => `#REDIRECT [[${target}]]`;
 
 const template = (name: string): [string, Change][] => [
@@ -43,7 +45,7 @@ const STEPS: Record<string, () => [page: string, change: Change][]> = {
     ...['season', 'seasons', 'results'].flatMap((name) => template(`${MAIN} ${name}`)),
   ],
   pages: () => [
-    ...SEASONS.map(({ page }): [string, Change] => [page, file('wiki/pages/season.wikitext')]),
+    ...SEASONS.map(({ page }): [string, Change] => [page, newSeason]),
     [MAIN, file(`wiki/pages/${MAIN}.wikitext`)],
   ],
   redirects: () => [

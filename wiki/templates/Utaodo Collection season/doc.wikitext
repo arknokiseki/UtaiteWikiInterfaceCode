@@ -1,8 +1,15 @@
 {{Documentation/Header}}
-The page of one season of [[Utaodo Collection]]: dates, winners, and every ranking in a tab. It has no parameters. The data is on a page with the same name in the Module namespace, such as [[Module:Utaodo Collection/2026/Autumn/data.json]].
+The page of one season of [[Utaodo Collection]]: dates, winners, and every ranking in a tab. The data is on a page with the same name in the Module namespace, such as [[Module:Utaodo Collection/2026/Autumn/data.json]].
 <pre>
 {{Utaodo Collection season}}
+{{Utaodo Collection season|link=https://utaodo-collection.jp/}}
 </pre>
+
+{| class="wikitable"
+! Parameter !! Description
+|-
+| <code>link</code> || Address of the official site, if the one in the data doesn't work. The newest season is on the main page of the site until the next one begins; then remove this again.
+|}
 
 ==Good to know==
 * A name links to an article when the article's infobox has the singer's Nico Nico account. Nobody has to add the link: it appears after an hour at most, or after a purge.
