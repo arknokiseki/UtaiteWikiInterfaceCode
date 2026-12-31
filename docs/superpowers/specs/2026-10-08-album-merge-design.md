@@ -188,3 +188,9 @@ use, read by neither design).
   sorts `14b` on every width.
 - October result: 12 of 510 articles "lost" something. Most were messy crossfade values that
   are now a player, or values without a video id (`???`, a playlist address), which gave a dead link.
+- Result of the full check on 2026-12-31 (558 pages, 3 skipped as indirect, no errors): 5 pages
+  are flagged, and none loses anything that works. Their crossfade value has no video id: a
+  placeholder (the unit sandbox), a name (MOVE ON Entertainment), a channel address (Nanawo Akari),
+  a playlist id (Nuge) and an id with a character missing (Tsukino).
+- 23 pages would join Pages with broken file links: their cover was never uploaded. The old design
+  hides that; the new one shows a red link to the file, as AlbumType2 always did.
