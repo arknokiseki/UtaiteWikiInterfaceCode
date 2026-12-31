@@ -1,0 +1,26 @@
+/* Only until the picture is there: small ones must not stay stretched */
+.portable-infobox .uw-image-loading-room {
+  width: 100%;
+}
+
+.uw-image-loading-parent {
+  position: relative;
+}
+
+/* As big as the picture it stands on (set by the script), and out of the way of clicks */
+.uw-image-loading {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+
+  /* The disc keeps it readable on light frames and on half a picture */
+  i {
+    padding: 0.375rem;
+    border-radius: 50%;
+    background: var(--color-surface-1);
+    color: var(--color-base);
+    font-size: 1.5rem;
+  }
+}

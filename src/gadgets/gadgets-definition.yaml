@@ -160,6 +160,16 @@ gadgets:
         - Skeleton.less
       resourceLoader:
         hidden: true
+    ImageLoading:
+      description: "A spinner on pictures that are still loading."
+      authors:
+        - ark
+      code:
+        - ImageLoading.ts
+        - ImageLoading.less
+      resourceLoader:
+        default: true
+        hidden: true
     QuickPurge:
       description: "Intercepts purge links and performs API-based purge without confirmation."
       links:
