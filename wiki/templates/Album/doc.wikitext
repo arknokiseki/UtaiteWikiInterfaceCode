@@ -125,6 +125,45 @@ A letter after the number adds a track without renumbering the rest: <code>t14bt
 
 The older forms still work: <code>track1title</code>&hellip; parameters, and <code><nowiki>|track={{Track|1|title=...}}</nowiki></code>. New albums should use the <code>t''N''</code> parameters.
 
+=== Short Names ===
+Every name below can be used in place of the long one, and both can be mixed in one album. If both are filled, the long one is used.
+{| class="wikitable"
+! Track parameter !! Short !! Album parameter !! Short
+|-
+| t''N''title || <code>t''N''t</code> || crossfadeyt || <code>xfdy</code>
+|-
+| t''N''info || <code>t''N''i</code> || crossfadennd || <code>xfdn</code>
+|-
+| t''N''singers / t''N''utaite || <code>t''N''s</code> or <code>t''N''u</code> || albumtitle || <code>at</code>
+|-
+| t''N''lyricist || <code>t''N''l</code> || officialjaptitle || <code>ojt</code>
+|-
+| t''N''composer || <code>t''N''c</code> || officialromtitle || <code>ort</code>
+|-
+| t''N''arranger || <code>t''N''a</code> || officialengtitle || <code>oet</code>
+|-
+| t''N''length || <code>t''N''len</code> || datereleased || <code>date</code>
+|-
+| t''N''otherprod || <code>t''N''op</code> || albumartist || <code>art</code>
+|-
+| t''N''group || <code>t''N''g</code> || catalognumber || <code>catno</code>
+|-
+| || || spotifyalbumid || <code>spid</code>
+|-
+| || || playlistyt || <code>plyt</code>
+|}
+
+They work after a track letter too: <code>t14bt</code> is the title of track 14b. <code>t''N''n</code> is still the displayed number, not a name.
+
+<pre>
+{{Album
+|at=Album Name
+|date=January 1, 2024
+|xfdn=sm12345678
+|t1t=Song Title |t1s=Artist |t1l=Writer |t1c=Composer |t1a=Arranger
+}}
+</pre>
+
 === Media Player Parameters ===
 {| class="wikitable"
 ! Parameter !! Description !! Format !! Example
