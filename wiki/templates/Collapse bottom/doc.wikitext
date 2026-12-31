@@ -1,5 +1,5 @@
 <noinclude>{{Documentation subpage}}
-{{timw|{{BASEPAGENAME}}}}
+[[Template:{{BASEPAGENAME}}]]
 </noinclude>
 <!-- PUT HERE THE DOCUMENTATION -->
 Use with {{tl|Collapse top}}.

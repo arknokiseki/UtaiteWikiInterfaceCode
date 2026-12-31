@@ -2,7 +2,6 @@
 {{Documentation subpage}}
 <!-- Add categories where indicated at the bottom of this page and interwikis at Wikidata -->
 {{Uses TemplateStyles|Template:Badge/styles.css}}
-{{Tracked|T188443}}
 {{TemplateData header}}
 <templatedata>
 {
@@ -54,7 +53,6 @@
 
 * [[Template:Shortcut]], promote short redirect pages.
 * [[Template:Ptag]], promote Phabricator tags and workboards.
-* [[Template:Tracked]], badge rendering a prominent link to a Phabricator task.
 
 <includeonly>{{Sandbox other||
 <!-- Categories below this line; interwikis at Wikidata -->

@@ -1,5 +1,5 @@
 <noinclude>{{Documentation subpage}}
-{{timw|Foreach}}
+[[Template:Foreach]]
 </noinclude>
 == Purpose ==
 To repeatedly use a template for each argument in a pipe delimited list. The template handles up to 100 list items.
