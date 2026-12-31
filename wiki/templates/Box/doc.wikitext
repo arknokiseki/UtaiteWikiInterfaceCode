@@ -1,0 +1,97 @@
+The box of the wiki, for notices, licenses and notes. It follows every theme by itself.
+
+{{tl|Notice}}, {{tl|Note}}, {{tl|WIP}}, {{tl|MessageBox}} and the license templates are made with it. If one of them fits, use that one.
+
+== Which one, when? ==
+{| class="wikitable"
+! Look !! Write !! Use it for
+|-
+| Card || nothing, it is the default || Almost everything: notices at the top of a page, licenses
+|-
+| Header || <code>style=header</code> || The one thing nobody may miss, such as a rule or an announcement. One on a page is enough.
+|-
+| Note || <code>style=note</code> || One or two sentences inside a text
+|}
+
+{| class="wikitable"
+! Type !! Use it for
+|-
+| <code>info</code> || Something good to know. This is the default.
+|-
+| <code>success</code> || Something is done or allowed
+|-
+| <code>tip</code> || Advice
+|-
+| <code>warning</code> || Be careful, or something is not right yet
+|-
+| <code>danger</code> || A rule, or something that breaks things
+|-
+| <code>neutral</code> || Something that is over or not active, such as an archive
+|-
+| <code>ai</code> || Content made with the help of an AI tool
+|}
+
+== Examples ==
+=== Card ===
+<pre>{{Box|type=warning|icon=clock-rotate-left|title=Outdated|tag=Since 2025|text=The song list is missing the newest covers.|button=Update this page|link=Help:Contents}}</pre>
+{{Box|type=warning|icon=clock-rotate-left|title=Outdated|tag=Since 2025|text=The song list is missing the newest covers.|button=Update this page|link=Help:Contents}}
+
+=== Header ===
+<pre>{{Box|style=header|type=danger|title=No spam|text=Spam leads to a permanent ban.}}</pre>
+{{Box|style=header|type=danger|title=No spam|text=Spam leads to a permanent ban.}}
+
+=== Note ===
+<pre>{{Box|style=note|type=tip|text=Sort the list by date to see everything in order.}}</pre>
+{{Box|style=note|type=tip|text=Sort the list by date to see everything in order.}}
+
+=== Picture, quote and rules ===
+<pre>{{Box|image=WIP descr.png|quote=Let me cook!|text=A box with a character.|yes1=You may do this|no1=But not this|must1=And you have to do this}}</pre>
+{{Box|image=WIP descr.png|quote=Let me cook!|text=A box with a character.|yes1=You may do this|no1=But not this|must1=And you have to do this}}
+
+== Icons ==
+<code>icon</code> takes the name of any [https://fontawesome.com/search?ic=free free Font Awesome icon], or <code>uw:</code> and the name of one of [[Template:UWIcon|our own icons]]. Without it, each type has its own icon. <code>icon=none</code> shows none.
+
+Effects go behind the name:
+{| class="wikitable"
+! Code !! Result
+|-
+| <code>icon=gear spin</code> || {{Box|icon=gear spin|text=Turns}}
+|-
+| <code>icon=bell shake</code> || {{Box|icon=bell shake|text=Rings}}
+|-
+| <code>icon=heart beat</code> || {{Box|type=danger|icon=heart beat|text=Beats}}
+|-
+| <code>icon=music flip-horizontal</code> || {{Box|icon=music flip-horizontal|text=Mirrored}}
+|-
+| <code>icon=arrow-up rotate-90</code> || {{Box|icon=arrow-up rotate-90|text=Turned to the right}}
+|-
+| <code>icon=uw:nicovideo bounce</code> || {{Box|icon=uw:nicovideo bounce|text=Our own icon, jumping}}
+|}
+All of them: <code>spin</code>, <code>spin-pulse</code>, <code>spin-reverse</code>, <code>beat</code>, <code>fade</code>, <code>beat-fade</code>, <code>bounce</code>, <code>shake</code>, <code>flip</code>, <code>flip-horizontal</code>, <code>flip-vertical</code>, <code>flip-both</code>, <code>rotate-90</code>, <code>rotate-180</code>, <code>rotate-270</code>. Moving icons are for things that are going on right now, one on a page. Nothing moves for readers who asked their device for less motion.
+
+== TemplateData ==
+<templatedata>
+{
+	"description": "A box for notices, licenses and notes.",
+	"format": "inline",
+	"params": {
+		"type": { "label": "Type", "description": "Sets the color and the icon.", "type": "string", "suggestedvalues": [ "info", "success", "tip", "warning", "danger", "neutral", "ai" ], "default": "info", "suggested": true },
+		"title": { "label": "Title", "type": "string", "suggested": true },
+		"text": { "label": "Text", "aliases": [ "1" ], "type": "content", "suggested": true },
+		"style": { "label": "Look", "description": "Nothing for a card, header for a strip on top, note for a short note in a text.", "type": "string", "suggestedvalues": [ "header", "note" ] },
+		"icon": { "label": "Icon", "description": "Name of a free Font Awesome icon, or uw:name for our own. Effects go behind it: gear spin.", "type": "string", "example": "flask" },
+		"tag": { "label": "Tag", "description": "A few words next to the title.", "type": "string" },
+		"image": { "label": "Picture", "description": "A file instead of the icon.", "type": "wiki-file-name" },
+		"quote": { "label": "Quote", "type": "string" },
+		"yes1": { "label": "Allowed", "description": "With a green check mark. More: yes2, yes3...", "type": "string" },
+		"no1": { "label": "Not allowed", "description": "With a red cross. More: no2, no3...", "type": "string" },
+		"must1": { "label": "Required", "description": "More: must2, must3... Another icon: musticon1.", "type": "string" },
+		"button": { "label": "Button", "description": "Text of the button. Needs a link.", "type": "string" },
+		"link": { "label": "Link of the button", "description": "A page or an address.", "type": "string" },
+		"foot": { "label": "Last line", "type": "content" },
+		"inline": { "label": "In the line", "description": "yes puts a note inside a line of text.", "type": "boolean" },
+		"class": { "label": "CSS classes", "type": "string" }
+	}
+}
+</templatedata>
+<includeonly>[[Category:Template/Notice]]</includeonly><noinclude>[[Category:Template documentation|{{PAGENAME}}]]</noinclude>

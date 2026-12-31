@@ -5,16 +5,7 @@
 </includeonly><!--
 
       -->{{#ifeq:{{{doc-notice|show}}} |show
-          | {{Mbox
-             | type = notice
-             | style = margin-bottom:1.0em;
-             | image-noformat = [[File:OOjs UI icon book-ltr.svg|40px|alt=|class=skin-invert]]
-             | text =
-'''<!--T:4--> This is a [[Wikipedia:Template documentation|documentation]] {{Mw|Special:MyLanguage/Help:Subpages|subpage}} for {{{1|[[:{{SUBJECTSPACE}}:{{BASEPAGENAME}}]]}}}.'''<br /><!--
--->{{#if:{{{text2|}}}{{{text1|}}}
-  |<!--T:5--> It contains usage information, {{Mw|[[Special:MyLanguage/Help:Categories|categories]]}} and other content that is not part of the original {{{text2|{{{text1}}}}}}.
-  |<!--T:10--> It contains usage information, {{Mw|Special:MyLanguage/Help:Categories|categories}} and other content that is not part of the original {{SUBJECTSPACE}} page.
-  }}
+          | {{Box|type=info|icon=file-lines|title=Documentation|tag=/{{SUBPAGENAME}}|text=This page explains {{{1|[[:{{SUBJECTSPACE}}:{{BASEPAGENAME}}]]}}}. It has the instructions and [[Special:MyLanguage/Help:Categories|categories]] that are not part of the original {{{text2|{{{text1|{{SUBJECTSPACE}} page}}}}}}.}}
             }}
          }}<!--
 

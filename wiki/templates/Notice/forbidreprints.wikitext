@@ -1,14 +1,4 @@
-<includeonly><div class="forbidreprintnotice">{{Notice
-|tone=yellow
-|mt=5px
-|mb=5px
-|width={{{width|100%}}}
-|headermt=20px
-|image={{{image|Sou Sotto Blue.png}}}|link=|
-|imgwidth=100px
-|header=<i class="fa-solid fa-ban fa-fade" style="color: rgb(255, 60, 119);"></i> DO NOT REPRINT
-|info='''{{#ifeq:{{NAMESPACENUMBER}}|10|UtaiteName|{{ROOTPAGENAME}}}}''' has explicitly stated that reposting their content is '''NOT ALLOWED'''{{{ref|}}}. Please respect the artist's wishes by: <br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;• Only watching their content on official channels<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;• Not reuploading their covers/original songs<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;• Not creating unauthorized reprints/compilations.<br />
-'''Official Channels:''' {{#if:{{{YtC|}}}|{{YtC|{{{YtC}}}}}|}}{{#if:{{{Nnd|}}}|{{Nicovideo|{{{Nnd}}}|{{ROOTPAGENAME}}'s Nicovideo User Page|user|IconWidth=15px}}||}}{{#if:{{{YtC|}}}||{{#if:{{{Nnd|}}}||No Channel Exist.}}}}}}</div></includeonly><noinclude> 
+<includeonly>{{Box|type=danger|image={{{image|Sou Sotto Blue.png}}}|title=<i class="fa-solid fa-ban fa-fade" style="color: var(--color-destructive);" aria-hidden="true"></i> Do not reprint|tag=Artist's request|text='''{{#ifeq:{{NAMESPACENUMBER}}|10|UtaiteName|{{ROOTPAGENAME}}}}''' does not allow anybody to repost their content.{{{ref|}}}|yes1=Watch it on the official channels|no1=No reuploads of covers or original songs|no2=No unofficial compilations|foot={{#if:{{{YtC|}}}|<span class="ubox__button plainlinks">[https://www.youtube.com/{{#if:{{#pos:{{{YtC}}}|@}}||channel/}}{{{YtC}}} <i class="fa-brands fa-youtube" aria-hidden="true"></i> YouTube]</span>}}{{#if:{{{Nnd|}}}|<span class="ubox__button plainlinks">[https://www.nicovideo.jp/user/{{{Nnd}}} <i class="uw-icon uw-nicovideo" aria-hidden="true"></i> Niconico]</span>}}{{#if:{{{BB|{{{Bb|}}}}}}|<span class="ubox__button plainlinks">[https://space.bilibili.com/{{{BB|{{{Bb}}}}}} <i class="fa-brands fa-bilibili" aria-hidden="true"></i> bilibili]</span>}}}}</includeonly><noinclude> 
 ==Usage== 
 <pre>{{Notice/forbidreprints|ref=<ref>[https://x.com/uni_mafumafu/status/643759397324222465 Tweet about his YT channel and the reprints]</ref>|YtC=@uni_mafumafu|Nnd=18874531|image=Mafumart-Favicon.png}}</pre> 
 {{Notice/forbidreprints|ref=<ref>[https://x.com/uni_mafumafu/status/643759397324222465 Tweet about his YT channel and the reprints]</ref>|YtC=@uni_mafumafu|Nnd=18874531|image=Mafumart-Favicon.png}}

@@ -2,8 +2,7 @@
   |1
   |0
  }}
- |{{ombox
-  |image = [[Image:Sandbox.svg|50px|alt=|link=]]
+ |{{Box|type=info|icon=flask|title=Sandbox
   |text = This is the [[w:Template test cases|template sandbox]] page for {{#if:{{{1|}}}|[[{{{1|}}}]]|[[:{{NAMESPACE}}:{{BASEPAGENAME}}]]}}{{#if:{{REVISIONID}}
    |&#32;([{{fullurl:Special:ComparePages | page1={{#if:{{{1|}}}|{{case preserving encode|{{{1|}}}}}|{{NAMESPACEE}}:{{BASEPAGENAMEE}}}}&page2={{FULLPAGENAMEE}}}} diff])
    |<!-- hide when previewing -->

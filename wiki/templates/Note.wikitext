@@ -1,11 +1,5 @@
 <languages/>
-<onlyinclude>{{#if: {{{1|{{{content|{{{text|{{{demo|<noinclude>demo</noinclude>}}}}}}}}}}}} | <templatestyles src="Note/styles.css" /><div role="note" class="note note-{{#switch: {{{2|{{{type|}}}}}}
-    |gotcha=error
-    |warning=warn
-    |notice=info
-    |=info
-    |#default={{{2|{{{type|}}}}}}
-    }} {{#ifeq:{{{inline|}}}|1|note-inline}}">{{{1|{{{content|{{{text}}}}}}}}}</div>
+<onlyinclude>{{#if: {{{1|{{{content|{{{text|{{{demo|<noinclude>demo</noinclude>}}}}}}}}}}}} | {{Box|style=note|type={{{2|{{{type|}}}}}}|inline={{{inline|}}}|text={{{1|{{{content|{{{text}}}}}}}}}}}
   | [[File:OOjs UI icon lightbulb-yellow.svg|18px|alt=<translate><!--T:1--> Note</translate>|link=]]&nbsp;'''<translate><!--T:2--> Note:</translate>''' }}<!--
 --></onlyinclude>
 {{documentation|content=

@@ -1,0 +1,156 @@
+/* The boxes of Module:Box. Colors are Citizen's own tokens, so every theme works. */
+.ubox,
+.ubox-note {
+	--ubox-tone: var( --color-progressive, #36c );
+	box-sizing: border-box;
+	color: var( --color-base, #202122 );
+	font-size: 0.875rem;
+	line-height: 1.55;
+	text-align: start;
+}
+
+.ubox--success,
+.ubox--tip { --ubox-tone: var( --color-success, #14866d ); }
+.ubox--warning { --ubox-tone: var( --color-warning, #ac6600 ); }
+.ubox--danger { --ubox-tone: var( --color-destructive, #d73333 ); }
+.ubox--neutral { --ubox-tone: var( --color-subtle, #54595d ); }
+.ubox--ai { --ubox-tone: #a56be0; }
+
+/* Card */
+.ubox {
+	display: grid;
+	grid-template-columns: auto minmax( 0, 1fr );
+	gap: 0.875rem;
+	margin: 0.75rem 0;
+	padding: 0.875rem 1rem;
+	border: 1px solid var( --border-color-base, #a2a9b1 );
+	border-radius: 12px;
+	background-color: var( --color-surface-1, #f8f9fa );
+	overflow: hidden;
+}
+
+.ubox--action { grid-template-columns: auto minmax( 0, 1fr ) auto; }
+.ubox--plain { grid-template-columns: minmax( 0, 1fr ); }
+.ubox--plain.ubox--action { grid-template-columns: minmax( 0, 1fr ) auto; }
+.ubox--image { grid-template-columns: 4.5rem minmax( 0, 1fr ); align-items: center; }
+.ubox--image.ubox--action { grid-template-columns: 4.5rem minmax( 0, 1fr ) auto; }
+
+.ubox p,
+.ubox-note p { margin: 0; }
+.ubox p + p,
+.ubox-note p + p { margin-top: 0.5em; }
+.ubox ul,
+.ubox ol { margin-top: 0.25em; margin-bottom: 0; }
+
+.ubox__icon {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 2.5rem;
+	height: 2.5rem;
+	border-radius: 10px;
+	color: var( --ubox-tone );
+	font-size: 1.125rem;
+	overflow: hidden;
+}
+
+/* Slower than Font Awesome's own speed, so that a page stays calm */
+.ubox i,
+.ubox-note i { --fa-animation-duration: 2.5s; --uw-anim-duration: 2.5s; }
+
+@media ( prefers-reduced-motion: reduce ) {
+	.ubox i,
+	.ubox-note i { animation: none; }
+}
+
+/* The tone as a tint, behind an icon, a strip or a note */
+.ubox__icon::before,
+.ubox__strip::before,
+.ubox-note::before {
+	content: "";
+	position: absolute;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	background-color: currentColor;
+	opacity: 0.13;
+}
+
+.ubox__image img { display: block; width: 4.5rem; height: 4.5rem; border-radius: 10px; object-fit: contain; }
+.ubox__head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.125rem 0.625rem; }
+.ubox__title { color: var( --color-emphasized, #101418 ); font-size: 1rem; font-weight: 600; line-height: 1.4; }
+
+.ubox__tag {
+	padding: 0 0.5rem;
+	border: 1px solid var( --border-color-base, #a2a9b1 );
+	border-radius: 6px;
+	color: var( --color-subtle, #54595d );
+	font-size: 0.75rem;
+	line-height: 1.6;
+}
+.ubox__tag i { margin-inline-end: 0.375rem; color: var( --ubox-tone ); }
+
+.ubox__quote { color: var( --ubox-tone ); font-size: 1rem; font-style: italic; font-weight: 600; line-height: 1.45; }
+.ubox__text { margin-top: 0.125rem; color: var( --color-subtle, #54595d ); }
+.ubox__facts { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin-top: 0.625rem; }
+.ubox__fact i { width: 1.25em; margin-inline-end: 0.25rem; color: var( --color-subtle, #54595d ); text-align: center; }
+.ubox__fact--yes i { color: var( --color-success, #14866d ); }
+.ubox__fact--no i { color: var( --color-destructive, #d73333 ); }
+.ubox__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.625rem; color: var( --color-subtle, #54595d ); }
+.ubox__action { align-self: center; }
+
+.ubox__button a {
+	display: inline-block;
+	padding: 0.25rem 0.75rem;
+	border: 1px solid var( --border-color-base, #a2a9b1 );
+	border-radius: 8px;
+	background-color: var( --color-surface-2, #eaecf0 );
+	color: var( --color-emphasized, #101418 );
+	font-weight: 600;
+	text-decoration: none;
+	white-space: nowrap;
+}
+.ubox__button a:hover { border-color: var( --color-progressive, #36c ); text-decoration: none; }
+
+/* Header strip */
+.ubox--header { display: block; padding: 0; }
+.ubox__strip {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 0.625rem;
+	padding: 0.625rem 1rem;
+	border-bottom: 1px solid var( --border-color-base, #a2a9b1 );
+	color: var( --ubox-tone );
+	font-size: 1.125rem;
+}
+.ubox__strip .ubox__title { position: relative; flex: 1; }
+.ubox__strip .ubox__tag { position: relative; }
+.ubox--header .ubox__body { padding: 0.75rem 1rem 0.875rem; }
+
+/* Note */
+.ubox-note {
+	position: relative;
+	display: flex;
+	gap: 0.625rem;
+	margin: 0.5rem 0;
+	padding: 0.5rem 0.75rem;
+	border-radius: 8px;
+	color: var( --ubox-tone );
+	overflow: hidden;
+}
+.ubox-note--inline { display: inline-flex; margin: 0 0.25rem; padding: 0.125rem 0.625rem; vertical-align: middle; }
+.ubox-note > i { position: relative; flex: none; width: 1.25em; line-height: 1.55; text-align: center; }
+.ubox-note__text { position: relative; min-width: 0; color: var( --color-base, #202122 ); }
+
+@media ( max-width: 640px ) {
+	.ubox--action { grid-template-columns: auto minmax( 0, 1fr ); }
+	.ubox--plain.ubox--action { grid-template-columns: minmax( 0, 1fr ); }
+	.ubox--image,
+	.ubox--image.ubox--action { grid-template-columns: 3.5rem minmax( 0, 1fr ); align-items: start; }
+	.ubox__image img { width: 3.5rem; height: 3.5rem; }
+	.ubox__action { grid-column: 2; }
+	.ubox--plain .ubox__action { grid-column: 1; }
+}

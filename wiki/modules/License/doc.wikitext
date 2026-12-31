@@ -1,0 +1,7 @@
+This module draws the boxes on file pages with [[Module:Box]]. The texts are in [[Module:License/data]], the categories in the templates.
+
+* <code><nowiki>{{#invoke:License|main|cc-by-4.0}}</nowiki></code>: a license
+* <code><nowiki>{{#invoke:License|main|fairuse|media=cover}}</nowiki></code>: a license with a tag for the kind of media
+* <code><nowiki>{{#invoke:License|media|photo}}</nowiki></code>: only the kind of media
+
+To add a license or a kind of media, add it to the data, make a template with its categories, and list the template in [[MediaWiki:Licenses]].

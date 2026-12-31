@@ -1,1 +1,1 @@
-{{Notice|tone=#8e44ad|icon=[▣🝙▣]|header=AI Assistance|info=<small>This {{{type|content}}} was written with assistance from LLMs</small>}}
+{{Box|type=ai|title=Written with AI assistance|text=This {{{type|content}}} was written with assistance from LLMs.}}

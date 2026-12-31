@@ -1,0 +1,6 @@
+This module draws {{tl|Box}} and everything made from it, such as {{tl|Notice}}, {{tl|Note}}, {{tl|WIP}} and [[Module:License]]. The look is in [[Template:Box/styles.css]].
+
+== For other modules ==
+<code>require('Module:Box').box(frame, args)</code> gives a box with its styles. <code>args</code> has the parameters of {{tl|Box}}.
+
+The names from older boxes still work: <code>header</code> for the title, <code>info</code> for the text, <code>tone</code> for the type, and types such as <code>notice</code>, <code>content</code>, <code>red</code> or <code>yellow</code>.

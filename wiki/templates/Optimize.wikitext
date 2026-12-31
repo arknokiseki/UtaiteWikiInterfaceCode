@@ -1,7 +1,7 @@
 <includeonly>{{#switch:{{lc:{{{small|}}}}}|yes|left|1|true=<div style="float: right; clear: right; width: max(300px, (500px - 100%) * 999); max-width: 100%; padding-left: clamp(0px, (100% - 500px) * 999, 1em); box-sizing: border-box;">}}{{Notice
-|tone=#e8590c
+|tone=orange
 |icon=<i class="fa-solid fa-gauge-high"></i>
-|header=<span style="color: var(--color-base);">This {{#switch:{{NAMESPACE}}
+|header=<span>This {{#switch:{{NAMESPACE}}
  |{{ns:0}} = page
  |{{ns:Template}} = template
  |{{ns:Module}} = module
