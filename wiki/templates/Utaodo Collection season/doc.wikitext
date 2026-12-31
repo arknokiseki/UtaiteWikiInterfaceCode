@@ -14,7 +14,7 @@ The page of one season of [[Utaodo Collection]]: dates, winners, and every ranki
 ==Good to know==
 * A name links to an article when the article's infobox has the singer's Nico Nico account. Nobody has to add the link: it appears after an hour at most, or after a purge.
 * A name alone never links, because many singers have the same name.
-* '''Romanized names and titles:''' sign in and press "Edit names" above the rankings, then the pencil next to a singer. A name shows in every place of that Nico Nico account, a title only for its video. They are saved in [[Module:Utaodo Collection/names.json]].
+* '''Romanized names and titles:''' sign in and press "Edit names" above the rankings, then the pencil next to a singer. Your changes are collected, also over several seasons, until you press "Save" in the bar at the bottom: that saves all of them in one edit. A name shows in every place of that Nico Nico account, a title only for its video. They are saved in [[Module:Utaodo Collection/names.json]].
 * The same dialog links somebody to an article whose infobox doesn't have their account. An article that doesn't exist is ignored.
 * If two articles have the same account, the name doesn't link, and the page is in [[:Category:Utaodo Collection pages with accounts to check]].
 

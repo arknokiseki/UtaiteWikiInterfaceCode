@@ -1,4 +1,6 @@
-import { Changed, clean, fieldsOf, parseNames, toText, withChange, type Fields, type Names } from '../../src/gadgets/contents/UtaodoNames/names.ts';
+import {
+  addChanges, afterSaving, clean, conflicts, fieldsOf, parseChanges, parseNames, summaryOf, toText, withChanges, type Change, type Fields, type Names,
+} from '../../src/gadgets/contents/UtaodoNames/names.ts';
 
 const names: Names = {
   singers: { 5: { name: 'Arare', article: 'Sou' }, 12: { name: 'Nah' } },
@@ -6,6 +8,8 @@ const names: Names = {
 };
 const row = { video: 'sm9', user: '5' };
 const at = (r = row): Fields => fieldsOf(names, r);
+const add = (after: Fields, r = row, old: Change[] = []): Change[] => addChanges(old, r, fieldsOf(withChanges(names, old), r), after, 'あられ', 'Page');
+const withChange = (n: Names, r: typeof row, _before: Fields, after: Fields): Names => withChanges(n, add(after, r));
 
 describe('reading', () => {
   it('names by account, titles by video', () => {
@@ -35,14 +39,49 @@ describe('changing', () => {
     expect(withChange(names, r, at(r), { name: 'New', article: '', title: 'T' }).videos.sm10).toEqual({ name: 'New', title: 'T' });
   });
   it('somebody else changed the same field', () => {
-    const theirs = withChange(names, row, at(), { ...at(), name: 'Theirs' });
-    expect(() => withChange(theirs, row, at(), { ...at(), name: 'Mine' })).toThrow(Changed);
-    try { withChange(theirs, row, at(), { ...at(), name: 'Mine' }); } catch (e) { expect((e as Changed).theirs.name).toBe('Theirs'); }
+    const theirs = withChanges(names, add({ ...at(), name: 'Theirs' }));
+    const mine = add({ ...at(), name: 'Mine', title: 'Mine' });
+    const clash = conflicts(theirs, mine);
+    expect(clash).toEqual([expect.objectContaining({ id: '5', key: 'name', before: 'Theirs', after: 'Mine' })]);
+    expect(conflicts(theirs, [clash[0], mine[1]])).toEqual([]);
   });
   it('somebody else changed another field, or to the same value', () => {
-    const theirs = withChange(names, row, at(), { ...at(), name: 'Theirs' });
-    expect(withChange(theirs, row, at(), { ...at(), title: 'Mine' })).toMatchObject({ singers: { 5: { name: 'Theirs' } }, videos: { sm9: { title: 'Mine' } } });
-    expect(withChange(theirs, row, at(), { ...at(), name: 'Theirs' }).singers[5].name).toBe('Theirs');
+    const theirs = withChanges(names, add({ ...at(), name: 'Theirs' }));
+    const title = add({ ...at(), title: 'Mine' });
+    expect(conflicts(theirs, title)).toEqual([]);
+    expect(withChanges(theirs, title)).toMatchObject({ singers: { 5: { name: 'Theirs' } }, videos: { sm9: { title: 'Mine' } } });
+    expect(conflicts(theirs, add({ ...at(), name: 'Theirs' }))).toEqual([]);
+  });
+});
+
+describe('collecting', () => {
+  it('several rows, one change for each value', () => {
+    let all = add({ ...at(), name: 'A' });
+    all = add({ name: 'B', article: 'Sou', title: 'T' }, row, all);
+    all = add({ name: 'Na', article: '', title: '' }, { video: 'sm1', user: '12' }, all);
+    expect(all.map((c) => [c.id, c.key, c.before, c.after])).toEqual([['5', 'name', 'Arare', 'B'], ['sm9', 'title', 'Song', 'T'], ['12', 'name', 'Nah', 'Na']]);
+    expect(withChanges(names, all).singers).toEqual({ 5: { name: 'B', article: 'Sou' }, 12: { name: 'Na' } });
+  });
+  it('back to the saved value is no change', () => expect(add(at(), row, add({ ...at(), name: 'A' }))).toEqual([]));
+  it('changed again while saving: that is still to save', () => {
+    const done = add({ ...at(), name: 'A', title: 'T' });
+    const now = add({ ...at(), name: 'B', title: 'T' }, row, done);
+    expect(afterSaving(now, done).map((c) => [c.key, c.before, c.after])).toEqual([['name', 'A', 'B']]);
+  });
+  it('kept in the browser: only what looks right comes back', () => {
+    const all = add({ ...at(), name: 'A', title: 'T' });
+    expect(parseChanges(JSON.stringify(all))).toEqual(all);
+    const [change] = all;
+    expect(parseChanges(JSON.stringify([null, { ...change, id: '__proto__' }, { ...change, list: 'x' }, { ...change, key: 'title' }, { ...change, after: 1 }]))).toEqual([]);
+    expect([null, '{', '{}'].map(parseChanges)).toEqual([[], [], []]);
+  });
+  it('the summary names what fits', () => {
+    const all = add({ ...at(), name: 'A', title: '' });
+    expect(summaryOf(all)).toBe('Utaodo Collection, あられ: name "A"; あられ: title of sm9 removed');
+    const many = Array.from({ length: 80 }, (_, i) => ({ ...all[0], id: String(i) }));
+    expect(summaryOf(many).length).toBeLessThan(480);
+    expect(summaryOf(many)).toMatch(/; and \d+ more$/);
+    expect(summaryOf([{ ...all[0], after: 'x'.repeat(500) }])).toBe('Utaodo Collection, 1 change');
   });
 });
 

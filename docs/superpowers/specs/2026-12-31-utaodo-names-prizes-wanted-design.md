@@ -29,12 +29,16 @@ on each row. The pencil opens a small dialog:
 Romanized name  [ Arare ]           → all 21 places
 Article         [       ]           → all 21 places
 This title      [ Unhappy Refrain ] → this video
-                      [Cancel] [Save]
+                      [Cancel] [Add change]
 ```
 
 - A singer who links by their account shows the article and no field for it (my call): the infobox decides that.
+- One edit for everything (changed afterwards, at the user's request): the dialog only collects changes. A bar at the
+  bottom lists them, warns that they are not on the wiki yet, and "Save 5 changes" saves all of them in one edit. They
+  are kept in the browser (localStorage, by user name), so they follow to other seasons and survive a reload. Leaving
+  the page with unsaved changes asks first.
 - Saving reads the page again, changes only these keys and refuses to overwrite: if somebody changed the same key in the
-  meantime, it says so and shows their value.
+  meantime, nothing is saved; the list shows their value, and saving again uses yours.
 - The rows on the page change at once. Other seasons follow by themselves.
 - Readers download nothing: `OnDemand` loads the gadget `UtaodoNames` for signed-in people on these pages only.
 

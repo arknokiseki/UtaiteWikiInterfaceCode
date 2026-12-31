@@ -12,9 +12,21 @@ export interface Fields { name: string; article: string; title: string }
 
 export const LONGEST = { name: 100, article: 200, title: 250 };
 
-/** Somebody else changed one of the fields since the dialog was opened. */
-export class Changed extends Error {
-    constructor(public readonly theirs: Fields) { super('changed'); }
+/**
+ * One changed value that isn't saved yet. They are collected, also over several seasons,
+ * and then saved in one edit.
+ */
+export interface Change {
+    list: 'singers' | 'videos';
+    id: string;
+    key: keyof Fields;
+    /** What was saved when the change was made. */
+    before: string;
+    after: string;
+    /** The name on Nico Nico, for the list and the summary. */
+    who: string;
+    /** The season page it was made on. */
+    page: string;
 }
 
 const isObject = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
@@ -55,24 +67,88 @@ function put(list: Record<string, Entry>, key: string, entry: Entry | undefined)
     return entry ? { ...others, [key]: entry } : others;
 }
 
-/**
- * The names after an edit. Only the fields that the editor changed are touched. Throws
- * Changed if somebody else gave one of those another value in the meantime.
- */
-export function withChange(names: Names, row: Row, before: Fields, after: Fields): Names {
-    const now = fieldsOf(names, row);
-    const changed = (['name', 'article', 'title'] as const).filter((key) => after[key] !== before[key]);
-    if (changed.some((key) => now[key] !== before[key] && now[key] !== after[key])) throw new Changed(now);
+const KEYS = ['name', 'article', 'title'] as const;
 
-    const pick = (keys: (keyof Fields)[]): Entry => Object.fromEntries(keys.filter((key) => changed.includes(key)).map((key) => [key, after[key]]));
-    let { singers, videos } = names;
-    const singer = pick(['name', 'article']);
-    if (Object.keys(singer).length) {
-        if (row.user) singers = put(singers, row.user, merged(own(singers, row.user), singer));
-        else if (row.video) videos = put(videos, row.video, merged(own(videos, row.video), singer));
+/** Where a value is saved; null if the row has no place for it. */
+function placeOf(row: Row, key: keyof Fields): Pick<Change, 'list' | 'id'> | null {
+    if (key !== 'title' && row.user) return { list: 'singers', id: row.user };
+    return row.video ? { list: 'videos', id: row.video } : null;
+}
+
+export const same = (a: Change, b: Change): boolean => a.list === b.list && a.id === b.id && a.key === b.key;
+
+/**
+ * The changes with those of one dialog. "shown" is what the dialog started with. A value
+ * changed twice is one change, and one that is back to what is saved is none.
+ */
+export function addChanges(changes: Change[], row: Row, shown: Fields, after: Fields, who: string, page: string): Change[] {
+    let out = changes;
+    for (const key of KEYS) {
+        const place = placeOf(row, key);
+        if (!place || after[key] === shown[key]) continue;
+        const change: Change = { ...place, key, before: shown[key], after: after[key], who, page };
+        const old = out.find((c) => same(c, change));
+        if (old) change.before = old.before;
+        out = out.filter((c) => c !== old);
+        if (change.after !== change.before) out = [...out, change];
     }
-    if (changed.includes('title') && row.video) videos = put(videos, row.video, merged(own(videos, row.video), pick(['title'])));
-    return { ...names, singers, videos };
+    return out;
+}
+
+const saved = (names: Names, { list, id, key }: Change): string => str(own(names[list], id)[key]);
+
+/** The names with all changes. Nothing else is touched. */
+export function withChanges(names: Names, changes: Change[]): Names {
+    let out = names;
+    for (const { list, id, key, after } of changes) {
+        out = { ...out, [list]: put(out[list], id, merged(own(out[list], id), { [key]: after })) };
+    }
+    return out;
+}
+
+/** What somebody else gave another value since, with that value as the new "before". */
+export function conflicts(names: Names, changes: Change[]): Change[] {
+    return changes.filter((c) => saved(names, c) !== c.before && saved(names, c) !== c.after).map((c) => ({ ...c, before: saved(names, c) }));
+}
+
+/** What is still to save after "done" was saved: a value changed again meanwhile stays. */
+export function afterSaving(changes: Change[], done: Change[]): Change[] {
+    return changes.flatMap((c) => {
+        const old = done.find((d) => same(c, d));
+        if (!old) return [c];
+        return old.after === c.after ? [] : [{ ...c, before: old.after }];
+    });
+}
+
+/** The changes kept in the browser. Anything that doesn't look like one is left out. */
+export function parseChanges(text: string | null): Change[] {
+    let data: unknown;
+    try { data = JSON.parse(text ?? '[]'); } catch { return []; }
+    if (!Array.isArray(data)) return [];
+    return data.filter((c): c is Change => isObject(c)
+        && ['before', 'after', 'who', 'page', 'id'].every((k) => typeof c[k] === 'string')
+        && KEYS.includes(c.key as keyof Fields)
+        && (c.list === 'singers' ? /^\d+$/.test(c.id as string) && c.key !== 'title' : c.list === 'videos' && /^[a-z]{2}\d+$/.test(c.id as string)));
+}
+
+export function describe(c: Change): string {
+    const what = c.key === 'title' ? `title of ${c.id}` : c.key;
+    return `${c.who}: ${what} ${c.after ? `"${c.after}"` : 'removed'}`;
+}
+
+/** The edit summary: as many changes as fit (MediaWiki cuts at 500), then how many more. */
+export function summaryOf(changes: Change[]): string {
+    const start = 'Utaodo Collection, ';
+    let out = '';
+    for (let i = 0; i < changes.length; i++) {
+        const next = (i ? '; ' : '') + describe(changes[i]);
+        if (start.length + out.length + next.length > 440) {
+            const left = changes.length - i;
+            return i ? `${start}${out}; and ${left} more` : `${start}${left} ${left === 1 ? 'change' : 'changes'}`;
+        }
+        out += next;
+    }
+    return start + out;
 }
 
 /** Sorted by number, so that a change shows as one place in the history. */

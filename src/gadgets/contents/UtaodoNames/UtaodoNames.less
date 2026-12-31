@@ -1,4 +1,4 @@
-/* The button above the rankings, the pencils and the dialog of UtaodoNames.ts */
+/* The button above the rankings, the pencils, the dialog and the bar of UtaodoNames.ts */
 
 .udn-button {
     min-height: 36px;
@@ -99,6 +99,53 @@
 .udn-message:empty { display: none; }
 .udn-buttons { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 
+/* What is not saved yet: a line on the cell, and the bar that saves all of it */
+.udn-unsaved { box-shadow: inset 3px 0 0 var(--color-progressive, #36c); }
+
+.udn-bar {
+    position: fixed;
+    right: 16px;
+    /* Citizen has its header at the bottom on phones */
+    bottom: calc(var(--header-size-block-end, 0px) + 16px);
+    z-index: 90;
+    width: min(440px, calc(100vw - 32px));
+    padding: 12px 16px;
+    box-sizing: border-box;
+    color: var(--color-base, #202122);
+    background: var(--color-surface-1, #fff);
+    border: 2px solid var(--color-warning, #ab7f2a);
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+
+    .udn-buttons { margin-top: 12px; }
+}
+
+.udn-list {
+    summary { min-height: 28px; font-weight: 600; cursor: pointer; }
+    ul { max-height: 40vh; margin: 8px 0 0; padding: 0; overflow: auto; list-style: none; }
+    li { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0; font-size: 0.875rem; overflow-wrap: anywhere; }
+}
+
+.udn-warning { margin: 8px 0 0; font-size: 0.875rem; font-weight: 600; }
+.udn-clash { color: var(--color-error, #d33); }
+
+.udn-remove {
+    flex: none;
+    width: 36px;
+    height: 36px;
+    font-size: 1.125rem;
+    color: inherit;
+    background: transparent;
+    border: 0;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+/* The last rows can be scrolled out from under the bar */
+.udn-has-changes body { padding-bottom: 120px; }
+
+.udn-remove:focus-visible,
+.udn-list summary:focus-visible,
 .udn-button:focus-visible,
 .udn-pencil:focus-visible,
 .udn-field input:focus-visible {
