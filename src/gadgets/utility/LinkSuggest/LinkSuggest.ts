@@ -151,10 +151,6 @@ declare global {
 (function (mw: typeof mediaWiki, $: JQueryStatic): void {
     'use strict';
 
-    if (document.body.classList.contains('mw-mf') || window.innerWidth < 768) {
-        return;
-    }
-
     const wgUserGroups = mw.config.get<string[]>('wgUserGroups', []);
     const isInterfaceAdmin = wgUserGroups.indexOf('interface-admin') !== -1;
     let debugEnabled = false;
@@ -1092,6 +1088,9 @@ declare global {
     }
 
     $(function () {
+        // Cached gadgets can run before <body> exists, so the check waits for the page
+        if (document.body.classList.contains('mw-mf') || window.innerWidth < 768) return;
+
         log('Document ready, waiting for page to settle...');
         setTimeout(init, 300);
     });

@@ -2,7 +2,10 @@
  * {{Spoiler}}: hidden until clicked, or opened with Enter or Space. #spoilerbtn shows
  * or hides them all. Message boxes with the class "spoiler" are warnings, not spoilers.
  */
-(function (mw: any): void {
+declare const mw: any;
+
+// Cached gadgets can run before <body> exists, so this waits for the page
+jQuery(function (): void {
     'use strict';
 
     const SPOILER = '.spoiler:not(.mbox)';
@@ -62,6 +65,6 @@
         const btn = document.getElementById('spoilerbtn');
         if (btn && !btn.classList.contains('hide')) btn.textContent = 'Show all spoilers';
     });
-})(mediaWiki);
+});
 
 export {};

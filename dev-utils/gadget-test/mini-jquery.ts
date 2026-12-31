@@ -52,3 +52,5 @@ export function $(arg: any, props?: Record<string, any>): any {
   for (const k of Object.keys(props || {})) el.setAttribute(k, String(props![k]));
   return new Mini([el]);
 }
+$.ready = Promise.resolve();
+$.when = (...all: any[]): Promise<any[]> => Promise.all(all);

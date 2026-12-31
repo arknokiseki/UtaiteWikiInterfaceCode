@@ -29,10 +29,6 @@ interface MwPage {
 (function () {
   'use strict';
 
-  if (document.body.classList.contains('mw-mf') || window.innerWidth < 768) {
-    return;
-  }
-
   const contentModel: string = mw.config.get('wgPageContentModel');
 
   if (
@@ -44,7 +40,10 @@ interface MwPage {
     return;
   }
 
-  mw.loader.using(['mediawiki.api', 'mediawiki.util']).then(function () {
+  // Cached gadgets can run before <body> exists, so everything else waits for the page
+  $.when(mw.loader.using(['mediawiki.api', 'mediawiki.util']), $.ready).then(function () {
+    if (document.body.classList.contains('mw-mf') || window.innerWidth < 768) return;
+
     const api = new mw.Api();
 
     // =========================

@@ -56,11 +56,7 @@ interface LightboxState {
 (function(mw, $) {
     'use strict';
 
-    // 1. Guard Clauses: Mobile & Dependencies
-    if (document.body.classList.contains('mw-mf') || window.innerWidth < 768) {
-        return;
-    }
-
+    // 1. Guard Clauses: Dependencies (phones: see init)
     if (!mw || !mw.util || !$) return;
 
     // 2. State Initialization
@@ -837,6 +833,9 @@ interface LightboxState {
     }
 
     function init($content: any) {
+        // Cached gadgets can run before <body> exists, so the check waits for the page
+        if (document.body.classList.contains('mw-mf') || window.innerWidth < 768) return;
+
         $content = $content || (mw.util.$content || $(document));
         LB.items = collectItems($content);
         logCollected('init', LB.items);

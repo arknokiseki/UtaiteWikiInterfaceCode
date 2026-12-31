@@ -20,10 +20,6 @@ declare global {
 (function ($: JQueryStatic): void {
     'use strict';
 
-    if (document.body.classList.contains('mw-mf') || window.innerWidth < 768) {
-        return;
-    }
-
     const ROLE_ICON_MAP: Record<string, RoleConfig> = {
         'user':              { icon: 'fa-user',            color: '#95a5a6' },
         'sysop':             { icon: 'fa-shield',          color: '#c0392b' },
@@ -104,6 +100,9 @@ declare global {
 
     // The skin fills the user menu in after the page has loaded, once. Watch only until then.
     $(function () {
+        // Cached gadgets can run before <body> exists, so the check waits for the page
+        if (document.body.classList.contains('mw-mf') || window.innerWidth < 768) return;
+
         const card = document.getElementById('citizen-userMenu__card');
         if (!card || iconizeRoles(card)) return;
         const observer = new MutationObserver(function () {

@@ -46,10 +46,6 @@ declare const mediaWiki: typeof mw;
 (function (mw: typeof mediaWiki, $: JQueryStatic): void {
     'use strict';
 
-    if (document.body.classList.contains('mw-mf') || window.innerWidth < 768) {
-        return;
-    }
-
     const CONFETTI_GADGET_URL = '/w/index.php?title=MediaWiki:Gadget-confetti.js&action=raw&ctype=text/javascript';
 
     /** Loads the confetti library, once per page view. */
@@ -68,6 +64,9 @@ declare const mediaWiki: typeof mw;
     }
 
     $(function () {
+        // Cached gadgets can run before <body> exists, so the check waits for the page
+        if (document.body.classList.contains('mw-mf') || window.innerWidth < 768) return;
+
         // mw.config.get('wgCategories') returns null if no categories exist, or string[]
         const categories = mw.config.get<string[] | null>('wgCategories');
 

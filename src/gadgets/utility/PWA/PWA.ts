@@ -64,11 +64,13 @@ declare global {
         ctype: 'application/json'
     });
 
-    const $manifestLink = $('link[rel="manifest"]');
-    if ($manifestLink.length) {
-        $manifestLink.attr('href', customManifestUrl);
-    } else {
-        $('head').append('<link rel="manifest" href="' + customManifestUrl + '">');
+    function swapManifest(): void {
+        const $manifestLink = $('link[rel="manifest"]');
+        if ($manifestLink.length) {
+            $manifestLink.attr('href', customManifestUrl);
+        } else {
+            $('head').append('<link rel="manifest" href="' + customManifestUrl + '">');
+        }
     }
 
     // --- 3. VARIABLES ---
@@ -255,6 +257,7 @@ declare global {
     });
 
     $(function () {
+        swapManifest(); // not earlier: a cached gadget can run before the link is on the page
         initServiceWorker();
 
         // Hack for link navigation in Standalone mode on iOS/Mobile

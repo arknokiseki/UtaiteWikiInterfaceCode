@@ -88,7 +88,8 @@ declare global {
         }
     });
 
-    $(document.body).on(
+    // Cached gadgets can run before <body> exists, so this waits for the page
+    $(() => $(document.body).on(
         'click',
         'a[href*="action=purge"], a[href*="action=Purge"], a[href*="Special:Purge"], a[href*="special:Purge"], a[href*="Special:purge"]',
         function (e: JQuery.ClickEvent): void {
@@ -142,5 +143,5 @@ declare global {
             purging = true;
             purgePage(page);
         }
-    );
+    ));
 })();

@@ -13,7 +13,8 @@
     // The wikitext sandbox: [[Sandbox]] and the tutorial pages, for people who can edit
     if (mw.config.get('wgAction') === 'view' && mw.config.get('wgUserName')
         && (page === 'Sandbox' || /^Utaite_Wiki:Tutorial/.test(page))) {
-        load('sandbox');
+        // Not earlier: a cached gadget runs at once, even before <body> exists
+        $(() => load('sandbox'));
     }
 
     // The template docs browser: a link in the page tools for everybody signed in, on

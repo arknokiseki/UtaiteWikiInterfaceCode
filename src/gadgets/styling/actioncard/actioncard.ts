@@ -9,10 +9,6 @@ declare const mw: {
 (function (): void {
     'use strict';
 
-    if (document.body.classList.contains('mw-mf') || window.innerWidth < 768) {
-        return;
-    }
-
     /**
      * Checks if the current page is one of the designated Main Pages.
      */
@@ -142,6 +138,9 @@ declare const mw: {
     let tries = 0;
 
     function init(): void {
+        // Cached gadgets can run before <body> exists, so the check waits for the page
+        if (document.body.classList.contains('mw-mf') || window.innerWidth < 768) return;
+
         const root = document.querySelector(SELECTORS.root);
         if (!root) {
             // Not every reader has this menu: stop looking after 5 seconds

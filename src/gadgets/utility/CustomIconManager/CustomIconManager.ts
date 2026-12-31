@@ -4,7 +4,8 @@
  * Only executes on Special:CustomIcon.
  */
 // SpeciallyCursed reports the name in lowercase
-if (String(mw.config.get('wgCanonicalSpecialPageName')).toLowerCase() === 'customicon') mw.loader.using(['mediawiki.api', 'ext.gadget.ModalBuilder']).then(function () {
+// Cached modules can be ready before the button is on the page
+if (String(mw.config.get('wgCanonicalSpecialPageName')).toLowerCase() === 'customicon') $.when(mw.loader.using(['mediawiki.api', 'ext.gadget.ModalBuilder']), $.ready).then(function () {
     const editBtn = document.querySelector('.id-edit-icons-btn');
     // Everybody who gets this gadget may save (rights: editsitejson). For the others, OnDemand hides the button.
     if (!editBtn) return;
