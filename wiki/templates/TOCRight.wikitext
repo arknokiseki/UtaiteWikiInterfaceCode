@@ -1,1 +1,8 @@
-#REDIRECT[[Template:TOCright]]
+{{TOC
+|clear={{{clear|right}}}
+|width={{{width|{{{1|auto}}}}}}
+|align=right
+|limit={{{limit|}}}
+}}<noinclude>
+{{Documentation}}
+</noinclude>
