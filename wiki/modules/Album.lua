@@ -13,9 +13,27 @@ function p._clean(v)
   return v
 end
 
+-- Short names of the album-level parameters. albumtitle and datereleased are
+-- also read by Template:Album itself (for Bucket): keep their short names there
+-- in step.
+local ALBUM_SHORT = {
+  xfdy  = 'crossfadeyt',
+  xfdn  = 'crossfadennd',
+  at    = 'albumtitle',
+  ojt   = 'officialjaptitle',
+  ort   = 'officialromtitle',
+  oet   = 'officialengtitle',
+  date  = 'datereleased',
+  art   = 'albumartist',
+  catno = 'catalognumber',
+  spid  = 'spotifyalbumid',
+  plyt  = 'playlistyt',
+}
+
 -- Album-level misspellings observed in live ns-0 wikitext.
 local ALBUM_TYPOS = {
   crossfadeytid    = 'crossfadeyt',
+  crossfadenndid   = 'crossfadennd',
   cossradenndid    = 'crossfadennd',
   crossdafenndid   = 'crossfadennd',
   crossfadend      = 'crossfadennd',
@@ -27,9 +45,18 @@ local ALBUM_TYPOS = {
   officialjapptitle = 'officialjaptitle',
 }
 
--- Misspelled stems of the per-track parameters, e.g. "trac9arranger".
+-- Stems of the per-track parameters, misspelled ones ("trac9arranger") included.
 local TRACK_STEMS = {
-  trac = true, trakk = true, tracl = true, trach = true, track = true,
+  trac = 'track', trakk = 'track', tracl = 'track', trach = 'track', track = 'track',
+  t = 't',
+}
+-- Short names of the per-track fields: t1t is t1title. A track suffix letter may
+-- come before one (t14bt is the title of 14b), so no short name may be a letter
+-- followed by another short name. "n" is taken (the displayed number); bonus and
+-- hidden have none, since t14b would look like track 14b.
+local FIELD_SHORT = {
+  t = 'title', i = 'info', u = 'utaite', s = 'utaite', l = 'lyricist',
+  c = 'composer', a = 'arranger', g = 'group', len = 'length', op = 'otherprod',
 }
 local FIELD_TYPOS = {
   lyrcist = 'lyricist', lyricst = 'lyricist', yricist = 'lyricist',
@@ -48,24 +75,25 @@ local KNOWN_FIELDS = {
 -- first, so "arranger" is never suffix "a" plus "rranger"; no field is a letter
 -- followed by another field, so the two readings never compete.
 local function repairField(rest)
-  local field = FIELD_TYPOS[rest] or rest
+  local field = FIELD_TYPOS[rest] or FIELD_SHORT[rest] or rest
   if KNOWN_FIELDS[field] then return field end
   local suffix, tail = string.match(rest, '^(%l)(%l+)$')
   if suffix then
-    local f = FIELD_TYPOS[tail] or tail
+    local f = FIELD_TYPOS[tail] or FIELD_SHORT[tail] or tail
     if KNOWN_FIELDS[f] then return suffix .. f end
   end
   return field
 end
 
---- Maps a known misspelling to its canonical parameter name.
+--- Maps a short name or known misspelling to its canonical parameter name.
 function p._canonical(key)
   local lower = string.lower(key or '')
-  if ALBUM_TYPOS[lower] then return ALBUM_TYPOS[lower] end
+  local album = ALBUM_TYPOS[lower] or ALBUM_SHORT[lower]
+  if album then return album end
 
   local stem, num, field = string.match(lower, '^(%a+)(%d+)(%a+)$')
   if stem and TRACK_STEMS[stem] then
-    return 'track' .. num .. repairField(field)
+    return TRACK_STEMS[stem] .. num .. repairField(field)
   end
 
   return key
@@ -153,23 +181,29 @@ local function readTrack(norm, prefix, idx)
     track[field] = v
     if v ~= '' then any = true end
   end
-  if track.utaite == '' then
-    track.utaite = p._clean(norm[prefix .. idx .. 'singers'])
-  end
   track.bonus = flag(norm[prefix .. idx .. 'bonus'])
   track.hidden = flag(norm[prefix .. idx .. 'hidden'])
   return track, any
 end
 
---- Normalises every argument key once, repairing known misspellings.
+--- Rewrites every argument key to its canonical name. When a parameter is given
+-- under several names, the canonical one wins if it is filled, then the longest.
 local function normaliseArgs(args)
-  local norm = {}
+  local norm, others = {}, {}
   for k, v in pairs(args) do
-    if type(k) == 'string' then
-      norm[p._canonical(k)] = v
+    if type(k) == 'string' and p._canonical(k) ~= k then
+      others[#others + 1] = k
     else
       norm[k] = v
     end
+  end
+  table.sort(others, function(a, b)
+    if #a ~= #b then return #a > #b end
+    return a < b
+  end)
+  for _, k in ipairs(others) do
+    local name = p._canonical(k)
+    if p._clean(norm[name]) == '' then norm[name] = args[k] end
   end
   return norm
 end
@@ -621,7 +655,7 @@ end
 -- be passed through frame:preprocess or it renders as literal text — which is
 -- how the crossfade tabs came to show a bare video id.
 function p._build(args, root, expand)
-  args = args or {}
+  args = normaliseArgs(args or {})
   expand = expand or function(s) return s end
 
   local tracks = p._collectTracks(args)
@@ -833,7 +867,7 @@ end
 -- named "Stain & Rain.png" fails in every escaped form); as arguments they
 -- reach it untouched. Frame-free: returns the pieces, p.main assembles them.
 function p._legacyParts(args)
-  args = args or {}
+  args = normaliseArgs(args or {})
   local values = {}
   local function put(name, value)
     value = value or ''

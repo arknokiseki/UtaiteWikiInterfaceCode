@@ -99,19 +99,19 @@ const TARGETS: Target[] = [
     page: 'Module:Album',
     file: 'wiki/modules/Album.lua',
     mode: 'replace',
-    summary: 'Album: playlistyt shows a YouTube playlist in the Streaming tab',
+    summary: 'Album: short parameter names (t1t, xfdy, ...); older album-level spellings are read again',
   },
   {
     page: 'Template:Album/doc',
     file: 'wiki/templates/Album/doc.wikitext',
     mode: 'replace',
-    summary: 'Document playlistyt',
+    summary: 'Document the short parameter names',
   },
   {
     page: 'Template:Album',
     file: 'wiki/templates/Album.wikitext',
     mode: 'replace',
-    summary: 'Merge with AlbumType2: main design; type=unit adds Category:Units with Albums or Singles',
+    summary: 'Read the short names at= and date= for the collab albums index',
   },
   {
     page: 'Template:Album/preload',
