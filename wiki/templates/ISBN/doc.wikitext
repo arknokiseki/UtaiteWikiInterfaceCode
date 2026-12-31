@@ -1,4 +1,4 @@
-{{Documentation subpage}}
+{{Documentation/Header}}
 ;Use <code><nowiki>{{ISBN|  }}</nowiki></code>
 
 == Usage ==

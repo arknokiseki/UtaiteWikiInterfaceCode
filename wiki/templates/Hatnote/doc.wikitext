@@ -1,6 +1,5 @@
-{{Documentation subpage}}
-<!-- Add categories where indicated at the bottom of this page and interwikis at Wikidata -->
-{{Uses TemplateStyles|Template:Hatnote/styles.css}}
+{{Documentation/Header}}
+The look is in [[Template:Hatnote/styles.css]].
 This template produces formatted text, following the guideline for a '''hatnote'''.
 :<code><nowiki>{{hatnote|Example hatnote text.}}</nowiki></code> &rarr;<br/><!-- a construct to show hatnote as expected (using newline) -->
 {{hatnote|Example hatnote text.}}
@@ -33,7 +32,7 @@ The HTML code produced by this template looks like this:
 
 * <code><nowiki><div role="note" class="hatnote"></nowiki>''hatnote text''<nowiki></div></nowiki></code>
 
-{{TemplateData header|noheader=1}}
+== TemplateData ==
 <templatedata>
 {
 	"description": {
@@ -76,7 +75,4 @@ The HTML code produced by this template looks like this:
   ]
 }
 </templatedata>
-<includeonly>{{Sandbox other||
-<!-- Categories below this line; interwikis at Wikidata -->
-[[Category:Hatnote templates| ]]
-}}</includeonly>
+<includeonly>[[Category:Hatnote templates| ]]</includeonly>

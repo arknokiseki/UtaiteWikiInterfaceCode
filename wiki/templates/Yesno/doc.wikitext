@@ -1,7 +1,4 @@
-<includeonly>
-{{Languages|Template:Yesno/doc}}
-</includeonly>{{Documentation subpage}}
-<!-- PLEASE ADD CATEGORIES AND INTERWIKIS AT THE BOTTOM OF THIS PAGE -->
+{{Documentation/Header}}
 
 This template normalises an input to be a yes/no output.
 
@@ -37,7 +34,7 @@ This may be used (apparently perversely) thus:
 This creates a logical inversion.
 
 == TemplateData ==
-{{TemplateData header}}
+
 <templatedata>
 {
 	"description": {
@@ -138,7 +135,4 @@ This creates a logical inversion.
 == See also ==
 * [[Module:Yesno]]
 
-<includeonly>{{Sandbox other||
-<!-- CATEGORIES AND INTERWIKIS HERE, THANKS -->
-[[Category:Utility templates{{#translation:}}]]
-}}</includeonly>
+<includeonly>[[Category:Utility templates]]</includeonly>

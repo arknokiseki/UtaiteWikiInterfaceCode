@@ -1,34 +1,34 @@
 {{lua|Module:Arguments|Module:TableTools}}
-{{uses TemplateStyles|Template:Plainlist/styles.css|Template:Flatlist/styles.css}}
+The look is in [[Template:Plainlist/styles.css]] and [[Template:Flatlist/styles.css]].
 This module outputs various kinds of lists. At present, it supports bulleted lists, unbulleted lists, horizontal lists, ordered lists (numbered or alphabetical), and horizontal ordered lists. It allows for easy css styling of the list or of the individual list items.
 
 == Usage ==
 
 ; Quick usage
 
-{{pre2|<nowiki>{{</nowiki>#invoke:list<nowiki>|</nowiki>''function''<nowiki>|</nowiki>''first item''<nowiki>|</nowiki>''second item''<nowiki>|</nowiki>''third item''<nowiki>|</nowiki>...<nowiki>}}</nowiki>}}
+<pre>{{#invoke:list|function|first item|second item|third item|...}}</pre>
 
 ; All parameters
 
-{{pre2|
-<nowiki>{{</nowiki>#invoke:list<nowiki>|</nowiki>''function''
-<nowiki>|</nowiki>''first item''<nowiki>|</nowiki>''second item''<nowiki>|</nowiki>''third item''<nowiki>|</nowiki>...
-<nowiki>|start           = </nowiki>''start number for ordered lists''
-<nowiki>|type            = </nowiki>''type of numbering for ordered lists''
-<nowiki>|list_style_type = </nowiki>''type of marker for ordered lists (uses CSS)''
-<nowiki>|class           = </nowiki>''class''
-<nowiki>|style           = </nowiki>''style''
-<nowiki>|list_style      = </nowiki>''style for the list''
-<nowiki>|item_style      = </nowiki>''style for all list items''
-<nowiki>|item1_style     = </nowiki>''style for the first list item''<nowiki> |item2_style = </nowiki>''style for the second list item''<nowiki> |</nowiki>...
-<nowiki>|item1_value     = </nowiki>''value for the first list item''<nowiki> |item2_value = </nowiki>''value for the second list item''<nowiki> |</nowiki>...
-<nowiki>|indent          = </nowiki>''indent for horizontal lists''
-<nowiki>}}</nowiki>
+<pre>
+{{#invoke:list|function
+|first item|second item|third item|...
+|start           = start number for ordered lists
+|type            = type of numbering for ordered lists
+|list_style_type = type of marker for ordered lists (uses CSS)
+|class           = class
+|style           = style
+|list_style      = style for the list
+|item_style      = style for all list items
+|item1_style     = style for the first list item |item2_style = style for the second list item |...
+|item1_value     = value for the first list item |item2_value = value for the second list item |...
+|indent          = indent for horizontal lists
 }}
+</pre>
 
 ; Arguments passed from parent template
 
-{{pre2|<nowiki>{{</nowiki>#invoke:list<nowiki>|</nowiki>''function''<nowiki>}}</nowiki>}}
+<pre>{{#invoke:list|function}}</pre>
 
 ; Functions
 
@@ -71,11 +71,11 @@ This module outputs various kinds of lists. At present, it supports bulleted lis
 * <code>start</code> - sets the start item for ordered lists. This can be a start number for numbered lists, or a start letter for alphabetical lists. Horizontal ordered lists only support numbers.
 * <code>type</code> - the type of marker used in ordered lists. Possible values are "1" for numbers (the default), "A" for uppercase letters, "a" for lowercase letters, "I" for uppercase [[w:Roman numerals|Roman numerals]], and "i" for lowercase Roman numerals. Not supported in horizontal ordered lists. See also the <code>list_style_type</code> parameter.
 * <code>list_style_type</code> - the type of marker used in ordered lists. This uses CSS styling, and has more types available than the <code>type</code> parameter, which uses an [[w:HTML attribute|HTML attribute]]. Possible values are listed at [https://developer.mozilla.org/docs/Web/CSS/list-style-type MDN's list-style-type page]. Support may vary by browser. <code>list-style-type</code> is an alias for this parameter.
-* <code>class</code> - a custom class for the {{tag|div}} tags surrounding the list, e.g. <code>plainlinks</code>.
-* <code>style</code> - a custom css style for the {{tag|div}} tags surrounding the list, e.g. <code>font-size: 90%;</code>.
-* <code>list_style</code> - a custom css style for the list itself. The format is the same as for the {{para|style}} parameter.
-* <code>item_style</code> - a custom css style for all of the list items (the {{tag|li}} tags). The format is the same as for the {{para|style}} parameter.
-* <code>item1_style</code>, <code>item2_style</code>, <code>item3_style</code>... - custom css styles for each of the list items. The format is the same as for the {{para|style}} parameter.
+* <code>class</code> - a custom class for the <code><nowiki><div>...</div></nowiki></code> tags surrounding the list, e.g. <code>plainlinks</code>.
+* <code>style</code> - a custom css style for the <code><nowiki><div>...</div></nowiki></code> tags surrounding the list, e.g. <code>font-size: 90%;</code>.
+* <code>list_style</code> - a custom css style for the list itself. The format is the same as for the <code>&#124;style=</code> parameter.
+* <code>item_style</code> - a custom css style for all of the list items (the <code><nowiki><li>...</li></nowiki></code> tags). The format is the same as for the <code>&#124;style=</code> parameter.
+* <code>item1_style</code>, <code>item2_style</code>, <code>item3_style</code>... - custom css styles for each of the list items. The format is the same as for the <code>&#124;style=</code> parameter.
 * <code>item1_value</code>, <code>item2_value</code>, <code>item3_value</code>... - custom value for the given list item. List items following the one given will increment from the specified value. The value should be a positive integer. (Note that this option only has an effect on ordered lists.)
 * <code>indent</code> - this parameter indents the list, for horizontal and horizontal ordered lists only. The value must be a number, e.g. <code>2</code>. The indent is calculated in [[w:Em (typography)|em]], and is 1.6 times the value specified. If no indent is specified, the default is zero.
 

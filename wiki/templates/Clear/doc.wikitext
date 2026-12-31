@@ -1,10 +1,9 @@
 {{Documentation/Header}}
-{{documentation subpage}}
-<!-- Add categories where indicated at the bottom of this page and interwikis at Wikidata -->
-{{tsh|-|clr}}
+
+Short names: {{tl|-}}, {{tl|clr}}.
 Shorthand for <syntaxhighlight inline lang="html"><div style="clear: both;"></div></syntaxhighlight>.
 == TemplateData ==
-{{TemplateData header}}
+
 <templatedata>
 {
 	"description": {
@@ -28,9 +27,6 @@ Shorthand for <syntaxhighlight inline lang="html"><div style="clear: both;"></di
 	"format": "inline"
 }
 </templatedata>
-<includeonly>{{Sandbox other||
-<!-- Categories below this line; interwikis at Wikidata -->
-[[Category:Formatting templates{{#translation:}}]]
-[[Category:Typing-aid templates{{#translation:}}]]
-[[Category:Utility templates{{#translation:}}]]
-}}</includeonly>
+<includeonly>[[Category:Formatting templates]]
+[[Category:Typing-aid templates]]
+[[Category:Utility templates]]</includeonly>

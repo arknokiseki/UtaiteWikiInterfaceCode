@@ -1,8 +1,6 @@
-{{Languages|Template:Badge/doc}}
-{{Documentation subpage}}
-<!-- Add categories where indicated at the bottom of this page and interwikis at Wikidata -->
-{{Uses TemplateStyles|Template:Badge/styles.css}}
-{{TemplateData header}}
+{{Documentation/Header}}
+The look is in [[Template:Badge/styles.css]].
+== TemplateData ==
 <templatedata>
 {
 	"description": {
@@ -54,7 +52,4 @@
 * [[Template:Shortcut]], promote short redirect pages.
 * [[Template:Ptag]], promote Phabricator tags and workboards.
 
-<includeonly>{{Sandbox other||
-<!-- Categories below this line; interwikis at Wikidata -->
-[[Category:Formatting templates]]
-}}</includeonly>
+<includeonly>[[Category:Formatting templates]]</includeonly>

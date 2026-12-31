@@ -1,7 +1,5 @@
-{{Languages|Template:Flatlist/doc}}
-{{Documentation subpage}}
-<!-- Add categories where indicated at the bottom of this page and interwikis at Wikidata -->
-{{Uses TemplateStyles|Template:Flatlist/styles.css}}
+{{Documentation/Header}}
+The look is in [[Template:Flatlist/styles.css]].
 This template provides a WCAG/ISO-standards-compliant accessible alternative to comma or dash (or other single character) separated lists.
 
 == Usage ==
@@ -17,7 +15,7 @@ This template provides a WCAG/ISO-standards-compliant accessible alternative to 
 }}
 
 == Parameters ==
-{{TemplateData header}}
+
 <templatedata>
 {
 	"description": {
@@ -199,10 +197,7 @@ This template uses the <code>.hlist</code> [[w:Cascading Style Sheets|CSS]] clas
 * {{tlx|nowrap}}
 * {{tlx|pagelist}}
 * {{tlx|Hlist}} – Uses [[Module:List]]
-* {{ll|Help:Lists}}
+* [[mw:Help:Lists|Help:Lists]]
 
-<includeonly>{{Sandbox other||
-<!-- Categories below this line; interwikis at Wikidata -->
-[[Category:Typing-aid templates{{#translation:}}]]
-[[Category:Formatting templates{{#translation:}}]]
-}}</includeonly>
+<includeonly>[[Category:Typing-aid templates]]
+[[Category:Formatting templates]]</includeonly>

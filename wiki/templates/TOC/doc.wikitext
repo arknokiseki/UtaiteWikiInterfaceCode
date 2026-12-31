@@ -1,5 +1,5 @@
-{{documentation subpage}}
-{{Uses TemplateStyles|Template:TOC/limit-styles.css}}
+{{Documentation/Header}}
+The look is in [[Template:TOC/limit-styles.css]].
 
 '''Tables of contents''' contain links to sections within an article, providing easy and automatic on-page navigation.
 
@@ -66,4 +66,4 @@ Like the other TOC templates, {{tlx|toclimit}} will cause the table to appear wh
 == See also ==
 * [[Template:TOCright]]
 
-[[Category:Help{{#translation:}}]]
+[[Category:Help]]

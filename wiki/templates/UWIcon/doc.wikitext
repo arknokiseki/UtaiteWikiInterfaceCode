@@ -33,7 +33,7 @@ Applying a precise, custom rotation (e.g., tilting 45 degrees):
 {{T|UWI|p1=icon=nagareboshi|p2=class=uw-rotate-by|p3=rotate-angle=45deg|_Y_=1}}
 
 == TemplateData ==
-{{TemplateData header}}
+
 <templatedata>
 {
 	"description": "Inserts a custom Utaite Wiki icon. Automatically scales to match surrounding text size. Supports FontAwesome-style utility classes for sizing, animation, and rotation.",

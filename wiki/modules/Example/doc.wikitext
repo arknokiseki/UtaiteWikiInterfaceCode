@@ -1,2 +1,2 @@
-{{documentation subpage}}
+{{Documentation/Header}}
 This module unescapes the nowiki tag for {{tl|T/Example}}.

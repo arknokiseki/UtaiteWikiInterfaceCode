@@ -1,4 +1,4 @@
-{{Documentation subpage}}
+{{Documentation/Header}}
 
 Given some wikitext, this template outputs both a text version with syntax highlighting and the output from the parser.
 
@@ -10,14 +10,14 @@ It avoid the duplication frequently seen in template documentation, where wikite
 
 <syntaxhighlight lang=wikitext>
 {{T/Example|<nowiki>
-{{Done}} and {{not done}}
+{{Active}} and {{inactive}}
 </nowiki>}}
 </syntaxhighlight>
 
 The code above will produce the following:
 
 {{T/Example|<nowiki>
-{{Done}} and {{not done}}
+{{Active}} and {{inactive}}
 </nowiki>}}
 
 === A more complicated template ===
@@ -65,8 +65,8 @@ If a complicated example has a <code><nowiki>&lt;/nowiki></nowiki></code> tag in
 
 | arg1 = TNAME
 
-| Done
-| Not done
+| Active
+| Inactive
 | Comment
 
 }}
@@ -83,8 +83,8 @@ Note the double slash inside the closing <code>nowiki</code> tag. The code above
 
 | arg1 = TNAME
 
-| Done
-| Not done
+| Active
+| Inactive
 | Comment
 
 }}

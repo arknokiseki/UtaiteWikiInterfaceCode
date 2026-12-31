@@ -35,7 +35,7 @@ Applying a precise, custom rotation (requires the `fa-rotate-by` class):
 {{T|FA|p1=type=solid|p2=icon=people-group|p3=class=fa-rotate-by|p4=rotate-angle=11deg|p5=color=rgb(255, 212, 59)|_Y_=1}}
 
 == TemplateData ==
-{{TemplateData header}}
+
 <templatedata>
 {
 	"description": "Inserts a FontAwesome icon with customizable type, color, and inline styles. Fully supports native FA6 animations and transformations.",

@@ -1,4 +1,4 @@
-{{Documentation subpage}}
+{{Documentation/Header}}
 
 A general-purpose template, used to obscure any content that may be considered a spoiler. Text, images and links are hidden and are revealed when clicked, and optionally can be revealed when hovered over.
 
@@ -187,6 +187,5 @@ class="spoiler blur hover {{{3|}}}"
 }
 </templatedata>
 <includeonly>
-<!-- Categories below this line -->
 [[Category:Templates]]
 </includeonly>

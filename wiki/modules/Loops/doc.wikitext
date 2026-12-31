@@ -1,7 +1,6 @@
-<!-- Add categories where indicated at the bottom of this page and interwikis at Wikidata -->
 {{Lua|Module:TableTools}}
 
-Lua module implementing features similar to {{ll|Extension:Loops}}.
+Lua module implementing features similar to [[mw:Extension:Loops|Extension:Loops]].
 
 {{-}}
 == Usage ==
@@ -11,9 +10,6 @@ Lua module implementing features similar to {{ll|Extension:Loops}}.
 * [[wikia:dev:Module:Loops]]
 * [[wikia:dev:Global Lua Modules/Loops]]
 
-<includeonly>{{Sandbox other||
-<!-- Categories below this line; interwikis at Wikidata -->
-[[Category:Modules{{#translation:}}]]
-}}</includeonly><noinclude>
-[[Category:Module documentation pages{{#translation:}}]]
+<includeonly>[[Category:Modules]]</includeonly><noinclude>
+[[Category:Module documentation pages]]
 </noinclude>

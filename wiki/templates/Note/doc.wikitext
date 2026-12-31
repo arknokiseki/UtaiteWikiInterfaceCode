@@ -1,6 +1,5 @@
-{{Documentation subpage}}
-<!-- Add categories where indicated at the bottom of this page and interwikis at Wikidata -->
-{{TemplateData header|editlinks=1|docpage=Note/doc}}
+{{Documentation/Header}}
+== TemplateData ==
 <templatedata>
 {
 	"format": "block",
@@ -105,7 +104,4 @@
 	]
 }
 </templatedata>
-<includeonly>{{Sandbox other||
-<!-- Categories below this line; interwikis at Wikidata -->
-[[Category:Notice templates{{#translation:}}]]
-}}</includeonly>
+<includeonly>[[Category:Notice templates]]</includeonly>

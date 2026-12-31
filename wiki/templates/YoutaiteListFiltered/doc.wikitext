@@ -31,11 +31,11 @@ This catches entries that come before "A" in sorting order and after "Z" - basic
 {| class="wikitable"
 ! Parameter !! Required !! Description
 |-
-| {{Para|1}} || Yes || Mode selector: use <code>alphabet</code> for alphabetical filtering, or <code>other</code> for non-alphabetical entries
+| <code>&#124;1=</code> || Yes || Mode selector: use <code>alphabet</code> for alphabetical filtering, or <code>other</code> for non-alphabetical entries
 |-
-| {{Para|2}} || Conditional || The letter to filter by (only needed when using <code>alphabet</code> mode)
+| <code>&#124;2=</code> || Conditional || The letter to filter by (only needed when using <code>alphabet</code> mode)
 |-
-| {{Para|count}} || No || Maximum number of results to display (defaults to 600 if not specified)
+| <code>&#124;count=</code> || No || Maximum number of results to display (defaults to 600 if not specified)
 |}
 
 == Complete Example ==

@@ -23,7 +23,7 @@ The ID is in the old link:
 In an infobox: <code><nowiki>|othersns = {{Voiceblog|soraruru}}</nowiki></code>
 
 == TemplateData ==
-{{TemplateData header}}
+
 <templatedata>
 {
 	"description": "Shows the Voiceblog logo, with the ID on hover. Voiceblog is closed, so there is no link.",

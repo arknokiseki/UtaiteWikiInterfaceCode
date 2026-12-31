@@ -1,7 +1,7 @@
 {{Documentation/Header}}
 <!-- Template Description -->
-{{Documentation subpage}}
-{{Template shortcut|lot}}
+
+Short names: {{tl|lot}}.
 {{lua|Module:MultiReplace}}
 == Usage ==
 Simply add the [[Wikipedia:Help:Wikitext|wikitext]] markup {{tlx|Lowercase title}} at the beginning of a page (and optionally, at the beginning of its talk page). The markup will only decapitalize the first letter of the page's name in the title at the beginning of the page by default. 
@@ -47,7 +47,7 @@ AND CONVERT(pp_value USING utf8mb4) COLLATE utf8mb4_bin /* &#greek; */
 </syntaxhighlight>
 
 ==TemplateData==
-{{TemplateData header}}
+
 <templatedata>
 {
 	"params": {
@@ -74,6 +74,4 @@ AND CONVERT(pp_value USING utf8mb4) COLLATE utf8mb4_bin /* &#greek; */
 == See also ==
 * [[Wikipedia:Naming conventions (technical restrictions)#Lowercase first letter]]
 
-<includeonly>{{Sandbox other||
-[[Category:Correct title templates]]
-}}</includeonly>
+<includeonly>[[Category:Correct title templates]]</includeonly>

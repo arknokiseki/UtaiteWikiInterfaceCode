@@ -1,11 +1,5 @@
 <noinclude>
-</noinclude>{{#switch:
-| =
-{{Box|type=neutral|icon=box-archive|title=Archive|text='''Do not edit the contents of this page.'''  Please direct any additional comments to the [[{{{1|{{TALKSPACE}}:{{BASEPAGENAME}}}}}|current talk page]].<!-- Template:Archive --> 
-}}<includeonly>__NOEDITSECTION__ __NONEWSECTIONLINK__ __ARCHIVEDTALK__</includeonly>
-| #default=
-  {{#invoke:Template translation|renderTranslatedTemplate|template=Template:Archive|noshift=1|uselang={{int:lang}}}}
-}}<noinclude>
+</noinclude>{{Box|type=neutral|icon=box-archive|title=Archive|text='''Do not edit the contents of this page.''' Please direct any additional comments to the [[{{{1|{{TALKSPACE}}:{{BASEPAGENAME}}}}}|current talk page]].}}<includeonly>__NOEDITSECTION__ __NONEWSECTIONLINK__ __ARCHIVEDTALK__</includeonly><noinclude>
 {{Documentation|Template:Archive/doc}}
 
 [[Category:Header templates]]

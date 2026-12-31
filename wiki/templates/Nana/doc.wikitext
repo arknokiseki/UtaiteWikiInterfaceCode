@@ -32,7 +32,7 @@ The number or code is the last part of the link:
 In an infobox: <code><nowiki>|othersns = {{Nana|876864}}</nowiki></code>
 
 == TemplateData ==
-{{TemplateData header}}
+
 <templatedata>
 {
 	"description": "Shows the nana logo and links it to a profile or a recording on nana-music.com.",

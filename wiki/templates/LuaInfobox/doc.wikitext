@@ -1,5 +1,5 @@
-{{Documentation subpage}}
-{{Uses TemplateStyles|Module:LuaInfobox/styles.css}}
+{{Documentation/Header}}
+The look is in [[Module:LuaInfobox/styles.css]].
 {{Dependencies|Module:LuaInfobox|Module:Arguments|Module:ACandy}}
 This template implements a simple interface to construct an infobox. It can either be used to create an infobox directly on a content page or to create an infobox template.
 

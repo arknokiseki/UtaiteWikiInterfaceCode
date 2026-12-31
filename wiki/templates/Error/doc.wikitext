@@ -1,8 +1,7 @@
-{{Documentation subpage}}
-<!-- Add categories where indicated at the bottom of this page and interwikis at Wikidata -->
+{{Documentation/Header}}
 {{Lua|Module:Error}}
 
-This meta template returns a ''state of error'' (recognized as such by a wiki {{ll|Help:Parser function|parser function}}), and optionally an ''error-message text'' in red (visible for the user). It is used by other templates to signal an error, for example invalid input, which can then either be displayed to the editor or caught and handled by other templates.
+This meta template returns a ''state of error'' (recognized as such by a wiki [[mw:Help:Parser function|parser function]]), and optionally an ''error-message text'' in red (visible for the user). It is used by other templates to signal an error, for example invalid input, which can then either be displayed to the editor or caught and handled by other templates.
 
 == Usage ==
 * {{tlx|error|An exemplary error}} → {{error|An exemplary error}}
@@ -19,7 +18,7 @@ The tag to contain the error message can be given through the <code>tag</code> p
 * ABC {{tlx|error|An exemplary error demo strong|tag{{=}}strong}} XYZ → ABC {{error|An exemplary error demo strong|tag=strong}} XYZ
 
 == TemplateData ==
-{{TemplateData header}}
+
 <TemplateData>
 {
 	"description": {
@@ -70,10 +69,7 @@ The tag to contain the error message can be given through the <code>tag</code> p
 </TemplateData>
 
 == See also ==
-* {{ll|Help:Parser function}}
-* {{C|Error message templates}}
-<includeonly>{{Sandbox other||
-<!-- Categories below this line; interwikis at Wikidata -->
-[[Category:Error message templates{{#translation:}}| ]]
-[[Category:Meta templates{{#translation:}}]]
-}}</includeonly>
+* [[mw:Help:Parser function|Help:Parser function]]
+* [[:Category:Error message templates]]
+<includeonly>[[Category:Error message templates| ]]
+[[Category:Meta templates]]</includeonly>

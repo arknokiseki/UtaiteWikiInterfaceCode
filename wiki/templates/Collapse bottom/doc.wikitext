@@ -1,11 +1,3 @@
-<noinclude>{{Documentation subpage}}
-[[Template:{{BASEPAGENAME}}]]
-</noinclude>
-<!-- PUT HERE THE DOCUMENTATION -->
-Use with {{tl|Collapse top}}.
-
-From Wikipedia: [[w:Template:Collapse bottom]]
-<includeonly>
-<!-- PUT HERE THE CATEGORIES OF THE TEMPLATE -->
-[[Category:Formatting templates]]
-</includeonly>
+{{Documentation/Header}}
+Ends the box of {{tl|Collapse top}}, on a line of its own.
+<includeonly>[[Category:Formatting templates]]</includeonly>

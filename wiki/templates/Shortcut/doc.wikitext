@@ -12,11 +12,11 @@
 				"cs": "Šablona?"
 			},
 			"description": {
-				"en": "Whether this is a list of shortcuts for a Template. See also: {{Template shortcut}}",
-				"cs": "Zda se jedná o seznam zkratek pro šablonu. Viz také: {{Template shortcut}}"
+				"en": "Whether this is a list of shortcuts for a Template. See also: {{Shortcut}}",
+				"cs": "Zda se jedná o seznam zkratek pro šablonu. Viz také: {{Shortcut}}"
 			},
 			"default": "0",
-			"deprecated": "Use {{Template shortcut}}",
+			"deprecated": "Use {{Shortcut}}",
 			"type": "boolean"
 		},
 		"1": {

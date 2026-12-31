@@ -1,5 +1,5 @@
-{{Documentation subpage}}
-{{Uses TemplateStyles|Template:FilterTable/styles.css}}
+{{Documentation/Header}}
+The look is in [[Template:FilterTable/styles.css]].
 This template adds filter buttons to a table so that users can selectively show table rows. For a general idea of what this template looks like on a wiki, see:
 * Stella Sora Wiki: [[mh:stellasora:Template:FilterTable|example 1]] and [[mh:stellasora:Characters|example 2]].
 * Strinova Wiki:[[mh:strinova:Characters|example]].

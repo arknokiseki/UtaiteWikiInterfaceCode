@@ -1,12 +1,12 @@
-{{Documentation subpage}}
+{{Documentation/Header}}
 {{Dependencies|Module:Arguments|Module:Repeat}}
 == Examples ==
 
 === Simple example ===
 Suppose we want to show several simple templates in a list. We want to both display what they look like and link to the corresponding template page. A brute-force way to do so is as follows:
 <syntaxhighlight lang="wikitext">
-*{{Done}} (see {{tl|Done}})
-*{{Not done}} (see {{tl|Not done}})
+*{{Active}} (see {{tl|Active}})
+*{{Inactive}} (see {{tl|Inactive}})
 ...
 </syntaxhighlight>
 This is repetitive and hard to maintain, especially if the pattern is more complicated. Alternatively, we can create a template, but a template for one-time use is perhaps too wasteful.
@@ -22,8 +22,8 @@ Instead, we can specify a pattern we want to repeat and let this template repeat
 
 | arg1 = TNAME
 
-| Done
-| Not done
+| Active
+| Inactive
 | Comment
 | On hold
 | Agree

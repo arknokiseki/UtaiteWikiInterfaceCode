@@ -1,5 +1,24 @@
 {{Documentation/Header}}
-{{TemplateData header}}
+Puts a long text into a box that opens with a click. {{tl|Collapse bottom}} ends it, on a line of its own.
+
+== Example ==
+<pre>
+{{Collapse top|Title of the box}}
+A long text
+{{Collapse bottom}}
+</pre>
+{{Collapse top|Title of the box}}
+A long text
+{{Collapse bottom}}
+
+== Good to know ==
+* Without a title, it says "Extended content".
+* <code>expand=yes</code> starts open.
+* <code>left=yes</code> puts the title on the left.
+* A heading doesn't work inside the box: use its text as the title.
+* Colors and sizes can be changed, but the default ones follow the theme.
+
+== TemplateData ==
 <templatedata>
 {
 	"params": {
@@ -270,3 +289,4 @@
 	}
 }
 </templatedata>
+<includeonly>[[Category:Formatting templates]]</includeonly>

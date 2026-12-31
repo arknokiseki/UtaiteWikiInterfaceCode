@@ -1,4 +1,4 @@
-{{Documentation subpage}}
+{{Documentation/Header}}
 
 ==Usage==
 You may either use {{tl|comment}} by itself for the default message or you may add a custom message as an optional parameter.
