@@ -30,6 +30,7 @@ Each album is also listed in the page's table of contents (under the nearest hea
 |jpshops=
 |streams=
 |spotifyalbumid=
+|playlistyt=
 |crossfadeyt=
 |crossfadennd=
 |notes=
@@ -129,6 +130,8 @@ The older forms still work: <code>track1title</code>&hellip; parameters, and <co
 ! Parameter !! Description !! Format !! Example
 |-
 | spotifyalbumid || Spotify album ID for embedded player || Spotify album ID || <code>3y5m8YvNm0yGHYoi4ada4V</code>
+|-
+| playlistyt || YouTube or YouTube Music playlist of the whole album, for an embedded player in the Streaming tab || Playlist ID or its address || <code>OLAK5uy_l9AX81oea4_H9JPHVkSv_8Fv2q3OtGqHM</code>
 |-
 | crossfadeyt || YouTube crossfade preview ID || YouTube video ID || <code>7oYbEQ1_pjg</code>
 |-
