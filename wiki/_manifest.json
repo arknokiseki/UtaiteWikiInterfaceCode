@@ -228,23 +228,6 @@
       "redirect": false
     },
     {
-      "title": "Module:Bugzilla",
-      "path": "wiki/modules/Bugzilla.lua",
-      "ns": 828,
-      "model": "Scribunto",
-      "length": 2215,
-      "sha1": "d2e963681423fd9ea1f0755e012ce2ee4d7b16bb",
-      "revid": 14813,
-      "timestamp": "2025-06-23T16:02:16Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>MarkTraceur",
-        "timestamp": "2013-09-01T19:44:41Z",
-        "comment": "Created page with \"local UrlEncoding = require( 'Module:UrlEncoding' ) local encode = UrlEncoding._encode  local _link_to_component = function ( product, component, linktext ) \tlocal linkstr = '...\"",
-        "sourceWiki": "mw"
-      }
-    },
-    {
       "title": "Module:Check for unknown parameters",
       "path": "wiki/modules/Check for unknown parameters.lua",
       "ns": 828,
@@ -397,23 +380,6 @@
       }
     },
     {
-      "title": "Module:Demo",
-      "path": "wiki/modules/Demo.lua",
-      "ns": 828,
-      "model": "Scribunto",
-      "length": 4175,
-      "sha1": "021b3b6a2d34baf26bbf17d89e1c22a2d1db6a11",
-      "revid": 8343,
-      "timestamp": "2025-06-23T11:11:27Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>Patrick",
-        "timestamp": "2021-06-07T08:42:20Z",
-        "comment": "from [[en:Module:Demo]]",
-        "sourceWiki": "mw"
-      }
-    },
-    {
       "title": "Module:Documentation",
       "path": "wiki/modules/Documentation.lua",
       "ns": 828,
@@ -461,34 +427,6 @@
       "sha1": "665476c53eecb828bb3d669247bf0feeae481d22",
       "revid": 19435,
       "timestamp": "2025-07-09T10:17:41Z",
-      "redirect": false
-    },
-    {
-      "title": "Module:Effective protection level",
-      "path": "wiki/modules/Effective protection level.lua",
-      "ns": 828,
-      "model": "Scribunto",
-      "length": 2408,
-      "sha1": "022c037fc8895cf858d579fcc2b58907ef93a92e",
-      "revid": 14414,
-      "timestamp": "2025-06-23T15:49:57Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>Jackmcbarn",
-        "timestamp": "2014-01-12T03:41:40Z",
-        "comment": "[[WP:AES|←]]Created page with 'local p = {}  -- Returns the permission required to perform a given action on a given title. -- If no title is specified, the title of the page being displayed i...'",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Module:Effective protection level/doc",
-      "path": "wiki/modules/Effective protection level/doc.wikitext",
-      "ns": 828,
-      "model": "wikitext",
-      "length": 1751,
-      "sha1": "5b8bfb15a9d4071081d7044972bc8257c956c5af",
-      "revid": 14423,
-      "timestamp": "2025-06-23T15:49:58Z",
       "redirect": false
     },
     {
@@ -786,51 +724,6 @@
       "sha1": "59f30b1fbe8d7bf11c1559960b07179d7ec189ca",
       "revid": 285357,
       "timestamp": "2026-08-19T16:59:23Z",
-      "redirect": false
-    },
-    {
-      "title": "Module:Func",
-      "path": "wiki/modules/Func.lua",
-      "ns": 828,
-      "model": "Scribunto",
-      "length": 1269,
-      "sha1": "1278b297140e3e7b80c94024b63d239fae6508a4",
-      "revid": 13696,
-      "timestamp": "2025-06-23T14:57:23Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>ExE Boss",
-        "timestamp": "2021-08-27T11:05:33Z",
-        "comment": "Create [[Module:Func]] that provides helper functions for manipulating Lua functions; will be used in [[Module:Uses TNT]]",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Module:Gerrit",
-      "path": "wiki/modules/Gerrit.lua",
-      "ns": 828,
-      "model": "Scribunto",
-      "length": 3863,
-      "sha1": "814c80228d9e0ed3eb5a0b08e04733e3ac151e24",
-      "revid": 14781,
-      "timestamp": "2025-06-23T16:01:19Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>MarkTraceur",
-        "timestamp": "2013-08-31T03:18:17Z",
-        "comment": "Created page with \"local UrlEncoding = require( 'Module:UrlEncoding' )  return { \tlink_automatic = function ( frame ) \t\tlocal suspect, length, retval \t\tsuspect = frame.args[1] \t\t-- Use naive len...\"",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Module:Gerrit/doc",
-      "path": "wiki/modules/Gerrit/doc.wikitext",
-      "ns": 828,
-      "model": "wikitext",
-      "length": 1404,
-      "sha1": "c0c3dab38aac76dabc7da78adca0b81cf834436f",
-      "revid": 14788,
-      "timestamp": "2025-06-23T16:01:19Z",
       "redirect": false
     },
     {
@@ -1356,34 +1249,6 @@
       }
     },
     {
-      "title": "Module:See also",
-      "path": "wiki/modules/See also.lua",
-      "ns": 828,
-      "model": "Scribunto",
-      "length": 1072,
-      "sha1": "3f7a9f540d87d8c27a426a6401db4432667e52b5",
-      "revid": 13668,
-      "timestamp": "2025-06-23T14:46:14Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>Tacsipacsi",
-        "timestamp": "2020-08-09T23:42:49Z",
-        "comment": "Created page with \"local p = {}  local lang = require('Module:Template translation').getLanguage() local frame = mw.getCurrentFrame()  local function msg(name) \treturn mw.message.new(name):inLan...\"",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Module:See also/doc",
-      "path": "wiki/modules/See also/doc.wikitext",
-      "ns": 828,
-      "model": "wikitext",
-      "length": 26,
-      "sha1": "7a46ca0aa7ac34a18ba94aebdec06924ec237b28",
-      "revid": 13670,
-      "timestamp": "2025-06-23T14:46:14Z",
-      "redirect": false
-    },
-    {
       "title": "Module:ServiceLink",
       "path": "wiki/modules/ServiceLink.lua",
       "ns": 828,
@@ -1438,23 +1303,6 @@
       "revid": 275747,
       "timestamp": "2026-03-27T20:46:16Z",
       "redirect": false
-    },
-    {
-      "title": "Module:TNTTools",
-      "path": "wiki/modules/TNTTools.lua",
-      "ns": 828,
-      "model": "Scribunto",
-      "length": 2567,
-      "sha1": "2ba9ed3e15504d0716f814e50fac951303a750f6",
-      "revid": 13684,
-      "timestamp": "2025-06-23T14:47:38Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>ExE Boss",
-        "timestamp": "2021-08-27T10:25:17Z",
-        "comment": "Copied from [[c:Module:TNTTools]] and [[w:Module:TNTTools]]",
-        "sourceWiki": "mw"
-      }
     },
     {
       "title": "Module:Tabber",
@@ -1518,34 +1366,6 @@
         "comment": "start module with useful tools for dealing with Lua tables",
         "sourceWiki": "mw"
       }
-    },
-    {
-      "title": "Module:Template link general",
-      "path": "wiki/modules/Template link general.lua",
-      "ns": 828,
-      "model": "Scribunto",
-      "length": 5732,
-      "sha1": "a5ef4b770d1a416eec4440786d9075df5f678868",
-      "revid": 8360,
-      "timestamp": "2025-06-23T11:11:31Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>ExE Boss",
-        "timestamp": "2021-07-23T14:37:15Z",
-        "comment": "Copied from [[w:Module:Template link general]]",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Module:Template link general/config",
-      "path": "wiki/modules/Template link general/config.lua",
-      "ns": 828,
-      "model": "Scribunto",
-      "length": 296,
-      "sha1": "3c776c52ccc3bffb06d234e4e40cae3a375e560f",
-      "revid": 8463,
-      "timestamp": "2025-06-23T11:13:58Z",
-      "redirect": false
     },
     {
       "title": "Module:Template translation",
@@ -1694,62 +1514,6 @@
       "redirect": false
     },
     {
-      "title": "Module:UrlEncoding",
-      "path": "wiki/modules/UrlEncoding.lua",
-      "ns": 828,
-      "model": "Scribunto",
-      "length": 882,
-      "sha1": "ba4ee370584de3896863cb24402144d9f4e8971f",
-      "revid": 14794,
-      "timestamp": "2025-06-23T16:01:51Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>MarkTraceur",
-        "timestamp": "2012-11-02T04:33:29Z",
-        "comment": "Created page with \"-- Way to encode URLs so they don't break things -- No decode yet, because no regexes and no mw.uri.decode return {     encode = function ()         return mw.uri.encode( fram...\"",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Module:UrlEncoding/doc",
-      "path": "wiki/modules/UrlEncoding/doc.wikitext",
-      "ns": 828,
-      "model": "wikitext",
-      "length": 91,
-      "sha1": "2614250123b39300e32d11dda521a1b67127f44f",
-      "revid": 14796,
-      "timestamp": "2025-06-23T16:01:51Z",
-      "redirect": false
-    },
-    {
-      "title": "Module:Uses TNT",
-      "path": "wiki/modules/Uses TNT.lua",
-      "ns": 828,
-      "model": "Scribunto",
-      "length": 3961,
-      "sha1": "b8de7e851637ab150718c6757bac24c5a56bf054",
-      "revid": 13680,
-      "timestamp": "2025-06-23T14:47:08Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>ExE Boss",
-        "timestamp": "2021-08-27T11:27:18Z",
-        "comment": "Create [[Module:Uses TNT]] to mark templates (and modules) that use [[Module:TNT]] [[:Category:Templates using Module:TNT for internationalisation|for internationalisation]]",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Module:Uses TNT/config",
-      "path": "wiki/modules/Uses TNT/config.lua",
-      "ns": 828,
-      "model": "Scribunto",
-      "length": 1917,
-      "sha1": "b8c533fbaac6e3185c932e0cc008f0c2d34d7c31",
-      "revid": 13698,
-      "timestamp": "2025-06-23T14:57:47Z",
-      "redirect": false
-    },
-    {
       "title": "Module:Uses TemplateStyles",
       "path": "wiki/modules/Uses TemplateStyles.lua",
       "ns": 828,
@@ -1812,68 +1576,6 @@
       }
     },
     {
-      "title": "Module:Version",
-      "path": "wiki/modules/Version.lua",
-      "ns": 828,
-      "model": "Scribunto",
-      "length": 2738,
-      "sha1": "1a54d0af2a1b9a1553d0d24bcddac4439eab2b45",
-      "revid": 8741,
-      "timestamp": "2025-06-23T11:25:13Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>Legoktm",
-        "timestamp": "2015-12-11T07:53:45Z",
-        "comment": "Created page with \"local p = {} local releases = {}  -- HEY YOU, UPDATE THESE releases[\"1.26.0\"] = \"2015-11-25\" releases[\"1.25.3\"] = \"2015-10-16\" releases[\"1.23.11\"] = \"2015-10-16\" -- OKAY YOU C...\"",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Module:Views",
-      "path": "wiki/modules/Views.lua",
-      "ns": 828,
-      "model": "Scribunto",
-      "length": 3461,
-      "sha1": "395a877d486abb8497aa0dcb6ff6b414f87001ad",
-      "revid": 273045,
-      "timestamp": "2025-11-28T16:18:15Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mh>Makudoumee",
-        "timestamp": "2025-11-28T15:14:21Z",
-        "comment": "Created page with \"local p = {}  function p.format(frame) \tlocal args = frame:getParent().args \tlocal id = args[1] or 'yt' \tlocal viewsRaw = args[2] or '301' \t \t-- 1. Clean the input (remove commas, periods, spaces) \tlocal viewsClean = string.gsub(viewsRaw, \"[,%.%s]\", \"\") \tlocal views = tonumber(viewsClean) \t \tif not views then \t\treturn string.format('<span class=\"error\">%s is not a supported number yet.</span> [[Category:Error/Views]]', viewsRaw) \tend \t \t-- 2. Formatting Logic \tlocal len...\"",
-        "sourceWiki": "mh"
-      }
-    },
-    {
-      "title": "Module:Xpd",
-      "path": "wiki/modules/Xpd.lua",
-      "ns": 828,
-      "model": "Scribunto",
-      "length": 1484,
-      "sha1": "8feb425f21713565a17884c3609ceb7f95e8d215",
-      "revid": 12740,
-      "timestamp": "2025-06-23T14:09:30Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>Patrick1",
-        "timestamp": "2012-08-30T09:36:24Z",
-        "comment": "Expansion demo, like [[Template:Xpd]]",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Module:Xpd/doc",
-      "path": "wiki/modules/Xpd/doc.wikitext",
-      "ns": 828,
-      "model": "wikitext",
-      "length": 4137,
-      "sha1": "cbfe136c2512dab1a8bca87b3548ace07edbd2c3",
-      "revid": 12809,
-      "timestamp": "2025-06-23T14:09:35Z",
-      "redirect": false
-    },
-    {
       "title": "Module:Yesno",
       "path": "wiki/modules/Yesno.lua",
       "ns": 828,
@@ -1908,146 +1610,6 @@
       }
     },
     {
-      "title": "Template:!",
-      "path": "wiki/templates/!.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 68,
-      "sha1": "28f0529d73f165c4e366266a01d6c67a96378a53",
-      "revid": 15773,
-      "timestamp": "2025-06-24T03:04:08Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "utaite>Default",
-        "timestamp": "2009-12-13T01:52:33Z",
-        "comment": "",
-        "sourceWiki": "wikia:utaite"
-      }
-    },
-    {
-      "title": "Template:!!",
-      "path": "wiki/templates/!!.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 42,
-      "sha1": "02fb31115eef5c15d6612ac334bf5a5d83155c0a",
-      "revid": 1261,
-      "timestamp": "2025-04-15T04:40:08Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "utaite>Default",
-        "timestamp": "2009-12-13T01:52:33Z",
-        "comment": "",
-        "sourceWiki": "wikia:utaite"
-      }
-    },
-    {
-      "title": "Template:!!/doc",
-      "path": "wiki/templates/!!/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 157,
-      "sha1": "a05c8bf8dc5a6544ea81ede57712efc79a36c6b7",
-      "revid": 1265,
-      "timestamp": "2025-04-15T04:40:08Z",
-      "redirect": false
-    },
-    {
-      "title": "Template:!(",
-      "path": "wiki/templates/!(.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 47,
-      "sha1": "da42b5d15bd6aaa55f0621e8c8dfbe179454ef8d",
-      "revid": 12094,
-      "timestamp": "2025-06-23T13:40:13Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>Number 3434",
-        "timestamp": "2024-03-31T15:16:36Z",
-        "comment": "Created page with \"[<noinclude>{{Documentation}}</noinclude>\"",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Template:!((",
-      "path": "wiki/templates/!((.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 48,
-      "sha1": "de24631e1a50133198fd31378f1d8b04bf4ddcf6",
-      "revid": 12110,
-      "timestamp": "2025-06-23T13:40:14Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>Technical 13",
-        "timestamp": "2015-01-22T00:03:45Z",
-        "comment": "[[<noinclude>{{Documentation}}</noinclude>",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Template:!((/doc",
-      "path": "wiki/templates/!((/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 314,
-      "sha1": "5e7847ac5b60a1f33f16ad2e71f51f2210d851a8",
-      "revid": 12114,
-      "timestamp": "2025-06-23T13:40:15Z",
-      "redirect": false
-    },
-    {
-      "title": "Template:!(/doc",
-      "path": "wiki/templates/!(/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 314,
-      "sha1": "5e7847ac5b60a1f33f16ad2e71f51f2210d851a8",
-      "revid": 12096,
-      "timestamp": "2025-06-23T13:40:13Z",
-      "redirect": false
-    },
-    {
-      "title": "Template:!)",
-      "path": "wiki/templates/!).wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 47,
-      "sha1": "469fe8c3efa0a39c92333858a80cd9d9b8b82968",
-      "revid": 11999,
-      "timestamp": "2025-06-23T13:35:44Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>MGalloway (WMF)",
-        "timestamp": "2014-03-17T23:07:38Z",
-        "comment": "Created page with \"<includeonly>|}</includeonly><noinclude>  {{Documentation}}  </noinclude>\"",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Template:!)/doc",
-      "path": "wiki/templates/!)/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 445,
-      "sha1": "7ad70e337e0d776a0288d8f5dd349c194f610969",
-      "revid": 12009,
-      "timestamp": "2025-06-23T13:35:46Z",
-      "redirect": false
-    },
-    {
-      "title": "Template:!/doc",
-      "path": "wiki/templates/!/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 155,
-      "sha1": "9f5fa9465bcf57abe7f963aaf3d454d3e55a3b8f",
-      "revid": 1273,
-      "timestamp": "2025-04-15T04:40:09Z",
-      "redirect": false
-    },
-    {
       "title": "Template:$1",
       "path": "wiki/templates/$1.wikitext",
       "ns": 10,
@@ -2075,314 +1637,6 @@
       "timestamp": "2025-06-23T11:11:32Z",
       "redirect": true,
       "redirectTarget": "Module:$var/templatedoc"
-    },
-    {
-      "title": "Template:&",
-      "path": "wiki/templates/&.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 47,
-      "sha1": "8698d88552e04ed5db665f2b5d3789d24ac66df5",
-      "revid": 12047,
-      "timestamp": "2025-06-23T13:40:07Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>Number 3434",
-        "timestamp": "2024-04-01T09:07:18Z",
-        "comment": "Created page with \"&<noinclude>{{Documentation}}</noinclude>\"",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Template:&/doc",
-      "path": "wiki/templates/&/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 418,
-      "sha1": "cb10ecea2bd2935c82d07f721c1cf15f59b0969e",
-      "revid": 282276,
-      "timestamp": "2026-07-21T10:44:01Z",
-      "redirect": false
-    },
-    {
-      "title": "Template:(",
-      "path": "wiki/templates/(.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 47,
-      "sha1": "82fee2bf2bed6fce33f1c821a4d01aceaef6b4b9",
-      "revid": 11478,
-      "timestamp": "2025-06-23T13:16:29Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>Patrick1",
-        "timestamp": "2012-09-07T22:54:08Z",
-        "comment": "Created page with \"{<noinclude> {{documentation}} [[Category:Workaround templates]] </noinclude>\"",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Template:(!",
-      "path": "wiki/templates/(!.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 74,
-      "sha1": "4e1d59026ae6fd83e5b88b63d7325b19c6cf12e9",
-      "revid": 11898,
-      "timestamp": "2025-06-23T13:35:35Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>MGalloway (WMF)",
-        "timestamp": "2014-03-17T23:05:57Z",
-        "comment": "Created page with \"<includeonly>{|</includeonly><noinclude><nowiki>{|</nowiki>{{Documentation}} </noinclude>\"",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Template:(!/doc",
-      "path": "wiki/templates/(!/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 445,
-      "sha1": "2c881bb08d2a2f07e727119c2cabe5937ec6c2de",
-      "revid": 11901,
-      "timestamp": "2025-06-23T13:35:35Z",
-      "redirect": false
-    },
-    {
-      "title": "Template:((",
-      "path": "wiki/templates/((.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 48,
-      "sha1": "b42e57dc76a3d485f1a743417ac34d2a52567495",
-      "revid": 8231,
-      "timestamp": "2025-06-23T11:11:07Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>Krinkle",
-        "timestamp": "2011-10-02T02:15:23Z",
-        "comment": "Created page with \"{{<noinclude> {{documentation}} </noinclude>\"",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Template:(((",
-      "path": "wiki/templates/(((.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 130,
-      "sha1": "516caf5b17fa0d45a79d28b74ca2b526723072bc",
-      "revid": 12054,
-      "timestamp": "2025-06-23T13:40:07Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>Shirayuki",
-        "timestamp": "2021-10-10T07:56:56Z",
-        "comment": "Created page with \"{{{<noinclude> {{documentation}}[[Category:Workaround templates]] </noinclude>\"",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Template:(((/doc",
-      "path": "wiki/templates/(((/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 314,
-      "sha1": "5e7847ac5b60a1f33f16ad2e71f51f2210d851a8",
-      "revid": 12056,
-      "timestamp": "2025-06-23T13:40:08Z",
-      "redirect": false
-    },
-    {
-      "title": "Template:((/doc",
-      "path": "wiki/templates/((/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 314,
-      "sha1": "5e7847ac5b60a1f33f16ad2e71f51f2210d851a8",
-      "revid": 8242,
-      "timestamp": "2025-06-23T11:11:08Z",
-      "redirect": false
-    },
-    {
-      "title": "Template:(/doc",
-      "path": "wiki/templates/(/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 307,
-      "sha1": "4bc6ed51fe5985a310a7c3edc1eaf41b3f86270c",
-      "revid": 11518,
-      "timestamp": "2025-06-23T13:18:47Z",
-      "redirect": false
-    },
-    {
-      "title": "Template:)",
-      "path": "wiki/templates/).wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 47,
-      "sha1": "1593716ceef26bd849913a1b6480e2de196697a9",
-      "revid": 11461,
-      "timestamp": "2025-06-23T13:16:28Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>Patrick1",
-        "timestamp": "2012-09-07T22:53:51Z",
-        "comment": "Created page with \"}<noinclude> {{documentation}} [[Category:Workaround templates]] </noinclude>\"",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Template:)!",
-      "path": "wiki/templates/)!.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 47,
-      "sha1": "3a734fc708ea7017bd91d307e9605c82567668d6",
-      "revid": 12099,
-      "timestamp": "2025-06-23T13:40:13Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>Number 3434",
-        "timestamp": "2024-03-31T15:18:14Z",
-        "comment": "Created page with \"]<noinclude>{{Documentation}}</noinclude>\"",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Template:)!/doc",
-      "path": "wiki/templates/)!/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 314,
-      "sha1": "5e7847ac5b60a1f33f16ad2e71f51f2210d851a8",
-      "revid": 12101,
-      "timestamp": "2025-06-23T13:40:14Z",
-      "redirect": false
-    },
-    {
-      "title": "Template:))",
-      "path": "wiki/templates/)).wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 48,
-      "sha1": "f4d8e6ac8d01262639639241a8294b5aa0305acb",
-      "revid": 8255,
-      "timestamp": "2025-06-23T11:11:08Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>Krinkle",
-        "timestamp": "2011-10-02T02:15:12Z",
-        "comment": "Created page with \"}}<noinclude> {{documentation}} </noinclude>\"",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Template:))!",
-      "path": "wiki/templates/))!.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 48,
-      "sha1": "ab2d59dcbc2e1a2bd43be3e3883e781dd566c9b2",
-      "revid": 12117,
-      "timestamp": "2025-06-23T13:40:15Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>Technical 13",
-        "timestamp": "2015-01-22T00:04:14Z",
-        "comment": "]]<noinclude>{{Documentation}}</noinclude>",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Template:))!/doc",
-      "path": "wiki/templates/))!/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 314,
-      "sha1": "5e7847ac5b60a1f33f16ad2e71f51f2210d851a8",
-      "revid": 12121,
-      "timestamp": "2025-06-23T13:40:16Z",
-      "redirect": false
-    },
-    {
-      "title": "Template:)))",
-      "path": "wiki/templates/))).wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 130,
-      "sha1": "65d8542fe013044b54c2db54cae06957a79466e8",
-      "revid": 12062,
-      "timestamp": "2025-06-23T13:40:08Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>Shirayuki",
-        "timestamp": "2021-10-10T07:57:35Z",
-        "comment": "Created page with \"}}}<noinclude> {{documentation}}[[Category:Workaround templates]] </noinclude>\"",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Template:)))/doc",
-      "path": "wiki/templates/)))/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 314,
-      "sha1": "5e7847ac5b60a1f33f16ad2e71f51f2210d851a8",
-      "revid": 12064,
-      "timestamp": "2025-06-23T13:40:09Z",
-      "redirect": false
-    },
-    {
-      "title": "Template:))/doc",
-      "path": "wiki/templates/))/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 314,
-      "sha1": "5e7847ac5b60a1f33f16ad2e71f51f2210d851a8",
-      "revid": 8258,
-      "timestamp": "2025-06-23T11:11:08Z",
-      "redirect": false
-    },
-    {
-      "title": "Template:)/doc",
-      "path": "wiki/templates/)/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 307,
-      "sha1": "9362d9905df454328a705574c06720548f25eb0a",
-      "revid": 11517,
-      "timestamp": "2025-06-23T13:18:33Z",
-      "redirect": false
-    },
-    {
-      "title": "Template:)^",
-      "path": "wiki/templates/)^.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 46,
-      "sha1": "dc9ac0dcbe7fb9b0679d05961902f6b485c3472e",
-      "revid": 12086,
-      "timestamp": "2025-06-23T13:40:11Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>ExE Boss",
-        "timestamp": "2021-05-17T03:46:24Z",
-        "comment": "Create [[Template:)^]]",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Template:)^/doc",
-      "path": "wiki/templates/)^/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 322,
-      "sha1": "4ce36fe674ba0ba9e1eb5cd37fcada4ad97d4bfd",
-      "revid": 12091,
-      "timestamp": "2025-06-23T13:40:13Z",
-      "redirect": false
     },
     {
       "title": "Template:*",
@@ -2448,51 +1702,6 @@
         "comment": "Redirected page to [[Template:No redirect]]",
         "sourceWiki": ""
       }
-    },
-    {
-      "title": "Template:2x",
-      "path": "wiki/templates/2x.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 166,
-      "sha1": "8a7688fa05fd78ce4168ba4a3575a0b3800b9bd2",
-      "revid": 12882,
-      "timestamp": "2025-06-23T14:10:22Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>Patrick1",
-        "timestamp": "2012-08-27T08:59:59Z",
-        "comment": "example template",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Template:=",
-      "path": "wiki/templates/=.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 41,
-      "sha1": "fe573ca7bd50832362e6cfaf1eb8c7bfc9a10898",
-      "revid": 1285,
-      "timestamp": "2025-04-15T04:40:10Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "utaite>BLUEBIRD",
-        "timestamp": "2013-02-11T12:35:13Z",
-        "comment": "Created page with \"=\"",
-        "sourceWiki": "wikia:utaite"
-      }
-    },
-    {
-      "title": "Template:=/doc",
-      "path": "wiki/templates/=/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 155,
-      "sha1": "b1209c6c295b8a30c683335faa611b517953b637",
-      "revid": 1287,
-      "timestamp": "2025-04-15T04:40:11Z",
-      "redirect": false
     },
     {
       "title": "Template:?",
@@ -2976,23 +2185,6 @@
       }
     },
     {
-      "title": "Template:ApiParam",
-      "path": "wiki/templates/ApiParam.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 4609,
-      "sha1": "eeccd6ca0575159df94876b0c6296b97b283aacd",
-      "revid": 29169,
-      "timestamp": "2025-08-14T06:40:59Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>RobinHood70",
-        "timestamp": "2014-09-13T01:47:24Z",
-        "comment": "Similar to [[Template:Parameter]], but uses what is now the standard layout",
-        "sourceWiki": "mw"
-      }
-    },
-    {
       "title": "Template:Archive",
       "path": "wiki/templates/Archive.wikitext",
       "ns": 10,
@@ -3095,17 +2287,6 @@
       "sha1": "2449a335df5a477bfea548289cb3ca4c96e69aa7",
       "revid": 22833,
       "timestamp": "2025-07-15T16:03:32Z",
-      "redirect": false
-    },
-    {
-      "title": "Template:Archive/SongPage/Preload",
-      "path": "wiki/templates/Archive/SongPage/Preload.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 2459,
-      "sha1": "c865869ae3048df7f79b257b2ff21387320ad817",
-      "revid": 22847,
-      "timestamp": "2025-07-15T16:17:12Z",
       "redirect": false
     },
     {
@@ -3289,34 +2470,6 @@
       "sha1": "057bff0bf007ff2be242a8a59afef5fafc4cf170",
       "revid": 13712,
       "timestamp": "2025-06-23T15:35:40Z",
-      "redirect": false
-    },
-    {
-      "title": "Template:Auxiliary template common notice",
-      "path": "wiki/templates/Auxiliary template common notice.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 981,
-      "sha1": "34efe089ebb244454c0d108cbacbd4b83b6cb462",
-      "revid": 11880,
-      "timestamp": "2025-06-23T13:29:53Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>Technical 13",
-        "timestamp": "2015-01-22T00:07:14Z",
-        "comment": "Create doc page.",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Template:Auxiliary template common notice/doc",
-      "path": "wiki/templates/Auxiliary template common notice/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 598,
-      "sha1": "af7a65968a72175709bc88747f87a796721b00c6",
-      "revid": 11881,
-      "timestamp": "2025-06-23T13:30:16Z",
       "redirect": false
     },
     {
@@ -5878,23 +5031,6 @@
       "redirect": false
     },
     {
-      "title": "Template:Efn",
-      "path": "wiki/templates/Efn.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 602,
-      "sha1": "6ed4e5c148014b92a23bd51d16f3180881bb876c",
-      "revid": 12542,
-      "timestamp": "2025-06-23T14:05:35Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>Angayubagia",
-        "timestamp": "2022-08-30T02:20:23Z",
-        "comment": "Created page with \"<includeonly>{{#if:{{{name|}}}  |{{#tag:ref|{{{1|{{{reference|{{{content|{{{text|}}}}}}}}}}}}|name={{{name|}}}|group={{#switch: {{{group|}}}     | note     | upper-alpha     | upper-roman     | lower-alpha     | lower-greek     | lower-roman = {{{group|}}}     | #default = lower-alpha    }}  }}  |{{#tag:ref|{{{1|{{{reference|{{{content|{{{text|}}}}}}}}}}}}|group={{#switch: {{{group|}}}     | note     | upper-alpha     | upper-roman     | lower-alpha     | lower-greek...\"",
-        "sourceWiki": "mw"
-      }
-    },
-    {
       "title": "Template:Em",
       "path": "wiki/templates/Em.wikitext",
       "ns": 10,
@@ -6052,56 +5188,6 @@
       "redirect": false
     },
     {
-      "title": "Template:Escape template list",
-      "path": "wiki/templates/Escape template list.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 1862,
-      "sha1": "9ca786e4a0247842234dc1e6342ef060b6ac1c02",
-      "revid": 11882,
-      "timestamp": "2025-06-23T13:33:59Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>ExE Boss",
-        "timestamp": "2021-05-17T03:19:53Z",
-        "comment": "Create [[Template:Escape template list]] using [[Module:Transcluder]]",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Template:Escape template list/Table Cell",
-      "path": "wiki/templates/Escape template list/Table Cell.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 262,
-      "sha1": "536be138855db2e0438168e1fda1ecd005c746e4",
-      "revid": 11982,
-      "timestamp": "2025-06-23T13:35:43Z",
-      "redirect": false
-    },
-    {
-      "title": "Template:Escape template list/Table Cell/doc",
-      "path": "wiki/templates/Escape template list/Table Cell/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 267,
-      "sha1": "52b13e27a7bf18aaef9a19a9aebc7bb991f885a1",
-      "revid": 11985,
-      "timestamp": "2025-06-23T13:35:43Z",
-      "redirect": false
-    },
-    {
-      "title": "Template:Escape template list/doc",
-      "path": "wiki/templates/Escape template list/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 633,
-      "sha1": "597613cfe4a3ad21600472553e2cf13755cf674f",
-      "revid": 11611,
-      "timestamp": "2025-06-23T13:19:11Z",
-      "redirect": false
-    },
-    {
       "title": "Template:Event Thumbnail",
       "path": "wiki/templates/Event Thumbnail.wikitext",
       "ns": 10,
@@ -6229,34 +5315,6 @@
       "sha1": "d7bfee758adc7ca2da24c3fc239e7c9039095a7a",
       "revid": 282248,
       "timestamp": "2026-07-21T09:36:44Z",
-      "redirect": false
-    },
-    {
-      "title": "Template:External",
-      "path": "wiki/templates/External.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 4514,
-      "sha1": "cd8b9e99cbc3193ee1116037a4c287066a1987c0",
-      "revid": 21667,
-      "timestamp": "2025-07-15T08:48:29Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "Ark",
-        "timestamp": "2024-09-06T09:13:19Z",
-        "comment": "Created page with \"<!--  MAIN FUNCTION  -->{{#switch:{{{1}}}   |nn = Niconico   |nn-ico = <span class=\"external-icon\">[[File:Nnd32.png |16px|link=https://www.nicovideo.jp/watch/{{{2}}} |alt=[nn] |{{{3|}}}]]</span>   |nn-url = [https://www.nicovideo.jp/watch/{{{2}}} Niconico]   |nn-url1 = [https://www.nicozon.net/watch/{{{2}}} Nicozon]   |nn-img = [[File:Nnd32.png|link=|alt=Niconico logo|Niconico|16px]]    |yt = YouTube   |yt-ico  = <span class=\"external-icon\">File:Yt.png |link=https://ww...\"",
-        "sourceWiki": ""
-      }
-    },
-    {
-      "title": "Template:External/doc",
-      "path": "wiki/templates/External/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 2735,
-      "sha1": "fbb424bfe35807c01fc65570024cd3cd6b7e1e7d",
-      "revid": 21673,
-      "timestamp": "2025-07-15T08:48:29Z",
       "redirect": false
     },
     {
@@ -6619,34 +5677,6 @@
       "sha1": "9e75e584c328c44948ca9aae5c1cb4fa3c76a622",
       "revid": 10318,
       "timestamp": "2025-06-23T11:46:51Z",
-      "redirect": false
-    },
-    {
-      "title": "Template:Fmbox",
-      "path": "wiki/templates/Fmbox.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 71,
-      "sha1": "8d938d0fef22be9250fad20c8f0577dfd617bfeb",
-      "revid": 10461,
-      "timestamp": "2025-06-23T11:50:27Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>Davidgothberg",
-        "timestamp": "2008-09-08T21:11:03Z",
-        "comment": "Starting out the \"header & footer message box\". (Copy from my user space.)",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Template:Fmbox/doc",
-      "path": "wiki/templates/Fmbox/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 2197,
-      "sha1": "81fb6153c5902099cd254fd08360ac290caa8165",
-      "revid": 273256,
-      "timestamp": "2025-12-06T19:39:46Z",
       "redirect": false
     },
     {
@@ -7267,51 +6297,6 @@
       "redirectTarget": "Template:Gallery/CustomFormat/doc"
     },
     {
-      "title": "Template:Gerrit",
-      "path": "wiki/templates/Gerrit.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 94,
-      "sha1": "63fc310a650269fd1da65f312b85a88d2dd14ba9",
-      "revid": 15599,
-      "timestamp": "2025-06-23T17:36:53Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>Hashar",
-        "timestamp": "2012-04-10T10:26:09Z",
-        "comment": "Created page with \"https://gerrit.wikimedia.org/r/{{$1}}\"",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Template:Gerrit search",
-      "path": "wiki/templates/Gerrit search.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 105,
-      "sha1": "17d4e3f4776b32c03cb018ad7713cd69660ec82f",
-      "revid": 8218,
-      "timestamp": "2025-06-23T11:11:07Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>MarkTraceur",
-        "timestamp": "2013-08-31T07:01:28Z",
-        "comment": "Created page with \"{{#invoke:Gerrit {{#if|{{{project|}}}|{{vb}}project={{{project|}}}}} {{#if|{{{owner|}}}|{{vb}}owner={{{owner|}}}{{vb}}}} {{#if|{{{status|}}}|{{vb}}status={{{status|}}}{{vb}}}}...\"",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Template:Gerrit/doc",
-      "path": "wiki/templates/Gerrit/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 1156,
-      "sha1": "3226ad4edafd0d26d5ea6656007cc9cc75dc6b27",
-      "revid": 15606,
-      "timestamp": "2025-06-23T17:36:54Z",
-      "redirect": false
-    },
-    {
       "title": "Template:GetPageCreationDate",
       "path": "wiki/templates/GetPageCreationDate.wikitext",
       "ns": 10,
@@ -7816,51 +6801,6 @@
       "redirect": false
     },
     {
-      "title": "Template:Htmli",
-      "path": "wiki/templates/Htmli.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 98,
-      "sha1": "dcdef039d3f1fd593184d55da73eb759ee9208e1",
-      "revid": 282275,
-      "timestamp": "2026-07-21T10:43:28Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>Shirayuki",
-        "timestamp": "2021-05-29T07:53:55Z",
-        "comment": "Created page with \"{{inline-code|{{{1}}}|lang=html}}<noinclude> <templatedata> { \t\"params\": { \t\t\"1\": { \t\t\t\"label\": \"Content\", \t\t\t\"description\": \"The HTML code to be displayed.\", \t\t\t\"type\": \"stri...\"",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Template:Htmli/doc",
-      "path": "wiki/templates/Htmli/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 979,
-      "sha1": "3f6fba12bb5b1807355aa3f4dfe1d91a9f9393db",
-      "revid": 282274,
-      "timestamp": "2026-07-21T10:43:07Z",
-      "redirect": false
-    },
-    {
-      "title": "Template:Htmlir",
-      "path": "wiki/templates/Htmlir.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 340,
-      "sha1": "4e37199a69a4a0bb73f44f0bdfa39a484517dc2a",
-      "revid": 11926,
-      "timestamp": "2025-06-23T13:35:37Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>Number 3434",
-        "timestamp": "2024-04-01T09:50:47Z",
-        "comment": "Created page with \"{{Htmli|{{#tag:nowiki|{{{1}}}}}}}<noinclude> <templatedata> { \t\"params\": { \t\t\"1\": { \t\t\t\"label\": \"Content\", \t\t\t\"description\": \"The HTML code to be displayed.\", \t\t\t\"type\": \"string\", \t\t\t\"required\": true \t\t} \t}, \t\"description\": \"Display HTML code inline with syntax highlighting\" } </templatedata> [[Category:Formatting templates]] </noinclude>\"",
-        "sourceWiki": "mw"
-      }
-    },
-    {
       "title": "Template:ISBN",
       "path": "wiki/templates/ISBN.wikitext",
       "ns": 10,
@@ -8114,34 +7054,6 @@
       "redirect": false
     },
     {
-      "title": "Template:Inline-code",
-      "path": "wiki/templates/Inline-code.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 348,
-      "sha1": "c042df9c1e7bf99e8fef70b9b7a9d0a5c9c22316",
-      "revid": 12032,
-      "timestamp": "2025-06-23T13:37:05Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>Happy-melon",
-        "timestamp": "2011-03-28T23:38:23Z",
-        "comment": "subtemplate",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Template:Inline-code/doc",
-      "path": "wiki/templates/Inline-code/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 1336,
-      "sha1": "b6c43af82ee9af88d7e466c3b3d5917c54bca475",
-      "revid": 12041,
-      "timestamp": "2025-06-23T13:37:06Z",
-      "redirect": false
-    },
-    {
       "title": "Template:Instagram",
       "path": "wiki/templates/Instagram.wikitext",
       "ns": 10,
@@ -8269,63 +7181,6 @@
       "sha1": "517860b568833059b9986fc391ed3406a2ed1015",
       "revid": 22190,
       "timestamp": "2025-07-15T13:04:20Z",
-      "redirect": false
-    },
-    {
-      "title": "Template:Intricate",
-      "path": "wiki/templates/Intricate.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 40,
-      "sha1": "78432280c6db4d9fbcbadace5fc80fe812f59db4",
-      "revid": 273267,
-      "timestamp": "2025-12-06T20:09:36Z",
-      "redirect": true,
-      "redirectTarget": "Template:Intricate template",
-      "firstRevision": {
-        "user": "Ark",
-        "timestamp": "2025-12-06T20:09:36Z",
-        "comment": "Redirected page to [[Template:Intricate template]]",
-        "sourceWiki": ""
-      }
-    },
-    {
-      "title": "Template:Intricate template",
-      "path": "wiki/templates/Intricate template.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 1512,
-      "sha1": "45f4cf7f225a25702aa0382ac9e70bfc4bcb3007",
-      "revid": 273268,
-      "timestamp": "2025-12-06T20:10:50Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>AzaToth",
-        "timestamp": "2005-11-21T14:30:10Z",
-        "comment": "",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Template:Intricate template/doc",
-      "path": "wiki/templates/Intricate template/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 917,
-      "sha1": "bd135ebc2b786e15fd08ddc821dc54f2c382bd30",
-      "revid": 14251,
-      "timestamp": "2025-06-23T15:44:15Z",
-      "redirect": false
-    },
-    {
-      "title": "Template:Intricate template/sandbox link",
-      "path": "wiki/templates/Intricate template/sandbox link.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 1885,
-      "sha1": "9d72a4e21e27307738e35f7c12985afa9ac1ecf7",
-      "revid": 273266,
-      "timestamp": "2025-12-06T20:08:38Z",
       "redirect": false
     },
     {
@@ -9228,168 +8083,6 @@
       "redirect": false
     },
     {
-      "title": "Template:MW 1.15",
-      "path": "wiki/templates/MW 1.15.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 161,
-      "sha1": "064003552d14cfc67cb9bf2580af13c185eccd09",
-      "revid": 14850,
-      "timestamp": "2025-06-23T16:06:58Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>Catrope",
-        "timestamp": "2009-01-12T17:02:41Z",
-        "comment": "MW 1.15 template",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Template:MW legacy branch number",
-      "path": "wiki/templates/MW legacy branch number.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 114,
-      "sha1": "5d5b9eddf55105295d0e688c969e2baa438b6574",
-      "revid": 14836,
-      "timestamp": "2025-06-23T16:06:06Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>Brooke Vibber",
-        "timestamp": "2007-05-09T18:59:34Z",
-        "comment": "1.9",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Template:MW legacy branch number/doc",
-      "path": "wiki/templates/MW legacy branch number/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 465,
-      "sha1": "6a5772945fe9edfd5502ff4042c32bde54a95f6c",
-      "revid": 14839,
-      "timestamp": "2025-06-23T16:06:07Z",
-      "redirect": false
-    },
-    {
-      "title": "Template:MW stable branch number",
-      "path": "wiki/templates/MW stable branch number.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 114,
-      "sha1": "11193078b3c1edb4cb6a6a3ce2782b35f1e91d91",
-      "revid": 8047,
-      "timestamp": "2025-06-23T11:10:57Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>Brooke Vibber",
-        "timestamp": "2007-02-04T23:26:43Z",
-        "comment": "1.9",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Template:MW stable branch number/doc",
-      "path": "wiki/templates/MW stable branch number/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 556,
-      "sha1": "a9b2b25f58022f6137ebe8b5b056ad2c2ca190f4",
-      "revid": 8058,
-      "timestamp": "2025-06-23T11:10:57Z",
-      "redirect": false
-    },
-    {
-      "title": "Template:MW version",
-      "path": "wiki/templates/MW version.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 2945,
-      "sha1": "47e5f2234b8ed5cd988960b2494888fb7109d114",
-      "revid": 14851,
-      "timestamp": "2025-06-23T16:07:08Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "84.185.225.166",
-        "timestamp": "2005-11-23T15:20:07Z",
-        "comment": "proposal",
-        "sourceWiki": ""
-      }
-    },
-    {
-      "title": "Template:MW version-inline",
-      "path": "wiki/templates/MW version-inline.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 304,
-      "sha1": "2669af863e00c2754380def938e351ede52b6948",
-      "revid": 13819,
-      "timestamp": "2025-06-23T15:39:31Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>Ohms law",
-        "timestamp": "2011-05-26T07:57:02Z",
-        "comment": "Started page",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Template:MW version-inline/doc",
-      "path": "wiki/templates/MW version-inline/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 825,
-      "sha1": "f37d48ae15f4e4446ad816293643af2678597c67",
-      "revid": 13827,
-      "timestamp": "2025-06-23T15:39:32Z",
-      "redirect": false
-    },
-    {
-      "title": "Template:MW version/doc",
-      "path": "wiki/templates/MW version/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 6279,
-      "sha1": "46eb651d111630f9ec3db43ac98987dd3b1a9c00",
-      "revid": 7786,
-      "timestamp": "2025-06-23T11:02:15Z",
-      "redirect": false
-    },
-    {
-      "title": "Template:MW version/layout",
-      "path": "wiki/templates/MW version/layout.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 2080,
-      "sha1": "da9bdd667fa066123a8ce31e70ad9d675bd3ffc6",
-      "revid": 14852,
-      "timestamp": "2025-06-23T16:10:21Z",
-      "redirect": false
-    },
-    {
-      "title": "Template:MW version/status",
-      "path": "wiki/templates/MW version/status.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 1378,
-      "sha1": "0357533291373e4203dfbe568ad8516e3a3c19c0",
-      "revid": 14940,
-      "timestamp": "2025-06-23T16:11:05Z",
-      "redirect": false
-    },
-    {
-      "title": "Template:MW version/styles.css",
-      "path": "wiki/templates/MW version/styles.css.css",
-      "ns": 10,
-      "model": "sanitized-css",
-      "length": 2337,
-      "sha1": "b3b1a3d895c18fd31d2030536a43bab98021a2e5",
-      "revid": 7837,
-      "timestamp": "2025-06-23T11:04:04Z",
-      "redirect": false
-    },
-    {
       "title": "Template:MafuWiki",
       "path": "wiki/templates/MafuWiki.wikitext",
       "ns": 10,
@@ -9415,34 +8108,6 @@
       "sha1": "a94a276ebf885bdebb4b3f80e2b7d973dc60897d",
       "revid": 21950,
       "timestamp": "2025-07-15T12:27:52Z",
-      "redirect": false
-    },
-    {
-      "title": "Template:Magic word",
-      "path": "wiki/templates/Magic word.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 2415,
-      "sha1": "ae71a4f4a6443361400629869d46910b8553b7b8",
-      "revid": 15562,
-      "timestamp": "2025-06-23T17:34:17Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>ExE Boss",
-        "timestamp": "2021-06-22T13:16:53Z",
-        "comment": "Create {{[[Template:Magic word|magic word]]}} based on [[w:Template:Magic word]]",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Template:Magic word/doc",
-      "path": "wiki/templates/Magic word/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 2503,
-      "sha1": "8e8811e5be2c8c1b4eee3607b7b78052c8547672",
-      "revid": 269575,
-      "timestamp": "2025-10-10T17:02:00Z",
       "redirect": false
     },
     {
@@ -9797,62 +8462,6 @@
       "redirect": false
     },
     {
-      "title": "Template:Module rating",
-      "path": "wiki/templates/Module rating.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 7414,
-      "sha1": "6231b6675b78a5d00f655405dcbe222d546bbdfc",
-      "revid": 13132,
-      "timestamp": "2025-06-23T14:18:54Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>Christian75",
-        "timestamp": "2013-09-09T13:24:07Z",
-        "comment": "Undid revision 572186402 by [[Special:Contributions/Christian75|Christian75]] ([[User talk:Christian75|talk]]) Already covered with [[template:High-risk]] (but was undocumented)",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Template:Module rating/doc",
-      "path": "wiki/templates/Module rating/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 2240,
-      "sha1": "9feef9fbcf10ba4d826f2a874fc107985de90b23",
-      "revid": 13033,
-      "timestamp": "2025-06-23T14:16:07Z",
-      "redirect": false
-    },
-    {
-      "title": "Template:ModuleQuality",
-      "path": "wiki/templates/ModuleQuality.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 2395,
-      "sha1": "dafd6822d771565158f35bd178e97e0293a456c8",
-      "revid": 13552,
-      "timestamp": "2025-06-23T14:43:48Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>ExE Boss",
-        "timestamp": "2021-08-17T16:22:16Z",
-        "comment": "Create {{[[Template:ModuleQuality|ModuleQuality]]}} to standardise display of module testcases output",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Template:ModuleQuality/doc",
-      "path": "wiki/templates/ModuleQuality/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 360,
-      "sha1": "ce71efb14cccb45a3d31d6487ed96a9ac47f0cba",
-      "revid": 13554,
-      "timestamp": "2025-06-23T14:43:49Z",
-      "redirect": false
-    },
-    {
       "title": "Template:Mono",
       "path": "wiki/templates/Mono.wikitext",
       "ns": 10,
@@ -9965,28 +8574,6 @@
         "comment": "Created page with \"<includeonly>[[Mw:{{{1}}}|{{{2|{{{1}}}}}}]]</includeonly><noinclude> {{Documentation}}  {{Interwiki doc}} </noinclude><noinclude>[[Category:Interwiki Templates]] </noinclude>\"",
         "sourceWiki": ""
       }
-    },
-    {
-      "title": "Template:N/a",
-      "path": "wiki/templates/N/a.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 574,
-      "sha1": "0c192466a420f954c38ea8dece4e206013f6a7c0",
-      "revid": 13689,
-      "timestamp": "2025-06-23T14:54:21Z",
-      "redirect": false
-    },
-    {
-      "title": "Template:N/a/doc",
-      "path": "wiki/templates/N/a/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 1227,
-      "sha1": "c448944b3c67c1af87bf628375e5e51f14cb8a27",
-      "revid": 13690,
-      "timestamp": "2025-06-23T14:54:35Z",
-      "redirect": false
     },
     {
       "title": "Template:NND Link Icon/preload",
@@ -10623,23 +9210,6 @@
       "revid": 12174,
       "timestamp": "2025-06-23T13:51:15Z",
       "redirect": false
-    },
-    {
-      "title": "Template:Notelist",
-      "path": "wiki/templates/Notelist.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 614,
-      "sha1": "94f17b894235ff18c73072096f5940cdbcc5b719",
-      "revid": 12545,
-      "timestamp": "2025-06-23T14:05:35Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>Angayubagia",
-        "timestamp": "2022-08-30T02:22:22Z",
-        "comment": "Created page with \"{{reflist|{{{1|{{{colwidth|}}}}}}|refs={{{refs|{{{notes|}}}}}}|group={{#switch: {{{group|}}}     | note     | upper-alpha     | upper-roman     | lower-alpha     | lower-greek     | lower-roman = {{{group|}}}     | #default = lower-alpha    }}}}{{#invoke:Check for unknown parameters|check|unknown={{main other|[[Category:Pages using notelist with unknown parameters|_VALUE_{{PAGENAME}}]]}}|preview=Page using [[Template:Notelist]] with unknown parameter \"_VALUE_\"|ignoreblan...\"",
-        "sourceWiki": "mw"
-      }
     },
     {
       "title": "Template:Notice",
@@ -11288,34 +9858,6 @@
       "redirect": false
     },
     {
-      "title": "Template:Param",
-      "path": "wiki/templates/Param.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 472,
-      "sha1": "ff3ed15485425575d4af992f5878d2c4be1f36eb",
-      "revid": 13791,
-      "timestamp": "2025-06-23T15:38:54Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>Krinkle",
-        "timestamp": "2011-01-27T15:13:22Z",
-        "comment": "Redirected page to [[Template:Parameter]]",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Template:Param/doc",
-      "path": "wiki/templates/Param/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 2497,
-      "sha1": "004d45b3271fba244f00b806a837c1bf0d14337f",
-      "revid": 13793,
-      "timestamp": "2025-06-23T15:38:54Z",
-      "redirect": false
-    },
-    {
       "title": "Template:Parameter",
       "path": "wiki/templates/Parameter.wikitext",
       "ns": 10,
@@ -11342,23 +9884,6 @@
       "revid": 13805,
       "timestamp": "2025-06-23T15:38:55Z",
       "redirect": false
-    },
-    {
-      "title": "Template:Parser functions nav",
-      "path": "wiki/templates/Parser functions nav.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 8708,
-      "sha1": "3b3eafca7a380a56d59f44510bc9de0762a333a3",
-      "revid": 15178,
-      "timestamp": "2025-06-23T16:13:54Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>W like wiki",
-        "timestamp": "2024-02-22T03:49:45Z",
-        "comment": "first design",
-        "sourceWiki": "mw"
-      }
     },
     {
       "title": "Template:Partially done",
@@ -11414,69 +9939,6 @@
       "sha1": "18db4e83156a2e1661534457a907d40b4a1d30ce",
       "revid": 21267,
       "timestamp": "2025-07-15T06:53:47Z",
-      "redirect": false
-    },
-    {
-      "title": "Template:Phab",
-      "path": "wiki/templates/Phab.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 34,
-      "sha1": "6bff8c43c157a8b5fe01f113fbb57494b2690994",
-      "revid": 13886,
-      "timestamp": "2025-06-23T15:41:40Z",
-      "redirect": true,
-      "redirectTarget": "Template:Phabricator",
-      "firstRevision": {
-        "user": "mw>Harej",
-        "timestamp": "2015-02-23T00:27:47Z",
-        "comment": "Redirected page to [[Template:Phabricator]]",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Template:Phabricator",
-      "path": "wiki/templates/Phabricator.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 796,
-      "sha1": "5e1922ab5b95ff3afc098e0fc9d20fdb34a1cf8a",
-      "revid": 13929,
-      "timestamp": "2025-06-23T15:42:44Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>Jdforrester (WMF)",
-        "timestamp": "2014-09-08T18:18:48Z",
-        "comment": "Created page with \"{{#if: {{{1|}}}|[[phabricator:{{{1}}}{{!}}task {{{1}}}]]|<span class=\"mwerror\">Task number not specified</span>}}    {{#switch:{{{2}}} |RESO=<span style=\"color:#666;-moz-opaci...\"",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Template:Phabricator inline tag",
-      "path": "wiki/templates/Phabricator inline tag.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 1294,
-      "sha1": "7656036873c1f30a60201fafcd91ceff41881db6",
-      "revid": 13939,
-      "timestamp": "2025-06-23T15:43:53Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>Amire80",
-        "timestamp": "2018-11-23T14:34:59Z",
-        "comment": "Redirected page to [[Template:Ptag2]]",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Template:Phabricator/doc",
-      "path": "wiki/templates/Phabricator/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 1102,
-      "sha1": "e91b7cf7507eddc3704be502a04eedab7900ac71",
-      "revid": 13879,
-      "timestamp": "2025-06-23T15:41:17Z",
       "redirect": false
     },
     {
@@ -11740,34 +10202,6 @@
       "redirect": false
     },
     {
-      "title": "Template:Pp-template",
-      "path": "wiki/templates/Pp-template.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 968,
-      "sha1": "211362472c40b5be6e90e2c1e71c9565a08c6443",
-      "revid": 14372,
-      "timestamp": "2025-06-23T15:44:31Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>AzaToth",
-        "timestamp": "2007-03-23T21:41:00Z",
-        "comment": "initial copy",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Template:Pp-template/doc",
-      "path": "wiki/templates/Pp-template/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 980,
-      "sha1": "a18e8546b712b0a6d194b6b312c692db5d9f15a3",
-      "revid": 14265,
-      "timestamp": "2025-06-23T15:44:16Z",
-      "redirect": false
-    },
-    {
       "title": "Template:Pre",
       "path": "wiki/templates/Pre.wikitext",
       "ns": 10,
@@ -11949,23 +10383,6 @@
       "redirect": false
     },
     {
-      "title": "Template:Ptag",
-      "path": "wiki/templates/Ptag.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 1224,
-      "sha1": "a565ed143f725e2d34d041b830d878aa8b13fada",
-      "revid": 14373,
-      "timestamp": "2025-06-23T15:45:39Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>Erik Moeller (WMF)",
-        "timestamp": "2014-11-25T07:18:05Z",
-        "comment": "indicator template for Phabricator tags",
-        "sourceWiki": "mw"
-      }
-    },
-    {
       "title": "Template:R",
       "path": "wiki/templates/R.wikitext",
       "ns": 10,
@@ -12037,45 +10454,6 @@
       "sha1": "286e49fc4e71131e859a9e594ce2ebc0cd26fa10",
       "revid": 22215,
       "timestamp": "2025-07-15T13:32:05Z",
-      "redirect": false
-    },
-    {
-      "title": "Template:Red link",
-      "path": "wiki/templates/Red link.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 441,
-      "sha1": "a87a58c707c764a37d23952914e003f892e6cb16",
-      "revid": 8303,
-      "timestamp": "2025-06-23T11:11:15Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>C.Ezra.M",
-        "timestamp": "2020-01-06T17:33:05Z",
-        "comment": "Shirayuki allowed me to create this template",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Template:Red link/doc",
-      "path": "wiki/templates/Red link/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 666,
-      "sha1": "6187dcea1b2cc8275c6471b8dc1fbbd654df7eec",
-      "revid": 269566,
-      "timestamp": "2025-10-10T16:32:25Z",
-      "redirect": false
-    },
-    {
-      "title": "Template:Red link/styles.css",
-      "path": "wiki/templates/Red link/styles.css.css",
-      "ns": 10,
-      "model": "sanitized-css",
-      "length": 150,
-      "sha1": "84afd093fe09ffd849672ede6e242c5607cc2514",
-      "revid": 8759,
-      "timestamp": "2025-06-23T11:25:16Z",
       "redirect": false
     },
     {
@@ -12218,34 +10596,6 @@
         "comment": "Created page with \"{|cellspacing=\"0\" style=\"text-align:center\" width=\"100%\" |- | colspan=\"4\" style=\"line-height:25px; background: #0098ae\"|'''<span style=\"color:#FF6666\">R</span><span style=\"col...\"",
         "sourceWiki": "wikia:utaite"
       }
-    },
-    {
-      "title": "Template:Rev",
-      "path": "wiki/templates/Rev.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 1125,
-      "sha1": "8c04f7c657f245966af5b82272be4b316d320a98",
-      "revid": 8100,
-      "timestamp": "2025-06-23T11:11:00Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>VasilievVV",
-        "timestamp": "2007-09-28T03:24:04Z",
-        "comment": "New page: [[rev:{{{1}}}|r{{{1}}}]]",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Template:Rev/doc",
-      "path": "wiki/templates/Rev/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 1715,
-      "sha1": "ad13adb595d259246bdcf09c9caf20b43e793da7",
-      "revid": 8117,
-      "timestamp": "2025-06-23T11:11:00Z",
-      "redirect": false
     },
     {
       "title": "Template:Ricon",
@@ -12469,34 +10819,6 @@
       "redirect": false
     },
     {
-      "title": "Template:See also",
-      "path": "wiki/templates/See also.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 2622,
-      "sha1": "b54aa548edcfea0879162c8b1111a9cf63049538",
-      "revid": 13686,
-      "timestamp": "2025-06-23T14:49:37Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>Stevertigo",
-        "timestamp": "2005-04-11T00:55:46Z",
-        "comment": "See also template, based on [[Template:Main page]]",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Template:See also/doc",
-      "path": "wiki/templates/See also/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 5622,
-      "sha1": "a7d16d86de3659c5fca15f66b5ba1fd24186ace3",
-      "revid": 13685,
-      "timestamp": "2025-06-23T14:48:20Z",
-      "redirect": false
-    },
-    {
       "title": "Template:Seiyuuwiki",
       "path": "wiki/templates/Seiyuuwiki.wikitext",
       "ns": 10,
@@ -12696,34 +11018,6 @@
       "sha1": "6fd54ee368c20787f059258499b6b638c812d43d",
       "revid": 22843,
       "timestamp": "2025-07-15T16:12:02Z",
-      "redirect": false
-    },
-    {
-      "title": "Template:Since",
-      "path": "wiki/templates/Since.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 1258,
-      "sha1": "bbb58bbf2c51be395da4fa57a82de812dcbf4aa9",
-      "revid": 13925,
-      "timestamp": "2025-06-23T15:42:04Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>Krinkle",
-        "timestamp": "2011-03-07T22:35:14Z",
-        "comment": "Created page with \"<includeonly><span style=\"color:#999\">Since {{r|{{{1|{{{r|?}}}}}}}}</span></includeonly><noinclude> == Usage == <pre> Lorem ipsum ({{Since|1234}}).  Lorem ipsum ({{Since}}). </pr...\"",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Template:Since/doc",
-      "path": "wiki/templates/Since/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 1713,
-      "sha1": "14ea6099981c4517fb3148bd2aff6336408a8a21",
-      "revid": 13928,
-      "timestamp": "2025-06-23T15:42:04Z",
       "redirect": false
     },
     {
@@ -13031,18 +11325,6 @@
       "redirect": false
     },
     {
-      "title": "Template:Song box/preload",
-      "path": "wiki/templates/Song box/preload.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 38,
-      "sha1": "7750842e4822df8a1ec3187af87a06b751935216",
-      "revid": 22871,
-      "timestamp": "2025-07-15T16:20:17Z",
-      "redirect": true,
-      "redirectTarget": "Template:SongBox/preload"
-    },
-    {
       "title": "Template:Song chorus",
       "path": "wiki/templates/Song chorus.wikitext",
       "ns": 10,
@@ -13107,56 +11389,6 @@
       "sha1": "d4d6d5d7bb2276d491634993947f45affc18f6bf",
       "revid": 22680,
       "timestamp": "2025-07-15T15:10:02Z",
-      "redirect": false
-    },
-    {
-      "title": "Template:SongBox",
-      "path": "wiki/templates/SongBox.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 3414,
-      "sha1": "8751dcce116e7575f5affa22779d99b2e612a547",
-      "revid": 53885,
-      "timestamp": "2025-08-15T14:29:19Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "Ark",
-        "timestamp": "2024-09-06T08:26:27Z",
-        "comment": "Created page with \"{{#switch:{{{links|}}} |#default=<infobox theme=\"song-box\">    <image source=\"image\">       <alt><default>Image of \"{{PAGENAME}}\"</default></alt>    </image>    <group>       <header name=\"song-title\">Song title</header>       <data name=\"title\" source=\"title\"><default> * {{{title}}} </default></data>       <navigation name=\"date\">Published {{{date}}}{{#ifeq:{{{views|}}}|none||{{#if:{{{views|}}}|, with {{{views}}}}}}}</navigation>    </group>    <group>       <navigation...\"",
-        "sourceWiki": ""
-      }
-    },
-    {
-      "title": "Template:SongBox/doc",
-      "path": "wiki/templates/SongBox/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 4145,
-      "sha1": "ed9e344cbc3f3f115b49e479d9b6ff4614a4f5bb",
-      "revid": 22740,
-      "timestamp": "2025-07-15T15:10:03Z",
-      "redirect": false
-    },
-    {
-      "title": "Template:SongBox/preload",
-      "path": "wiki/templates/SongBox/preload.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 341,
-      "sha1": "79f631abd8b684945029380898f8fc63f5f6fa92",
-      "revid": 22894,
-      "timestamp": "2025-07-15T16:21:48Z",
-      "redirect": false
-    },
-    {
-      "title": "Template:SongPage/Preload",
-      "path": "wiki/templates/SongPage/Preload.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 2508,
-      "sha1": "c799fcb9fc07d7d47fefd793b329415540741bc1",
-      "revid": 55977,
-      "timestamp": "2025-09-11T19:34:53Z",
       "redirect": false
     },
     {
@@ -13409,51 +11641,6 @@
       "revid": 282286,
       "timestamp": "2026-07-21T10:49:45Z",
       "redirect": false
-    },
-    {
-      "title": "Template:Str left",
-      "path": "wiki/templates/Str left.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 109,
-      "sha1": "b0625523728bd6c2c9e6c0a5722a80621103d361",
-      "revid": 12127,
-      "timestamp": "2025-06-23T13:47:19Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>Amalthea",
-        "timestamp": "2010-04-23T14:30:19Z",
-        "comment": "Aargh",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Template:Str left/doc",
-      "path": "wiki/templates/Str left/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 7503,
-      "sha1": "082013a4e72537795bc6cc7fa3f6d3c8f617bae2",
-      "revid": 12133,
-      "timestamp": "2025-06-23T13:47:19Z",
-      "redirect": false
-    },
-    {
-      "title": "Template:Str right",
-      "path": "wiki/templates/Str right.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 341,
-      "sha1": "1a455b5358c1f1bac690d40d8310e098b907075a",
-      "revid": 12135,
-      "timestamp": "2025-06-23T13:47:19Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>ExE Boss",
-        "timestamp": "2021-07-07T17:21:27Z",
-        "comment": "Copied from [[c:Template:Str right]]",
-        "sourceWiki": "mw"
-      }
     },
     {
       "title": "Template:StructuredQuote",
@@ -13857,34 +12044,6 @@
       }
     },
     {
-      "title": "Template:Table-AnchorRow",
-      "path": "wiki/templates/Table-AnchorRow.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 434,
-      "sha1": "42f9982049f25908eaa21bf9de5fe5c3eb388ea3",
-      "revid": 7383,
-      "timestamp": "2025-06-23T11:01:57Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>ExE Boss",
-        "timestamp": "2021-07-22T13:58:29Z",
-        "comment": "Create {{[[Template:Table-AnchorRow|Table‑AnchorRow]]}}",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Template:Table-AnchorRow/doc",
-      "path": "wiki/templates/Table-AnchorRow/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 334,
-      "sha1": "8404ae77efdf15af6c38eff5a8e5d9af7c52ca4a",
-      "revid": 7386,
-      "timestamp": "2025-06-23T11:01:57Z",
-      "redirect": false
-    },
-    {
       "title": "Template:Tabs",
       "path": "wiki/templates/Tabs.wikitext",
       "ns": 10,
@@ -13942,41 +12101,6 @@
       "redirect": false
     },
     {
-      "title": "Template:Task",
-      "path": "wiki/templates/Task.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 34,
-      "sha1": "6bff8c43c157a8b5fe01f113fbb57494b2690994",
-      "revid": 13830,
-      "timestamp": "2025-06-23T15:40:54Z",
-      "redirect": true,
-      "redirectTarget": "Template:Phabricator",
-      "firstRevision": {
-        "user": "mw>Harej",
-        "timestamp": "2015-02-23T00:34:06Z",
-        "comment": "better shortcut for [[Template:Phabricator]]",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Template:Tc",
-      "path": "wiki/templates/Tc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 65,
-      "sha1": "e7c0c89a053746f768660430adb3bc0bedc09964",
-      "revid": 12971,
-      "timestamp": "2025-06-23T14:12:18Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>Solido~mediawikiwiki",
-        "timestamp": "2006-12-27T16:10:15Z",
-        "comment": "New page:  bgcolor=\"#f1efe5\" style=\"vertical-align:middle;\"",
-        "sourceWiki": "mw"
-      }
-    },
-    {
       "title": "Template:Tca",
       "path": "wiki/templates/Tca.wikitext",
       "ns": 10,
@@ -14011,34 +12135,6 @@
         "comment": "Redirected page to [[Template:Tlx]]",
         "sourceWiki": "mw"
       }
-    },
-    {
-      "title": "Template:Template link general",
-      "path": "wiki/templates/Template link general.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 202,
-      "sha1": "5010a28a1bc2e6a46b95bfca16c7063824aa4455",
-      "revid": 12214,
-      "timestamp": "2025-06-23T13:58:01Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>ExE Boss",
-        "timestamp": "2021-07-23T15:27:23Z",
-        "comment": "Create {{[[Template:tlg|tlg]]}}",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Template:Template link general/doc",
-      "path": "wiki/templates/Template link general/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 780,
-      "sha1": "179d273cf1aaad4ca42c4fd77b63ca87377d3b50",
-      "revid": 12221,
-      "timestamp": "2025-06-23T13:58:03Z",
-      "redirect": false
     },
     {
       "title": "Template:Template shortcut",
@@ -14255,24 +12351,6 @@
       "redirect": false
     },
     {
-      "title": "Template:Til",
-      "path": "wiki/templates/Til.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 27,
-      "sha1": "92b146f352db0907cd77efbc22c4e63a64154664",
-      "revid": 12965,
-      "timestamp": "2025-06-23T14:12:18Z",
-      "redirect": true,
-      "redirectTarget": "Template:Timw",
-      "firstRevision": {
-        "user": "mw>Patrick~mediawikiwiki",
-        "timestamp": "2007-11-08T15:10:42Z",
-        "comment": "Redirecting to [[Template:Timw]]",
-        "sourceWiki": "mw"
-      }
-    },
-    {
       "title": "Template:Time ago",
       "path": "wiki/templates/Time ago.wikitext",
       "ns": 10,
@@ -14384,34 +12462,6 @@
       }
     },
     {
-      "title": "Template:Timw",
-      "path": "wiki/templates/Timw.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 75,
-      "sha1": "b412ad27f124c046af5ebe640e669566431dab09",
-      "revid": 12632,
-      "timestamp": "2025-06-23T14:07:01Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>Patrick~mediawikiwiki",
-        "timestamp": "2007-09-24T14:17:49Z",
-        "comment": "adapted from http://meta.wikimedia.org/w/index.php?title=Template:Tim&action=edit&oldid=425223",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Template:Timw/doc",
-      "path": "wiki/templates/Timw/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 843,
-      "sha1": "d18b53059c29606d36b6db8f70025a3471b0dba5",
-      "revid": 12638,
-      "timestamp": "2025-06-23T14:07:02Z",
-      "redirect": false
-    },
-    {
       "title": "Template:Tl",
       "path": "wiki/templates/Tl.wikitext",
       "ns": 10,
@@ -14430,260 +12480,6 @@
       }
     },
     {
-      "title": "Template:Tl-nav",
-      "path": "wiki/templates/Tl-nav.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 3329,
-      "sha1": "77bb75198507ad61a756c4b2863c412f8870bb74",
-      "revid": 9907,
-      "timestamp": "2025-06-23T11:42:32Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>ExE Boss",
-        "timestamp": "2021-05-25T22:10:47Z",
-        "comment": "Copied from [[w:Template:Template-linking templates#General-purpose formatting|w:Template:Template‑linking templates § General‑purpose formatting]]",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Template:Tl-nav/doc",
-      "path": "wiki/templates/Tl-nav/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 347,
-      "sha1": "144711005c7e5d3013bf1e82d864ce1a70f22aa2",
-      "revid": 9911,
-      "timestamp": "2025-06-23T11:42:32Z",
-      "redirect": false
-    },
-    {
-      "title": "Template:Tl2",
-      "path": "wiki/templates/Tl2.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 840,
-      "sha1": "060cd899a2102cec988410f52362ff09db784ec9",
-      "revid": 11932,
-      "timestamp": "2025-06-23T13:35:38Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>BoldLuis",
-        "timestamp": "2020-05-20T07:20:08Z",
-        "comment": "Compared with tl template (without the 2)  this tl2 can link to all the sister projects",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Template:Tl2/doc",
-      "path": "wiki/templates/Tl2/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 3694,
-      "sha1": "78d5b5b420b42b1cf52093d9f92dcd457bfaaf3e",
-      "revid": 11938,
-      "timestamp": "2025-06-23T13:35:39Z",
-      "redirect": false
-    },
-    {
-      "title": "Template:Tlc",
-      "path": "wiki/templates/Tlc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 762,
-      "sha1": "587b3ef23459fe76a16b04d3770178ad99c11882",
-      "revid": 12257,
-      "timestamp": "2025-06-23T13:58:12Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "181.47.160.72",
-        "timestamp": "2015-11-13T13:40:51Z",
-        "comment": "From [[wikipedia:Template:Tlc]].",
-        "sourceWiki": ""
-      }
-    },
-    {
-      "title": "Template:Tlc/doc",
-      "path": "wiki/templates/Tlc/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 5522,
-      "sha1": "aeb779949b06cb6bc43bfb2a1c808a16003874de",
-      "revid": 12253,
-      "timestamp": "2025-06-23T13:58:11Z",
-      "redirect": false
-    },
-    {
-      "title": "Template:Tlf",
-      "path": "wiki/templates/Tlf.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 907,
-      "sha1": "563a15853b31fdb8002cfd65ee72c96be9a23236",
-      "revid": 12293,
-      "timestamp": "2025-06-23T13:58:15Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>Varnent",
-        "timestamp": "2012-02-11T21:26:58Z",
-        "comment": "Redirected page to [[Template:Tl]]",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Template:Tlf/doc",
-      "path": "wiki/templates/Tlf/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 1740,
-      "sha1": "18c658d61e7fd964d199b8d8cb823d1347e45a90",
-      "revid": 12299,
-      "timestamp": "2025-06-23T13:58:16Z",
-      "redirect": false
-    },
-    {
-      "title": "Template:Tlg",
-      "path": "wiki/templates/Tlg.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 44,
-      "sha1": "9842c9284f318753d4aa6ab9ac9aff29acbbbb59",
-      "revid": 12176,
-      "timestamp": "2025-06-23T13:51:15Z",
-      "redirect": true,
-      "redirectTarget": "Template:Template link general",
-      "firstRevision": {
-        "user": "mw>ExE Boss",
-        "timestamp": "2025-01-22T19:39:36Z",
-        "comment": "ExE Boss moved page [[Template:Tlg]] to [[Template:Template link general]]: Match [[w:Template:Template link general|Wikipedia]]",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Template:Tlg/doc",
-      "path": "wiki/templates/Tlg/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 48,
-      "sha1": "8e4270b5139aa35654adc31ab28bca82eaee57eb",
-      "revid": 12178,
-      "timestamp": "2025-06-23T13:51:15Z",
-      "redirect": true,
-      "redirectTarget": "Template:Template link general/doc"
-    },
-    {
-      "title": "Template:Tll",
-      "path": "wiki/templates/Tll.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 1118,
-      "sha1": "590499106cdfec1fb3c1797e6cc6fc56946b3e0d",
-      "revid": 10389,
-      "timestamp": "2025-06-23T11:49:06Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>ExE Boss",
-        "timestamp": "2021-06-23T18:27:21Z",
-        "comment": "Create {{[[Template:Tll|Template link localized]]}}",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Template:Tll/doc",
-      "path": "wiki/templates/Tll/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 1796,
-      "sha1": "1c30a35e82254faef9b32c281b59cfd11bafeef9",
-      "revid": 10394,
-      "timestamp": "2025-06-23T11:49:07Z",
-      "redirect": false
-    },
-    {
-      "title": "Template:Tlp",
-      "path": "wiki/templates/Tlp.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 780,
-      "sha1": "7de801c574d5b0ab4c0440507eb1d91ccfa74daa",
-      "revid": 12231,
-      "timestamp": "2025-06-23T13:58:04Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>AzaToth",
-        "timestamp": "2006-12-17T17:59:00Z",
-        "comment": "copy from meta/en-wikipedia etc....",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Template:Tlp/doc",
-      "path": "wiki/templates/Tlp/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 4879,
-      "sha1": "dde9c83ee8f90f972928fda74e3f309ea0c64009",
-      "revid": 12236,
-      "timestamp": "2025-06-23T13:58:05Z",
-      "redirect": false
-    },
-    {
-      "title": "Template:Tls",
-      "path": "wiki/templates/Tls.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 116,
-      "sha1": "0348cd7c4d5ffce50c9e8f2b27698667c4148aad",
-      "revid": 12322,
-      "timestamp": "2025-06-23T13:58:17Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>Eequor",
-        "timestamp": "2005-09-11T05:34:18Z",
-        "comment": "Templatize.",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Template:Tls/doc",
-      "path": "wiki/templates/Tls/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 1017,
-      "sha1": "5553b71a068b12abb7da5f29cdaeffbbc5e68b70",
-      "revid": 12326,
-      "timestamp": "2025-06-23T13:58:18Z",
-      "redirect": false
-    },
-    {
-      "title": "Template:Tlsu",
-      "path": "wiki/templates/Tlsu.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 741,
-      "sha1": "cf832e15e45138c1060130cd611cb480339decca",
-      "revid": 12329,
-      "timestamp": "2025-06-23T13:58:18Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>Varnent",
-        "timestamp": "2011-12-03T21:42:44Z",
-        "comment": "copy original from wikipedia",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Template:Tlsu/doc",
-      "path": "wiki/templates/Tlsu/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 1011,
-      "sha1": "20791878cfc90880d02cadc573d69670e09c1ac6",
-      "revid": 12333,
-      "timestamp": "2025-06-23T13:58:19Z",
-      "redirect": false
-    },
-    {
       "title": "Template:Tlx",
       "path": "wiki/templates/Tlx.wikitext",
       "ns": 10,
@@ -14699,45 +12495,6 @@
         "comment": "copied from W:",
         "sourceWiki": "mw"
       }
-    },
-    {
-      "title": "Template:Tlx/doc",
-      "path": "wiki/templates/Tlx/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 4793,
-      "sha1": "b38d8887008c0a10c0cd53899c2140a376ae8a36",
-      "revid": 7154,
-      "timestamp": "2025-06-23T10:54:57Z",
-      "redirect": false
-    },
-    {
-      "title": "Template:Tlxs",
-      "path": "wiki/templates/Tlxs.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 451,
-      "sha1": "1b8ec4db02956a35197e7712381b601f56d0a38e",
-      "revid": 12341,
-      "timestamp": "2025-06-23T13:58:20Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>Varnent",
-        "timestamp": "2011-12-03T23:30:17Z",
-        "comment": "copy original from wikipedia",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Template:Tlxs/doc",
-      "path": "wiki/templates/Tlxs/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 2081,
-      "sha1": "3d00ba0ef58e33b71dae6a6cf8f322fa8a2f6672",
-      "revid": 12350,
-      "timestamp": "2025-06-23T13:58:22Z",
-      "redirect": false
     },
     {
       "title": "Template:Tmpl",
@@ -14765,34 +12522,6 @@
       "sha1": "52b50fb03366cea7509607f2cc522bd0a1a7e27b",
       "revid": 269572,
       "timestamp": "2025-10-10T16:55:54Z",
-      "redirect": false
-    },
-    {
-      "title": "Template:Tnull",
-      "path": "wiki/templates/Tnull.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 478,
-      "sha1": "1dd9cb581e84cabb746b47785cd2dd803313ddc8",
-      "revid": 12281,
-      "timestamp": "2025-06-23T13:58:13Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>Animum",
-        "timestamp": "2007-05-27T20:09:57Z",
-        "comment": "created template",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Template:Tnull/doc",
-      "path": "wiki/templates/Tnull/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 3125,
-      "sha1": "6df40b2cb4e376375bb9c60c34424598c6575893",
-      "revid": 12286,
-      "timestamp": "2025-06-23T13:58:14Z",
       "redirect": false
     },
     {
@@ -14940,45 +12669,6 @@
       "sha1": "0aafcab867f269ccf6f9f4cbc0325629253c985d",
       "revid": 23053,
       "timestamp": "2025-07-15T16:22:12Z",
-      "redirect": false
-    },
-    {
-      "title": "Template:Tracked",
-      "path": "wiki/templates/Tracked.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 1043,
-      "sha1": "799841f64e49b2c9ac904ab3ee6da18599b88755",
-      "revid": 14374,
-      "timestamp": "2025-06-23T15:46:42Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>Eloquence",
-        "timestamp": "2011-12-14T17:52:41Z",
-        "comment": "new template for associating feedback comments with bugs",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Template:Tracked/doc",
-      "path": "wiki/templates/Tracked/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 4315,
-      "sha1": "956e589f5980a6cc18c813c05b56f8f2721313e4",
-      "revid": 269576,
-      "timestamp": "2025-10-10T17:03:24Z",
-      "redirect": false
-    },
-    {
-      "title": "Template:Tracked/styles.css",
-      "path": "wiki/templates/Tracked/styles.css.css",
-      "ns": 10,
-      "model": "sanitized-css",
-      "length": 820,
-      "sha1": "18b84db4cb44973ee3cedd07e0d380baa78a80b3",
-      "revid": 14431,
-      "timestamp": "2025-06-23T15:51:11Z",
       "redirect": false
     },
     {
@@ -16893,34 +14583,6 @@
       "redirect": false
     },
     {
-      "title": "Template:V",
-      "path": "wiki/templates/V.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 91,
-      "sha1": "7aaa046da41557bcca3ed73458272100abdea80a",
-      "revid": 273043,
-      "timestamp": "2025-11-28T16:18:14Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "Ark",
-        "timestamp": "2024-09-06T08:44:58Z",
-        "comment": "Created page with \"{{#vardefine:{{{1}}}-views | {{{2|<noinclude>301</noinclude>}}} }}<!-- set {{{2}}} as ${{{1}}}-views -->{{#vardefine:{{{1}}}-views | {{#replace:{{#var:{{{1}}}-views}} |, |<!--◇--> }} }}<!-- remove commas -->{{#vardefine:{{{1}}}-views | {{#replace:{{#var:{{{1}}}-views}} |. |<!--◇--> }} }}<!-- remove periods -->{{#vardefine:{{{1}}}-views | {{#replace:{{#var:{{{1}}}-views}} |  |<!--◇--> }} }}<!-- remove spaces  -->{{formatnum: {{#switch:{{#len:{{#var:{{{1}}}-views}} }...\"",
-        "sourceWiki": ""
-      }
-    },
-    {
-      "title": "Template:V/doc",
-      "path": "wiki/templates/V/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 1262,
-      "sha1": "7b11d4acc8d1f8b5fbd1e013efedb800a1fb7fe2",
-      "revid": 23399,
-      "timestamp": "2025-07-15T17:13:51Z",
-      "redirect": false
-    },
-    {
       "title": "Template:VDB",
       "path": "wiki/templates/VDB.wikitext",
       "ns": 10,
@@ -17604,96 +15266,6 @@
       }
     },
     {
-      "title": "Template:Xpd",
-      "path": "wiki/templates/Xpd.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 729,
-      "sha1": "290dd8a531db3338d4d4ecc2b85bc2183b6ce2ba",
-      "revid": 12929,
-      "timestamp": "2025-06-23T14:11:02Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>Patrick~mediawikiwiki",
-        "timestamp": "2006-06-13T10:48:49Z",
-        "comment": "copy from [[template:evaldemo/3]], to be integrated with similar ones",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Template:Xpd/doc",
-      "path": "wiki/templates/Xpd/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 3359,
-      "sha1": "e2c800ceb5fdbfda91e3779b9039a4e3e9d03ead",
-      "revid": 12963,
-      "timestamp": "2025-06-23T14:11:09Z",
-      "redirect": false
-    },
-    {
-      "title": "Template:Xpdn",
-      "path": "wiki/templates/Xpdn.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 854,
-      "sha1": "037ea638df09c96080e2537cd40e970858e73cee",
-      "revid": 12986,
-      "timestamp": "2025-06-23T14:12:19Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>Patrick~mediawikiwiki",
-        "timestamp": "2006-06-17T08:04:01Z",
-        "comment": "copy from [[template:evaldemo/2]]",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Template:Xpdp",
-      "path": "wiki/templates/Xpdp.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 148,
-      "sha1": "ae0d672b0f394261f9f9a530656d4684cab5a9a5",
-      "revid": 12819,
-      "timestamp": "2025-06-23T14:09:44Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>Patrick1",
-        "timestamp": "2012-09-02T22:23:47Z",
-        "comment": "Created page with \"<includeonly>{{#invoke:xpd|p}}</includeonly>   <noinclude>  Expansion demo, like [[Template:Xpd]], but using [[Module:Xpd]]. The call is the same as the template call to be de...\"",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Template:Xpdp/doc",
-      "path": "wiki/templates/Xpdp/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 618,
-      "sha1": "13a44aa821c982ea6a99dcf4defba6efaa714109",
-      "revid": 12823,
-      "timestamp": "2025-06-23T14:09:44Z",
-      "redirect": false
-    },
-    {
-      "title": "Template:Xpds",
-      "path": "wiki/templates/Xpds.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 1270,
-      "sha1": "a76eef698032f6068a7dc9884649c3b77bd5e0de",
-      "revid": 12676,
-      "timestamp": "2025-06-23T14:07:30Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>Patrick1",
-        "timestamp": "2012-09-02T19:45:04Z",
-        "comment": "version of xpd using module",
-        "sourceWiki": "mw"
-      }
-    },
-    {
       "title": "Template:Y-MP-Banner",
       "path": "wiki/templates/Y-MP-Banner.wikitext",
       "ns": 10,
@@ -18265,34 +15837,6 @@
         "comment": "Redirected page to [[Template:YtC]]",
         "sourceWiki": ""
       }
-    },
-    {
-      "title": "Template:^(",
-      "path": "wiki/templates/^(.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 46,
-      "sha1": "04f632e1582a1fc6d80f935a676f31ad0f7c3ee0",
-      "revid": 12068,
-      "timestamp": "2025-06-23T13:40:09Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>ExE Boss",
-        "timestamp": "2021-05-17T03:45:58Z",
-        "comment": "Create [[Template:^(]]",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Template:^(/doc",
-      "path": "wiki/templates/^(/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 322,
-      "sha1": "93bc7eb281080358d30f4eaf267f1419fd5b4a16",
-      "revid": 12073,
-      "timestamp": "2025-06-23T13:40:10Z",
-      "redirect": false
     },
     {
       "title": "Template:·",
