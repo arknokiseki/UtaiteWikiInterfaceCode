@@ -91,7 +91,7 @@ const Rows = {
             </td>
             <td class="bs-title"><a v-if="row.state !== 'blocked' || row.revid" :href="pageUrl(row.title)" target="_blank">{{ row.title }}</a>
               <template v-else>{{ row.title }}</template></td>
-            <td class="bs-state"><span :class="'bs-chip bs-chip--' + row.state">{{ states[row.state] }}</span></td>
+            <td class="bs-status"><span :class="'bs-chip bs-chip--' + row.state">{{ states[row.state] }}</span></td>
             <td class="bs-details">
               <div v-for="(note, i) in notes(row)" :key="i">{{ note }}</div>
               <div v-if="pick && row.data.pictures" class="bs-pictures">
