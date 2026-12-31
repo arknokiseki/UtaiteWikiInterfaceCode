@@ -1221,45 +1221,6 @@
       "redirect": false
     },
     {
-      "title": "Module:Navbar",
-      "path": "wiki/modules/Navbar.lua",
-      "ns": 828,
-      "model": "Scribunto",
-      "length": 3400,
-      "sha1": "b074bbe764eb1a5909241d11390e2612477d429a",
-      "revid": 15303,
-      "timestamp": "2025-06-23T16:16:19Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>Nahiyan8",
-        "timestamp": "2014-11-22T02:59:48Z",
-        "comment": "First creation, migrate code from enwiki: [https://en.wikipedia.org/w/index.php?title=Module:Navbar&oldid=629024525]",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Module:Navbar/doc",
-      "path": "wiki/modules/Navbar/doc.wikitext",
-      "ns": 828,
-      "model": "wikitext",
-      "length": 972,
-      "sha1": "798f150b950a1ef731f477f63df7474254fd98c5",
-      "revid": 19630,
-      "timestamp": "2025-07-09T10:33:31Z",
-      "redirect": false
-    },
-    {
-      "title": "Module:Navbar/styles.css",
-      "path": "wiki/modules/Navbar/styles.css.css",
-      "ns": 828,
-      "model": "sanitized-css",
-      "length": 626,
-      "sha1": "daa254bc716c42f79e6be78a9d0a82bdbe57f9f2",
-      "revid": 11427,
-      "timestamp": "2025-06-23T12:59:49Z",
-      "redirect": false
-    },
-    {
       "title": "Module:Navbox",
       "path": "wiki/modules/Navbox.lua",
       "ns": 828,
@@ -1285,17 +1246,6 @@
       "sha1": "1afec5ce88fc818e6c7ee4b33f2b29bb299c5274",
       "revid": 15319,
       "timestamp": "2025-06-23T16:16:20Z",
-      "redirect": false
-    },
-    {
-      "title": "Module:Navbox/styles.css",
-      "path": "wiki/modules/Navbox/styles.css.css",
-      "ns": 828,
-      "model": "sanitized-css",
-      "length": 1731,
-      "sha1": "195b7c3b8b3e1223bc4312d07d104c7ae09a8e4f",
-      "revid": 273274,
-      "timestamp": "2025-12-06T20:31:37Z",
       "redirect": false
     },
     {

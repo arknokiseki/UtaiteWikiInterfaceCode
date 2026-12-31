@@ -1,0 +1,9 @@
+The members, albums and songs of [[SIXFONIA]], with the colors of the members.
+
+It goes at the end of the pages of the group, its members and its songs. On [[SIXFONIA/Songs]] it is between <code><nowiki><noinclude></nowiki></code> and <code><nowiki></noinclude></nowiki></code>, because that page is also used on others. When a song gets an article of its own, add it to the list here.
+
+== Syntax ==
+{{T|SIXFONIA navbox}}
+
+Made with {{tl|Navbox}}.
+<includeonly>[[Category:Navboxes]]</includeonly>

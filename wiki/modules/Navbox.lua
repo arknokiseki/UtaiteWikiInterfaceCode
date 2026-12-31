@@ -65,12 +65,13 @@ local function plain(s)
 	return trim(s:gsub('%[%[[^%]|]*|([^%]]*)%]%]', '%1'):gsub('%[%[:?([^%]]*)%]%]', '%1'):gsub('<[^>]*>', ''))
 end
 
---- The page of the first link in a text, and what it is called there.
+--- The page of the first link in a text, and what it is called there. Nothing for a link to a
+--- section: that is a part of a page, such as an album on a discography page.
 local function target(text)
 	local page, label = text:match('%[%[:?([^%]|]+)|?([^%]]*)%]%]')
 	if not page then return end
-	page = trim((page:gsub('_', ' '):gsub('#.*$', '')))
-	if page == '' then return end
+	page = trim((page:gsub('_', ' ')))
+	if page == '' or page:find('#', 1, true) then return end
 	return page, label ~= '' and label or page
 end
 
@@ -83,12 +84,24 @@ local function links(text)
 	end))
 end
 
---- Is this entry the page itself ("here"), or the page above it ("above")?
-local function place(page, current)
-	if not page then return end
-	page = mw.ustring.upper(mw.ustring.sub(page, 1, 1)) .. mw.ustring.sub(page, 2)
-	if page == current then return 'here' end
-	if current:sub(1, #page + 1) == page .. '/' then return 'above' end
+--- The name of a page as the wiki writes it, with a capital first letter.
+local function proper(page)
+	return page and mw.ustring.upper(mw.ustring.sub(page, 1, 1)) .. mw.ustring.sub(page, 2)
+end
+
+--- Which page to mark: the current one, or on a subpage that isn't in the box the closest
+--- page above it.
+local function marked(groups, current)
+	local best = ''
+	local function try(page)
+		page = proper(page)
+		if page and #page > #best and (page == current or current:sub(1, #page + 1) == page .. '/') then best = page end
+	end
+	for _, group in ipairs(groups) do
+		try((target(group.name)))
+		for _, item in ipairs(group.items) do try(item.page) end
+	end
+	return best
 end
 
 --- One line of a list: picture; text with the link; small text; #color
@@ -126,10 +139,10 @@ local function picture(image, width)
 	return image and image ~= '' and '<span class="unav__pic">[[File:' .. image .. '|' .. width .. 'px|link=|alt=]]</span>' or ''
 end
 
-local function listOf(items, view, current)
+local function listOf(items, view, mark)
 	local out = {}
 	for _, item in ipairs(items) do
-		out[#out + 1] = '<li class="unav__item' .. (place(item.page, current) and ' unav__item--here' or '') .. '"' .. style('ring', item.color) .. '>'
+		out[#out + 1] = '<li class="unav__item' .. (item.page and proper(item.page) == mark and ' unav__item--here' or '') .. '"' .. style('ring', item.color) .. '>'
 			.. picture(item.image, view == 'covers' and 220 or 64) .. '<span class="unav__name">' .. links(item.text) .. '</span>' .. note(item.note) .. '</li>'
 	end
 	return '<ul class="unav__list unav__list--' .. view .. '">' .. table.concat(out) .. '</ul>'
@@ -164,7 +177,7 @@ local function pager(groups, current)
 		return { page = item.page, label = label, image = item.image }
 	end
 	for i, one in ipairs(all) do
-		if place(one.item.page, current) == 'here' and #all > 1 then
+		if proper(one.item.page) == current and #all > 1 then
 			return '<div class="unav__pager">' .. step(named(all[i - 1]), 'prev') .. step(named(all[i + 1]), 'next') .. '</div>'
 		end
 	end
@@ -186,15 +199,15 @@ local function groupsOf(args)
 	return out
 end
 
-local function row(group, current)
+local function row(group, mark)
 	local label = ''
 	if group.name ~= '' then
-		local here = place((target(group.name)), current)
+		local here = proper((target(group.name))) == mark
 		label = '<div class="unav__label' .. (here and ' unav__label--here' or '') .. '">' .. picture(group.image, 64)
 			.. '<span>' .. links(group.name) .. note(group.note) .. '</span></div>'
 	end
 	return '<div class="unav__row' .. (label == '' and ' unav__row--wide' or '') .. '"' .. style('tone', group.color) .. '>'
-		.. label .. listOf(group.items, group.view, current) .. '</div>'
+		.. label .. listOf(group.items, group.view, mark) .. '</div>'
 end
 
 --- The small pencil: opens the template of the box.
@@ -212,8 +225,8 @@ end
 function p._render(args, current)
 	local groups = groupsOf(args)
 	if #groups == 0 then return '' end
-	local rows = {}
-	for i, group in ipairs(groups) do rows[i] = row(group, current) end
+	local rows, here = {}, marked(groups, current)
+	for i, group in ipairs(groups) do rows[i] = row(group, here) end
 
 	local look, title, image = trim(args.style):lower(), trim(args.title), file(args.image)
 	local compact = look == 'compact'

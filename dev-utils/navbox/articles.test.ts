@@ -24,6 +24,8 @@ describe('withNavbox', () => {
     expect(of('STPR navbox')).toHaveLength(24);
     expect(of('STPR navbox').slice(0, 2)).toEqual(['Strawberry Prince', 'Rinu']);
     expect(of('VOISING navbox')).toHaveLength(26);
+    expect(of('SIXFONIA navbox')).toEqual(['LAN', 'Ameno Kosame', 'Illma', 'Hima72', 'Mikoto', 'Suchi', 'SIXFONIA/Discography', 'SIXFONIA/Songs/廻 (Meguri)',
+      'SIXFONIA/Songs/J0KER×JOK3R', 'SIXFONIA/Songs/ただ想う、君がため。 (Tada Omou, Kimi ga Tame.)', 'SIXFONIA', 'SIXFONIA/Songs']);
     expect(of('UraShimaSakataSen navbox')).toHaveLength(14);
     expect(of('Kagerou Project navbox')).toHaveLength(13);
     expect(of('Utattemita Tours navbox')).toHaveLength(10);

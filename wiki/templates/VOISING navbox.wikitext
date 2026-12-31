@@ -9,7 +9,7 @@
 * Naiko.png; [[Naiko]]; #d66597
 * If.png; [[If]]; #3e4e8b
 * Yusuke03.png; [[Yusuke]]; #746c55
-|group2=[[StarLight PolaRis]]|note2=since 2021|color2=#f37b7a
+|group2=[[StarLight PolaRis]]|note2=since 2021|image2=Stapola yt.png|color2=#f37b7a
 |list2=
 * Starpola coe.png; [[Coe.]]; #f37b7a
 * Starpola kuni.png; [[Kuni]]; #e47800

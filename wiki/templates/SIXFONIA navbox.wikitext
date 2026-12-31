@@ -1,0 +1,27 @@
+{{Navbox
+|name=SIXFONIA navbox|style={{{style|}}}|state={{{state|}}}
+|title=[[SIXFONIA]]|image=Sixfonia.png|color=#6756b2|tag=since 2022
+|group1=Members|view1=faces
+|list1=
+* Sixfonia_lan_lan_profile.png; [[LAN]]; #b46191
+* Sixfonia_kosame_profile.png; [[Ameno Kosame]]; #67a8c2
+* Sixfonia_illma_profile.png; [[Illma]]; #6756b2
+* Sixfonia_hima72_profile.png; [[Hima72]]; #8a2328
+* Sixfonia_mikoto_profile.png; [[Mikoto]]; #7c6114
+* Sixfonia_suchi_profile.png; [[Suchi]]; #3e774a
+|group2=Albums|view2=covers
+|list2=
+* Sixfonia first album tuujou A.png; [[SIXFONIA/Discography#Six ‐n0te‐|Six ‐n0te‐]]; 2024
+* Lodious Takt_tuujou.png; [[SIXFONIA/Discography#Lodious Takt|Lodious Takt]]; 2025
+* rage_tuujou.png; [[SIXFONIA/Discography#RAGE|RAGE]]; 2026
+|group3=Original songs
+|list3=
+* [[SIXFONIA/Songs/廻 (Meguri)|Meguri]]
+* [[SIXFONIA/Songs/J0KER×JOK3R|J0KER×JOK3R]]
+* [[SIXFONIA/Songs/ただ想う、君がため。 (Tada Omou, Kimi ga Tame.)|Tada Omou, Kimi ga Tame.]]
+|group4=More
+|list4=
+* [[SIXFONIA|Profile]]
+* [[SIXFONIA/Songs|All songs]]
+* [[SIXFONIA/Discography|Discography]]
+}}<noinclude>{{Documentation}}</noinclude>

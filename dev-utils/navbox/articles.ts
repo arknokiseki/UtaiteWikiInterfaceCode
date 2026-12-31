@@ -1,5 +1,5 @@
 /** Where the navboxes go: pure functions, so that they can be tested. */
-export const TRANSCLUDED = /^UraShimaSakataSen\/Discography\//;
+export const TRANSCLUDED = /^UraShimaSakataSen\/Discography\/|^SIXFONIA\/Songs$/;
 
 /** The pages a navbox links to, in order: they are the ones that show it. */
 export function pagesOf(navbox: string): string[] {

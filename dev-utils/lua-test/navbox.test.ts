@@ -75,9 +75,13 @@ describe('Module:Navbox', () => {
   describe('the page the reader is on', () => {
     const here = (link: string, page: string) => box({ list1: `* ${link}\n* [[Z]]` }, page).includes('unav__item--here');
     it.each([
-      ['[[Rinu]]', 'Rinu', true], ['[[rinu]]', 'Rinu', true], ['[[Vau_x|V]]', 'Vau x', true], ['[[:Category:A]]', 'Category:A', true], ['[[Rinu#Songs]]', 'Rinu', true],
+      ['[[Rinu]]', 'Rinu', true], ['[[rinu]]', 'Rinu', true], ['[[Vau_x|V]]', 'Vau x', true], ['[[:Category:A]]', 'Category:A', true], ['[[Rinu#Songs]]', 'Rinu', false],
       ['[[SIXFONIA]]', 'SIXFONIA/Songs', true], ['[[Rin]]', 'Rinu', false], ['[[A.B]]', 'AxB', false], ['no link', 'Rinu', false], ['[[#top]]', 'Rinu', false],
     ])('%s on %s: %s', (link, page, expected) => expect(here(link, page)).toBe(expected));
+    it('marks only the closest page', () => {
+      const on = (page: string) => items(box({ list1: '* [[S|Profile]]\n* [[S/Songs|Songs]]\n* [[S/Songs/A|A]]' }, page)).filter((x) => x.includes('--here')).map(text).join();
+      expect([on('S'), on('S/Songs'), on('S/Songs/A'), on('S/Songs/B'), on('S/Media'), on('Sx')]).toEqual(['[[S|Profile]]', '[[S/Songs|Songs&#8288;]]', '[[S/Songs/A|A&#8288;]]', '[[S/Songs|Songs&#8288;]]', '[[S|Profile]]', '']);
+    });
     it('marks the name of a group', () => expect(box({ group1: '[[KnightX]]', list1: '[[A]]' }, 'KnightX')).toContain('unav__label--here'));
   });
 
