@@ -131,7 +131,8 @@
 .unav__list--faces > .unav__item--here::before { content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; background-color: var( --unav-tone ); opacity: 0.16; pointer-events: none; }
 
 .unav__list--faces .unav__pic { flex: none; margin: 3px; border-radius: 999px; box-shadow: 0 0 0 2px var( --unav-ring, transparent ), 0 0 0 3px var( --border-color-base, #a2a9b1 ); overflow: hidden; }
-.unav__list--faces .unav__pic img { width: 1.625rem; height: 1.625rem; object-fit: cover; object-position: top; transform: scale( 1.7 ); transform-origin: 50% 8%; }
+.unav__list--faces .unav__pic img { width: 1.625rem; height: 1.625rem; object-fit: cover; object-position: top; }
+.unav__face { display: block; width: 1.625rem; height: 1.625rem; transform: scale( 1.7 ) translate( 0, 17% ); }
 
 .unav .unav__list--covers { display: grid; grid-template-columns: repeat( auto-fill, minmax( 6.25rem, 1fr ) ); gap: 0.875rem 0.75rem; }
 .unav__list--covers .unav__pic { display: block; margin-bottom: 0.375rem; border-radius: 8px; overflow: hidden; }

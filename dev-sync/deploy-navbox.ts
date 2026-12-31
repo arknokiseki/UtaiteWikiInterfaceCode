@@ -19,7 +19,7 @@ const option = (name: string) => process.argv.find((a) => a.startsWith(`--${name
 const step = option('step') ?? '';
 const WRITE = process.argv.includes('--write');
 const FORCE = process.argv.includes('--force');
-const BASE = '5931a36'; // what is on live since 2026-12-31
+const BASE = 'ea5f4c7'; // what is on live since 2026-12-31
 
 const T = (...names: string[]) => names.map((n) => `Template:${n}`);
 const ARTICLE_BOXES = ['STPR navbox', 'VOISING navbox', 'SIXFONIA navbox', 'UraShimaSakataSen navbox', 'Utattemita Tours navbox', 'Kagerou Project navbox'];

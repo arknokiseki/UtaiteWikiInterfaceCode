@@ -3,31 +3,31 @@
 |title=STPR groups|icon=crown|color=#e5337a|tag=# members
 |group1=[[Strawberry Prince]]|note1=since 2016|color1=#f2609e
 |list1=
-* Stpri Riinu.png; [[Rinu]]; #d52426
-* Stpri Colon.png; [[Colon]]; #33c8ff
-* Stpri Root.png; [[Root]]; #fde589
-* Stpri Jel.png; [[Jel]]; #fd8b52
+* Stpri Riinu.png; [[Rinu]]; #d52426; face 3.2 50 13
+* Stpri Colon.png; [[Colon]]; #33c8ff; face 3.6 50 12
+* Stpri Root.png; [[Root]]; #fde589; face 3.6 49 11
+* Stpri Jel.png; [[Jel]]; #fd8b52; face 3.6 48 11
 |group2=[[KnightX]]|note2=since 2020|color2=#5b7fd6
 |list2=
-* TerutoOfficial.png; [[Terutokun|Teruto]]; #ffc0cb
-* VauOfficial.png; [[Vau]]; #e00000
-* ShiyunOfficial.png; [[Shiyun]]; #2e9e4f
-* TakeyakiShou.png; [[Takeyaki Shou]]; #ffffff
+* TerutoOfficial.png; [[Terutokun|Teruto]]; #ffc0cb; face 2.8 25 15
+* VauOfficial.png; [[Vau]]; #e00000; face 2.9 44 14
+* ShiyunOfficial.png; [[Shiyun]]; #2e9e4f; face 2.9 65 14
+* TakeyakiShou.png; [[Takeyaki Shou]]; #ffffff; face 3.4 49 16
 |group3=[[AMPTAKxCOLORS]]|color3=#e8a200
 |list3=
-* akkiy amptak.png; [[Akkiy]]; #f5d000
-* mazeta amptak.png; [[MAZETA]]; #8a4fc7
-* pretz amptak.png; [[Pretz]]; #2e9e4f
-* tigusa amptak.png; [[Tigusakun]]; #2f7de1
-* atto amptak.png; [[Atto]]; #e00000
-* ketcha amptak.png; [[Ketcha|Ketchup]]; #ff8fc0
+* akkiy amptak.png; [[Akkiy]]; #f5d000; face 2.4 47 20
+* mazeta amptak.png; [[MAZETA]]; #8a4fc7; face 2.4 51 20
+* pretz amptak.png; [[Pretz]]; #2e9e4f; face 2.4 52 20
+* tigusa amptak.png; [[Tigusakun]]; #2f7de1; face 2.4 50 20
+* atto amptak.png; [[Atto]]; #e00000; face 2.4 48 20
+* ketcha amptak.png; [[Ketcha|Ketchup]]; #ff8fc0; face 2.4 52 20
 |group4=[[Meteorites]]|note4=since 2024|color4=#a28cf0
 |list4=
-* Shion meteorites.png; [[Shion]]; #a28cf0
-* Lapis meteorites.png; [[Lapis]]; #b3dad7
-* Melt meteorites.png; [[Melt da Tenshi]]; #f6f9f9
-* Light meteorites.png; [[Akarui Light]]; #fdcd00
-* Mikasa meteorites.png; [[Mikasakun|Mikasa]]; #fc7da8
-* Rose meteorites.png; [[Rose]]; #a71100
+* Shion meteorites.png; [[Shion]]; #a28cf0; face 3.2 63 15
+* Lapis meteorites.png; [[Lapis]]; #b3dad7; face 3 53 15
+* Melt meteorites.png; [[Melt da Tenshi]]; #f6f9f9; face 3 26 17
+* Light meteorites.png; [[Akarui Light]]; #fdcd00; face 3 49 15
+* Mikasa meteorites.png; [[Mikasakun|Mikasa]]; #fc7da8; face 2.9 41 15
+* Rose meteorites.png; [[Rose]]; #a71100; face 3.1 42 14
 |below=More: [[STPR Boys Project]] · [[:Category:STPR Inc.|Everything about STPR]]
 }}<noinclude>{{Documentation}}</noinclude>

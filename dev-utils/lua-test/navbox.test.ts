@@ -42,14 +42,22 @@ describe('Module:Navbox', () => {
   describe('entries', () => {
     const one = (line: string, view = 'faces') => items(box({ view, list1: `* ${line}\n* [[Z]]` }))[0];
     it('reads picture, link, small text and color', () => {
-      expect(one('Stpri Riinu.png; [[Rinu]]; since 2016; #d52426')).toBe('<li class="unav__item" style="--unav-ring:#d52426"><span class="unav__pic">[[File:Stpri Riinu.png|64px|link=|alt=]]</span>'
+      expect(one('Stpri Riinu.png; [[Rinu]]; since 2016; #d52426')).toBe('<li class="unav__item" style="--unav-ring:#d52426"><span class="unav__pic"><span class="unav__face">[[File:Stpri Riinu.png|160px|link=|alt=]]</span></span>'
         + '<span class="unav__name">[[Rinu]]</span><span class="unav__note">since 2016</span></li>');
     });
     it.each([
-      ['[[Rinu]]', '[[Rinu]]'], ['[[Rinu]]; 2016', '[[Rinu]]2016'], ['[[Rinu]]; #fff', '[[Rinu]]'], ['A b (1).webp;[[Rinu]]', '[[File:A b (1).webp|64px|link=|alt=]][[Rinu]]'],
-      ['File:A.jpg; [[Rinu]]', '[[File:A.jpg|64px|link=|alt=]][[Rinu]]'], ['[[A]] &amp; [[B]]', '[[A]] &amp; [[B]]'], ['[[A|Q&amp;A]]', '[[A|Q&amp;A]]'],
+      ['[[Rinu]]', '[[Rinu]]'], ['[[Rinu]]; 2016', '[[Rinu]]2016'], ['[[Rinu]]; #fff', '[[Rinu]]'], ['A b (1).webp;[[Rinu]]', '[[File:A b (1).webp|160px|link=|alt=]][[Rinu]]'],
+      ['File:A.jpg; [[Rinu]]', '[[File:A.jpg|160px|link=|alt=]][[Rinu]]'], ['[[A]] &amp; [[B]]', '[[A]] &amp; [[B]]'], ['[[A|Q&amp;A]]', '[[A|Q&amp;A]]'],
       ['[[A|x; y]]; note', '[[A|x; y]]note'], ['no link; here', 'no link; here'],
     ])('%s', (line, shown) => expect(text(one(line))).toBe(shown));
+    it('frames a face', () => {
+      const face = '<span class="unav__face" style="transform:scale(2.5) translate(7%,32%)">[[File:A.png|160px|link=|alt=]]</span>';
+      expect(one('A.png; [[A]]; #fff; face 2.5 43 18')).toContain(face);
+      expect(one('A.png; [[A]]; face 2.5 43 18')).toContain(face);
+      expect(text(one('[[A]]; face 2.5 43 18; since 2016; #fff'))).toBe('[[A]]since 2016');
+      expect(one('A.png; [[A]]; #fff; face 2.5 43 18', 'covers')).not.toContain('unav__face');
+      expect(text(one('[[A]]; face of the group'))).toBe('[[A]]face of the group');
+    });
     it('leaves markup with a semicolon alone', () => {
       const badge = '[[Template:Active|<span style="color:green; font-weight:bold">ACTIVE</span>]]';
       expect(one(badge, 'plain')).toContain(`<span class="unav__name">${badge}</span>`);

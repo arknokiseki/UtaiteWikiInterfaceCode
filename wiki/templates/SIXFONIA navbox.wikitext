@@ -3,12 +3,12 @@
 |title=[[SIXFONIA]]|image=Sixfonia.png|color=#6756b2|tag=since 2022
 |group1=Members|view1=faces
 |list1=
-* Sixfonia_lan_lan_profile.png; [[LAN]]; #b46191
-* Sixfonia_kosame_profile.png; [[Ameno Kosame]]; #67a8c2
-* Sixfonia_illma_profile.png; [[Illma]]; #6756b2
-* Sixfonia_hima72_profile.png; [[Hima72]]; #8a2328
-* Sixfonia_mikoto_profile.png; [[Mikoto]]; #7c6114
-* Sixfonia_suchi_profile.png; [[Suchi]]; #3e774a
+* Sixfonia_lan_lan_profile.png; [[LAN]]; #b46191; face 1.5 48 38
+* Sixfonia_kosame_profile.png; [[Ameno Kosame]]; #67a8c2; face 1.5 51 38
+* Sixfonia_illma_profile.png; [[Illma]]; #6756b2; face 1.5 41 35
+* Sixfonia_hima72_profile.png; [[Hima72]]; #8a2328; face 1.5 49 38
+* Sixfonia_mikoto_profile.png; [[Mikoto]]; #7c6114; face 1.5 45 38
+* Sixfonia_suchi_profile.png; [[Suchi]]; #3e774a; face 1.5 42 38
 |group2=Albums|view2=covers
 |list2=
 * Sixfonia first album tuujou A.png; [[SIXFONIA/Discography#Six ‐n0te‐|Six ‐n0te‐]]; 2024

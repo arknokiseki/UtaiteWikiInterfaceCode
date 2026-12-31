@@ -9,7 +9,8 @@
 --   * Stpri Riinu.png; [[Rinu]]; #d52426
 --   }}
 --
--- One entry per line: * picture; [[link]]; small text; #color. Only the link is needed.
+-- One entry per line: * picture; [[link]]; small text; #color; face 2.5 40 20. Only the link is
+-- needed. face: how much to zoom, and where the middle of the face is, in percent.
 -- The look is in Template:Navbox/styles.css. On phones, the gadget Navbox moves a box out
 -- of the last section, which is folded there. Nothing is required at load time, so that
 -- dev-utils/lua-test can load this file.
@@ -104,7 +105,7 @@ local function marked(groups, current)
 	return best
 end
 
---- One line of a list: picture; text with the link; small text; #color
+--- One line of a list: picture; text with the link; small text; #color; face zoom x y
 local function entry(line)
 	local item = {}
 	local image, rest = line:match('^([^%[%]{}<>;|]+%.%a%a%a%a?)%s*;%s*(.*)$')
@@ -112,7 +113,12 @@ local function entry(line)
 	-- Only what comes after the last link can be a small text or a color
 	local head, tail = line:match('^(.*%]%])%s*;(.*)$')
 	if head and not tail:find('%]%]') then
-		line, tail = head, trim(tail)
+		line = head
+		tail = trim((tail:gsub(';?%s*face%s+(%d+%.?%d*)%s+(%d+)%s+(%d+)%s*', function(zoom, x, y)
+			-- Moves that point into the middle
+			item.face = ('transform:scale(%s) translate(%d%%,%d%%)'):format(zoom, 50 - x, 50 - y)
+			return ''
+		end, 1):gsub('^;', '')))
 		local before, code = tail:match('^(.-);?%s*(#%x%x%x%x?%x?%x?)$')
 		if code then item.color, tail = code, trim(before) end
 		if tail ~= '' then item.note = tail end
@@ -135,15 +141,18 @@ local function entries(list)
 end
 
 -- The link of the name covers the whole entry, so the picture needs none
-local function picture(image, width)
-	return image and image ~= '' and '<span class="unav__pic">[[File:' .. image .. '|' .. width .. 'px|link=|alt=]]</span>' or ''
+local function picture(image, width, face)
+	if not image or image == '' then return '' end
+	local html = '[[File:' .. image .. '|' .. width .. 'px|link=|alt=]]'
+	if face then html = '<span class="unav__face"' .. (face ~= '' and ' style="' .. face .. '"' or '') .. '>' .. html .. '</span>' end
+	return '<span class="unav__pic">' .. html .. '</span>'
 end
 
 local function listOf(items, view, mark)
 	local out = {}
 	for _, item in ipairs(items) do
 		out[#out + 1] = '<li class="unav__item' .. (item.page and proper(item.page) == mark and ' unav__item--here' or '') .. '"' .. style('ring', item.color) .. '>'
-			.. picture(item.image, view == 'covers' and 220 or 64) .. '<span class="unav__name">' .. links(item.text) .. '</span>' .. note(item.note) .. '</li>'
+			.. picture(item.image, view == 'covers' and 220 or view == 'faces' and 160 or 64, view == 'faces' and (item.face or '') or nil) .. '<span class="unav__name">' .. links(item.text) .. '</span>' .. note(item.note) .. '</li>'
 	end
 	return '<ul class="unav__list unav__list--' .. view .. '">' .. table.concat(out) .. '</ul>'
 end

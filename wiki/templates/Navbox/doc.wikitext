@@ -15,12 +15,12 @@ Each navbox is a template of its own, such as {{tl|STPR navbox}}, so that all it
 |group1=[[Strawberry Prince]]
 |note1=since 2016
 |list1=
-* Stpri Riinu.png; [[Rinu]]; #d52426
-* Stpri Colon.png; [[Colon]]; #33c8ff
+* Stpri Riinu.png; [[Rinu]]; #d52426; face 3.2 50 13
+* Stpri Colon.png; [[Colon]]; #33c8ff; face 3.6 50 12
 |group2=[[KnightX]]
 |list2=
-* TerutoOfficial.png; [[Terutokun|Teruto]]; #ffc0cb
-* VauOfficial.png; [[Vau]]; #e00000
+* TerutoOfficial.png; [[Terutokun|Teruto]]; #ffc0cb; face 2.8 25 15
+* VauOfficial.png; [[Vau]]; #e00000; face 2.9 44 14
 }}
 </pre>
 {{Navbox
@@ -33,12 +33,12 @@ Each navbox is a template of its own, such as {{tl|STPR navbox}}, so that all it
 |group1=[[Strawberry Prince]]
 |note1=since 2016
 |list1=
-* Stpri Riinu.png; [[Rinu]]; #d52426
-* Stpri Colon.png; [[Colon]]; #33c8ff
+* Stpri Riinu.png; [[Rinu]]; #d52426; face 3.2 50 13
+* Stpri Colon.png; [[Colon]]; #33c8ff; face 3.6 50 12
 |group2=[[KnightX]]
 |list2=
-* TerutoOfficial.png; [[Terutokun|Teruto]]; #ffc0cb
-* VauOfficial.png; [[Vau]]; #e00000
+* TerutoOfficial.png; [[Terutokun|Teruto]]; #ffc0cb; face 2.8 25 15
+* VauOfficial.png; [[Vau]]; #e00000; face 2.9 44 14
 }}
 
 == The lists ==
@@ -58,6 +58,11 @@ Only the link is needed. Link to the real name of a page, not to a redirect: oth
 | Plain || <code>view=plain</code> || Entries with a look of their own, such as {{tl|Active}}
 |}
 <code>view2=covers</code> changes only the second list.
+
+=== Show the face ===
+Pictures are cut around the top middle, which rarely fits. <code>face</code> at the end of a line says where the face is:
+<pre>* TerutoOfficial.png; [[Terutokun|Teruto]]; #ffc0cb; face 2.8 25 15</pre>
+The three numbers are the zoom, how far the middle of the face is from the left, and how far from the top, in percent of the picture's width. For a round or square portrait, <code>face 1.1 50 50</code> shows nearly all of it. A picture of the whole body needs a zoom of about 3.
 
 == Which look, when? ==
 {| class="wikitable"
@@ -133,7 +138,7 @@ Only the link is needed. Link to the real name of a page, not to a redirect: oth
 		"group1": { "label": "Name of the first group", "description": "More: group2, group3...", "type": "string", "suggested": true },
 		"note1": { "label": "Small text under the group", "type": "string" },
 		"image1": { "label": "Picture of the group", "type": "wiki-file-name" },
-		"list1": { "label": "First list", "description": "One entry per line: * picture; [[link]]; small text; #color. More: list2, list3...", "type": "content", "required": true },
+		"list1": { "label": "First list", "description": "One entry per line: * picture; [[link]]; small text; #color; face 2.5 50 20. More: list2, list3...", "type": "content", "required": true },
 		"above": { "label": "Text above the lists", "type": "content" },
 		"below": { "label": "Text below the lists", "type": "content" },
 		"here": { "label": "Current page", "description": "Only for examples in documentation: shows the box as on that page.", "type": "wiki-page-name" }
