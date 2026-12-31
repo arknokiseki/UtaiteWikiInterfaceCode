@@ -467,6 +467,16 @@ local function youtubeId(v)
   return (id and #id == 11) and id or ''
 end
 
+--- The playlist id in a playlistyt value: the id alone or a whole address.
+-- Playlist ids are longer than the 11 characters of a video id, so a video put
+-- in the wrong field shows no broken player.
+local function youtubePlaylistId(v)
+  v = p._clean(v)
+  local id = string.match(v, '[?&]list=([%w_-]+)') or string.match(v, '^list=([%w_-]+)')
+    or string.match(v, '^([%w_-]+)$') or string.match(v, '^([%w_-]+)&')
+  return (id and #id > 11) and id or ''
+end
+
 local function niconicoId(v)
   v = p._clean(v)
   return string.match(v, '(%l%l%d+)') or string.match(v, '^(%d+)') or ''
@@ -704,10 +714,14 @@ function p._build(args, root, expand)
   end
 
   local streams, spotify = p._clean(args.streams), p._clean(args.spotifyalbumid)
-  if streams ~= '' or spotify ~= '' then
+  local playlist = youtubePlaylistId(args.playlistyt)
+  if streams ~= '' or spotify ~= '' or playlist ~= '' then
     local parts = { '<div class="album-streams"><h4>Stream on:</h4><div>', streams, '</div>' }
     if spotify ~= '' then
       parts[#parts + 1] = expand('{{#ev:spotifyalbum|' .. spotify .. '}}')
+    end
+    if playlist ~= '' then
+      parts[#parts + 1] = expand('{{#ev:youtubeplaylist|' .. playlist .. '}}')
     end
     parts[#parts + 1] = '</div>'
     tabs[#tabs + 1] = { label = 'Streaming', content = table.concat(parts) }

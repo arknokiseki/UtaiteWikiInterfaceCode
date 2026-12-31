@@ -10,6 +10,7 @@
 |shops = {{LType2|cdjapan|LGIN-1234|n-th Anniversary Edition}}{{LType2|tower|1234567|n-th Anniversary Edition w/ Bonus: bonus here if exist}}
 |streams = <!--{{LType2|spotify|spotifyalbumid}}-->
 |spotifyalbumid = <!--spotifyalbumid-->
+|playlistyt = <!--ytplaylistid-->
 
 <!--TRACKS: t1 = track 1, t2 = track 2, ... Add as many as you need. Remove lines you don't use.-->
 |t1title = Song Title 1
@@ -46,6 +47,7 @@ t1otherprod = (extra credits), t1n = (number to show instead of 1). See Template
 |shops = {{LType2|cdjapan|LGIN-1234|n-th Anniversary Edition}}{{LType2|tower|1234567|n-th Anniversary Edition w/ Bonus: bonus here if exist}}
 |streams = <!--{{LType2|spotify|spotifyalbumid}}-->
 |spotifyalbumid = <!--spotifyalbumid-->
+|playlistyt = <!--ytplaylistid-->
 
 <!--TRACKS: t1 = track 1, t2 = track 2, ... Add as many as you need. Remove lines you don't use.-->
 |t1title = Song Title 1

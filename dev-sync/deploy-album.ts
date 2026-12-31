@@ -99,13 +99,13 @@ const TARGETS: Target[] = [
     page: 'Module:Album',
     file: 'wiki/modules/Album.lua',
     mode: 'replace',
-    summary: "Album: carry Template:Album's fields into the main design (image3-5, albumdescr, downloads, short-form anchors); t<N><letter> tracks",
+    summary: 'Album: playlistyt shows a YouTube playlist in the Streaming tab',
   },
   {
     page: 'Template:Album/doc',
     file: 'wiki/templates/Album/doc.wikitext',
     mode: 'replace',
-    summary: "AlbumType2's documentation, now this template's, with the merged fields",
+    summary: 'Document playlistyt',
   },
   {
     page: 'Template:Album',
@@ -117,7 +117,7 @@ const TARGETS: Target[] = [
     page: 'Template:Album/preload',
     file: 'wiki/templates/Album/preload.wikitext',
     mode: 'replace',
-    summary: 'Preload t<N> track parameters (AlbumType2 preload)',
+    summary: 'Add playlistyt',
   },
   {
     page: 'Category:Units with Albums or Singles',

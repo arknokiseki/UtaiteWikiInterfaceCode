@@ -97,6 +97,19 @@ describe('Module:Album assembly', () => {
     expect(html).toContain('<<{{#ev:spotifyalbum|3oaULsMEJ1}}>>');
   });
 
+  it('embeds a YouTube playlist from its id or its address', () => {
+    const id = 'OLAK5uy_l9AX81oea4_H9JPHVkSv_8Fv2q3OtGqHM';
+    for (const v of [id, `https://www.youtube.com/playlist?list=${id}`, `https://music.youtube.com/playlist?list=${id}&si=abc`, `${id}&si=abc`]) {
+      expect(tabContent({ ...base, playlistyt: v }, 'Streaming')).toContain(`<<{{#ev:youtubeplaylist|${id}}}>>`);
+    }
+  });
+
+  it('shows no playlist player without a playlist id', () => {
+    for (const v of ['', '???', 'oGOLMXW2E3Y', 'https://www.youtube.com/watch?v=oGOLMXW2E3Y']) {
+      expect(tabContent({ ...base, playlistyt: v }, 'Streaming')).toBe('');
+    }
+  });
+
   it('still shows a Streaming tab with only streams and no spotify id', () => {
     const html = tabContent({ ...base, streams: '{{LType2|spotify|x}}' }, 'Streaming');
     expect(html).toContain('{{LType2|spotify|x}}');
