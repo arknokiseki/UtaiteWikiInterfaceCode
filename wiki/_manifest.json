@@ -245,67 +245,6 @@
       }
     },
     {
-      "title": "Module:Category handler",
-      "path": "wiki/modules/Category handler.lua",
-      "ns": 828,
-      "model": "Scribunto",
-      "length": 7871,
-      "sha1": "b74dd63857b24904ac452429b11213f18647471f",
-      "revid": 10382,
-      "timestamp": "2025-06-23T11:48:24Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>Mr. Stradivarius",
-        "timestamp": "2013-06-25T09:13:19Z",
-        "comment": "start a replacement for [[Template:Category handler]]",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Module:Category handler/blacklist",
-      "path": "wiki/modules/Category handler/blacklist.lua",
-      "ns": 828,
-      "model": "Scribunto",
-      "length": 254,
-      "sha1": "1fa1ec07d7ab52e1028edffe596b6fe0b166f044",
-      "revid": 10602,
-      "timestamp": "2025-06-23T11:57:14Z",
-      "redirect": false
-    },
-    {
-      "title": "Module:Category handler/config",
-      "path": "wiki/modules/Category handler/config.lua",
-      "ns": 828,
-      "model": "Scribunto",
-      "length": 5755,
-      "sha1": "373cd107b13a5b00e6a1b7e66a749f12502c849d",
-      "revid": 10582,
-      "timestamp": "2025-06-23T11:55:04Z",
-      "redirect": false
-    },
-    {
-      "title": "Module:Category handler/data",
-      "path": "wiki/modules/Category handler/data.lua",
-      "ns": 828,
-      "model": "Scribunto",
-      "length": 631,
-      "sha1": "abbc68048ff698e88dda06b64ecf384bbf583120",
-      "revid": 10425,
-      "timestamp": "2025-06-23T11:50:24Z",
-      "redirect": false
-    },
-    {
-      "title": "Module:Category handler/shared",
-      "path": "wiki/modules/Category handler/shared.lua",
-      "ns": 828,
-      "model": "Scribunto",
-      "length": 888,
-      "sha1": "d2d5de1a031e6ce97c242cbfa8afe7a92cb9eca5",
-      "revid": 10595,
-      "timestamp": "2025-06-23T11:56:49Z",
-      "redirect": false
-    },
-    {
       "title": "Module:Check for unknown parameters",
       "path": "wiki/modules/Check for unknown parameters.lua",
       "ns": 828,
@@ -1206,172 +1145,6 @@
       "sha1": "0a6cebefff00eef65c2192038c60d8eed15fcedc",
       "revid": 274434,
       "timestamp": "2026-02-02T13:43:32Z",
-      "redirect": false
-    },
-    {
-      "title": "Module:Mbox",
-      "path": "wiki/modules/Mbox.lua",
-      "ns": 828,
-      "model": "Scribunto",
-      "length": 3389,
-      "sha1": "9953c34b9ee7b388e752e1d12b132022be7d7fa7",
-      "revid": 273228,
-      "timestamp": "2025-12-06T19:11:53Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "wikia>FANDOM",
-        "timestamp": "2019-07-03T14:01:08Z",
-        "comment": "1 revision: Starter Wiki Refresh",
-        "sourceWiki": "wikia"
-      }
-    },
-    {
-      "title": "Module:Mbox/Draft",
-      "path": "wiki/modules/Mbox/Draft.lua",
-      "ns": 828,
-      "model": "Scribunto",
-      "length": 3452,
-      "sha1": "e12347d3ef910e9163995a66ff3366e21b252a47",
-      "revid": 19593,
-      "timestamp": "2025-07-09T10:23:19Z",
-      "redirect": false
-    },
-    {
-      "title": "Module:Mbox/data",
-      "path": "wiki/modules/Mbox/data.lua",
-      "ns": 828,
-      "model": "Scribunto",
-      "length": 1724,
-      "sha1": "7afdc5979e3b8bc8d21b52929058ba24c351dbdc",
-      "revid": 272250,
-      "timestamp": "2025-11-17T18:12:54Z",
-      "redirect": false
-    },
-    {
-      "title": "Module:Mbox/doc",
-      "path": "wiki/modules/Mbox/doc.wikitext",
-      "ns": 828,
-      "model": "wikitext",
-      "length": 126,
-      "sha1": "f9a9bb77365d865ed723931d32d0f79b4eff9a48",
-      "revid": 272248,
-      "timestamp": "2025-11-17T18:12:54Z",
-      "redirect": false
-    },
-    {
-      "title": "Module:Mbox/i18n",
-      "path": "wiki/modules/Mbox/i18n.lua",
-      "ns": 828,
-      "model": "Scribunto",
-      "length": 6798,
-      "sha1": "3c5772bbe339d15222be2721369680778a157ae1",
-      "revid": 19592,
-      "timestamp": "2025-07-09T10:23:04Z",
-      "redirect": false
-    },
-    {
-      "title": "Module:Message box",
-      "path": "wiki/modules/Message box.lua",
-      "ns": 828,
-      "model": "Scribunto",
-      "length": 18558,
-      "sha1": "05da6c4f204e9877c212b3df9fc8bad71389715a",
-      "revid": 9209,
-      "timestamp": "2025-06-23T11:36:53Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>Mr. Stradivarius",
-        "timestamp": "2013-09-19T12:37:26Z",
-        "comment": "start work on a module for displaying [[Template:Mbox]]-family message boxes",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Module:Message box/ambox.css",
-      "path": "wiki/modules/Message box/ambox.css.css",
-      "ns": 828,
-      "model": "sanitized-css",
-      "length": 2863,
-      "sha1": "f951d587fdda9cc0f45ef79504c83442b90ae7f7",
-      "revid": 10338,
-      "timestamp": "2025-06-23T11:48:19Z",
-      "redirect": false
-    },
-    {
-      "title": "Module:Message box/cmbox.css",
-      "path": "wiki/modules/Message box/cmbox.css.css",
-      "ns": 828,
-      "model": "sanitized-css",
-      "length": 1562,
-      "sha1": "3f2f2ee347b4552d1967f70cac98bfe7a3c4e600",
-      "revid": 10348,
-      "timestamp": "2025-06-23T11:48:22Z",
-      "redirect": false
-    },
-    {
-      "title": "Module:Message box/configuration",
-      "path": "wiki/modules/Message box/configuration.lua",
-      "ns": 828,
-      "model": "Scribunto",
-      "length": 6798,
-      "sha1": "47b6480268da53e29e5a36e44330750ddb2daab5",
-      "revid": 9368,
-      "timestamp": "2025-06-23T11:38:02Z",
-      "redirect": false
-    },
-    {
-      "title": "Module:Message box/doc",
-      "path": "wiki/modules/Message box/doc.wikitext",
-      "ns": 828,
-      "model": "wikitext",
-      "length": 4933,
-      "sha1": "008a370423f722468e86221edae91951310dfc3d",
-      "revid": 9248,
-      "timestamp": "2025-06-23T11:36:57Z",
-      "redirect": false
-    },
-    {
-      "title": "Module:Message box/fmbox.css",
-      "path": "wiki/modules/Message box/fmbox.css.css",
-      "ns": 828,
-      "model": "sanitized-css",
-      "length": 1007,
-      "sha1": "63c03aea13cfbef035d4b718a964f31da90d53d1",
-      "revid": 10402,
-      "timestamp": "2025-06-23T11:50:21Z",
-      "redirect": false
-    },
-    {
-      "title": "Module:Message box/imbox.css",
-      "path": "wiki/modules/Message box/imbox.css.css",
-      "ns": 828,
-      "model": "sanitized-css",
-      "length": 2663,
-      "sha1": "58414547a791199ce1a3fa6985c47dd6c4f8e95c",
-      "revid": 10411,
-      "timestamp": "2025-06-23T11:50:23Z",
-      "redirect": false
-    },
-    {
-      "title": "Module:Message box/ombox.css",
-      "path": "wiki/modules/Message box/ombox.css.css",
-      "ns": 828,
-      "model": "sanitized-css",
-      "length": 2401,
-      "sha1": "32e0d9b1bd6886ef62c717d5723d89a7df643444",
-      "revid": 9439,
-      "timestamp": "2025-06-23T11:38:45Z",
-      "redirect": false
-    },
-    {
-      "title": "Module:Message box/tmbox.css",
-      "path": "wiki/modules/Message box/tmbox.css.css",
-      "ns": 828,
-      "model": "sanitized-css",
-      "length": 2643,
-      "sha1": "1987bb449bb5c17d348b4a46482ca7de6ec7c428",
-      "revid": 10355,
-      "timestamp": "2025-06-23T11:48:23Z",
       "redirect": false
     },
     {
@@ -3116,34 +2889,6 @@
       "sha1": "5d8d3af28944ae689564077935e74840c5ac3d32",
       "revid": 19906,
       "timestamp": "2025-07-15T05:20:36Z",
-      "redirect": false
-    },
-    {
-      "title": "Template:Ambox",
-      "path": "wiki/templates/Ambox.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 156,
-      "sha1": "c1c08bfba73362a15b45ed57cd7458ff9fbc5413",
-      "revid": 9640,
-      "timestamp": "2025-06-23T11:41:12Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>Davidgothberg",
-        "timestamp": "2007-09-09T10:02:46Z",
-        "comment": "Copied and modified the code from [[Wikipedia:Template standardisation/issuebox]].",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Template:Ambox/doc",
-      "path": "wiki/templates/Ambox/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 4288,
-      "sha1": "1a130bbbdac0350f1ceb2bc594354dd60b5bc602",
-      "revid": 29168,
-      "timestamp": "2025-08-14T06:33:30Z",
       "redirect": false
     },
     {
@@ -5063,34 +4808,6 @@
       "sha1": "fd80b0f878ea805209cd86f2fea1431f815c7007",
       "revid": 1243,
       "timestamp": "2025-04-15T04:39:44Z",
-      "redirect": false
-    },
-    {
-      "title": "Template:Cmbox",
-      "path": "wiki/templates/Cmbox.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 156,
-      "sha1": "04e229bdcc4ed5f8322f6a29df0d25d01316f5bf",
-      "revid": 9675,
-      "timestamp": "2025-06-23T11:41:15Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>Krinkle",
-        "timestamp": "2012-07-05T06:14:03Z",
-        "comment": "Redirected page to [[Template:Ombox]]",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Template:Cmbox/doc",
-      "path": "wiki/templates/Cmbox/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 7895,
-      "sha1": "69c1f690c9f82b2092629713b10ba09af7e4fb6a",
-      "revid": 29178,
-      "timestamp": "2025-08-14T12:09:21Z",
       "redirect": false
     },
     {
@@ -8391,34 +8108,6 @@
       "redirect": false
     },
     {
-      "title": "Template:Imbox",
-      "path": "wiki/templates/Imbox.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 156,
-      "sha1": "2296322a3c34080e0e7e2b45178f0ae93ce6b004",
-      "revid": 9665,
-      "timestamp": "2025-06-23T11:41:14Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "84.3.82.106",
-        "timestamp": "2012-07-04T16:29:38Z",
-        "comment": "imp",
-        "sourceWiki": ""
-      }
-    },
-    {
-      "title": "Template:Imbox/doc",
-      "path": "wiki/templates/Imbox/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 8902,
-      "sha1": "b4c40f4c8160d28c04afa5cc756cf481b350d911",
-      "revid": 9795,
-      "timestamp": "2025-06-23T11:41:40Z",
-      "redirect": false
-    },
-    {
       "title": "Template:In progress",
       "path": "wiki/templates/In progress.wikitext",
       "ns": 10,
@@ -10061,23 +9750,6 @@
       }
     },
     {
-      "title": "Template:Mbox templates",
-      "path": "wiki/templates/Mbox templates.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 300,
-      "sha1": "34e2c810ab856553403a9189e131c53145ddcbe4",
-      "revid": 29167,
-      "timestamp": "2025-08-14T06:30:02Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>Wargo",
-        "timestamp": "2012-07-27T06:48:29Z",
-        "comment": "Created",
-        "sourceWiki": "mw"
-      }
-    },
-    {
       "title": "Template:Mbox/TemplateData",
       "path": "wiki/templates/Mbox/TemplateData.wikitext",
       "ns": 10,
@@ -10086,17 +9758,6 @@
       "sha1": "e73dd9cadeea19e920c28fddf5301670986ab343",
       "revid": 10847,
       "timestamp": "2025-06-23T12:09:16Z",
-      "redirect": false
-    },
-    {
-      "title": "Template:Mbox/doc",
-      "path": "wiki/templates/Mbox/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 6226,
-      "sha1": "e5fb4bfe206da2aa463772ead586ec672e3466aa",
-      "revid": 273238,
-      "timestamp": "2025-12-06T19:26:13Z",
       "redirect": false
     },
     {
@@ -10678,45 +10339,6 @@
       "redirect": false
     },
     {
-      "title": "Template:Nmbox",
-      "path": "wiki/templates/Nmbox.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 412,
-      "sha1": "65d650d49fef1164b81d6520492d31f2e477c2bf",
-      "revid": 10205,
-      "timestamp": "2025-06-23T11:44:13Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>Happy-melon",
-        "timestamp": "2010-06-01T15:41:57Z",
-        "comment": "metatemplate for navigation boxes",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Template:Nmbox/doc",
-      "path": "wiki/templates/Nmbox/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 1700,
-      "sha1": "c19a7882f4dc46973e6b4acc0bc035619b2297de",
-      "revid": 10729,
-      "timestamp": "2025-06-23T12:01:44Z",
-      "redirect": false
-    },
-    {
-      "title": "Template:Nmbox/styles.css",
-      "path": "wiki/templates/Nmbox/styles.css.css",
-      "ns": 10,
-      "model": "sanitized-css",
-      "length": 1116,
-      "sha1": "5623e3d884ec276b313f7ecad42a16b22d5ecc37",
-      "revid": 10257,
-      "timestamp": "2025-06-23T11:44:59Z",
-      "redirect": false
-    },
-    {
       "title": "Template:Nnd",
       "path": "wiki/templates/Nnd.wikitext",
       "ns": 10,
@@ -10994,17 +10616,6 @@
       "sha1": "9f2ca1852602b1168c856ff480abb4d9a5a2cd49",
       "revid": 7638,
       "timestamp": "2025-06-23T11:02:07Z",
-      "redirect": false
-    },
-    {
-      "title": "Template:Note/styles.css",
-      "path": "wiki/templates/Note/styles.css.css",
-      "ns": 10,
-      "model": "sanitized-css",
-      "length": 1745,
-      "sha1": "8a640d465941649e53431e819d4e1298a89aff66",
-      "revid": 8341,
-      "timestamp": "2025-06-23T11:11:27Z",
       "redirect": false
     },
     {
@@ -11426,34 +11037,6 @@
       "sha1": "2462e00a22044d7e32b53aaecc8c3b9766cf8f3a",
       "revid": 272730,
       "timestamp": "2025-11-26T17:47:55Z",
-      "redirect": false
-    },
-    {
-      "title": "Template:Ombox",
-      "path": "wiki/templates/Ombox.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 156,
-      "sha1": "f5c3203172e44c84d587cc7824db31d90604ddcb",
-      "revid": 9722,
-      "timestamp": "2025-06-23T11:41:20Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>Happy-melon",
-        "timestamp": "2008-05-20T12:14:22Z",
-        "comment": "template wrapper for generic messagebox",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Template:Ombox/doc",
-      "path": "wiki/templates/Ombox/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 11381,
-      "sha1": "0757bbf61b7dda105a3b9b09afedebe89979eb5f",
-      "revid": 273257,
-      "timestamp": "2025-12-06T19:40:56Z",
       "redirect": false
     },
     {
@@ -15207,34 +14790,6 @@
       "redirect": false
     },
     {
-      "title": "Template:Tmbox",
-      "path": "wiki/templates/Tmbox.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 156,
-      "sha1": "e71d31d09a3317e3a2694bf6e07ef8d0cb6cdfbd",
-      "revid": 9652,
-      "timestamp": "2025-06-23T11:41:13Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>WOSlinker",
-        "timestamp": "2010-10-01T12:11:45Z",
-        "comment": "remove {{pp-template}}",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Template:Tmbox/doc",
-      "path": "wiki/templates/Tmbox/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 2096,
-      "sha1": "22903f4acf2bdb70f958bede74bae35de2b492a2",
-      "revid": 10846,
-      "timestamp": "2025-06-23T12:08:15Z",
-      "redirect": false
-    },
-    {
       "title": "Template:Tmpl",
       "path": "wiki/templates/Tmpl.wikitext",
       "ns": 10,
@@ -16033,34 +15588,6 @@
       "timestamp": "2025-07-15T16:22:13Z",
       "redirect": true,
       "redirectTarget": "Template:Uptodate/preload"
-    },
-    {
-      "title": "Template:Update",
-      "path": "wiki/templates/Update.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 1956,
-      "sha1": "65001fd5dbd107f2514449ecb26f41b44cc98d85",
-      "revid": 11444,
-      "timestamp": "2025-06-23T13:12:49Z",
-      "redirect": false,
-      "firstRevision": {
-        "user": "mw>Titoxd",
-        "timestamp": "2006-12-29T05:10:38Z",
-        "comment": "create {{update}}",
-        "sourceWiki": "mw"
-      }
-    },
-    {
-      "title": "Template:Update/doc",
-      "path": "wiki/templates/Update/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 1516,
-      "sha1": "272112b78700d3e18b3e32ff0228bfe208234e56",
-      "revid": 10845,
-      "timestamp": "2025-06-23T12:06:51Z",
-      "redirect": false
     },
     {
       "title": "Template:Uploadtext",
