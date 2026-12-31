@@ -297,6 +297,27 @@ table.album-track-table {
     position: relative;
 }
 
+/* A discography can hold 90 albums. The browser leaves those off screen undrawn;
+   the size is the average of a drawn one, so that a reload lands close to where it was. */
+@media screen {
+    .album {
+        content-visibility: auto;
+        contain-intrinsic-block-size: auto 700px;
+
+        /* The cover above the details, and every track a card */
+        @media (min-width: 769px) and (max-width: 1024px) {
+            contain-intrinsic-block-size: auto 1250px;
+        }
+    }
+
+    /* The end of the album above stays in view after a jump. Drawn late, it would
+       grow and push the album the reader asked for away. A note can be in between. */
+    .album:has(+ .album > .album-anchor:target),
+    .album:has(+ :not(.album) + .album > .album-anchor:target) {
+        content-visibility: visible;
+    }
+}
+
 .album-anchor {
     position: absolute;
     top: 0;
