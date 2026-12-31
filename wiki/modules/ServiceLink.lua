@@ -1,109 +1,175 @@
+-- Module:ServiceLink
+--
+-- A link to one item on another site, such as an album, a product or a video, as a
+-- logo, an icon, or an icon with the name. The sites are in Module:ServiceLink/sites.
+-- For the accounts of a person, see Module:SNS.
+--
+--   {{ServiceLink|spotify|ID|note}}               logo, for album cards
+--   {{ServiceLink|spotify-track|ID|style=icon}}   small icon, for song lists
+--   {{ServiceLink|nn|ID|note|style=text}}         icon and name
+--
+-- Nothing is required at load time, so that dev-utils/lua-test can load this file.
+
 local p = {}
 
-local services = {
-    ['amazon'] = { url = 'http://www.amazon.co.jp/dp/%s', name = 'Amazon', logo = true, invert = true },
-    ['amazonmusic'] = { url = 'https://music.amazon.com/albums/%s', name = 'Amazon Music', logo = true, invert = true },
-    ['amazonmusicjp'] = { url = 'https://music.amazon.co.jp/albums/%s', name = 'Amazon Music JP', logo = true, invert = true },
-    ['amiami'] = { url = 'https://www.amiami.jp/top/detail/detail?gcode=%s', name = 'amiami', logo = true },
-    ['awa'] = { url = 'https://s.awa.fm/album/%s', name = 'AWA', logo = true },
-    ['awa-track'] = { url = 'https://s.awa.fm/track/%s', name = 'AWA', logo = 'awa_logo.png' },
-    ['yt'] = { url = 'https://www.youtube.com/watch?v=%s', name = 'YouTube', logo = true },
-    ['youtubemusic'] = { url = 'https://music.youtube.com/playlist?list=%s', name = 'YouTube Music', logo = true },
-    ['linemusic'] = { url = 'https://music.line.me/webapp/album/%s', name = 'Line Music', logo = true },
-    ['rakutenmusic'] = { url = 'https://music.rakuten.co.jp/link/album/%s', name = 'Rakuten Music', logo = true },
-    ['itunes'] = { url = 'https://itunes.apple.com/jp/album/%s', name = 'iTunes', logo = true },
-    ['itunesjp'] = { url = 'https://music.apple.com/jp/album/%s', name = 'iTunes', logo = true },
-    ['sony'] = { url = 'https://www.sonymusicshop.jp/m/item/itemShw.php?cd=%s', name = 'Sony Music Shop', logo = true },
-    ['amatsuki'] = { url = 'https://amatsuki-officialgoods.com/products/%s', name = 'Amatsuki Official Goods Shop', logo = true },
-    ['cielkocka'] = { url = 'https://www.cielkocka-webshop.jp/products/%s', name = 'Cielkocka Webshop', logo = true },
-    ['stapola'] = { url = 'https://shop.starpola.com/products/%s', name = 'Starlight PolaRis Official Store', logo = true },
-    ['sixfonia'] = { url = 'https://shop.sixfonia.com/products/%s', name = 'Sixfonia Official Store', logo = true },
-    ['voising-store'] = { url = 'https://store.voising-official.com/s/ve/item/detail/%s', name = 'Voising Official Store', logo = true },
-    -- ['ireisu'] = { url = 'https://shop.ireisu.com/products/%s', name = 'Irregular Dice Official Store', logo = true },
-    ['chrono store'] = { url = 'https://shop.chronoreverse.com/products/%s', name = 'Chrono▷◀Reverse Official Store', logo = 'chrono store_logo.png' },
-    ['booth'] = { url = 'https://%s.booth.pm/items/%s', name = "%s's Booth", logo = true }, 
-    ['sofmap'] = { url = 'https://www.sofmap.com/product_detail.aspx?sku=%s', name = 'sofmap', logo = true },
-    ['spotify'] = { url = 'https://open.spotify.com/intl-ja/album/%s', name = 'Spotify', logo = true },
-    ['spotify-track'] = { url = 'https://open.spotify.com/intl-ja/track/%s', name = 'Spotify', logo = 'spotify_logo.png' },
-    ['animate'] = { url = 'http://www.animate-onlineshop.jp/pd/%s/', name = 'Animate', logo = true },
-    ['mora'] = { url = 'https://mora.jp/package/%s', name = 'mora', logo = true },
-    ['animate-intl'] = { url = 'https://www.animate.shop/products/%s', name = 'Animate International', logo = true },
-    ['ototoy'] = { url = 'https://ototoy.jp/_/default/p/%s', name = 'Ototoy', logo = true },
-    ['cdjapan'] = { url = 'http://www.cdjapan.co.jp/product/%s', name = 'CDJapan', logo = true, invert = true },
-    ['nicochokuhan'] = { url = 'http://chokuhan.nicovideo.jp/products/detail/%s', name = 'Nicochokuhan', logo = true },
-    ['d-stage'] = { url = 'http://d-stage.com/shop/detail.php?seq=%s', name = 'D-stage', logo = true },
-    ['fasic'] = { url = 'http://shop.fasic.jp/?pid=%s', name = 'Fasic', logo = true },
-    ['hmv'] = { url = 'http://www.hmv.co.jp/product/detail/%s', name = 'HMV', logo = true },
-    ['melonbooks'] = { url = 'http://www.melonbooks.co.jp/detail/detail.php?product_id=%s', name = 'Melonbooks', logo = true },
-    ['victor'] = { url = 'https://victor-store.jp/item/%s', name = 'Victor Online Store', logo = true },
-    ['three'] = { url = 'http://www.lagoa.jp/shopdetail/%s', name = 'THREE!', logo = true },
-    ['toranoana2'] = { url = 'http://www.toranoana.jp/mailorder/article/%s.html', name = 'Toranoana', logo = 'toranoana2_logo.png' },
-    ['toranoana'] = { url = 'https://ec.toranoana.jp/tora_r/ec/item/%s', name = 'Toranoana', logo = true },
-    ['universal'] = { url = 'https://store.universal-music.co.jp/product/%s', name = 'Universal', logo = true },
-    ['tower'] = { url = 'http://tower.jp/item/%s', name = 'TOWER RECORDS', logo = true },
-    ['tsutaya'] = { url = 'http://shop.tsutaya.co.jp/cd/product.html?janCd=%s', name = 'Tsutaya (end of service)', logo = true },
-    ['gamers'] = { url = 'https://www.gamers.co.jp/pd/%s', name = 'Gamers', logo = true },
-    ['gamers2'] = { url = 'http://www.gamers-onlineshop.jp/pd/%s', name = 'Gamers', logo = false },
-    ['rakuten'] = { url = 'http://books.rakuten.co.jp/rb/%s', name = 'Rakuten', logo = true },
-    ['actfamily'] = { url = 'http://actfamily.shop-pro.jp/?pid=%s', name = 'act family', logo = true },
-    ['joysound'] = { url = 'http://mstore.utasuki.jp/utasuki/%s/goods/goods_detail.html', name = 'JOYSOUND SHOPPING MALL', logo = true },
-    ['7net2'] = { url = 'http://www.7netshopping.jp/cd/detail/-/accd/%s', name = '7 net shopping', logo = '7net2_logo.png' },
-    ['7net'] = { url = 'https://7net.omni7.jp/detail/%s', name = '7 net shopping', logo = true },
-    ['recochoku'] = { url = 'http://recochoku.jp/album/%s', name = 'Recochoku', logo = true },
-    ['akibaoo'] = { url = 'http://www.akibaoo.com/c/item/%s', name = 'Akibaoo', logo = true },
-    ['due'] = { url = 'http://d-ue.jp/item/%s', name = 'd-ue', logo = true },
-    ['vvstore'] = { url = 'https://vvstore.jp/products/detail/%s', name = 'Village Vanguard Online Store', logo = true },
-    ['bunkyodo'] = { url = 'http://www.bunkyodojoy.com/shop/g/%s', name = 'Bunkyoudou Hobby & Animega', logo = true },
-    ['dwango'] = { url = 'https://pc.dwango.jp/portals/album/%s', name = 'Dwango', logo = true },
-}
+local SITES = 'Module:ServiceLink/sites'
+local CHECK = '[[Category:Service links to check]]'
+local GLOBE = 'World.png'
+local STYLES = { logo = true, icon = true, text = true }
 
+-- Characters that would end the address inside a link
+local ENCODED = { [' '] = '%20', ['"'] = '%22', ['<'] = '%3C', ['>'] = '%3E', ['['] = '%5B', [']'] = '%5D' }
+
+local function trim(s)
+	return mw.text.trim(tostring(s or ''))
+end
+
+local function isAddress(s)
+	return s:find('^[hH][tT][tT][pP][sS]?://') ~= nil or s:find('^//') ~= nil
+end
+
+--- The domain of an address, as a name for readers.
+local function domain(url)
+	return ((url:match('^%a*:?//([^/?#]+)') or url):gsub('^www%.', ''))
+end
+
+--- Look-up table for a list of sites: code in lower case → site.
+function p._index(list)
+	local index = {}
+	for _, site in ipairs(list.sites) do
+		index[site.key] = site
+		for _, name in ipairs(site.names or {}) do index[name] = site end
+	end
+	return index
+end
+
+--- The address and the name for booth, where the third parameter is the store.
+local function booth(site, id, store)
+	local name = store ~= '' and store .. "'s Booth" or site.name
+	if isAddress(id) then return id, name end
+	if store == '' then return id ~= '' and 'https://booth.pm/en/items/' .. id or nil, name end
+	local front = string.format(site.url, store)
+	return id ~= '' and front .. '/items/' .. id or front, name
+end
+
+--- Reads the parameters. Nil when there is nothing to show.
+-- @return { site?, name?, url?, note?, style, check }, or { raw } for a finished link
+function p._read(args, index)
+	local code, id, third, fourth = trim(args[1]), trim(args[2]), trim(args[3]), trim(args[4])
+	local style = trim(args.style):lower()
+	local check = false
+
+	-- MediaWiki takes "http://example.com/?id=1" for a parameter with the name
+	-- "http://example.com/?id". The numbers of the others are then one lower.
+	for key, value in pairs(args) do
+		local name = trim(key)
+		if type(key) == 'string' and name ~= 'style' then
+			local whole = name .. '=' .. trim(value)
+			if isAddress(name) then
+				id, third, fourth = whole, trim(args[2]), trim(args[3])
+			elseif code == '' and name:find('^%[') then
+				code = whole
+			else
+				check = true
+			end
+		end
+	end
+
+	if code:find('^%[') then return { raw = code } end
+	-- An address without a site
+	if isAddress(code) then id, third, fourth, code = code, id, third, '00' end
+	if code == '' and isAddress(id) then code = '00' end
+
+	local site = index[code:lower()]
+	local link = { site = site, style = STYLES[style] and style or 'logo', check = check }
+	local notes = { fourth }
+
+	if site and site.key == 'booth' then
+		link.url, link.name = booth(site, id, third)
+		if not link.url then link.name = nil end
+	elseif id ~= '' and code ~= '' then
+		if site and site.key == '00' then
+			link.name = third ~= '' and third or domain(id)
+		else
+			link.name = site and site.name or code
+			notes = { third, fourth }
+		end
+		if isAddress(id) then
+			link.url = id
+		elseif site and site.key ~= '00' then
+			link.url = string.format(site.url, id)
+		else
+			link.check = true
+		end
+	end
+
+	if not link.name then return check and { check = true } or nil end
+	link.url = link.url and link.url:gsub('[ "<>%[%]]', ENCODED) or nil
+	local shown = {}
+	for _, note in ipairs(notes) do
+		if note ~= '' then shown[#shown + 1] = note end
+	end
+	link.note = shown[1] and table.concat(shown, ', ') or nil
+	return link
+end
+
+local function logoFile(site)
+	if not site or site.logo == false then return nil end
+	return site.logo or site.key .. ' logo.png'
+end
+
+local function iconFile(site)
+	if not site or site.icon == false then return GLOBE end
+	return site.icon or site.key .. '.png'
+end
+
+--- The wikitext of a link from _read.
+function p._draw(link)
+	if link.raw then return link.raw .. ' ' end
+	if not link.name then return '' end
+	local site, name, url = link.site, link.name, link.url or ''
+	local hover = link.note and name .. ' (' .. link.note .. ')' or name
+
+	local logo = link.style == 'logo' and logoFile(site)
+	if logo then
+		-- skin-invert: Citizen applies invert(1) hue-rotate(180deg) in the dark themes only,
+		-- so a dark wordmark turns light while the accent colour keeps its hue
+		return string.format('[[File:%s|120px|link=%s%s|%s]]', logo, url, site.invert and '|class=skin-invert' or '', hover)
+	end
+	if link.style == 'icon' then
+		return string.format('[[File:%s|12px|link=%s|%s]]&nbsp;', iconFile(site), url, hover)
+	end
+	return string.format('[[File:%s|16px|link=%s|%s]] %s %s', iconFile(site), url, name,
+		url ~= '' and '[' .. url .. ' ' .. name .. ']' or name,
+		link.note and '<small>(' .. link.note .. ')</small> ' or '')
+end
+
+--- For {{ServiceLink}}.
 function p.link(frame)
-    local args = frame:getParent().args
-    local serviceId = args[1] or ''
-    local itemId = args[2] or ''
-    local param3 = args[3]
-    local param4 = args[4]
+	local link = p._read(frame:getParent().args, p._index(mw.loadData(SITES)))
+	if not link then return '' end
+	return p._draw(link) .. (link.check and CHECK or '')
+end
 
-    local service = services[serviceId]
-
-    if not service then
-        return ''
-    end
-
-    local linkUrl = ''
-    if serviceId == 'booth' then
-        linkUrl = string.format(service.url, param3 or 'www', itemId)
-    else
-        linkUrl = string.format(service.url, itemId)
-    end
-
-    local linkName = service.name
-    
-    if serviceId == 'booth' then
-        if param3 then
-            linkName = string.format(service.name, param3)
-        end
-        if param4 and param4 ~= '' then
-            linkName = linkName .. ' (' .. param4 .. ')'
-        end
-    else
-        if param3 and param3 ~= '' then
-            linkName = linkName .. ' (' .. param3 .. ')'
-        end
-    end
-
-    local logoFile = 'world_logo.png'
-    if service.logo == true then
-        logoFile = serviceId .. '_logo.png'
-    elseif type(service.logo) == 'string' then
-        logoFile = service.logo
-    end
-
-    -- skin-invert: Citizen applies invert(1) hue-rotate(180deg) in night mode only,
-    -- so a dark wordmark turns light while the accent colour keeps its hue
-    local classOpt = service.invert and '|class=skin-invert' or ''
-
-    return string.format('[[File:%s|120px|link=%s%s|%s]]', logoFile, linkUrl, classOpt, linkName)
+--- For the documentation: {{#invoke:ServiceLink|sites|shop}}, a table of the sites of one kind.
+function p.sites(frame)
+	local kind = trim(frame.args[1])
+	local rows = { '{| class="wikitable sortable"\n! Code !! Site !! Address !! class="unsortable" | Logo !! class="unsortable" | Icon' }
+	for _, site in ipairs(mw.loadData(SITES).sites) do
+		if site.kind == kind then
+			local codes = { '<code>' .. site.key .. '</code>' }
+			for _, name in ipairs(site.names or {}) do codes[#codes + 1] = '<code>' .. name .. '</code>' end
+			local address = site.key == 'booth' and string.format(site.url, 'STORE') .. '/items/ID'
+				or site.key == '00' and 'The whole address'
+				or string.format(site.url, 'ID')
+			local logo = logoFile(site)
+			rows[#rows + 1] = string.format('| %s || %s || %s || %s || [[File:%s|16px|link=]]',
+				table.concat(codes, ', '), site.name, mw.text.nowiki(address),
+				logo and '[[File:' .. logo .. '|120px|link=' .. (site.invert and '|class=skin-invert' or '') .. ']]' or '–',
+				iconFile(site))
+		end
+	end
+	return table.concat(rows, '\n|-\n') .. '\n|}'
 end
 
 return p
