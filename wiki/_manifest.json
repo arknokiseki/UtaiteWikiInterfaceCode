@@ -4975,24 +4975,6 @@
       "redirect": false
     },
     {
-      "title": "Template:FUCE",
-      "path": "wiki/templates/FUCE.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 58,
-      "sha1": "619f968e3ea14bafe5f1ea9cb22819e8ed2c8cc2",
-      "revid": 21675,
-      "timestamp": "2025-07-15T08:48:29Z",
-      "redirect": true,
-      "redirectTarget": "Template:Festival/Utattemita Collection/entry",
-      "firstRevision": {
-        "user": "Ark",
-        "timestamp": "2024-12-29T15:56:49Z",
-        "comment": "Redirected page to [[Template:Festival/Utattemita Collection/entry]]",
-        "sourceWiki": ""
-      }
-    },
-    {
       "title": "Template:Fairuse",
       "path": "wiki/templates/Fairuse.wikitext",
       "ns": 10,
@@ -5177,17 +5159,6 @@
       "sha1": "505918eaec34898d78d93203ec3d0fcf7fb7080e",
       "revid": 282103,
       "timestamp": "2026-07-21T06:06:38Z",
-      "redirect": false
-    },
-    {
-      "title": "Template:Festival/Utattemita Collection/entry",
-      "path": "wiki/templates/Festival/Utattemita Collection/entry.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 219,
-      "sha1": "2eb28021a2122c7344b41d364d7fa6affb5f5097",
-      "revid": 21775,
-      "timestamp": "2025-07-15T11:44:15Z",
       "redirect": false
     },
     {
@@ -7579,17 +7550,6 @@
         "comment": "Created page with \"<div style=\"border: 2px solid #ffcc00; background-color: #fff8e1; padding: 10px; display: flex; justify-content: center; align-items: center; text-align: left;\">   <div style=\"margin-right: 10px;\">[[File:WIP empty.png|alt=Work in progress|50px]]</div>   <div>     <span style=\"font-weight: bold; font-size: 120%;\">This template is under maintenance.</span><br />     We apologize for any inconvenience.   </div> </div>\"",
         "sourceWiki": ""
       }
-    },
-    {
-      "title": "Template:Maintenance/doc",
-      "path": "wiki/templates/Maintenance/doc.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 1824,
-      "sha1": "ebdad715cca1ce52d5015e85666d676edcd22440",
-      "revid": 282133,
-      "timestamp": "2026-07-21T06:41:04Z",
-      "redirect": false
     },
     {
       "title": "Template:Markup",
@@ -12037,64 +11997,6 @@
         "comment": "Created page with \"<noinclude> This template displays various user-related links that automatically show the current user's name.  == Usage == Basic usage: * <pre>{{UserLinks}}</pre> - Shows all links **Output: {{UserLinks}} * <pre>{{UserLinks|type=wall}}</pre> - Shows just Message Wall link * <pre>{{UserLinks|type=blog}}</pre> - Shows just Blog link * <pre>{{UserLinks|type=plain}}</pre> - Shows just username * <pre>{{UserLinks|type=profile}}</pre> - Shows just profile link * <pre>{{UserLi...\"",
         "sourceWiki": ""
       }
-    },
-    {
-      "title": "Template:UtaColle Row",
-      "path": "wiki/templates/UtaColle Row.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 63,
-      "sha1": "8877c3b696c4667b0ac811c79c84c831b1d6985a",
-      "revid": 282349,
-      "timestamp": "2026-07-22T10:09:14Z",
-      "redirect": true,
-      "redirectTarget": "Template:UtaColle/Row",
-      "firstRevision": {
-        "user": "Ark",
-        "timestamp": "2026-07-22T10:09:14Z",
-        "comment": "Ark moved page [[Template:UtaColle Row]] to [[Template:UtaColle/Row]]",
-        "sourceWiki": ""
-      }
-    },
-    {
-      "title": "Template:UtaColle Table",
-      "path": "wiki/templates/UtaColle Table.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 65,
-      "sha1": "184455bb6a1737e7d32dd23b6d7398856ca71c8f",
-      "revid": 282346,
-      "timestamp": "2026-07-22T09:59:44Z",
-      "redirect": true,
-      "redirectTarget": "Template:UtaColle/Table",
-      "firstRevision": {
-        "user": "Ark",
-        "timestamp": "2026-07-22T09:59:44Z",
-        "comment": "Ark moved page [[Template:UtaColle Table]] to [[Template:UtaColle/Table]]",
-        "sourceWiki": ""
-      }
-    },
-    {
-      "title": "Template:UtaColle/Row",
-      "path": "wiki/templates/UtaColle/Row.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 863,
-      "sha1": "d336adfbc50583d2f73004c82a1b4694cd5d2c5d",
-      "revid": 282350,
-      "timestamp": "2026-07-22T10:09:36Z",
-      "redirect": false
-    },
-    {
-      "title": "Template:UtaColle/Table",
-      "path": "wiki/templates/UtaColle/Table.wikitext",
-      "ns": 10,
-      "model": "wikitext",
-      "length": 519,
-      "sha1": "76d12c28cc1a24701e615eba99ca6b16d428a1b0",
-      "revid": 282345,
-      "timestamp": "2026-07-22T09:59:44Z",
-      "redirect": false
     },
     {
       "title": "Template:Utaite",
