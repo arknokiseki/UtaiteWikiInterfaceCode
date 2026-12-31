@@ -1,0 +1,7 @@
+{{Documentation/Header}}
+All seasons of [[Utaodo Collection]] with their dates and the winners of Top 100, Rookie and Group. It has no parameters.
+<pre>
+{{Utaodo Collection seasons}}
+</pre>
+The seasons come from [[Module:Utaodo Collection/seasons]], the winners from [[Bucket:Utaodo results]].
+<includeonly>[[Category:Templates Used in Main Content]]</includeonly>__NOTOC__

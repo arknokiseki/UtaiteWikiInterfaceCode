@@ -60,3 +60,8 @@ gadget list for a while, and nothing uses it since those tools are gone. The Bac
 `massupload` and `masscategorization`, taken out of the gadget list on 2026-12-30. `Special:Backstage`
 replaces them. **Don't bring them back as they are:** they can run twice, act on the wrong pages and
 run code from page titles.
+
+### utacolle
+
+[`utacolle/`](utacolle) drew the tables of the old Utattemita Collection pages from `data.json` pages. It had been
+switched off in the gadget list for a long time. `Module:Utaodo Collection` replaces it since 2026-12-31.

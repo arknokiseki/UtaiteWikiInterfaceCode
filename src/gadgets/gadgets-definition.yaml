@@ -279,14 +279,6 @@ gadgets:
       resourceLoader:
         default: true
         hidden: true
-    utacolle:
-      commentedOut: true
-      description: "Loads JSON data from wiki pages and renders them as DataTables (currently used on UtaColle table)."
-      code:
-        - UtaColle.ts
-      resourceLoader:
-        default: true
-        hidden: true
     SonglistCRUD:
       description: "List | Table views for {{SonglistTable}} (switcher, reader toolbar) and Add / Edit / Delete controls for editors, reading and writing <Artist>/Songs/songs.json via the MediaWiki API. Bundles SonglistSchema (the songs.json entry shape) and SonglistRenderer (client-side rendering)."
       comment: "Loaded by OnDemand, on pages with a song list."

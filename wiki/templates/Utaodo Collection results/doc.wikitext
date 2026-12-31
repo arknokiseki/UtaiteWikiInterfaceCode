@@ -1,0 +1,21 @@
+{{Documentation/Header}}
+The results of an utaite in [[Utaodo Collection]], newest first. They are found by the Nico Nico account in the infobox and are always up to date.
+<pre>
+{{Utaodo Collection results}}
+{{Utaodo Collection results|Glutamine}}
+</pre>
+
+{| class="wikitable"
+! Parameter !! Description
+|-
+| <code>1</code> || Whose results. Default: the page it is on
+|}
+
+==Good to know==
+* More than 8 results are folded.
+* It shows nothing when there are no results. The preview then says so.
+* Only the singer who uploaded a video gets the result, also for group videos.
+
+==Articles with results, but without this template==
+{{#invoke:Utaodo Collection|missing}}
+<includeonly>[[Category:Templates Used in Main Content]]</includeonly>__NOTOC__

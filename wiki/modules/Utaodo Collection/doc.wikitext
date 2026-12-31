@@ -1,0 +1,11 @@
+The rankings of [[Utaodo Collection]].
+
+* {{T|Utaodo Collection season}} shows a season from its <code>/data.json</code> with <code>season</code>, and saves every place in [[Bucket:Utaodo results]].
+* {{T|Utaodo Collection seasons}} shows all seasons with <code>seasons</code>.
+* {{T|Utaodo Collection results}} shows the results of an article with <code>results</code>. Its documentation lists the articles that don't have it yet with <code>missing</code>.
+
+The look is in [[Template:Utaodo Collection/styles.css]]. The list of seasons is [[Module:Utaodo Collection/seasons]].
+
+==Good to know==
+* Names and titles come from strangers. Always show them through <code>text()</code>.
+* Bucket mixes up names that differ only in upper and lower case, so the module compares page names itself.

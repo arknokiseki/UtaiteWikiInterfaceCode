@@ -36,7 +36,10 @@ mw = {
       return function() i = i + 1; return parts[i] end
     end,
     unstripNoWiki = function(s) return s end,
-    nowiki = function(s) return s end,
+    -- Like Scribunto, but for the few cases that need the start of a line
+    nowiki = function(s)
+      return (s:gsub([==[["&'<=>%[%]{|}]]==], function(c) return '&#' .. c:byte() .. ';' end):gsub('://', '&#58;//'))
+    end,
     encode = function(s)
       return (s:gsub('[<>&"]', { ['<'] = '&lt;', ['>'] = '&gt;', ['&'] = '&amp;', ['"'] = '&quot;' }))
     end,
@@ -50,6 +53,12 @@ mw = {
     lower = string.lower,
   },
   title = {
+    -- Every page exists, unless _PAGES says otherwise: { [name] = title table or false }
+    new = function(name)
+      local known = _PAGES and _PAGES[name]
+      if known == false then return { exists = false, isRedirect = false, prefixedText = name } end
+      return known or { exists = true, isRedirect = false, prefixedText = name }
+    end,
     getCurrentTitle = function()
       return {
         rootText = _TEST_ROOT or 'Test Singer',

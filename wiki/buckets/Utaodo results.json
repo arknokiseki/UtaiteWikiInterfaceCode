@@ -1,0 +1,12 @@
+{
+	"season": { "type": "TEXT" },
+	"ranking": { "type": "TEXT" },
+	"place": { "type": "INTEGER" },
+	"award": { "type": "TEXT" },
+	"tier": { "type": "TEXT", "index": false },
+	"video": { "type": "TEXT", "index": false },
+	"title": { "type": "TEXT", "index": false },
+	"singer": { "type": "TEXT" },
+	"account": { "type": "TEXT" },
+	"article": { "type": "TEXT" }
+}
