@@ -1,4 +1,4 @@
-'''{{tl|ServiceLink}} replaces this template.''' Nothing else uses it any more.
+'''For links, use {{tl|ServiceLink}}.''' This template is still here for [[Module:Views]], which takes the names of the sites from it.
 
 ==Description==
 This is the core template (with [[Help:Extensions|variables]]) for linking song uploads.

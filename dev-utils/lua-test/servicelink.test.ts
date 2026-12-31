@@ -78,8 +78,16 @@ describe('Module:ServiceLink', () => {
     [['other', 'Shop A', 'CD'], { 'http://a.jp/?id': '3' }, '[[File:World.png|16px|link=http://a.jp/?id=3|Shop A]] [http://a.jp/?id=3 Shop A] <small>(CD)</small> '],
     [['amazon', 'X'], { 'gift: MAD': 'KAN' }, '[[File:amazon logo.png|120px|link=http://www.amazon.co.jp/dp/X|class=skin-invert|Amazon]] CHECK'],
     [['actfamily'], { pid: '48' }, ' CHECK'],
+    [['amazon', 'Limited'], { 'B00X?tag': 'foo' }, '[[File:amazon logo.png|120px|link=http://www.amazon.co.jp/dp/B00X?tag=foo|class=skin-invert|Amazon (Limited)]]'],
     // characters that end a link
-    [['00', 'http://a.jp/x y[1]"', 'A'], {}, '[[File:World.png|16px|link=http://a.jp/x%20y%5B1%5D%22|A]] [http://a.jp/x%20y%5B1%5D%22 A] '],
+    [['00', 'http://a.jp/x[1]"', 'A'], {}, '[[File:World.png|16px|link=http://a.jp/x%5B1%5D%22|A]] [http://a.jp/x%5B1%5D%22 A] '],
+    [['00', 'http://a.jp/x', 'Shop [JP]'], {}, '[[File:World.png|16px|link=http://a.jp/x|Shop &#91;JP&#93;]] [http://a.jp/x Shop &#91;JP&#93;] '],
+    [['spotify', 'X Y'], {}, '[[File:spotify logo.png|120px|link=https://open.spotify.com/intl-ja/album/X%20Y|Spotify]]'],
+    // addresses as people paste them
+    [['grep', 'http://a.jp/x Grep'], {}, '[[File:World.png|16px|link=http://a.jp/x|grep]] [http://a.jp/x grep] '],
+    [['comiczin', '[http://a.jp/?id=1]'], {}, '[[File:World.png|16px|link=http://a.jp/?id=1|comiczin]] [http://a.jp/?id=1 comiczin] '],
+    [['comiczin'], { '[http://a.jp/?id': '1' }, '[[File:World.png|16px|link=http://a.jp/?id=1|comiczin]] [http://a.jp/?id=1 comiczin] '],
+    [['Amazon', 'www.amazon.com/dp/1'], {}, '[[File:amazon logo.png|120px|link=https://www.amazon.com/dp/1|class=skin-invert|Amazon]]'],
     // everything in the first parameter
     [['https://buzzg.booth.pm/items/1'], {}, '[[File:World.png|16px|link=https://buzzg.booth.pm/items/1|buzzg.booth.pm]] [https://buzzg.booth.pm/items/1 buzzg.booth.pm] '],
     [['[http://a.jp Shinseido]'], {}, '[http://a.jp Shinseido] '],

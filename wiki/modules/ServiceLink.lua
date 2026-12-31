@@ -18,14 +18,19 @@ local GLOBE = 'World.png'
 local STYLES = { logo = true, icon = true, text = true }
 
 -- Characters that would end the address inside a link
-local ENCODED = { [' '] = '%20', ['"'] = '%22', ['<'] = '%3C', ['>'] = '%3E', ['['] = '%5B', [']'] = '%5D' }
+local ENCODED = { ['"'] = '%22', ['<'] = '%3C', ['>'] = '%3E', ['['] = '%5B', [']'] = '%5D' }
 
 local function trim(s)
 	return mw.text.trim(tostring(s or ''))
 end
 
-local function isAddress(s)
-	return s:find('^[hH][tT][tT][pP][sS]?://') ~= nil or s:find('^//') ~= nil
+--- The address in a value, or nil for an ID. Also takes "www.example.com",
+--- "[http://example.com]" and an address with words after it.
+local function address(s)
+	local inner = s:match('^%[(.-)%]?$') or s
+	if inner:find('^[wW][wW][wW]%.') then inner = 'https://' .. inner end
+	if inner:find('^[hH][tT][tT][pP][sS]?://') or inner:find('^//') then return inner:match('^%S+') end
+	return nil
 end
 
 --- The domain of an address, as a name for readers.
@@ -46,7 +51,7 @@ end
 --- The address and the name for booth, where the third parameter is the store.
 local function booth(site, id, store)
 	local name = store ~= '' and store .. "'s Booth" or site.name
-	if isAddress(id) then return id, name end
+	if address(id) then return address(id), name end
 	if store == '' then return id ~= '' and 'https://booth.pm/en/items/' .. id or nil, name end
 	local front = string.format(site.url, store)
 	return id ~= '' and front .. '/items/' .. id or front, name
@@ -65,10 +70,10 @@ function p._read(args, index)
 		local name = trim(key)
 		if type(key) == 'string' and name ~= 'style' then
 			local whole = name .. '=' .. trim(value)
-			if isAddress(name) then
-				id, third, fourth = whole, trim(args[2]), trim(args[3])
-			elseif code == '' and name:find('^%[') then
+			if code == '' and name:find('^%[') then
 				code = whole
+			elseif address(name) or name:find('^[^%s%[]+%?%S*$') then
+				id, third, fourth = whole, trim(args[2]), trim(args[3])
 			else
 				check = true
 			end
@@ -77,8 +82,8 @@ function p._read(args, index)
 
 	if code:find('^%[') then return { raw = code } end
 	-- An address without a site
-	if isAddress(code) then id, third, fourth, code = code, id, third, '00' end
-	if code == '' and isAddress(id) then code = '00' end
+	if address(code) then id, third, fourth, code = code, id, third, '00' end
+	if code == '' and address(id) then code = '00' end
 
 	local site = index[code:lower()]
 	local link = { site = site, style = STYLES[style] and style or 'logo', check = check }
@@ -89,13 +94,13 @@ function p._read(args, index)
 		if not link.url then link.name = nil end
 	elseif id ~= '' and code ~= '' then
 		if site and site.key == '00' then
-			link.name = third ~= '' and third or domain(id)
+			link.name = third ~= '' and third or domain(address(id) or id)
 		else
 			link.name = site and site.name or code
 			notes = { third, fourth }
 		end
-		if isAddress(id) then
-			link.url = id
+		if address(id) then
+			link.url = address(id)
 		elseif site and site.key ~= '00' then
 			link.url = string.format(site.url, id)
 		else
@@ -104,7 +109,9 @@ function p._read(args, index)
 	end
 
 	if not link.name then return check and { check = true } or nil end
-	link.url = link.url and link.url:gsub('[ "<>%[%]]', ENCODED) or nil
+	link.url = link.url and link.url:gsub('%s', '%%20'):gsub('["<>%[%]]', ENCODED) or nil
+	-- Brackets in a name would end the link around it
+	link.name = link.name:gsub('%[', '&#91;'):gsub('%]', '&#93;')
 	local shown = {}
 	for _, note in ipairs(notes) do
 		if note ~= '' then shown[#shown + 1] = note end

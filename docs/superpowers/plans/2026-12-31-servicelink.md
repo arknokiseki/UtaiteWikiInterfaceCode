@@ -235,6 +235,6 @@ Run this before the `code` step goes live: afterwards live no longer has the old
 - [ ] **Step 3: `--step=styles --write`.** Check `Hanatan/Songs`: looks the same.
 - [ ] **Step 4: `--step=redirects --write`,** then `--step=docs --write`. Check `Nodoame` (logos), `Hanatan/Songs` (still icons), `Category:Hexenring` (icon and name) and `Template:Ll/doc` (unchanged).
 - [ ] **Step 5:** When the job queue has worked through the pages, look at `Category:Service links to check` and report its size.
-- [ ] **Step 6:** Tell the user that nothing uses `Template:External` any more, so they can delete it, and note the result in the spec.
+- [ ] **Step 6:** Note the result in the spec. `Template:External` stays, `Module:Views` uses it.
 
 If something is wrong after step 4, save the old text of the four templates again (`git show 723b0a3:wiki/templates/Sl.wikitext`): the pages go back to what they were.

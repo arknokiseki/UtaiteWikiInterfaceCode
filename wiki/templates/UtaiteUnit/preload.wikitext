@@ -58,7 +58,7 @@
 |crossfadeyt = ytvideoid
 |noshops=false|<!--if nostreams field sets to false, you need to fill jpshops (for jp only shops) and/or shops (for international shops) field below!-->
 |nostreams=true|<!--if nostreams field sets to false, you need to fill streams field below!-->
-|jpshops ={{ServiceLink|animate|1234567|15th Anniversary Edition w/ Bonus: bonus here if exist}}{{ServiceLink|amazon|B0DFX12YZA|15th Anniversary Edition w/ Bonus: bonus here if exist}}<!--find out more available outlet on https://utaite.fandom.com/wiki/Template:ServiceLink!-->
+|jpshops ={{ServiceLink|animate|1234567|15th Anniversary Edition w/ Bonus: bonus here if exist}}{{ServiceLink|amazon|B0DFX12YZA|15th Anniversary Edition w/ Bonus: bonus here if exist}}<!--find out more available outlet on https://utaite.wiki/wiki/Template:ServiceLink-->
 |shops = {{ServiceLink|cdjapan|LGIN-1234|15th Anniversary Edition}}{{ServiceLink|tower|1234567|15th Anniversary Edition w/ Bonus: bonus here if exist}}
 |streams = <!--{{ServiceLink|spotify|2JSmvoJYQOrHaPJkhMpLxf}}-->
 |spotifyalbumid = <!--2JSmvoJYQOrHaPJkhMpLxf-->
@@ -196,7 +196,7 @@ __notoc__
 |crossfadeyt = ytvideoid
 |noshops=false|<!--if nostreams field sets to false, you need to fill jpshops (for jp only shops) and/or shops (for international shops) field below!-->
 |nostreams=true|<!--if nostreams field sets to false, you need to fill streams field below!-->
-|jpshops ={{ServiceLink|animate|1234567|15th Anniversary Edition w/ Bonus: bonus here if exist}}{{ServiceLink|amazon|B0DFX12YZA|15th Anniversary Edition w/ Bonus: bonus here if exist}}<!--find out more available outlet on https://utaite.fandom.com/wiki/Template:ServiceLink!-->
+|jpshops ={{ServiceLink|animate|1234567|15th Anniversary Edition w/ Bonus: bonus here if exist}}{{ServiceLink|amazon|B0DFX12YZA|15th Anniversary Edition w/ Bonus: bonus here if exist}}<!--find out more available outlet on https://utaite.wiki/wiki/Template:ServiceLink-->
 |shops = {{ServiceLink|cdjapan|LGIN-1234|15th Anniversary Edition}}{{ServiceLink|tower|1234567|15th Anniversary Edition w/ Bonus: bonus here if exist}}
 |streams = <!--{{ServiceLink|spotify|2JSmvoJYQOrHaPJkhMpLxf}}-->
 |spotifyalbumid = <!--2JSmvoJYQOrHaPJkhMpLxf-->

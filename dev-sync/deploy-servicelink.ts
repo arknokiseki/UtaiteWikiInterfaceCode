@@ -54,6 +54,11 @@ const STYLES: { templates: string[]; style: 'icon' | 'text'; pages: string[] }[]
   { templates: ['LL'], style: 'text', pages: ['Category:Hexenring', 'Amatsuki/Songs/Original/Heartful Edge'] },
 ];
 
+/** Links with a typing mistake that the old templates hid: they would lead to the wrong shop. */
+const FIXES: { page: string; from: RegExp; to: string }[] = [
+  { page: 'Dasoku/Discography', from: /(\{\{sl\|three\|\d+)(\{\{sl\|amazon\|\w+\}\})\}\}/g, to: '$1}}$2' },
+];
+
 const clean = (s: string) => s.replace(/\r/g, '').trimEnd();
 function base(file: string): string | null {
   try {
@@ -72,8 +77,11 @@ const bot = await Mwn.init({
   password: process.env.BOT_PASSWORD, userAgent: process.env.BOT_USERAGENT, silent: true,
 });
 console.log(`${WRITE ? 'Saving to' : 'Dry run on'} ${new URL(process.env.WIKI_API_URL!).host}`);
+/** When the version we read was saved: with it the wiki refuses to overwrite a newer one. */
+const readAt: Record<string, string | undefined> = {};
 const read = async (page: string): Promise<string | null> => {
   const r = await bot.read(page, { redirects: false });
+  readAt[page] = r.revisions?.[0]?.timestamp;
   return r.missing ? null : r.revisions?.[0]?.content ?? null;
 };
 
@@ -99,8 +107,23 @@ if (step === 'styles') {
     }
   }
   console.log(`${links} links`);
+  for (const { page, from, to } of FIXES) {
+    const old = await read(page);
+    const wrong = old?.match(from) ?? [];
+    for (const w of wrong) console.log(`fix      ${page}: ${w} → ${w.replace(from, to)}`);
+    if (WRITE && wrong.length) {
+      await bot.edit(page, (rev) => ({ text: rev.content.replace(from, to), summary: 'Missing braces in shop links', minor: true }));
+      console.log(`saved    ${page}`);
+    }
+  }
 } else {
   const { pages, summary } = STEPS[step!];
+  // Old names that lead to a template that isn't there would break every link
+  if (step === 'redirects') {
+    for (const [page, file] of STEPS.code.pages) {
+      if (clean(await read(page) ?? '') !== clean(readFileSync(file, 'utf8'))) throw new Error(`${page} isn't published yet: run --step=code first`);
+    }
+  }
   for (const [page, file] of pages) {
     const text = readFileSync(file, 'utf8');
     const live = await read(page);
@@ -114,7 +137,7 @@ if (step === 'styles') {
       process.exitCode = 1;
       break;
     }
-    const r = await bot.save(page, text, summary);
+    const r = await bot.save(page, text, summary, readAt[page] ? { basetimestamp: readAt[page] } : { createonly: true });
     console.log(`saved    ${page} → ${r.newrevid}`);
   }
 }
