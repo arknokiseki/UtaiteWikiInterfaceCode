@@ -65,8 +65,8 @@ return {
 		-- Music
 		{ key = 'amazonmusic', name = 'Amazon Music', kind = 'music', url = 'https://music.amazon.com/albums/%s', invert = true },
 		{ key = 'amazonmusicjp', name = 'Amazon Music JP', kind = 'music', url = 'https://music.amazon.co.jp/albums/%s', invert = true },
-		{ key = 'awa', name = 'AWA', kind = 'music', url = 'https://s.awa.fm/album/%s', invert = true },
-		{ key = 'awa-track', name = 'AWA', kind = 'music', url = 'https://s.awa.fm/track/%s', logo = 'awa logo.png', icon = 'awa.png', invert = true },
+		{ key = 'awa', name = 'AWA', kind = 'music', url = 'https://s.awa.fm/album/%s', logo = 'awa logo.svg', invert = true },
+		{ key = 'awa-track', name = 'AWA', kind = 'music', url = 'https://s.awa.fm/track/%s', logo = 'awa logo.svg', icon = 'awa.png', invert = true },
 		{ key = 'youtubemusic', name = 'YouTube Music', kind = 'music', url = 'https://music.youtube.com/playlist?list=%s' },
 		{ key = 'linemusic', name = 'Line Music', kind = 'music', url = 'https://music.line.me/webapp/album/%s', icon = false },
 		{ key = 'rakutenmusic', name = 'Rakuten Music', kind = 'music', url = 'https://music.rakuten.co.jp/link/album/%s', icon = false },
