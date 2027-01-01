@@ -1213,6 +1213,20 @@ aside.portable-infobox.pi-theme-utaite-infobox {
 /* ==========================================================================
    Template:ServiceLink
    ========================================================================== */
+/* Editors write the links without a space between them */
+.service-logo img,
+img.service-logo {
+  margin: 4px 10px 4px 0;
+}
+
+/* Dark brand colors on a dark page: brighter, but not inverted */
+.uw-dark({
+  .logo-bright img,
+  img.logo-bright {
+    filter: brightness(1.5) contrast(0.75) brightness(1.35);
+  }
+});
+
 /* A white logo on a light page: the other way round of Citizen's .skin-invert */
 .uw-light({
   .logo-white img,

@@ -13,6 +13,7 @@
 --           so the link shows a globe
 --   invert  the logo is dark: turn it light in the dark themes
 --   white   the logo is white: turn it dark in the light theme
+--   bright  the logo has dark colors: make them brighter in the dark themes
 --   closed  the site is gone: the logo stays, without a link, and the old address shows
 --           on hover. Works for every link to its domain, whatever the code
 --   names   other codes for the same site, in lower case
@@ -35,7 +36,7 @@ return {
 		{ key = 'chrono store', name = 'Chrono▷◀Reverse Official Store', kind = 'shop', url = 'https://shop.chronoreverse.com/products/%s', icon = false },
 		{ key = 'booth', name = 'Booth', kind = 'shop', url = 'https://%s.booth.pm' },
 		{ key = 'sofmap', name = 'sofmap', kind = 'shop', url = 'https://www.sofmap.com/product_detail.aspx?sku=%s', icon = false },
-		{ key = 'animate', name = 'Animate', kind = 'shop', url = 'http://www.animate-onlineshop.jp/pd/%s/' },
+		{ key = 'animate', name = 'Animate', kind = 'shop', url = 'http://www.animate-onlineshop.jp/pd/%s/', bright = true },
 		{ key = 'animate-intl', name = 'Animate International', kind = 'shop', url = 'https://www.animate.shop/products/%s' },
 		{ key = 'cdjapan', name = 'CDJapan', kind = 'shop', url = 'http://www.cdjapan.co.jp/product/%s', invert = true },
 		{ key = 'nicochokuhan', name = 'Nicochokuhan', kind = 'shop', url = 'http://chokuhan.nicovideo.jp/products/detail/%s', logo = false, closed = true },
@@ -52,11 +53,11 @@ return {
 		{ key = 'tsutaya', name = 'Tsutaya', kind = 'shop', url = 'http://shop.tsutaya.co.jp/cd/product.html?janCd=%s', closed = true, invert = true },
 		{ key = 'gamers', name = 'Gamers', kind = 'shop', url = 'https://www.gamers.co.jp/pd/%s' },
 		{ key = 'gamers2', name = 'Gamers', kind = 'shop', url = 'http://www.gamers-onlineshop.jp/pd/%s', logo = 'gamers logo.png', icon = 'gamers.png' },
-		{ key = 'rakuten', name = 'Rakuten', kind = 'shop', url = 'http://books.rakuten.co.jp/rb/%s' },
+		{ key = 'rakuten', name = 'Rakuten', kind = 'shop', url = 'http://books.rakuten.co.jp/rb/%s', bright = true },
 		{ key = 'actfamily', name = 'act family', kind = 'shop', url = 'http://actfamily.shop-pro.jp/?pid=%s', closed = true },
 		{ key = 'joysound', name = 'JOYSOUND SHOPPING MALL', kind = 'shop', url = 'http://mstore.utasuki.jp/utasuki/%s/goods/goods_detail.html', closed = true },
-		{ key = '7net2', name = '7 net shopping', kind = 'shop', url = 'http://www.7netshopping.jp/cd/detail/-/accd/%s', logo = '7net logo.png', icon = '7net.png' },
-		{ key = '7net', name = '7 net shopping', kind = 'shop', url = 'https://7net.omni7.jp/detail/%s' },
+		{ key = '7net2', name = '7 net shopping', kind = 'shop', url = 'http://www.7netshopping.jp/cd/detail/-/accd/%s', logo = '7net logo.png', icon = '7net.png', bright = true },
+		{ key = '7net', name = '7 net shopping', kind = 'shop', url = 'https://7net.omni7.jp/detail/%s', bright = true },
 		{ key = 'akibaoo', name = 'Akibaoo', kind = 'shop', url = 'http://www.akibaoo.com/c/item/%s' },
 		{ key = 'due', name = 'd-ue', kind = 'shop', url = 'http://d-ue.jp/item/%s' },
 		{ key = 'vvstore', name = 'Village Vanguard Online Store', kind = 'shop', url = 'https://vvstore.jp/products/detail/%s' },
@@ -67,11 +68,11 @@ return {
 		{ key = 'amazonmusicjp', name = 'Amazon Music JP', kind = 'music', url = 'https://music.amazon.co.jp/albums/%s', invert = true },
 		{ key = 'awa', name = 'AWA', kind = 'music', url = 'https://s.awa.fm/album/%s', logo = 'awa logo.svg', invert = true },
 		{ key = 'awa-track', name = 'AWA', kind = 'music', url = 'https://s.awa.fm/track/%s', logo = 'awa logo.svg', icon = 'awa.png', invert = true },
-		{ key = 'youtubemusic', name = 'YouTube Music', kind = 'music', url = 'https://music.youtube.com/playlist?list=%s' },
-		{ key = 'linemusic', name = 'Line Music', kind = 'music', url = 'https://music.line.me/webapp/album/%s', icon = false },
+		{ key = 'youtubemusic', name = 'YouTube Music', kind = 'music', url = 'https://music.youtube.com/playlist?list=%s', invert = true },
+		{ key = 'linemusic', name = 'Line Music', kind = 'music', url = 'https://music.line.me/webapp/album/%s', icon = false, logo = 'line music logo.svg' },
 		{ key = 'rakutenmusic', name = 'Rakuten Music', kind = 'music', url = 'https://music.rakuten.co.jp/link/album/%s', icon = false },
-		{ key = 'itunes', name = 'iTunes', kind = 'music', url = 'https://itunes.apple.com/jp/album/%s' },
-		{ key = 'itunesjp', name = 'iTunes', kind = 'music', url = 'https://music.apple.com/jp/album/%s' },
+		{ key = 'itunes', name = 'iTunes', kind = 'music', url = 'https://itunes.apple.com/jp/album/%s', logo = 'itunes badge.png' },
+		{ key = 'itunesjp', name = 'iTunes', kind = 'music', url = 'https://music.apple.com/jp/album/%s', logo = 'itunes badge.png' },
 		{ key = 'spotify', name = 'Spotify', kind = 'music', url = 'https://open.spotify.com/intl-ja/album/%s' },
 		{ key = 'spotify-track', name = 'Spotify', kind = 'music', url = 'https://open.spotify.com/intl-ja/track/%s', logo = 'spotify logo.png', names = { 'sp' } },
 		{ key = 'mora', name = 'mora', kind = 'music', url = 'https://mora.jp/package/%s', invert = true },

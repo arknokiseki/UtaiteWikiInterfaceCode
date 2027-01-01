@@ -49,12 +49,12 @@ describe('Module:ServiceLink', () => {
 
   it.each<[string[], Record<string, string>, string]>([
     // logo
-    [['spotify', 'X'], {}, '[[File:spotify logo.png|120px|link=https://open.spotify.com/intl-ja/album/X|Spotify]]'],
-    [['Spotify ', ' X'], {}, '[[File:spotify logo.png|120px|link=https://open.spotify.com/intl-ja/album/X|Spotify]]'],
-    [['amazon', 'X', 'Type A'], {}, '[[File:amazon logo.png|120px|link=http://www.amazon.co.jp/dp/X|class=skin-invert|Amazon (Type A)]]'],
-    [['fasic', 'X', '', 'JP'], {}, '[[File:fasic logo.png|120px|link=http://shop.fasic.jp/?pid=X|Fasic (JP)]]'],
-    [['fasic', 'X', 'CD', 'JP'], { style: 'big' }, '[[File:fasic logo.png|120px|link=http://shop.fasic.jp/?pid=X|Fasic (CD, JP)]]'],
-    [['toranoana2', 'X'], {}, '[[File:toranoana logo.png|120px|link=http://www.toranoana.jp/mailorder/article/X.html|Toranoana]]'],
+    [['spotify', 'X'], {}, '[[File:spotify logo.png|160x32px|link=https://open.spotify.com/intl-ja/album/X|class=service-logo|Spotify]]'],
+    [['Spotify ', ' X'], {}, '[[File:spotify logo.png|160x32px|link=https://open.spotify.com/intl-ja/album/X|class=service-logo|Spotify]]'],
+    [['amazon', 'X', 'Type A'], {}, '[[File:amazon logo.png|160x32px|link=http://www.amazon.co.jp/dp/X|class=service-logo skin-invert|Amazon (Type A)]]'],
+    [['fasic', 'X', '', 'JP'], {}, '[[File:fasic logo.png|160x32px|link=http://shop.fasic.jp/?pid=X|class=service-logo|Fasic (JP)]]'],
+    [['fasic', 'X', 'CD', 'JP'], { style: 'big' }, '[[File:fasic logo.png|160x32px|link=http://shop.fasic.jp/?pid=X|class=service-logo|Fasic (CD, JP)]]'],
+    [['toranoana2', 'X'], {}, '[[File:toranoana logo.png|160x32px|link=http://www.toranoana.jp/mailorder/article/X.html|class=service-logo|Toranoana]]'],
     // icon
     [['spotify-track', 'X'], { style: 'icon' }, '[[File:spotify-track.png|12px|link=https://open.spotify.com/intl-ja/track/X|Spotify]]&nbsp;'],
     [['amiami', 'X'], { style: 'Icon' }, '[[File:World.png|12px|link=https://www.amiami.jp/top/detail/detail?gcode=X|amiami]]&nbsp;'],
@@ -65,39 +65,40 @@ describe('Module:ServiceLink', () => {
     [['00', 'http://a.jp/x', 'Shop A', 'CD'], {}, '[[File:World.png|16px|link=http://a.jp/x|Shop A]] [http://a.jp/x Shop A] <small>(CD)</small> '],
     [['other shop', 'http://www.a.jp/x'], {}, '[[File:World.png|16px|link=http://www.a.jp/x|a.jp]] [http://www.a.jp/x a.jp] '],
     [['VoxWave', 'http://a.fr/x', 'CD'], { style: 'icon' }, '[[File:World.png|12px|link=http://a.fr/x|VoxWave (CD)]]&nbsp;'],
-    [['Amazon', 'http://www.amazon.de/dp/X'], {}, '[[File:amazon logo.png|120px|link=http://www.amazon.de/dp/X|class=skin-invert|Amazon]]'],
+    [['Amazon', 'http://www.amazon.de/dp/X'], {}, '[[File:amazon logo.png|160x32px|link=http://www.amazon.de/dp/X|class=service-logo skin-invert|Amazon]]'],
     [['comiczin', '123'], {}, '[[File:World.png|16px|link=|comiczin]] comiczin  CHECK'],
     [['other', '123'], {}, '[[File:World.png|16px|link=|123]] 123  CHECK'],
     // booth
-    [['booth', '1', 'relu', 'DL'], {}, "[[File:booth logo.png|120px|link=https://relu.booth.pm/items/1|relu's Booth (DL)]]"],
-    [['booth', '1'], {}, '[[File:booth logo.png|120px|link=https://booth.pm/en/items/1|Booth]]'],
+    [['booth', '1', 'relu', 'DL'], {}, "[[File:booth logo.png|160x32px|link=https://relu.booth.pm/items/1|class=service-logo|relu's Booth (DL)]]"],
+    [['booth', '1'], {}, '[[File:booth logo.png|160x32px|link=https://booth.pm/en/items/1|class=service-logo|Booth]]'],
     [['booth', '', 'relu', 'JP'], { style: 'icon' }, "[[File:booth.png|12px|link=https://relu.booth.pm|relu's Booth (JP)]]&nbsp;"],
-    [['BOOTH', 'https://booth.pm/ja/items/1', '', 'JP'], {}, '[[File:booth logo.png|120px|link=https://booth.pm/ja/items/1|Booth (JP)]]'],
+    [['BOOTH', 'https://booth.pm/ja/items/1', '', 'JP'], {}, '[[File:booth logo.png|160x32px|link=https://booth.pm/ja/items/1|class=service-logo|Booth (JP)]]'],
     // = in the values: MediaWiki gives these as named parameters
     [['smapa', '', 'JP'], { 'http://smapa.jp/?pid': '35' }, '[[File:World.png|16px|link=http://smapa.jp/?pid=35|smapa]] [http://smapa.jp/?pid=35 smapa] <small>(JP)</small> '],
     [['smapa', 'JP'], { 'http://smapa.jp/?pid': '35' }, '[[File:World.png|16px|link=http://smapa.jp/?pid=35|smapa]] [http://smapa.jp/?pid=35 smapa] <small>(JP)</small> '],
     [['other', 'Shop A', 'CD'], { 'http://a.jp/?id': '3' }, '[[File:World.png|16px|link=http://a.jp/?id=3|Shop A]] [http://a.jp/?id=3 Shop A] <small>(CD)</small> '],
-    [['amazon', 'X'], { 'gift: MAD': 'KAN' }, '[[File:amazon logo.png|120px|link=http://www.amazon.co.jp/dp/X|class=skin-invert|Amazon]] CHECK'],
+    [['amazon', 'X'], { 'gift: MAD': 'KAN' }, '[[File:amazon logo.png|160x32px|link=http://www.amazon.co.jp/dp/X|class=service-logo skin-invert|Amazon]] CHECK'],
     [['actfamily'], { pid: '48' }, ' CHECK'],
-    [['amazon', 'Limited'], { 'B00X?tag': 'foo' }, '[[File:amazon logo.png|120px|link=http://www.amazon.co.jp/dp/B00X?tag=foo|class=skin-invert|Amazon (Limited)]]'],
+    [['amazon', 'Limited'], { 'B00X?tag': 'foo' }, '[[File:amazon logo.png|160x32px|link=http://www.amazon.co.jp/dp/B00X?tag=foo|class=service-logo skin-invert|Amazon (Limited)]]'],
     // closed sites: no link, the old address on hover
-    [['three', '1', 'CD'], {}, '[[File:three logo.png|120px|link=|THREE! (CD), closed. Old link: http&#58;//www.lagoa.jp/shopdetail/1]]'],
+    [['three', '1', 'CD'], {}, '[[File:three logo.png|160x32px|link=|class=service-logo|THREE! (CD), closed. Old link: http&#58;//www.lagoa.jp/shopdetail/1]]'],
     [['three', '1'], { style: 'icon' }, '[[File:three.png|12px|link=|THREE!, closed. Old link: http&#58;//www.lagoa.jp/shopdetail/1]]&nbsp;'],
     [['tm', '1', 'a "b"'], {}, '[[File:tm.png|16px|link=|TmBox (a "b"), closed. Old link: http&#58;//tmbox.net/pl/1]] '
       + '<abbr title="TmBox (a &quot;b&quot;), closed. Old link: http&#58;//tmbox.net/pl/1">TmBox</abbr> <small>(a "b")</small> '],
     [['other shop', 'http://Bunkyodojoy.com/x', 'Shop'], { style: 'icon' }, '[[File:World.png|12px|link=|Shop, closed. Old link: http&#58;//Bunkyodojoy.com/x]]&nbsp;'],
-    [['three', 'https://web.archive.org/web/2015/http://www.lagoa.jp/1'], {}, '[[File:three logo.png|120px|link=https://web.archive.org/web/2015/http://www.lagoa.jp/1|THREE!]]'],
+    [['three', 'https://web.archive.org/web/2015/http://www.lagoa.jp/1'], {}, '[[File:three logo.png|160x32px|link=https://web.archive.org/web/2015/http://www.lagoa.jp/1|class=service-logo|THREE!]]'],
     // a white logo
-    [['stapola', 'X'], {}, '[[File:stapola logo.png|120px|link=https://shop.starpola.com/products/X|class=logo-white|Starlight PolaRis Official Store]]'],
+    [['stapola', 'X'], {}, '[[File:stapola logo.png|160x32px|link=https://shop.starpola.com/products/X|class=service-logo logo-white|Starlight PolaRis Official Store]]'],
+    [['7net', 'X'], {}, '[[File:7net logo.png|160x32px|link=https://7net.omni7.jp/detail/X|class=service-logo logo-bright|7 net shopping]]'],
     // characters that end a link
     [['00', 'http://a.jp/x[1]"', 'A'], {}, '[[File:World.png|16px|link=http://a.jp/x%5B1%5D%22|A]] [http://a.jp/x%5B1%5D%22 A] '],
     [['00', 'http://a.jp/x', 'Shop [JP]'], {}, '[[File:World.png|16px|link=http://a.jp/x|Shop &#91;JP&#93;]] [http://a.jp/x Shop &#91;JP&#93;] '],
-    [['spotify', 'X Y'], {}, '[[File:spotify logo.png|120px|link=https://open.spotify.com/intl-ja/album/X%20Y|Spotify]]'],
+    [['spotify', 'X Y'], {}, '[[File:spotify logo.png|160x32px|link=https://open.spotify.com/intl-ja/album/X%20Y|class=service-logo|Spotify]]'],
     // addresses as people paste them
     [['grep', 'http://a.jp/x Grep'], {}, '[[File:World.png|16px|link=http://a.jp/x|grep]] [http://a.jp/x grep] '],
     [['comiczin', '[http://a.jp/?id=1]'], {}, '[[File:World.png|16px|link=http://a.jp/?id=1|comiczin]] [http://a.jp/?id=1 comiczin] '],
     [['comiczin'], { '[http://a.jp/?id': '1' }, '[[File:World.png|16px|link=http://a.jp/?id=1|comiczin]] [http://a.jp/?id=1 comiczin] '],
-    [['Amazon', 'www.amazon.com/dp/1'], {}, '[[File:amazon logo.png|120px|link=https://www.amazon.com/dp/1|class=skin-invert|Amazon]]'],
+    [['Amazon', 'www.amazon.com/dp/1'], {}, '[[File:amazon logo.png|160x32px|link=https://www.amazon.com/dp/1|class=service-logo skin-invert|Amazon]]'],
     // everything in the first parameter
     [['https://buzzg.booth.pm/items/1'], {}, '[[File:World.png|16px|link=https://buzzg.booth.pm/items/1|buzzg.booth.pm]] [https://buzzg.booth.pm/items/1 buzzg.booth.pm] '],
     [['[http://a.jp Shinseido]'], {}, '[http://a.jp Shinseido] '],

@@ -101,7 +101,7 @@ describe('Module:Album track collection', () => {
       'Module:ServiceLink': 'wiki/modules/ServiceLink.lua', 'Module:ServiceLink/sites': 'wiki/modules/ServiceLink/sites.lua',
     } });
     const link = 'link=https://open.spotify.com/intl-ja/track/1|Spotify]]';
-    const logo = `[[File:spotify logo.png|120px|${link}`;
+    const logo = `[[File:spotify logo.png|160x32px|${link.replace('|', '|class=service-logo|')}`;
     const icon = `Single [[File:spotify-track.png|12px|${link}&nbsp;`;
     const named = luaTable({ t1title: 'A', t1info: `Single ${logo}` });
     expect(wiki.eval(`M._collectTracks(${named})[1].info`)).toBe(icon);

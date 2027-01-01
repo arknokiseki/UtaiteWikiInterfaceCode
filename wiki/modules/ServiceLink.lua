@@ -15,6 +15,8 @@ local p = {}
 local SITES = 'Module:ServiceLink/sites'
 local CHECK = '[[Category:Service links to check]]'
 local GLOBE = 'World.png'
+-- All logos are 32px high, except very wide ones, which stop at 160px
+local LOGO = '|160x32px|link='
 local STYLES = { logo = true, icon = true, text = true }
 
 -- Characters that would end the address inside a link
@@ -134,12 +136,15 @@ local function iconFile(site)
 	return site.icon or site.key .. '.png'
 end
 
---- The class that keeps a logo of one dark or white colour readable in every theme.
+--- The classes of a logo. service-logo puts space around it (citizen-templates.less).
+-- The others keep a logo of one dark or white colour readable in every theme.
 -- skin-invert: Citizen applies invert(1) hue-rotate(180deg) in the dark themes only, so
 -- a dark wordmark turns light while the accent colour keeps its hue. logo-white is the
--- same in the light theme, from citizen-templates.less.
+-- same in the light theme, and logo-bright keeps the colours but makes them brighter in
+-- the dark themes. Both are in citizen-templates.less.
 local function logoClass(site)
-	return site.invert and '|class=skin-invert' or site.white and '|class=logo-white' or ''
+	return '|class=service-logo' .. (site.invert and ' skin-invert' or site.white and ' logo-white'
+		or site.bright and ' logo-bright' or '')
 end
 
 local function icon(site, url, hover)
@@ -160,7 +165,7 @@ function p._draw(link)
 
 	local logo = link.style == 'logo' and logoFile(site)
 	if logo then
-		return string.format('[[File:%s|120px|link=%s%s|%s]]', logo, url, logoClass(site), hover)
+		return '[[File:' .. logo .. LOGO .. url .. logoClass(site) .. '|' .. hover .. ']]'
 	end
 	if link.style == 'icon' then
 		return icon(site, url, hover)
@@ -176,7 +181,7 @@ end
 --- Turns the logos that _draw made into small icons. For places where a logo is
 -- always too big: a template can't see that it is used inside a track of an album.
 function p._logosToIcons(text)
-	if not text:find('|120px|link=', 1, true) then return text end
+	if not text:find(LOGO, 1, true) then return text end
 	-- Some sites share a logo, such as Spotify's albums and tracks: the address tells which
 	local function find(file, url)
 		local first
@@ -189,10 +194,10 @@ function p._logosToIcons(text)
 		end
 		return first
 	end
-	return (text:gsub('%[%[File:([^|%]]+)|120px|link=([^|%]]*)([^%]]*)%]%]', function(file, url, rest)
+	return (text:gsub('%[%[File:([^|%]]+)' .. LOGO .. '([^|%]]*)([^%]]*)%]%]', function(file, url, rest)
 		local site = find(file, url)
 		if not site then return nil end
-		return icon(site, url, (rest:gsub('^|class=[%w%-]+', ''):gsub('^|', '')))
+		return icon(site, url, (rest:gsub('^|class=[%w%- ]+', ''):gsub('^|', '')))
 	end))
 end
 
@@ -217,7 +222,7 @@ function p.sites(frame)
 			local logo = logoFile(site)
 			rows[#rows + 1] = string.format('| %s || %s || %s || %s || [[File:%s|16px|link=]]',
 				table.concat(codes, ', '), site.name .. (site.closed and ' (closed)' or ''), mw.text.nowiki(address),
-				logo and '[[File:' .. logo .. '|120px|link=' .. logoClass(site) .. ']]' or '–',
+				logo and '[[File:' .. logo .. LOGO .. logoClass(site) .. ']]' or '–',
 				iconFile(site))
 		end
 	end

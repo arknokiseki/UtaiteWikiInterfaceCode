@@ -144,7 +144,7 @@ end
 
 --- Links to other sites are logos in an album card, but small icons beside a track.
 local function withIcons(info)
-  if not info:find('|120px|link=', 1, true) then return info end
+  if not info:find('px|link=', 1, true) then return info end
   return require('Module:ServiceLink')._logosToIcons(info)
 end
 
