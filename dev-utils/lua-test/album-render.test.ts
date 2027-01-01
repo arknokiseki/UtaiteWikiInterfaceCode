@@ -52,6 +52,15 @@ describe('Module:Album tracklist rendering', () => {
     expect(render(t).match(/<table/g)).toHaveLength(2);
   });
 
+  it('names the tracks without a group, so that no heading is blank', () => {
+    const labels = (groups: string[]) => {
+      const t = tracks(groups.map((group, i) => ({ title: 'A', n: String(i + 1), group })));
+      return [...render(t).matchAll(/section-label">([^<]*)</g)].map((match) => match[1]);
+    };
+    expect(labels(['', 'Bonus CD'])).toEqual(['Main tracks', 'Bonus CD']);
+    expect(labels(['Disc 1', ''])).toEqual(['Disc 1', 'Other tracks']);
+  });
+
   it('never puts a section header inside a table body', () => {
     const t = tracks([
       { title: 'A', n: '1', group: 'Disc 1' },

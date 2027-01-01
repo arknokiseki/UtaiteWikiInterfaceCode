@@ -115,7 +115,7 @@ Tracks are numbered parameters: <code>t1&hellip;</code> for track 1, <code>t2&he
 |-
 | t''N''otherprod || Other production credits, shown under the title || <code>Bass: Name · Mix: Name</code>
 |-
-| t''N''group || Disc or edition the track belongs to. Consecutive tracks with the same group become a titled section (e.g. a bonus DVD) || <code>Bonus DVD</code>
+| t''N''group || Disc or edition the track belongs to. Consecutive tracks with the same group become a titled section (e.g. a bonus DVD). If only some tracks have a group, the section of the others is called "Main tracks" when it comes first, and "Other tracks" when it comes later || <code>Bonus DVD</code>
 |-
 | t''N''bonus / t''N''hidden || <code>true</code> adds a '''Bonus''' / '''Hidden''' badge || <code>true</code>
 |-

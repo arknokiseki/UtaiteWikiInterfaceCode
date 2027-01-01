@@ -494,9 +494,13 @@ function p._renderTracklist(tracks, opts)
   end
 
   local parts = { '<div class="album-tracklist" data-sectioned="true">' }
-  for _, section in ipairs(p._sections(tracks)) do
+  for i, section in ipairs(p._sections(tracks)) do
+    -- Tracks without a group still need a name: the filter buttons are built
+    -- from these headers, and a blank one shows as an empty button.
+    local label = section.label
+    if label == '' then label = i == 1 and 'Main tracks' or 'Other tracks' end
     parts[#parts + 1] = '<div class="album-track-section">'
-      .. '<span class="album-track-section-label">' .. section.label .. '</span>'
+      .. '<span class="album-track-section-label">' .. label .. '</span>'
       .. '<span class="album-track-section-count">' .. #section.tracks .. ' tracks</span>'
       .. '</div>'
     parts[#parts + 1] = renderTable(section.tracks, columns, opts, mode, false)
