@@ -43,6 +43,7 @@ If the wiki needs a site often, add it to [[Module:ServiceLink/sites]].
 === Notes ===
 * A site without a logo shows its icon and name instead.
 * A site that has closed keeps its logo, but without a link. Its old address shows when the reader points at it. Such sites have <code>closed = true</code> in [[Module:ServiceLink/sites]].
+* Some shops, such as Animate, only open from Japan. Albums show their links under "Only accessible from Japan", whether they are written in <code>shops</code> or <code>jpshops</code>. Such sites have <code>japan = true</code> in [[Module:ServiceLink/sites]].
 * Pages with a link that doesn't work are in [[:Category:Service links to check]].
 
 == Shops ==

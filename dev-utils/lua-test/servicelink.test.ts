@@ -90,6 +90,11 @@ describe('Module:ServiceLink', () => {
     // a white logo
     [['stapola', 'X'], {}, '[[File:stapola logo.png|160x32px|link=https://shop.starpola.com/products/X|class=service-logo logo-white|Starlight PolaRis Official Store]]'],
     [['7net', 'X'], {}, '[[File:7net logo.png|160x32px|link=https://7net.omni7.jp/detail/X|class=service-logo logo-bright|7 net shopping]]'],
+    [['animate', '1'], {}, '[[File:animate logo.png|160x32px|link=http://www.animate-onlineshop.jp/pd/1/|class=service-logo logo-bright service-japan|Animate]]'],
+    [['googleplaymusic', 'B1'], {}, '[[File:googleplaymusic logo.svg|160x32px|link=|class=service-logo logo-bright|Google Play Music, closed. Old link: https&#58;//play.google.com/store/music/album?id&#61;B1]]'],
+    // only the music part of Google Play is gone
+    [['00', 'https://play.google.com/store/apps/details?id=a', 'App'], {}, '[[File:World.png|16px|link=https://play.google.com/store/apps/details?id=a|App]] [https://play.google.com/store/apps/details?id=a App] '],
+    [['Loudr', 'http://www.loudr.fm/release/r/6yf5q'], {}, '[[File:loudr logo.png|160x32px|link=|class=service-logo|Loudr, closed. Old link: http&#58;//www.loudr.fm/release/r/6yf5q]]'],
     // characters that end a link
     [['00', 'http://a.jp/x[1]"', 'A'], {}, '[[File:World.png|16px|link=http://a.jp/x%5B1%5D%22|A]] [http://a.jp/x%5B1%5D%22 A] '],
     [['00', 'http://a.jp/x', 'Shop [JP]'], {}, '[[File:World.png|16px|link=http://a.jp/x|Shop &#91;JP&#93;]] [http://a.jp/x Shop &#91;JP&#93;] '],

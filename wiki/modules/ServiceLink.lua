@@ -41,13 +41,13 @@ local function domain(url)
 end
 
 --- Look-up tables for a list of sites: code in lower case → site, and the domains of
--- the sites that are gone.
+-- the sites that are gone → true, or the start of the addresses that are gone.
 function p._index(list)
 	local index, closed = {}, {}
 	for _, site in ipairs(list.sites) do
 		index[site.key] = site
 		for _, name in ipairs(site.names or {}) do index[name] = site end
-		if site.closed then closed[domain(site.url)] = true end
+		if site.closed then closed[domain(site.url)] = site.closed end
 	end
 	return index, closed
 end
@@ -115,7 +115,8 @@ function p._read(args, index, closed)
 	if not link.name then return check and { check = true } or nil end
 	link.url = link.url and link.url:gsub('%s', '%%20'):gsub('["<>%[%]]', ENCODED) or nil
 	-- By the address, not the code: {{ServiceLink|other shop|address}} can lead there too
-	link.closed = link.url and closed and closed[domain(link.url):lower()] or nil
+	local gone = link.url and closed and closed[domain(link.url):lower()]
+	link.closed = gone and (gone == true or link.url:find(gone, 1, true) ~= nil) or nil
 	-- Brackets in a name would end the link around it
 	link.name = link.name:gsub('%[', '&#91;'):gsub('%]', '&#93;')
 	local shown = {}
@@ -137,6 +138,7 @@ local function iconFile(site)
 end
 
 --- The classes of a logo. service-logo puts space around it (citizen-templates.less).
+-- service-japan is for Module:Album, which moves these links to a section of their own.
 -- The others keep a logo of one dark or white colour readable in every theme.
 -- skin-invert: Citizen applies invert(1) hue-rotate(180deg) in the dark themes only, so
 -- a dark wordmark turns light while the accent colour keeps its hue. logo-white is the
@@ -144,7 +146,7 @@ end
 -- the dark themes. Both are in citizen-templates.less.
 local function logoClass(site)
 	return '|class=service-logo' .. (site.invert and ' skin-invert' or site.white and ' logo-white'
-		or site.bright and ' logo-bright' or '')
+		or site.bright and ' logo-bright' or '') .. (site.japan and ' service-japan' or '')
 end
 
 local function icon(site, url, hover)

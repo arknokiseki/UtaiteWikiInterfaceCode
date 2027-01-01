@@ -148,6 +148,21 @@ local function withIcons(info)
   return require('Module:ServiceLink')._logosToIcons(info)
 end
 
+--- Takes the links to shops that only open from Japan out of a shop list: the sites
+-- with `japan = true` in Module:ServiceLink/sites, whose logos have that class.
+-- A list with headings or a table stays whole, because its links belong under them.
+-- @return the other links, and the links that were taken out
+function p._splitJapan(list)
+  if list:find('<[hHtT][%drRdD]') or ('\n' .. list):find('\n%s*=') then return list, '' end
+  local japan = {}
+  local rest = list:gsub('%[%[File:[^%[%]]*service%-japan[^%[%]]*%]%]', function(link)
+    japan[#japan + 1] = link
+    return ''
+  end)
+  if #japan > 0 and rest:gsub('<br%s*/?>', ''):gsub('&nbsp;', ''):match('^%s*$') then rest = '' end
+  return rest, table.concat(japan)
+end
+
 --- Splits a |track= blob of {{Track}} records into track tables.
 function p._parseRecords(blob)
   local tracks = {}
@@ -761,11 +776,17 @@ function p._build(args, root, expand)
     download = (download ~= '' and (download .. ' ') or '') .. download2
   end
 
-  local jpshops, shops = p._clean(args.jpshops), p._clean(args.shops)
-  if jpshops ~= '' or shops ~= '' or download ~= '' then
+  local jpshops, fromJapan = p._splitJapan(p._clean(args.jpshops))
+  local shops, fromShops = p._splitJapan(p._clean(args.shops))
+  -- Some albums have the same link in both lists
+  if not fromJapan:find(fromShops, 1, true) then fromJapan = fromJapan .. fromShops end
+  if jpshops ~= '' or fromJapan ~= '' or shops ~= '' or download ~= '' then
     local parts = { '<div class="album-shops">' }
     if jpshops ~= '' then
       parts[#parts + 1] = '<h4>Japan Only</h4><div class="shop-links">' .. jpshops .. '</div>'
+    end
+    if fromJapan ~= '' then
+      parts[#parts + 1] = '<h4>Only accessible from Japan</h4><div class="shop-links">' .. fromJapan .. '</div>'
     end
     if shops ~= '' then
       parts[#parts + 1] = '<h4>International</h4><div class="shop-links">' .. shops .. '</div>'

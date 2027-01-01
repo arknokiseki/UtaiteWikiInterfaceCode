@@ -15,7 +15,9 @@
 --   white   the logo is white: turn it dark in the light theme
 --   bright  the logo has dark colors: make them brighter in the dark themes
 --   closed  the site is gone: the logo stays, without a link, and the old address shows
---           on hover. Works for every link to its domain, whatever the code
+--           on hover. Works for every link to its domain, whatever the code. If only a
+--           part of the domain is gone: the start of the addresses, without https://
+--   japan   the site only opens from Japan: albums show its links in a section of their own
 --   names   other codes for the same site, in lower case
 return {
 	kinds = {
@@ -36,9 +38,10 @@ return {
 		{ key = 'chrono store', name = 'Chrono▷◀Reverse Official Store', kind = 'shop', url = 'https://shop.chronoreverse.com/products/%s', icon = false },
 		{ key = 'booth', name = 'Booth', kind = 'shop', url = 'https://%s.booth.pm' },
 		{ key = 'sofmap', name = 'sofmap', kind = 'shop', url = 'https://www.sofmap.com/product_detail.aspx?sku=%s', icon = false },
-		{ key = 'animate', name = 'Animate', kind = 'shop', url = 'http://www.animate-onlineshop.jp/pd/%s/', bright = true },
+		{ key = 'animate', name = 'Animate', kind = 'shop', url = 'http://www.animate-onlineshop.jp/pd/%s/', bright = true, japan = true },
 		{ key = 'animate-intl', name = 'Animate International', kind = 'shop', url = 'https://www.animate.shop/products/%s' },
 		{ key = 'cdjapan', name = 'CDJapan', kind = 'shop', url = 'http://www.cdjapan.co.jp/product/%s', invert = true },
+		{ key = 'neowing', name = 'Neowing', kind = 'shop', url = 'https://www.neowing.co.jp/product/%s', icon = false, invert = true },
 		{ key = 'nicochokuhan', name = 'Nicochokuhan', kind = 'shop', url = 'http://chokuhan.nicovideo.jp/products/detail/%s', logo = false, closed = true },
 		{ key = 'd-stage', name = 'D-stage', kind = 'shop', url = 'http://d-stage.com/shop/detail.php?seq=%s', closed = true },
 		{ key = 'fasic', name = 'Fasic', kind = 'shop', url = 'http://shop.fasic.jp/?pid=%s' },
@@ -62,6 +65,10 @@ return {
 		{ key = 'due', name = 'd-ue', kind = 'shop', url = 'http://d-ue.jp/item/%s' },
 		{ key = 'vvstore', name = 'Village Vanguard Online Store', kind = 'shop', url = 'https://vvstore.jp/products/detail/%s' },
 		{ key = 'bunkyodo', name = 'Bunkyoudou Hobby & Animega', kind = 'shop', url = 'http://www.bunkyodojoy.com/shop/g/%s', closed = true },
+		{ key = 'gekirock', name = 'GEKIROCK CLOTHING', kind = 'shop', url = 'https://shop.gekirock.com/products/detail.php?product_id=%s', icon = false },
+		{ key = 'umaa', name = 'U/M/A/A Store', kind = 'shop', url = 'https://store.umaa.net/items/%s', icon = false, bright = true },
+		{ key = 'umaa-intl', name = 'U/M/A/A Store International', kind = 'shop', url = 'https://umaastore.com/items/%s', logo = 'umaa logo.png', icon = false, bright = true },
+		{ key = 'ponycanyon', name = 'PONYCANYON SHOP', kind = 'shop', url = 'https://shop.ponycan.com/products/detail/%s', logo = 'ponycanyon logo.svg', icon = false, bright = true, closed = true },
 
 		-- Music
 		{ key = 'amazonmusic', name = 'Amazon Music', kind = 'music', url = 'https://music.amazon.com/albums/%s', invert = true },
@@ -79,6 +86,8 @@ return {
 		{ key = 'ototoy', name = 'Ototoy', kind = 'music', url = 'https://ototoy.jp/_/default/p/%s' },
 		{ key = 'recochoku', name = 'Recochoku', kind = 'music', url = 'http://recochoku.jp/album/%s' },
 		{ key = 'dwango', name = 'Dwango', kind = 'music', url = 'https://pc.dwango.jp/portals/album/%s', icon = false },
+		{ key = 'googleplaymusic', name = 'Google Play Music', kind = 'music', url = 'https://play.google.com/store/music/album?id=%s', logo = 'googleplaymusic logo.svg', icon = false, bright = true, closed = 'play.google.com/store/music' },
+		{ key = 'loudr', name = 'Loudr', kind = 'music', url = 'https://loudr.fm/release/%s', icon = false, closed = true },
 		{ key = 'pp', name = 'piapro', kind = 'music', url = 'https://piapro.jp/t/%s', logo = false, icon = 'Piapro.png' },
 		{ key = 'sc', name = 'SoundCloud', kind = 'music', url = 'https://soundcloud.com/%s', logo = false },
 		{ key = 'tm', name = 'TmBox', kind = 'music', url = 'http://tmbox.net/pl/%s', logo = false, closed = true },
