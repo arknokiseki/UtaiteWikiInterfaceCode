@@ -2,6 +2,26 @@
 
 Gadgets, site CSS/JS and templates for utaite.wiki (MediaWiki, Citizen skin). See `README.md` for setup, build and sync.
 
+## Skills for this repository
+
+They are in `.claude/skills/`. Use them whenever the task fits, also when nobody names them.
+
+| Skill | For |
+|---|---|
+| `publish-live` | everything that is saved on the live wiki, from the local test to the commit |
+| `rework-template` | rebuilding a template, or changing one that many articles use |
+| `merge-discography` | merging an artist's discography pages into one |
+| `retire-pages` | finding unused pages, and cleaning up after the user deleted them |
+
+Pages under `wiki/` are published with `dev-sync/publish.ts`. Don't write a new `deploy-*.ts` for a release.
+
+## Working with the user
+
+- **End every piece of work with its state.** Write "Finished, nothing is left to do", or list what is left and who has to do it: published or not, committed or not, pushed or not. The user should never have to ask whether something is left.
+- **Write sentences that can only be read one way.** Say who does what. This goes for replies, documentation, skills and edit summaries.
+- **Don't romanize the title yourself**, neither of a song nor of an album. Copy it from the official source, and leave a romanization that an editor wrote unchanged.
+- **Other sessions work in the same folder.** Commit only the files of your own task, each by name.
+
 ## Themes
 
 Citizen puts the reader's theme on `<html>` as `skin-theme-clientpref-<value>`:
